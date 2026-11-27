@@ -28,7 +28,7 @@ X lässt Programme **nur gegen Bezahlung** posten. Es gibt kein Abo – du läds
 | ohne Link | ca. 0,015 $ (1,5 Cent) |
 | **mit Link** | ca. **0,20 $** (20 Cent) |
 
-Ein Beispiel: Du streamst 20-mal im Monat und postest jedes Mal mit Link zu deinem Stream → etwa **4 $ im Monat**. Ohne Link wären es etwa 30 Cent.
+Ein Beispiel: **20 Live-Posts** im Monat mit Link zu deinem Stream → etwa **4 $**. Ohne Link etwa 30 Cent. Meldest du über X auch neue YouTube-Videos, kommen diese Posts dazu.
 
 Tipp: Mit einem **Bild** statt Link (Link nur im Profil) wird es deutlich günstiger. Die App zeigt dir beim Text unter „Vorlagen“ die Kosten jedes Posts an.
 
@@ -114,8 +114,9 @@ Das ist die **häufigste Falle** bei X: Die Schlüssel merken sich die Rechte vo
 2. Bei **„User authentication settings“** auf **„Set up“** bzw. **„Edit“**.
 3. **App permissions:** **„Read and write“** wählen (nicht „Read and write and Direct message“).
 4. **Type of App:** **„Web App, Automated App or Bot“**.
-5. **Callback URI / Redirect URL** und **Website URL** sind Pflichtfelder. Trage bei beiden deine Kanal-Adresse ein, z. B. `https://www.twitch.tv/deinname`. Die App benutzt sie nicht.
-6. **„Save“** und die Rückfrage bestätigen.
+5. **Website URL:** deine Kanal-Adresse, z. B. `https://www.twitch.tv/deinname`.
+6. **Callback URI / Redirect URL:** `http://127.0.0.1` – eine Adresse auf deinem eigenen PC. Das Feld ist Pflicht, die Live-Posting-App benutzt es aber nicht. Trag hier keine fremde Website ein.
+7. **„Save“** und die Rückfrage bestätigen.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Unter „User authentication settings“ steht bei den App-Rechten **„Read and write“**.
@@ -149,8 +150,10 @@ Mit diesen vier Werten darf die App auf deinem Konto posten – ohne dein X-Pass
 
 ### So geht's
 1. Deine App öffnen → **„Keys and tokens“** (Schlüssel und Tokens).
-2. Bei **„API Key and Secret“** („Consumer Keys“) auf **„Regenerate“** bzw. **„Generate“** → beide Werte kopieren und gleich in die Live-Posting-App einfügen.
-3. Bei **„Access Token and Secret“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte kopieren und einfügen.
+2. Bei **„API Key and Secret“** („Consumer Keys“):
+   - **Neue App:** auf **„Generate“** → beide Werte kopieren und gleich in die Live-Posting-App einfügen.
+   - **Vorhandene App, die schon von einem anderen Programm benutzt wird:** **nicht** neu erzeugen – sonst hört das andere Programm auf zu funktionieren. Nimm die vorhandenen Werte, falls du sie noch hast. Sonst lieber eine eigene, neue App für Live-Posting anlegen.
+3. Bei **„Access Token and Secret“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte kopieren und einfügen. Das Access Token muss **nach** dem Umstellen auf „Read and write“ erzeugt sein.
 4. Prüfen: Beim Access Token steht **„Created with Read and Write permissions“** (mit Lese- und Schreibrechten erzeugt).
 
 X zeigt die Werte nur einmal. Hast du einen verpasst: einfach neu erzeugen.
@@ -200,7 +203,7 @@ kontrollpunkt: testen:x
 Du trägst die vier Werte in die Live-Posting-App ein und lässt sie prüfen.
 
 ### Warum brauchst du das?
-Die App legt die Werte im **Windows-Tresor** ab und zeigt sie danach nie wieder an. Der Test prüft, ob X die Schlüssel annimmt. Er **postet nichts** – er liest nur deinen X-Namen.
+Die App legt die Werte im **Windows-Tresor** ab und zeigt sie danach nie wieder an. Der Test prüft, ob X die Schlüssel annimmt. Er **postet nichts** – er liest nur deinen X-Namen. Auch das Lesen kann bei X einen Bruchteil eines Cents vom Guthaben kosten.
 
 ### So geht's
 1. **API Key**, **API Key Secret**, **Access Token** und **Access Token Secret** in die vier Felder einfügen.

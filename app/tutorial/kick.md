@@ -24,7 +24,7 @@ Kick lässt die Entwickler-Einstellungen erst zu, wenn 2FA aktiv ist. Außerdem 
 ### So geht's
 1. **kick.com/settings/security** öffnen (Knopf unten).
 2. **„Enable 2FA“** (2FA aktivieren).
-3. Den QR-Code mit einer Authentifizierungs-App (z. B. Google Authenticator) scannen.
+3. Den QR-Code mit einer Authentifizierungs-App (z. B. Google Authenticator) scannen. **Der QR-Code ist geheim** – nicht auf dem Stream zeigen und keinen Screenshot davon teilen.
 4. **„Continue Setup“** und den Code aus der App eingeben.
 
 ### Woran erkenne ich, dass ich das schon habe?
@@ -46,7 +46,7 @@ link: kick-entwickler
 Du legst in deinen Kick-Einstellungen unter **„Developer“** eine eigene App an und bekommst **Client-ID** und **Client-Secret**.
 
 ### Warum brauchst du das?
-Kick schickt Programmen keine Nachricht, wenn du live gehst. Die App fragt deshalb regelmäßig nach („Ist der Kanal live?“) und holt Titel und Kategorie. Für diese Fragen braucht sie einen eigenen Zugang. Sie meldet sich dabei **nicht** mit deinem Kick-Konto an und liest nur öffentliche Daten.
+Kick kann zwar Nachrichten schicken, wenn du live gehst – aber nur an einen Server im Internet. Live-Posting läuft auf deinem PC ohne eigenen Server. Die App fragt deshalb regelmäßig nach („Ist der Kanal live?“) und holt Titel und Kategorie. Für diese Fragen braucht sie einen eigenen Zugang. Sie meldet sich dabei **nicht** mit deinem Kick-Konto an und liest nur öffentliche Daten.
 
 Das **Client-Secret** ist geheim – nicht weitergeben, nicht auf dem Stream zeigen.
 

@@ -17,6 +17,7 @@ quellen:
 titel: Was dich bei Meta erwartet
 abschnitt: Bevor es losgeht
 kontrollpunkt: –
+begriffe: api, token, business-portfolio, systemnutzer
 
 ### Was machst du gerade?
 Du verschaffst dir einen Überblick. Facebook und Instagram gehören beide zur Firma **Meta**. Damit die App dort für dich posten darf, richtest du in mehreren Etappen alles ein:
@@ -40,6 +41,7 @@ Dass es so viele Etappen sind, liegt an Meta: Die Werkzeuge sind eigentlich für
 1. Nimm dir Zeit und mach die Einrichtung am **PC im Browser** (nicht am Handy). Nur die Instagram-Schritte gehen am Handy leichter.
 2. Lies bei jedem Schritt kurz „Warum brauchst du das?“ – dann weißt du später, was du eingerichtet hast.
 3. Wenn du einen Schritt schon erledigt hast, tippe auf **„Hab ich schon“**.
+4. Klemmt es bei Meta (z. B. Meta sperrt etwas oder ein Menüpunkt fehlt bei dir): Du kannst den Meta-Teil **unterbrechen** und erst die anderen Plattformen fertig einrichten. Die App postet dort trotzdem.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Diesen Überblick brauchst du nur einmal.
@@ -51,7 +53,7 @@ Diesen Überblick brauchst du nur einmal.
 ## Schritt: meta-fb-konto
 titel: Ein persönliches Facebook-Konto anlegen
 abschnitt: Facebook-Konto
-ueberspringen_wenn: fb_konto=profil | fb_konto=seite | fb_konto=seite-fremd
+ueberspringen_wenn: fb_profil=ja
 kontrollpunkt: –
 link: fb-registrieren
 
@@ -139,6 +141,8 @@ link: ig-hilfe-professionell
 ### Was machst du gerade?
 Du machst aus deinem normalen Instagram-Konto ein **professionelles Konto** – genauer ein **Creator-Konto** (für Streamer, Künstler, Influencer).
 
+**Vorher lesen:** Ein professionelles Konto ist immer **öffentlich**. Ist dein Konto bisher privat (mit Schloss), werden beim Wechsel alle alten Beiträge für alle sichtbar und alle offenen Follow-Anfragen angenommen. Schau dir vorher an, ob das für dich in Ordnung ist.
+
 ### Warum brauchst du das?
 Instagram lässt Programme nur bei professionellen Konten posten. Bei normalen, persönlichen Konten geht das gar nicht. Das Umstellen ist kostenlos, und du bekommst sogar Extras: Statistiken, wer deine Beiträge sieht, und einen Kontakt-Knopf.
 
@@ -155,14 +159,14 @@ Instagram lässt Programme nur bei professionellen Konten posten. Bei normalen, 
 Auf deinem Profil steht ein **„Professional Dashboard“**, und unter „Kontotyp und Tools“ gibt es nicht mehr „Zu professionellem Konto wechseln“.
 
 ### Typische Fehler
-- **Dein Konto war privat (gesperrt, mit Schloss)?** Ein professionelles Konto ist immer **öffentlich**. Alle offenen Follow-Anfragen werden beim Wechsel automatisch angenommen. Prüfe vorher, ob alte Beiträge für alle sichtbar sein dürfen.
+- **Alte private Beiträge sind jetzt öffentlich:** Wenn du das nicht willst, kannst du zurück auf „persönlich“ wechseln – dann kann die App aber nicht auf Instagram posten.
 - **„Creator“ oder „Unternehmen“?** Beides funktioniert mit der App. Creator passt für Streamer meistens besser.
 - **Sieht bei dir anders aus?** Bei älteren App-Versionen steht „Zu professionellem Konto wechseln“ direkt unter „Einstellungen“ → „Konto“. Im Browser findest du es unter „Mehr“ → „Einstellungen“ → „Für Professionals“.
 
 ## Schritt: meta-seite-fremd
 titel: Die Seite gehört jemand anderem – was jetzt?
 abschnitt: Facebook-Seite
-zeigen_wenn: fb_konto=seite-fremd
+zeigen_wenn: fb_seite=fremd
 kontrollpunkt: –
 
 ### Was machst du gerade?
@@ -174,13 +178,13 @@ Damit die App auf einer Seite posten darf, musst **du** auf dieser Seite **volle
 ### So geht's
 Du hast zwei Möglichkeiten:
 
-**A) Volle Kontrolle bekommen (empfohlen, wenn die Seite schon viele Follower hat)**
+**A) Die vorhandene Seite übernehmen (sinnvoll, wenn sie schon viele Follower hat)**
 1. Bitte die Person, die die Seite verwaltet, dir **„Facebook-Zugriff“ mit vollständiger Kontrolle** zu geben. Das geht dort unter Seite → „Einstellungen“ → „Seitenzugriff“ → „Neu hinzufügen“.
-2. Liegt die Seite im **Business-Portfolio der Agentur**, muss die Agentur die Seite aus ihrem Portfolio entfernen, damit du sie in dein eigenes aufnehmen kannst. Alternativ kann die Agentur die Einrichtung für dich übernehmen – dann zeig ihr dieses Tutorial.
-3. Danach machst du hier weiter, als hättest du eine eigene Seite.
+2. Liegt die Seite im **Business-Portfolio der Agentur**, gibt es zwei Wege: Die Agentur gibt die Seite an **dein** Portfolio ab (am einfachsten und sichersten), oder sie teilt die Seite als **Partner** mit deinem Portfolio. Ob ein geteilter Zugriff für den „Roboter-Mitarbeiter“ später reicht, hängt von den freigegebenen Rechten ab – im Zweifel gemeinsam mit der Agentur ausprobieren.
+3. Im nächsten Schritt („Seite anlegen“) dann **„Hab ich schon“** wählen.
 
 **B) Eine neue, eigene Seite anlegen**
-Wenn du die alte Seite nicht brauchst oder nicht an sie herankommst, leg einfach eine neue an (nächster Schritt).
+Wenn du die alte Seite nicht brauchst oder nicht an sie herankommst, leg einfach eine neue an (nächster Schritt). Alle folgenden Schritte (Instagram verbinden, ins Portfolio aufnehmen) gelten dann für die **neue** Seite – das Tutorial zeigt sie dir deshalb alle an.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Auf facebook.com unter „Seiten“ siehst du die Seite bei „Deine Seiten und Profile“, und unter Seite → „Einstellungen“ → „Seitenzugriff“ steht dein Name mit **„Vollständige Kontrolle“**.
@@ -192,7 +196,7 @@ Auf facebook.com unter „Seiten“ siehst du die Seite bei „Deine Seiten und 
 ## Schritt: meta-seite-anlegen
 titel: Eine Facebook-Seite für deinen Kanal anlegen
 abschnitt: Facebook-Seite
-ueberspringen_wenn: fb_konto=seite
+ueberspringen_wenn: fb_seite=eigene
 kontrollpunkt: –
 bild: fb-seite-anlegen
 link: fb-seite-erstellen
@@ -201,7 +205,7 @@ link: fb-seite-erstellen
 Du legst eine **Facebook-Seite** an – einen öffentlichen Auftritt für deinen Kanal, getrennt von deinem privaten Profil.
 
 ### Warum brauchst du das?
-Programme dürfen auf Facebook **nur auf Seiten** posten, nie auf persönliche Profile. Und auch für Instagram ist die Seite nötig: Instagram lässt Programme nur über eine verbundene Facebook-Seite posten. Die App lädt das Bild für deinen Instagram-Post kurz unsichtbar auf die Seite und löscht es danach wieder.
+Programme dürfen auf Facebook **nur auf Seiten** posten, nie auf persönliche Profile. Und auch für Instagram ist die Seite nötig: **Diese App** postet auf Instagram über die mit Instagram verbundene Facebook-Seite. Die App lädt das Bild für deinen Instagram-Post kurz unsichtbar auf die Seite und löscht es danach wieder.
 
 Du willst gar nicht auf Facebook posten, nur auf Instagram? Dann brauchst du die Seite trotzdem – sie darf aber ganz leer bleiben. In der App kannst du Facebook später einfach ausgeschaltet lassen.
 
@@ -224,7 +228,7 @@ Auf facebook.com links unter **„Seiten“** steht deine Seite bei „Deine Sei
 titel: Instagram mit der Facebook-Seite verbinden
 abschnitt: Instagram mit der Seite verbinden
 zeigen_wenn: posten=instagram
-ueberspringen_wenn: ig_verbunden=ja
+ueberspringen_wenn: ig_verbunden=ja & fb_seite=eigene
 kontrollpunkt: –
 bild: fb-verknuepfte-konten
 link: meta-hilfe-ig-verbinden
@@ -283,7 +287,7 @@ Auf business.facebook.com siehst du oben links den Namen deines Portfolios, und 
 ## Schritt: meta-portfolio-seite
 titel: Deine Facebook-Seite ins Portfolio aufnehmen
 abschnitt: Business-Portfolio
-ueberspringen_wenn: meta_business=ja-seite-drin
+ueberspringen_wenn: meta_business=ja-seite-drin & fb_seite=eigene
 kontrollpunkt: –
 bild: meta-portfolio-seiten
 link: meta-business-einstellungen
@@ -381,7 +385,7 @@ Meta will wissen, **wer** da postet und **was** dieses Programm darf. Jeder Nutz
 2. **App-Details:** Name z. B. **„Live-Posting“**, dazu deine E-Mail-Adresse → „Weiter“ („Next“).
 3. **Anwendungsfälle** („Use cases“): Ganz oben gibt es Filter – wähle **„Content management“**. Dann **beide** ankreuzen:
    - **„Manage everything on your Page“** (alles auf deiner Seite verwalten)
-   - **„Manage messaging & content on Instagram“** (Nachrichten und Inhalte auf Instagram verwalten) – nur nötig, wenn du auf Instagram posten willst, schadet aber nicht.
+   - **„Manage messaging & content on Instagram“** (Nachrichten und Inhalte auf Instagram verwalten) – **nur, wenn du auf Instagram posten willst.** Anwendungsfälle lassen sich später nicht mehr entfernen; hinzufügen geht aber jederzeit.
    → „Weiter“.
 4. **Unternehmen** („Business“): **dein Business-Portfolio** auswählen → „Weiter“.
 5. **Anforderungen** („Requirements“): nur durchlesen → „Weiter“.
@@ -393,7 +397,7 @@ Unter „Meine Apps“ steht deine App „Live-Posting“. Öffnest du sie, sieh
 ### Typische Fehler
 - **Falschen Anwendungsfall gewählt:** Anwendungsfälle lassen sich später **nicht mehr entfernen**, nur passende hinzufügen. Hast du etwas ganz anderes gewählt (z. B. „Authenticate and request data from users with Facebook Login“), leg lieber eine neue App an und lösche die falsche – aber nur einmal, nicht mehrfach hintereinander.
 - **Kein Portfolio zur Auswahl:** Erst den Schritt „Business-Portfolio anlegen“ erledigen. Wählst du „Ich möchte noch kein Portfolio verbinden“, kannst du später keinen Roboter-Mitarbeiter anlegen.
-- **Sieht bei dir anders aus?** Meta ändert diesen Ablauf öfter. Wichtig sind nur drei Dinge: ein Name, die beiden Anwendungsfälle für Seite und Instagram, und dein Portfolio.
+- **Sieht bei dir anders aus?** Meta ändert diesen Ablauf öfter. Wichtig sind nur drei Dinge: ein Name, der Anwendungsfall für die Seite (und ggf. für Instagram), und dein Portfolio.
 
 ## Schritt: meta-app-rechte
 titel: Deiner App die nötigen Rechte geben
@@ -402,7 +406,7 @@ kontrollpunkt: –
 bild: meta-app-rechte
 
 ### Was machst du gerade?
-Du legst fest, **was** deine Meta-App darf. Jedes Recht hat einen technischen Namen. Wir brauchen genau diese fünf:
+Du legst fest, **was** deine Meta-App darf: **auf deiner Seite posten** – und wenn du willst, **auf Instagram veröffentlichen**. Jedes Recht hat einen technischen Namen. Für Facebook brauchst du die ersten drei, für Instagram zusätzlich die letzten zwei:
 
 | Recht | Bedeutet |
 |---|---|
@@ -418,14 +422,14 @@ Ein Schlüssel kann später nur, was die App darf. Wir nehmen **nur so viel wie 
 ### So geht's
 1. In deiner App links auf **„Use cases“** (Anwendungsfälle).
 2. Bei **„Manage everything on your Page“** auf **„Customize“** (Anpassen) → bei `pages_manage_posts` und `pages_read_engagement` auf **„Add“** (Hinzufügen). `pages_show_list` ist schon dabei.
-3. Zurück zu „Use cases“ → bei **„Manage messaging & content on Instagram“** auf **„Customize“**.
+3. **Nur für Instagram:** Zurück zu „Use cases“ → bei **„Manage messaging & content on Instagram“** auf **„Customize“**.
 4. Links **„API setup with Facebook login“** wählen (nicht „with Instagram login“!).
 5. Bei `instagram_basic` und `instagram_content_publish` auf **„Add“**.
 
 Eine **App-Prüfung** („App Review“) durch Meta brauchst du **nicht**: Die ist nur nötig, wenn fremde Leute deine App benutzen. Du benutzt sie nur selbst.
 
 ### Woran erkenne ich, dass ich das schon habe?
-In beiden Anwendungsfällen stehen die Rechte als „Ready for testing“ oder mit einem Haken bzw. „Standard access“.
+In deinen Anwendungsfällen stehen die Rechte als „Ready for testing“ oder mit einem Haken bzw. „Standard access“.
 
 ### Typische Fehler
 - **„API setup with Instagram login“ gewählt:** Dann fehlen `instagram_basic`/`instagram_content_publish`, und die App findet Instagram nicht über deine Seite. Pro App geht nur eine der beiden Varianten – im Zweifel neue App anlegen.
@@ -451,17 +455,17 @@ Für den Live-Modus verlangt Meta ein paar Angaben, vor allem die Adresse einer 
 2. **„Privacy Policy URL“** (Datenschutzrichtlinien-URL) eintragen:
    - Hast du eine eigene Website mit Datenschutzerklärung, nimm deren Adresse.
    - OFFEN (Entscheidung Entwickler): Was nimmt jemand ohne eigene Website?
-3. Falls verlangt: **„User data deletion“** (Datenlöschung) – dort „Instructions URL“ wählen und dieselbe Adresse eintragen. **Kategorie** wählen (z. B. „Business and pages“) und ein **App-Symbol** hochladen (z. B. dein Logo, 1024 × 1024).
+3. Falls verlangt: **„User data deletion“** (Datenlöschung) – dort „Instructions URL“ wählen. Die Seite muss erklären, wie jemand die Löschung seiner Daten anfordern kann (z. B. per E-Mail an dich). Steht das in deiner Datenschutzerklärung, kannst du dieselbe Adresse eintragen. **Kategorie** wählen (z. B. „Business and pages“) und ein **App-Symbol** hochladen (z. B. dein Logo, 1024 × 1024).
 4. **„Save changes“** (Änderungen speichern).
-5. Oben in der Leiste den Schalter **„App Mode: Development“** auf **„Live“** stellen – oder links auf **„Publish“** (Veröffentlichen) und dort bestätigen.
+5. Links auf **„Publish“** (Veröffentlichen) → die Liste abarbeiten, was noch fehlt → **„Go live“**. Bei älteren App-Dashboards gibt es stattdessen oben einen Schalter **„App Mode: Development / Live“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Oben in deiner App steht **„Live“** (oft mit grünem Punkt) statt „Development“ bzw. „In development“.
 
 ### Typische Fehler
 - **Schalter lässt sich nicht umstellen:** Meta zeigt dann, was fehlt – meistens die Datenschutz-Adresse. Die Adresse muss im Internet erreichbar sein.
-- **App bleibt im Entwicklungsmodus:** Die Tests in der Live-Posting-App klappen trotzdem, aber deine Posts sieht niemand außer dir. Prüfe nach dem ersten echten Post im privaten Browserfenster (abgemeldet), ob er sichtbar ist.
-- **Sieht bei dir anders aus?** In neueren Fassungen gibt es links einen Punkt „Publish“ mit einer Liste, was noch fehlt. Arbeite die Liste ab.
+- **App bleibt im Entwicklungsmodus:** Die Tests in der Live-Posting-App klappen trotzdem, aber deine Posts sieht niemand außer dir. Prüfe den ersten echten Facebook- **und** Instagram-Post mit einem Konto, das **keine Rolle in deiner App** hat (z. B. ein Freund) oder abgemeldet im privaten Browserfenster.
+- **Sieht bei dir anders aus?** Der Schalter „App Mode“ gehört zu älteren Dashboards. Bei Apps mit Anwendungsfällen heißt der Weg „Publish“ → „Go live“.
 
 ## Schritt: meta-systemnutzer
 titel: Einen „Roboter-Mitarbeiter“ (Systemnutzer) anlegen
@@ -488,6 +492,7 @@ Unter „Nutzer“ → „Systemnutzer“ steht „Live-Posting“ (oder der Nam
 
 ### Typische Fehler
 - **Punkt „Systemnutzer“ fehlt oder ist ausgegraut:** Deine Meta-App muss zum Portfolio gehören. Prüfe unter „Konten“ → „Apps“, ob sie dort steht. Wenn nicht: „+ Hinzufügen“ → App-ID eintragen (steht in deiner App unter „App settings“ → „Basic“).
+- **Meta bietet dir gar keine Systemnutzer an:** Nicht jedes Portfolio bekommt sie sofort, und Meta knüpft manche Funktionen an Bestätigungen. Dann hier anhalten, die anderen Plattformen fertig einrichten und es in ein paar Tagen erneut versuchen – oder den Schritt „Wenn Meta dich bremst“ lesen.
 - **„Admin“ gewählt:** Funktioniert auch, darf aber alles im Portfolio. „Mitarbeiter“ ist sicherer.
 - **Sieht bei dir anders aus?** In manchen Fassungen heißt es „Systembenutzer“ oder steht auf Englisch „System users“.
 
@@ -507,7 +512,7 @@ Ein neuer Systemnutzer darf erst einmal gar nichts. Nur was du ihm hier zuweist,
 1. Unter „Nutzer“ → „Systemnutzer“ auf deinen Systemnutzer klicken.
 2. **„Assets zuweisen“** („Assign assets“).
 3. **Apps** → deine App „Live-Posting“ → **„App verwalten“** / **„Vollständige Kontrolle“** einschalten → „Änderungen speichern“.
-4. Noch einmal **„Assets zuweisen“** → **Seiten** → deine Seite → mindestens **„Inhalte“** erstellen/verwalten einschalten (oder „Vollständige Kontrolle“) → speichern.
+4. Noch einmal **„Assets zuweisen“** → **Seiten** → deine Seite → **„Inhalte“** (Inhalte erstellen/verwalten) einschalten → speichern. Mehr braucht es normalerweise nicht.
 5. Nur bei Instagram: noch einmal **„Assets zuweisen“** → **Instagram-Konten** → dein Konto → **„Inhalte“** einschalten → speichern.
 6. Seite neu laden und prüfen, dass alle drei beim Systemnutzer stehen.
 
@@ -517,12 +522,14 @@ Klickst du auf den Systemnutzer, siehst du in seiner Liste die App (mit voller K
 ### Typische Fehler
 - **App nicht zugewiesen:** Dann kannst du im nächsten Schritt keinen Schlüssel für die App erzeugen.
 - **Seite nur mit „Einblicke“ oder „Nachrichten“:** Dann darf die App nicht posten. Es muss „Inhalte“ dabei sein.
+- **Instagram-Test klappt, aber das Veröffentlichen schlägt fehl:** Dann fehlt dem Systemnutzer bei der Seite oder beim Instagram-Konto ein Recht. Erst dann zusätzlich „Vollständige Kontrolle“ bei der Seite geben.
 - **Sieht bei dir anders aus?** Die Rechte heißen je nach Fassung „Teilzugriff“/„Vollständige Kontrolle“ oder einzelne Schalter wie „Inhalte“, „Nachrichten“, „Einblicke“.
 
 ## Schritt: meta-token
 titel: Den Schlüssel (Token) erzeugen
 abschnitt: Schlüssel für die App
 kontrollpunkt: –
+begriffe: token, berechtigungen
 hinweis: sicherheit
 bild: meta-token-erzeugen
 
@@ -537,8 +544,8 @@ Mit diesem Schlüssel meldet sich die Live-Posting-App bei Meta an. Er verbindet
 ### So geht's
 1. Beim Systemnutzer auf **„Token generieren“** („Generate token“).
 2. **App:** deine App „Live-Posting“ wählen.
-3. **Ablaufdatum:** **„Nie“** („Never“).
-4. **Berechtigungen:** genau diese ankreuzen: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, und wenn du Instagram nutzt `instagram_basic`, `instagram_content_publish`.
+3. **Ablaufdatum:** **„Nie“** („Never“). „Nie“ heißt: Es gibt kein festes Ablaufdatum. Ungültig wird der Schlüssel trotzdem, wenn du ihn löschst, Rechte entziehst oder Meta die App sperrt.
+4. **Berechtigungen:** `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` – und **nur wenn du Instagram nutzt** zusätzlich `instagram_basic`, `instagram_content_publish`.
 5. **„Token generieren“**.
 6. Den Schlüssel mit **„Kopieren“** in die Zwischenablage nehmen und **sofort** im nächsten Schritt in die Live-Posting-App einfügen. Meta zeigt ihn dir nur dieses eine Mal.
 
@@ -548,6 +555,7 @@ Einen Schlüssel siehst du nicht wieder – nur ob es einen gibt. Hast du ihn sc
 ### Typische Fehler
 - **Rechte sind nicht anklickbar oder fehlen in der Liste:** Sie sind in deiner App noch nicht hinzugefügt (Schritt „Deiner App die nötigen Rechte geben“).
 - **Ablauf „60 Tage“ gewählt:** Dann hört die App nach zwei Monaten auf zu posten. Neuen Schlüssel mit „Nie“ erzeugen.
+- **Meta bietet nur „60 Tage“ an:** Dann den Schlüssel mit 60 Tagen erzeugen und dir einen Kalendereintrag machen: Kurz vor Ablauf einen neuen Schlüssel erzeugen und in der App wieder „Seiten suchen“ → „Übernehmen“.
 - **Schlüssel in eine Textdatei gespeichert:** Lieber nicht. Die Live-Posting-App speichert ihn sicher im Windows-Tresor – eine Kopie brauchst du nicht.
 - **Sieht bei dir anders aus?** Statt „Nie“ steht manchmal „Läuft nie ab“ oder „Never“.
 
@@ -568,6 +576,9 @@ Erst jetzt kommt alles zusammen. Die App holt sich mit deinem Schlüssel einen e
 3. Deine Seite in der Liste wählen. Wenn du Instagram nutzt: **„Instagram-Konto mit übernehmen“** angehakt lassen.
 4. **„Übernehmen“**.
 5. **„Facebook testen“** und – falls genutzt – **„Instagram testen“**. Die Tests posten nichts, sie lesen nur den Namen deiner Seite bzw. deines Instagram-Kontos.
+6. **Vergleiche genau:** Ist es die richtige Seite und der richtige Instagram-**@Name**?
+
+**Später die Seite wechseln?** Erst Facebook und Instagram in der App **pausieren**. Wählst du eine neue Seite ohne Instagram oder nimmst den Haken „Instagram-Konto mit übernehmen“ raus, bleibt der **alte** Instagram-Zugang bestehen – die nächste Meldung landet dann womöglich auf dem alten Konto. In dem Fall den Instagram-Zugang in der App löschen und nach der Seite neu einrichten.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Bei Facebook (und Instagram) steht „vorhanden“, und der Test zeigt den Namen deiner Seite bzw. deines Instagram-Kontos.
@@ -576,7 +587,8 @@ Bei Facebook (und Instagram) steht „vorhanden“, und der Test zeigt den Namen
 - **„Keine Seiten gefunden“:** Die Seite ist dem Systemnutzer nicht zugewiesen, oder `pages_show_list` fehlt beim Schlüssel.
 - **Seite gefunden, aber kein Instagram:** Instagram ist nicht mit dieser Seite verbunden, nicht im Portfolio oder dem Systemnutzer nicht zugewiesen – oder die Instagram-Rechte fehlen beim Schlüssel. Geh die Schritte „Instagram mit der Seite verbinden“ und „Dem Roboter-Mitarbeiter … geben“ noch einmal durch.
 - **Fehler 190:** Der Schlüssel ist ungültig – neu erzeugen.
-- **Fehler 10 oder 200:** Ein Recht fehlt. Prüfe die fünf Rechte und die Zuweisung „Inhalte“ bei der Seite.
+- **Fehler 10 oder 200:** Ein Recht fehlt. Prüfe die Rechte beim Schlüssel und die Zuweisung „Inhalte“ bei der Seite.
+- **Test klappt, aber der erste echte Post scheitert mit einem Hinweis auf eine Bestätigung der Seite** („Page Publishing Authorization“): Meta will bestätigt haben, wer die Seite betreibt. Auf facebook.com bei der Seite der Benachrichtigung folgen und die Bestätigung durchführen.
 
 ## Schritt: meta-sperre
 titel: Wenn Meta dich bremst oder sperrt

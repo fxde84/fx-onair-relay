@@ -57,6 +57,9 @@ hinweis: sicherheit
 | `bild` | nein | Kennung aus `bilder.md` |
 | `link` | nein | Kennung aus `links.md` oder ein vorhandener App-Link (z. B. `x-konsole`). Mehrere mit Komma |
 | `hinweis` | nein | `sicherheit` oder `kosten` → hervorgehobener Kasten |
+| `begriffe` | nein | Kennungen aus `begriffe.md`, mit Komma getrennt → Erklär-Kästchen zu diesem Schritt |
+
+Andere Felder sind nicht erlaubt (das Prüfskript meldet Tippfehler wie `ueberspringen_wen`).
 
 Die fünf Überschriften `###` sind Pflicht, genau so geschrieben.
 
@@ -64,7 +67,9 @@ Die fünf Überschriften `###` sind Pflicht, genau so geschrieben.
 
 ## Bedingungen
 
-`frage=antwort` – Kennungen aus `einstieg.md`. Mehrere mit ` | ` getrennt: eine reicht.
+`frage=antwort` – Kennungen aus `einstieg.md`.
+- ` | ` = **oder** (eine reicht), ` & ` = **und** (alle müssen passen). `&` bindet stärker: `a=1 & b=2 | c=3` heißt „(a=1 und b=2) oder c=3“.
+- Eine Frage, die dem Nutzer nicht gestellt wurde, hat keine Antwort – Bedingungen mit ihr treffen dann nicht zu.
 Bei Fragen mit Mehrfachauswahl heißt `posten=instagram`: „Instagram wurde angekreuzt“.
 Beispiel: `ueberspringen_wenn: ig_konto=professionell`
 
@@ -105,6 +110,16 @@ zeigen_wenn: posten=instagram
 ## So prüfst du
 
 In diesem Ordner: `python pruefen.py` → „alles in Ordnung“ oder eine Fehlerliste.
+Vor der Auslieferung: `python pruefen.py --auslieferung` (prüft zusätzlich, ob jedes Bild als `bilder/<kennung>.png` vorliegt).
 Tests des Prüfskripts: `python -m unittest test_pruefen -v`
 
-Das Skript prüft: Kopf vollständig, Pflichtüberschriften, Bedingungen passen zu `einstieg.md`, Kontrollpunkte/Bilder/Links existieren, Kennungen eindeutig, `weiss-nicht` bei Einfachfragen, Meta wird auch bei „nur Instagram“ gezeigt, nichts sieht aus wie ein echter Schlüssel.
+Das Skript prüft: alle Bausteine vorhanden, Kopf vollständig und Datum gültig, nur bekannte Felder, Pflichtüberschriften vorhanden und nicht leer, Bedingungen passen zu `einstieg.md` (keine leeren Teile), Antworten eindeutig, keine Frage hängt von sich selbst ab, Kontrollpunkte/Bilder/Links/Begriffe existieren, Kennungen eindeutig, `weiss-nicht` bei Einfachfragen und nie zum Überspringen, Meta wird auch bei „nur Instagram“ gezeigt, nichts sieht aus wie ein echter Schlüssel oder eine Discord-Webhook-Adresse.
+
+Die Tests enthalten außerdem feste **Nutzerwege** (z. B. „nur Twitch + Instagram, alles neu“, „Agentur-Seite“, „Weiß nicht“) und prüfen, welche Schritte dabei sichtbar sind.
+
+## Für den Einbau: welche Schritte sieht ein Nutzer?
+
+`pruefen.sichtbare_schritte(ordner, antworten)` liefert die Schritt-Kennungen in der Reihenfolge `obs, twitch, youtube, kick, discord, x, meta, kanal` – als Referenz für die Logik in der App:
+- Baustein wird gezeigt, wenn sein `zeigen_wenn` fehlt oder zutrifft.
+- Schritt wird gezeigt, wenn sein `zeigen_wenn` fehlt oder zutrifft **und** sein `ueberspringen_wenn` nicht zutrifft.
+- Antworten: `{"programm": "obs", "posten": ["discord", "instagram"], …}` (Mehrfachfragen als Liste).

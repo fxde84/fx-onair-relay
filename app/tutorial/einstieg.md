@@ -10,14 +10,14 @@ art: einfach
 
 ### Antworten
 - obs: Mit OBS Studio
-- anderes: Mit einem anderen Programm (z. B. Streamlabs, Twitch Studio) oder direkt von der Konsole/vom Handy
+- anderes: Mit einem anderen Programm (z. B. Streamlabs Desktop) oder direkt von der Konsole/vom Handy
 - weiss-nicht: Weiß ich nicht
 
 ### So siehst du es nach
-OBS Studio erkennst du am Programmnamen „OBS Studio“ und dem runden Logo mit drei Punkten. Wenn du ein anderes Programm nutzt, erkennt die App den Stream-Start trotzdem – dann über Twitch, YouTube oder Kick direkt.
+OBS Studio erkennst du am Programmnamen „OBS Studio“ und dem runden Logo mit drei Punkten. Streamlabs Desktop sieht ähnlich aus, ist aber ein anderes Programm – schau in der Titelleiste nach. Wenn du ein anderes Programm nutzt, erkennt die App den Stream-Start trotzdem – dann über Twitch, YouTube oder Kick direkt. Bei „Weiß ich nicht“ zeigt dir das Tutorial beide Wege.
 
 ## Frage: streamen
-text: Wo streamst du? (Du kannst mehrere ankreuzen, z. B. wenn du gleichzeitig auf mehreren Plattformen streamst.)
+text: Wo streamst du? (Mindestens eine ankreuzen. Mehrere, wenn du gleichzeitig auf mehreren Plattformen streamst.)
 art: mehrfach
 
 ### Antworten
@@ -26,7 +26,7 @@ art: mehrfach
 - kick: Kick
 
 ## Frage: posten
-text: Wo soll die App für dich posten, wenn du live gehst?
+text: Wo soll die App für dich posten, wenn du live gehst? (Mindestens eine ankreuzen.)
 art: mehrfach
 
 ### Antworten
@@ -36,7 +36,7 @@ art: mehrfach
 - instagram: Instagram
 
 ### So siehst du es nach
-Gut zu wissen: Für Instagram braucht die App auch eine Facebook-Seite. Instagram lässt Programme nur über Facebook posten. Wenn du Instagram ankreuzt, zeigt dir das Tutorial deshalb auch die Facebook-Schritte – auch wenn du auf Facebook selbst nichts posten willst.
+Gut zu wissen: Für Instagram braucht **diese App** auch eine Facebook-Seite – sie postet auf Instagram über die mit Instagram verbundene Facebook-Seite. Wenn du Instagram ankreuzt, zeigt dir das Tutorial deshalb auch die Facebook-Schritte – auch wenn du auf Facebook selbst nichts posten willst.
 
 Gut zu wissen: **X kostet Geld.** X lässt Programme nur gegen Guthaben posten – etwa 1,5 Cent pro Post, mit Link etwa 20 Cent (Stand November 2026). Discord, Facebook und Instagram sind kostenlos.
 
@@ -54,25 +54,37 @@ zeigen_wenn: posten=instagram
 ### So siehst du es nach
 In der Instagram-App: auf dein Profilbild unten rechts → oben rechts die drei Striche (☰) → unter „Für Professionals“ auf „Kontotyp und Tools“. Steht dort „Zu professionellem Konto wechseln“, hast du ein persönliches Konto. Siehst du auf deinem Profil ein „Professional Dashboard“, ist es schon professionell.
 
-## Frage: fb_konto
-text: Wie sieht es bei dir mit Facebook aus?
+## Frage: fb_profil
+text: Hast du ein persönliches Facebook-Konto (ein Profil mit deinem Namen)?
 art: einfach
 zeigen_wenn: posten=facebook | posten=instagram
 
 ### Antworten
-- keins: Ich habe gar kein Facebook-Konto
-- profil: Ich habe ein persönliches Facebook-Profil, aber keine Facebook-Seite
-- seite: Ich habe eine Facebook-Seite und verwalte sie selbst
-- seite-fremd: Es gibt eine Seite, aber jemand anderes hat sie angelegt oder verwaltet sie (z. B. Agentur, Manager, Freund)
+- ja: Ja
+- nein: Nein
 - weiss-nicht: Weiß ich nicht
 
 ### So siehst du es nach
-Ein **Profil** ist dein persönliches Facebook-Konto (mit deinem Namen, deinen Freunden). Eine **Seite** ist ein öffentlicher Auftritt, z. B. für deinen Kanal – ohne Freunde, mit „Gefällt mir“/Followern. Auf facebook.com links im Menü auf „Seiten“ klicken: Steht dort unter „Deine Seiten und Profile“ eine Seite, hast du eine.
+Kannst du dich auf facebook.com anmelden und siehst dein eigenes Profil mit deinem Namen, hast du eins. Auch wenn eine Agentur oder ein Freund deine Seite verwaltet: Du brauchst trotzdem ein **eigenes** persönliches Konto.
+
+## Frage: fb_seite
+text: Gibt es schon eine Facebook-Seite für deinen Kanal?
+art: einfach
+zeigen_wenn: posten=facebook | posten=instagram
+
+### Antworten
+- keine: Nein, noch keine
+- eigene: Ja, und ich verwalte sie selbst (mit voller Kontrolle)
+- fremd: Ja, aber jemand anderes hat sie angelegt oder verwaltet sie (z. B. Agentur, Manager, Freund)
+- weiss-nicht: Weiß ich nicht
+
+### So siehst du es nach
+Ein **Profil** ist dein persönliches Facebook-Konto (mit deinem Namen, deinen Freunden). Eine **Seite** ist ein öffentlicher Auftritt, z. B. für deinen Kanal – ohne Freunde, mit Followern. Auf facebook.com links im Menü auf „Seiten“ klicken: Steht dort unter „Deine Seiten und Profile“ eine Seite, hast du Zugriff darauf. Ob du sie voll verwaltest, siehst du auf der Seite unter „Einstellungen“ → „Seitenzugriff“.
 
 ## Frage: ig_verbunden
-text: Ist dein Instagram-Konto schon mit deiner Facebook-Seite verbunden?
+text: Ist dein Instagram-Konto schon mit deiner eigenen Facebook-Seite verbunden?
 art: einfach
-zeigen_wenn: posten=instagram
+zeigen_wenn: posten=instagram & fb_seite=eigene
 
 ### Antworten
 - ja: Ja
@@ -89,8 +101,8 @@ zeigen_wenn: posten=facebook | posten=instagram
 
 ### Antworten
 - keins: Nein, noch nie gehört
-- ja-seite-drin: Ja, und meine Facebook-Seite ist darin
-- ja-seite-fehlt: Ja, aber meine Seite ist (noch) nicht darin
+- ja-seite-drin: Ja, und meine eigene Facebook-Seite ist darin
+- ja-seite-fehlt: Ja, aber meine Seite ist (noch) nicht darin (oder ich weiß nicht, welche Seite ich nehme)
 - weiss-nicht: Weiß ich nicht
 
 ### So siehst du es nach
@@ -134,7 +146,7 @@ zeigen_wenn: posten=discord
 - weiss-nicht: Weiß ich nicht
 
 ### So siehst du es nach
-Rechtsklick auf den Server-Namen oben links → „Servereinstellungen“. Siehst du dort den Punkt „Integrationen“, darfst du Webhooks anlegen.
+Hast du den Server selbst angelegt, ist es deiner. Sonst: Wer dir die Rechte gegeben hat, weiß es. Ob du im gewünschten Kanal Webhooks anlegen darfst, siehst du erst im Kanal selbst (Zahnrad → „Integrationen“ → „Webhooks“).
 
 ## Frage: google_cloud
 text: Hast du schon ein Projekt in der „Google Cloud Console“?
@@ -147,4 +159,4 @@ zeigen_wenn: streamen=youtube
 - weiss-nicht: Weiß ich nicht
 
 ### So siehst du es nach
-console.cloud.google.com öffnen (mit dem Google-Konto deines YouTube-Kanals). Oben links neben „Google Cloud“ steht der Projektname. Steht dort „Projekt auswählen“ und die Liste ist leer, hast du noch keins.
+console.cloud.google.com öffnen (mit dem Google-Konto deines YouTube-Kanals). Oben links neben „Google Cloud“ steht der Projektname. Steht dort „Projekt auswählen“ und die Liste ist leer, hast du noch keins. Tipp: Auch wenn du schon Projekte hast, ist ein eigenes Projekt nur für Live-Posting übersichtlicher.

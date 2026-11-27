@@ -8,6 +8,7 @@ quellen:
   - https://developers.google.com/identity/protocols/oauth2/limited-input-device
   - https://support.google.com/cloud/answer/15549945
   - https://support.google.com/cloud/answer/15544987
+  - https://support.google.com/youtube/answer/2907883
 ---
 
 ## Schritt: yt-ueberblick
@@ -43,6 +44,32 @@ Diesen Überblick brauchst du nur einmal.
 ### Typische Fehler
 - **Mit dem falschen Google-Konto angemeldet:** Wer mehrere Google-Konten hat, landet schnell im falschen. Oben rechts auf das runde Profilbild klicken und prüfen.
 
+## Schritt: yt-kanal
+titel: Prüfen, ob dein YouTube-Kanal live streamen darf
+abschnitt: Bevor es losgeht
+kontrollpunkt: –
+link: youtube-studio
+
+### Was machst du gerade?
+Du prüfst in **YouTube Studio**, dass es deinen Kanal gibt und dass Livestreams für ihn freigeschaltet sind.
+
+### Warum brauchst du das?
+Die App kann nur einen Kanal beobachten, der existiert und live gehen darf. Beim allerersten Mal kann es bei YouTube **bis zu 24 Stunden** dauern, bis Livestreams freigeschaltet sind. Besser, du weißt das vorher.
+
+### So geht's
+1. **studio.youtube.com** öffnen (Knopf unten) – mit dem Google-Konto deines Kanals.
+2. Oben rechts auf **„Erstellen“** → **„Livestream starten“**.
+3. Öffnet sich die Live-Steuerung, ist alles in Ordnung. Du musst nicht live gehen – einfach wieder schließen.
+4. Fragt YouTube nach einer **Bestätigung** (z. B. Handynummer) oder zeigt eine Wartezeit an: bestätigen und die Wartezeit abwarten.
+5. Merk dir den **genauen Namen deines Kanals** – den prüfst du am Ende in der App.
+
+### Woran erkenne ich, dass ich das schon habe?
+Du hast schon einmal auf YouTube live gestreamt.
+
+### Typische Fehler
+- **Mehrere Kanäle:** Oben rechts auf das Profilbild → „Konto wechseln“ → den richtigen Kanal wählen.
+- **Sieht bei dir anders aus?** Statt „Erstellen“ steht manchmal ein Kamera-Symbol mit Plus.
+
 ## Schritt: yt-projekt
 titel: Ein Projekt in der Google Cloud Console anlegen
 abschnitt: Google-Projekt
@@ -58,7 +85,7 @@ Du legst in der **Google Cloud Console** ein Projekt an. Ein Projekt ist wie ein
 Google zählt, wie oft ein Programm bei YouTube nachfragt, und gibt jedem Projekt ein kostenloses Tagesbudget. Dafür muss es wissen, zu welchem Projekt die Fragen gehören. Ein eigenes Projekt nur für Live-Posting hält das sauber getrennt.
 
 ### So geht's
-1. **console.cloud.google.com/projectcreate** öffnen (Knopf unten).
+1. **console.cloud.google.com/projectcreate** öffnen (Knopf unten). Hast du schon Projekte, leg trotzdem ein eigenes für Live-Posting an – dann kommst du dir mit anderen Programmen nicht in die Quere.
 2. Beim ersten Besuch: Land wählen und den **Nutzungsbedingungen zustimmen**.
 3. **Projektname:** z. B. „Live-Posting“. „Organisation“/„Speicherort“ kannst du so lassen („Keine Organisation“).
 4. **„Erstellen“**.
@@ -134,7 +161,7 @@ link: google-zielgruppe
 Du stellst deine Google-App vom Status **„Testen“** auf **„In Produktion“**.
 
 ### Warum brauchst du das?
-Im Status „Testen“ lässt Google jede Anmeldung **nach 7 Tagen** ablaufen. Dann würde die App nach einer Woche plötzlich nicht mehr merken, dass du live bist, und du müsstest dich ständig neu anmelden. „In Produktion“ heißt **nicht**, dass Google deine App prüft oder veröffentlicht – sie bleibt deine private App.
+Im Status „Testen“ lässt Google jede Anmeldung **nach 7 Tagen** ablaufen. Dann würde die App nach einer Woche plötzlich nicht mehr merken, dass du live bist, und du müsstest dich ständig neu anmelden. „In Produktion“ heißt **nicht**, dass Google deine App prüft oder in einem Store veröffentlicht. Es heißt aber: Grundsätzlich **könnte** sich jedes Google-Konto bei deiner App anmelden – dafür bräuchte es allerdings deine Client-ID, und die gibst du niemandem.
 
 ### So geht's
 1. In der Google Auth Platform links auf **„Zielgruppe“** („Audience“).
@@ -194,12 +221,15 @@ Mit der Anmeldung erlaubst du deiner eigenen Google-App, deinen YouTube-Kanal **
 1. In der Live-Posting-App **Client-ID** und **Clientschlüssel** einfügen.
 2. **„Mit YouTube anmelden“** klicken. Die App zeigt einen kurzen **Code**.
 3. **google.com/device** öffnen (Knopf in der App oder unten), den Code eingeben.
-4. Das Google-Konto wählen – und, falls gefragt, den **richtigen Kanal** (wenn du mehrere Kanäle hast).
-5. Es erscheint **„Google hat diese App nicht überprüft“**. Das ist bei deiner eigenen App normal: auf **„Erweitert“** → **„Weiter zu Live-Posting (unsicher)“**.
-6. Den Zugriff **„YouTube-Konto ansehen“** zulassen.
-7. Zurück in der Live-Posting-App auf **„Testen“**. Der Test zeigt den Namen deines Kanals.
+4. Prüfe, dass oben auf der Seite der Name **deiner** Google-App („Live-Posting“) steht – bestätige nur Codes, die du gerade selbst in der Live-Posting-App gestartet hast.
+5. Das Google-Konto wählen – und, falls gefragt, den **richtigen Kanal** (wenn du mehrere Kanäle hast).
+6. Es erscheint **„Google hat diese App nicht überprüft“**. Das ist bei deiner eigenen App normal: auf **„Erweitert“** → **„Weiter zu Live-Posting (unsicher)“**.
+7. Den Zugriff **„YouTube-Konto ansehen“** zulassen.
+8. Zurück in der Live-Posting-App auf **„Testen“**. Der Test zeigt den Namen deines Kanals – vergleiche ihn **genau** mit dem Namen aus YouTube Studio.
 
-Optional: Die App kann auch **neue Videos, Shorts und Premieren** melden. Das schaltest du in der Einrichtung bei YouTube ein.
+Optional: Die App kann auch **neue Videos, Shorts und Premieren** melden. Das schaltest du in der Einrichtung bei YouTube ein; wohin gemeldet wird, legst du unter „Einschalten“ fest.
+
+Während der Anmeldung: Den angezeigten Code und das Protokoll der App nicht teilen oder auf dem Stream zeigen.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Bei YouTube steht „vorhanden“, und der Test zeigt deinen Kanalnamen.
@@ -208,5 +238,5 @@ Bei YouTube steht „vorhanden“, und der Test zeigt deinen Kanalnamen.
 - **„Diese App ist blockiert“ statt „nicht überprüft“:** Du bist mit einem Konto angemeldet, für das ein Administrator (z. B. Schule, Firma) fremde Apps sperrt. Mit deinem privaten Google-Konto anmelden.
 - **Falscher Kanal:** Abmelden in der App und beim Anmelden den richtigen Kanal (z. B. dein Brand-Konto) wählen.
 - **Nach 7 Tagen „Anmeldung abgelaufen“:** Die Google-App steht noch auf „Testen“ – Schritt „In Produktion“ nachholen und neu anmelden.
-- **Privater Test-Stream löst keinen Post aus:** Das ist Absicht. Die App meldet private Streams nie.
+- **Privater Test-Stream:** Über YouTube meldet die App private Streams nie – „nicht gelistete“ aber schon. Und **OBS** meldet jeden Stream-Start, egal wie er bei YouTube eingestellt ist. Für einen Probelauf deshalb vorher alle Plattformen pausieren (siehe „Plattformen einschalten“).
 - **Sieht bei dir anders aus?** Die Warnung heißt manchmal „Diese App wurde nicht von Google überprüft“, der Link „Erweiterte Einstellungen“ oder „Advanced“.

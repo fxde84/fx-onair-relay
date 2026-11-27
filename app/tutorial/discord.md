@@ -10,7 +10,7 @@ quellen:
 ## Schritt: dc-server
 titel: Einen eigenen Discord-Server anlegen
 abschnitt: Server und Kanal
-zeigen_wenn: discord_server=keiner
+zeigen_wenn: discord_server=keiner | discord_server=weiss-nicht
 kontrollpunkt: –
 
 ### Was machst du gerade?
@@ -33,7 +33,7 @@ Dein Server erscheint links in der Serverleiste.
 ## Schritt: dc-fremd
 titel: Der Server gehört jemand anderem – was jetzt?
 abschnitt: Server und Kanal
-zeigen_wenn: discord_server=fremd
+zeigen_wenn: discord_server=fremd | discord_server=weiss-nicht
 kontrollpunkt: –
 hinweis: sicherheit
 
@@ -46,7 +46,8 @@ Einen Webhook darf nur anlegen, wer das Recht **„Webhooks verwalten“** hat. 
 ### So geht's
 Zwei Möglichkeiten:
 1. **Recht bekommen:** Bitte den Server-Besitzer, dir (bzw. deiner Rolle) das Recht **„Webhooks verwalten“** zu geben – am besten nur für den Kanal, in den gepostet werden soll (Kanal bearbeiten → „Berechtigungen“).
-2. **Webhook anlegen lassen:** Die Person legt den Webhook an (nächste Schritte) und schickt dir die Adresse **per Direktnachricht** – nie in einen öffentlichen Kanal.
+2. **Webhook anlegen lassen (am einfachsten):** Die Person legt den Webhook im gewünschten Kanal an (Anleitung in den nächsten Schritten) und schickt dir die Adresse **per Direktnachricht** – nie in einen öffentlichen Kanal. Dann kannst du die nächsten Schritte mit **„Hab ich schon“** überspringen und gleich zu „Webhook-Adresse in die App eintragen“ gehen.
+3. Willst du eine Rolle anpingen, bitte die Person auch um die **Rollen-ID** – oder lass den Ping einfach weg.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Wenn du beim Kanal auf das Zahnrad klickst, siehst du „Integrationen“ → „Webhooks“ – oder du hast die Webhook-Adresse bekommen.
@@ -129,7 +130,7 @@ Du hast eine lange Zahl kopiert (die Rollen-ID). Wenn du keinen Ping willst: die
 
 ### Typische Fehler
 - **„Rollen-ID kopieren“ fehlt:** Der Entwicklermodus ist noch aus.
-- **Rolle ist nicht „erwähnbar“:** In den Rollen-Einstellungen „Allen erlauben, diese Rolle zu @erwähnen“ einschalten – oder es dabei lassen, Webhooks dürfen trotzdem pingen.
+- **Ping kommt nicht an:** Ob ein Webhook eine Rolle anpingen darf, hängt von den Einstellungen der Rolle und des Servers ab. Der Test in der App prüft das nicht – das siehst du erst beim ersten echten Post. Klappt es nicht, frag den Server-Admin. Ändere nicht einfach serverweite Rechte (z. B. „Allen erlauben, diese Rolle zu @erwähnen“): Dann dürfte jeder diese Rolle anpingen.
 
 ## Schritt: dc-in-app
 titel: Webhook-Adresse in die App eintragen und testen
@@ -145,7 +146,7 @@ Die App legt die Adresse im **Windows-Tresor** ab und zeigt sie nie wieder an. D
 ### So geht's
 1. Die Adresse in das Feld **„Webhook-URL“** einfügen.
 2. **„Speichern“**.
-3. **„Zugang testen“**. Es erscheint der Name deines Webhooks.
+3. **„Zugang testen“**. Es erscheint der Name deines Webhooks. Prüfe, dass es der richtige Webhook ist (bei einem fremden Server: Name und Kanal mit dem Server-Team abgleichen).
 
 ### Woran erkenne ich, dass ich das schon habe?
 Bei Discord steht „vorhanden“, und der Test zeigt den Namen des Webhooks.

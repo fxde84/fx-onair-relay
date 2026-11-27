@@ -52,7 +52,7 @@ Twitch will wissen, welches Programm nach deinen Kanaldaten fragt. Mit der Anwen
 3. **Name:** z. B. „Live-Posting deinname“ (muss bei Twitch einmalig sein).
 4. **OAuth-Umleitungs-URL:** `http://localhost` → „Hinzufügen“. Die App benutzt die Adresse nicht, aber das Feld ist Pflicht.
 5. **Kategorie:** „Application Integration“.
-6. **Client-Typ:** **„Öffentlich“** („Public“) – wichtig!
+6. **Client-Typ:** **„Öffentlich“** („Public“) – wichtig! Live-Posting meldet sich per Code an und braucht dafür kein Client-Secret; ein „öffentlicher“ Client passt genau dazu.
 7. **„Erstellen“**. Danach bei deiner Anwendung auf **„Verwalten“** und die **Client-ID** kopieren.
 
 ### Woran erkenne ich, dass ich das schon habe?
@@ -79,7 +79,7 @@ Mit der Anmeldung erlaubst du deiner eigenen Twitch-Anwendung, über deinen Kana
 ### So geht's
 1. **Client-ID** in das Feld einfügen.
 2. **„Mit Twitch anmelden“** klicken. Die App zeigt einen kurzen **Code**.
-3. **twitch.tv/activate** öffnen (Knopf in der App), den Code eingeben und **„Autorisieren“**.
+3. **twitch.tv/activate** öffnen (Knopf in der App), den Code eingeben. Prüfe, dass der Name **deiner** Anwendung angezeigt wird, und bestätige nur Codes, die du gerade selbst gestartet hast → **„Autorisieren“**. Den Code und das Protokoll der App währenddessen nicht teilen oder auf dem Stream zeigen.
 4. Zurück in der App auf **„Testen“**. Es erscheint dein Kanalname.
 5. Auswählen, wofür Twitch genutzt wird: **Live-Start und -Ende erkennen** und/oder **Titel und Kategorie** für `{titel}`/`{spiel}` holen.
 

@@ -20,6 +20,7 @@ Format: `- kennung: https://…`
 - google-zielgruppe: https://console.cloud.google.com/auth/audience
 - google-clients: https://console.cloud.google.com/auth/clients
 - google-geraet: https://www.google.com/device
+- youtube-studio: https://studio.youtube.com/
 
 ## Twitch / Kick
 - twitch-sicherheit: https://www.twitch.tv/settings/security

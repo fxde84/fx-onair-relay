@@ -3,10 +3,10 @@
 Kurze Erklärungen für Erklär-Kästchen. Ein Schritt verweist auf einen Begriff, die App zeigt ihn beim Antippen.
 
 ## Begriff: api
-Eine „Hintertür“ für Programme. Statt dass du auf „Posten“ klickst, schickt die App den Beitrag direkt an X, Facebook usw. Die Plattformen erlauben das offiziell – aber nur mit einem Schlüssel.
+Der **offizielle Zugang für Programme**. Statt dass du auf „Posten“ klickst, schickt die App den Beitrag über diesen Zugang direkt an X, Facebook usw. Die Plattformen bieten ihn ausdrücklich dafür an – aber nur mit einem Schlüssel.
 
 ## Begriff: token
-Ein Schlüssel für die App, eine lange Zeichenkette. Wer ihn hat, darf in deinem Namen posten. Darum: nie weitergeben, nie in einen Chat kopieren, nie auf Screenshots zeigen. Die App legt ihn im Windows-Tresor ab und zeigt ihn nie wieder an.
+Ein Schlüssel für die App, eine lange Zeichenkette. Er erlaubt genau die Aktionen, die du freigegeben hast – bei einem Post-Schlüssel also: in deinem Namen posten. Darum: nie weitergeben, nie in einen Chat kopieren, nie auf Screenshots zeigen. Die App legt ihn im Windows-Tresor ab und zeigt ihn nie wieder an.
 
 ## Begriff: secret
 Das „Passwort“ zu einem Schlüssel (z. B. „API Key Secret“). Genauso geheim halten wie den Schlüssel selbst.
