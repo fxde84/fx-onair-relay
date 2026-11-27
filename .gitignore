@@ -1,0 +1,30 @@
+# Python / Bau
+__pycache__/
+*.pyc
+.venv/
+build/
+dist/
+*.spec.bak
+
+# Daten der App (portable Version) – nie ins Repo
+app/daten/
+app/portable.txt
+
+# Interne Arbeitsnotizen und Vorlagen aus anderen Projekten – bleiben nur lokal
+vorlagen/
+STATUS.md
+UEBERGABE.md
+START-HIER.md
+
+# Doku: nur ausdrücklich freigegebene Dateien kommen ins Repo (neue Notizen bleiben automatisch lokal)
+doku/*
+!doku/anleitung.md
+!doku/desktop-verknuepfung-erklaerung.md
+!doku/instagram-bild-ueber-facebook-erklaerung.md
+!doku/mvp1-erklaerung.md
+!doku/mvp3-twitch-erklaerung.md
+!doku/mvp3b-youtube-kick-erklaerung.md
+!doku/mvp5-videos-discord-kanaele-erklaerung.md
+!doku/premieren-erklaerung.md
+!doku/sicherheit-zugangsdaten-erklaerung.md
+!doku/youtube-videos-erklaerung.md

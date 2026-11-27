@@ -1,0 +1,217 @@
+---
+baustein: x
+titel: X (früher Twitter)
+geprueft: 2026-11-27
+zeigen_wenn: posten=x
+quellen:
+  - https://docs.x.com/x-api/getting-started/pricing
+  - https://docs.x.com/x-api/getting-started/getting-access
+  - https://docs.x.com/fundamentals/developer-apps
+  - https://docs.x.com/fundamentals/authentication/faq
+---
+
+## Schritt: x-ueberblick
+titel: Was dich bei X erwartet – und was es kostet
+abschnitt: Bevor es losgeht
+kontrollpunkt: –
+hinweis: kosten
+link: x-doku-preise
+
+### Was machst du gerade?
+Du verschaffst dir einen Überblick. Für X legst du in der **Entwicklerkonsole** (console.x.com) eine eigene kleine App an, gibst ihr das Recht zu posten, holst dir vier Schlüssel und lädst **Guthaben** auf. Plane etwa **15 Minuten** ein.
+
+### Warum brauchst du das?
+X lässt Programme **nur gegen Bezahlung** posten. Es gibt kein Abo – du lädst Guthaben auf, und jeder Post kostet einen kleinen Betrag (Stand November 2026, laut X):
+
+| Post | Preis |
+|---|---|
+| ohne Link | ca. 0,015 $ (1,5 Cent) |
+| **mit Link** | ca. **0,20 $** (20 Cent) |
+
+Ein Beispiel: Du streamst 20-mal im Monat und postest jedes Mal mit Link zu deinem Stream → etwa **4 $ im Monat**. Ohne Link wären es etwa 30 Cent.
+
+Tipp: Mit einem **Bild** statt Link (Link nur im Profil) wird es deutlich günstiger. Die App zeigt dir beim Text unter „Vorlagen“ die Kosten jedes Posts an.
+
+### So geht's
+1. Überlege dir, ob dir X das wert ist. Wenn nicht: X einfach nicht ankreuzen – die anderen Plattformen funktionieren trotzdem.
+2. Halte eine **Zahlungsmethode** bereit (z. B. Kreditkarte).
+
+### Woran erkenne ich, dass ich das schon habe?
+Diesen Überblick brauchst du nur einmal.
+
+### Typische Fehler
+- **Guthaben vergessen:** Ohne Guthaben meldet X beim Posten „Fehler 402“, und es wird nichts gepostet.
+- **Preise geändert?** Die aktuellen Preise stehen immer auf der Preisseite von X (Knopf unten).
+
+## Schritt: x-konsole
+titel: In der X-Entwicklerkonsole anmelden
+abschnitt: Deine X-App
+ueberspringen_wenn: x_konsole=app-da
+kontrollpunkt: –
+link: x-konsole
+
+### Was machst du gerade?
+Du meldest dich mit deinem X-Konto in der **Entwicklerkonsole** an (console.x.com). Dort verwaltest du alles, was Programme auf X dürfen – und dein Guthaben.
+
+### Warum brauchst du das?
+Nur mit einem Entwicklerzugang darfst du eine App anlegen. X will wissen, wer hinter einer App steht und wofür sie gedacht ist.
+
+### So geht's
+1. **console.x.com** öffnen (Knopf unten) und mit dem **X-Konto anmelden, auf dem gepostet werden soll**.
+2. Den **Developer Agreement** (Entwicklervereinbarung) lesen und zustimmen.
+3. Kurz beschreiben, wofür du die Schnittstelle nutzt. Auf Englisch, z. B.: *„I am a streamer. I use my own desktop app to post one announcement on my own account when my live stream starts.“*
+
+### Woran erkenne ich, dass ich das schon habe?
+Du siehst nach dem Anmelden die Übersicht der Konsole (Dashboard) mit Bereichen für Apps und Guthaben.
+
+### Typische Fehler
+- **Mit dem falschen X-Konto angemeldet:** Die Schlüssel posten später immer auf dem Konto, mit dem du hier angemeldet bist. Erst abmelden, dann mit dem Stream-Konto anmelden.
+- **Noch kein X-Konto?** Erst auf x.com ein Konto anlegen und ein paar Tage normal nutzen.
+- **Sieht bei dir anders aus?** Die Konsole ist auf Englisch. „Developer Agreement“ = Entwicklervereinbarung, „Accept“ = zustimmen.
+
+## Schritt: x-app-anlegen
+titel: Eine X-App anlegen
+abschnitt: Deine X-App
+ueberspringen_wenn: x_konsole=app-da
+kontrollpunkt: –
+link: x-konsole
+
+### Was machst du gerade?
+Du legst in der Konsole eine **App** an. Das ist kein Programm zum Installieren, sondern ein Eintrag bei X – der „Ausweis“ der Live-Posting-App.
+
+### Warum brauchst du das?
+Zu jeder App gehören eigene Schlüssel und eigene Rechte. So kannst du später genau steuern, was die Live-Posting-App darf, und sie jederzeit wieder abschalten, ohne dein X-Konto anzufassen.
+
+### So geht's
+1. In der Konsole auf **„New App“** bzw. **„Create App“**.
+2. **Name:** z. B. „Live-Posting“ plus etwas Eigenes (Namen müssen bei X einmalig sein, z. B. „Live-Posting deinname“).
+3. **Beschreibung / Use case:** kurz auf Englisch, z. B. *„Posts a live stream announcement on my own account.“*
+4. Erstellen. Zeigt X dir dabei schon Schlüssel an: **noch nicht** benutzen – die erzeugen wir gleich neu, nachdem die Rechte stimmen.
+
+### Woran erkenne ich, dass ich das schon habe?
+In der Konsole siehst du deine App in der Liste.
+
+### Typische Fehler
+- **Schlüssel direkt beim Anlegen kopiert und benutzt:** Diese Schlüssel haben oft nur Leserechte. Mit ihnen kann die App nicht posten (Fehler 403). Erst die Rechte umstellen, dann neu erzeugen.
+- **Sieht bei dir anders aus?** Ältere Konsolen legen Apps innerhalb eines „Projects“ an. Dann erst „Project“ anlegen, darin die App.
+
+## Schritt: x-rechte
+titel: Der App das Recht zum Posten geben („Read and write“)
+abschnitt: Deine X-App
+kontrollpunkt: –
+bild: x-rechte
+
+### Was machst du gerade?
+Du stellst die Rechte deiner App von „nur lesen“ auf **„Read and write“** (lesen und schreiben).
+
+### Warum brauchst du das?
+Neue Apps dürfen bei X oft nur **lesen**. Zum Posten braucht die App das Recht **„Write“**. Mehr als das braucht sie nicht – Direktnachrichten bleiben tabu.
+
+Das ist die **häufigste Falle** bei X: Die Schlüssel merken sich die Rechte von dem Moment, in dem sie erzeugt wurden. Wer erst Schlüssel erzeugt und danach die Rechte ändert, hat Schlüssel, die trotzdem nicht posten dürfen.
+
+### So geht's
+1. Deine App öffnen → **„Settings“** (Einstellungen).
+2. Bei **„User authentication settings“** auf **„Set up“** bzw. **„Edit“**.
+3. **App permissions:** **„Read and write“** wählen (nicht „Read and write and Direct message“).
+4. **Type of App:** **„Web App, Automated App or Bot“**.
+5. **Callback URI / Redirect URL** und **Website URL** sind Pflichtfelder. Trage bei beiden deine Kanal-Adresse ein, z. B. `https://www.twitch.tv/deinname`. Die App benutzt sie nicht.
+6. **„Save“** und die Rückfrage bestätigen.
+
+### Woran erkenne ich, dass ich das schon habe?
+Unter „User authentication settings“ steht bei den App-Rechten **„Read and write“**.
+
+### Typische Fehler
+- **Nur „Read“:** Die App kann dann nicht posten (Fehler 403).
+- **„Read and write and Direct message“:** Funktioniert, gibt der App aber mehr Rechte als nötig.
+- **Sieht bei dir anders aus?** In neueren Konsolen heißt der Bereich „Authentication“ oder „Permissions“. Wichtig ist nur „Read and write“.
+
+## Schritt: x-schluessel
+titel: Die vier Schlüssel erzeugen
+abschnitt: Deine X-App
+kontrollpunkt: –
+hinweis: sicherheit
+bild: x-schluessel
+
+### Was machst du gerade?
+Du erzeugst vier Werte, die die Live-Posting-App zum Posten braucht:
+
+| Name bei X | Wofür |
+|---|---|
+| **API Key** (auch „Consumer Key“) | sagt X: „Hier ist die App Live-Posting“ |
+| **API Key Secret** | das Passwort dazu |
+| **Access Token** | sagt X: „… und sie postet für dieses Konto“ |
+| **Access Token Secret** | das Passwort dazu |
+
+### Warum brauchst du das?
+Mit diesen vier Werten darf die App auf deinem Konto posten – ohne dein X-Passwort zu kennen. Sie laufen nicht von selbst ab. Wenn du sie neu erzeugst, werden die alten sofort ungültig.
+
+**Wichtig:** Diese Schlüssel sind wie ein Haustürschlüssel zu deinem X-Konto. Nie weitergeben, nie in einen Chat kopieren, nie auf dem Stream zeigen.
+
+### So geht's
+1. Deine App öffnen → **„Keys and tokens“** (Schlüssel und Tokens).
+2. Bei **„API Key and Secret“** („Consumer Keys“) auf **„Regenerate“** bzw. **„Generate“** → beide Werte kopieren und gleich in die Live-Posting-App einfügen.
+3. Bei **„Access Token and Secret“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte kopieren und einfügen.
+4. Prüfen: Beim Access Token steht **„Created with Read and Write permissions“** (mit Lese- und Schreibrechten erzeugt).
+
+X zeigt die Werte nur einmal. Hast du einen verpasst: einfach neu erzeugen.
+
+### Woran erkenne ich, dass ich das schon habe?
+In der Live-Posting-App steht bei X „vorhanden“ und der Test zeigt deinen X-Namen. Beim Access Token in der Konsole steht „Read and Write“.
+
+### Typische Fehler
+- **Access Token wurde vor dem Umstellen auf „Read and write“ erzeugt:** Steht dort „Created with Read permissions“, auf „Regenerate“ klicken und die neuen Werte eintragen.
+- **Bearer Token oder Client ID/Client Secret statt der vier Werte:** Die braucht die Live-Posting-App nicht. Es müssen API Key, API Key Secret, Access Token und Access Token Secret sein.
+- **Sieht bei dir anders aus?** Statt „API Key“ steht manchmal „Consumer Key“, statt „Regenerate“ ein Pfeil-Symbol.
+
+## Schritt: x-guthaben
+titel: Guthaben aufladen und ein Ausgabenlimit setzen
+abschnitt: Guthaben
+kontrollpunkt: –
+hinweis: kosten
+bild: x-guthaben
+link: x-konsole
+
+### Was machst du gerade?
+Du lädst in der Konsole ein kleines **Guthaben** auf und setzt eine **Obergrenze**, wie viel höchstens verbraucht werden darf.
+
+### Warum brauchst du das?
+Ohne Guthaben postet X nichts. Die Obergrenze schützt dich: Selbst wenn etwas schiefgeht (z. B. ein Schlüssel in falsche Hände gerät), kann nie mehr als dein Limit abgebucht werden. Die Live-Posting-App postet ohnehin nur **einmal pro Stream**.
+
+### So geht's
+1. In der Konsole den Bereich für **Guthaben/Abrechnung** öffnen („Billing“ → „Credits“).
+2. Eine Zahlungsmethode hinterlegen und einen kleinen Betrag kaufen, z. B. **5 $**. Laut X gibt es nach dem ersten Kauf zurzeit einen Bonus.
+3. Ein **Ausgabenlimit pro Abrechnungszeitraum** setzen („spending limit“), z. B. 5 $. Ist es erreicht, blockiert X weitere Anfragen bis zum nächsten Zeitraum.
+4. **Automatisches Aufladen** („auto-recharge“) nur einschalten, wenn du willst – sonst lädst du einfach von Hand nach.
+
+### Woran erkenne ich, dass ich das schon habe?
+In der Konsole siehst du ein Guthaben größer als 0.
+
+### Typische Fehler
+- **Fehler 402 beim Posten:** Guthaben aufgebraucht – nachladen.
+- **Limit zu niedrig:** Wenn du viele Streams im Monat hast, reicht 1 $ nicht lange. Rechne mit etwa 20 Cent pro Stream (mit Link).
+- **Sieht bei dir anders aus?** X baut die Konsole öfter um. Such nach „Billing“, „Credits“ oder „Usage“.
+
+## Schritt: x-in-app
+titel: Schlüssel in die App eintragen und testen
+abschnitt: In der App eintragen
+kontrollpunkt: testen:x
+
+### Was machst du gerade?
+Du trägst die vier Werte in die Live-Posting-App ein und lässt sie prüfen.
+
+### Warum brauchst du das?
+Die App legt die Werte im **Windows-Tresor** ab und zeigt sie danach nie wieder an. Der Test prüft, ob X die Schlüssel annimmt. Er **postet nichts** – er liest nur deinen X-Namen.
+
+### So geht's
+1. **API Key**, **API Key Secret**, **Access Token** und **Access Token Secret** in die vier Felder einfügen.
+2. **„Speichern“**.
+3. **„Zugang testen“**. Es erscheint dein X-Name.
+
+### Woran erkenne ich, dass ich das schon habe?
+Bei X steht „vorhanden“, und der Test zeigt deinen X-Namen.
+
+### Typische Fehler
+- **Werte vertauscht** (z. B. API Key ins Access-Token-Feld): Test schlägt fehl – Felder prüfen.
+- **Leerzeichen am Anfang oder Ende mitkopiert:** Neu kopieren.
+- **Test klappt, aber Posten gibt Fehler 403:** Die Schlüssel haben nur Leserechte. Schritt „Die vier Schlüssel erzeugen“ – Access Token neu erzeugen.
+- **Test klappt, Posten gibt Fehler 402:** Kein Guthaben.

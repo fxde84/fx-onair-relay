@@ -1,0 +1,107 @@
+"""Helfer für alle Tests: App starten/stoppen, API aufrufen, OBS-Attrappe steuern, Netz-Mitschrift lesen, prüfen."""
+import json, os, pathlib, signal, subprocess, sys, time, urllib.request
+
+T = pathlib.Path(os.environ.get("LP_TEST", "/tmp/lp-test")); APP = T / "app"; AUS = T / "aus"; DATEN = T / "daten"
+HIER = pathlib.Path(__file__).resolve().parent
+PORT, OBS_PORT, EINZEL = 8791, 4466, 42184
+UMGEBUNG = {**os.environ, "LP_DATEN": str(DATEN), "LP_AUS": str(AUS), "LP_EINZEL_PORT": str(EINZEL), "PYTHONPATH": str(HIER / "attrappen_py"), "LP_WINREG": "winreg_attrappe", "LP_POWERSHELL": str(HIER / "attrappen_py" / "powershell_attrappe.py"), "LP_TWITCH_WS": "ws://127.0.0.1:4468/ws?keepalive_timeout_seconds=10", "LP_ABFRAGE_SEK": "1", "PYTHONUTF8": "1"}
+
+n = [0]
+def pruefe(name, bed, info=""):
+    n[0] += 1; print(("OK   " if bed else "FEHL ") + name + (f"  [{info}]" if info and not bed else ""), flush=True); assert bed, name
+def fertig(): print(f"\n{n[0]} Prüfungen bestanden")
+
+# ---------- App ----------
+def app_starten(*extra):
+    (DATEN / "letzte-adresse.txt").unlink(missing_ok=True)
+    p = subprocess.Popen([sys.executable, str(APP / "FXDE84-Live-Posting.pyw"), "--browser", "--port", str(PORT), "--kein-browser", *extra],
+                         env=UMGEBUNG, stdout=open(AUS / "app.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
+    for _ in range(100):
+        if (DATEN / "letzte-adresse.txt").is_file():
+            try: api("zustand"); return p
+            except Exception: pass
+        time.sleep(0.1)
+    raise SystemExit("App startet nicht – siehe aus/app.log")
+def app_stoppen():
+    subprocess.run(["pkill", "-f", "FXDE84-Live-Posting.pyw"], check=False); time.sleep(0.6)
+def adresse():
+    a = (DATEN / "letzte-adresse.txt").read_text(); return a.split("/index.html#schluessel=")
+def api(name, *a, roh=False):
+    basis, schl = adresse()
+    r = urllib.request.Request(basis + "/api/" + name, data=json.dumps(list(a)).encode(), headers={"X-Schluessel": schl, "Content-Type": "application/json"})
+    j = json.loads(urllib.request.urlopen(r, timeout=20).read())
+    if roh: return j
+    if not j["ok"]: raise RuntimeError(j["fehler"])
+    return j["wert"]
+def api_fehler(name, *a):
+    j = api(name, *a, roh=True); return None if j["ok"] else j["fehler"]
+def warten_aufgabe():
+    for _ in range(300):
+        s = api("aufgabe_status")
+        if not s["laeuft"]: return s
+        time.sleep(0.1)
+    raise SystemExit("Aufgabe hängt")
+def warten_bis(f, sek=10, schritt=0.1):
+    ende = time.time() + sek
+    while time.time() < ende:
+        try:
+            w = f()
+            if w: return w
+        except Exception: pass
+        time.sleep(schritt)
+    return None
+def log(): return [z["t"] for z in api("protokoll", 0)]
+
+# ---------- OBS-Attrappe ----------
+def twitch(befehl):
+    return json.loads(urllib.request.urlopen(f"http://127.0.0.1:4469/{befehl}", timeout=5).read())
+TWITCH_CID = "abcdefghijklmnopqrstuvwxyz0123"
+YT_CID = "123456789012-abcdefghijklmnop.apps.googleusercontent.com"; YT_SECRET = "GOCSPX-GEHEIM-yt-secret"
+KICK_CID = "01KICKTESTCLIENT00000001"; KICK_SECRET = "kick-GEHEIM-secret-abcdefgh"
+
+def obs(befehl):
+    return json.loads(urllib.request.urlopen(f"http://127.0.0.1:{OBS_PORT + 1}/{befehl}", timeout=5).read())
+
+# ---------- Netz ----------
+def netz():
+    try: return (AUS / "netz.log").read_text(encoding="utf-8").splitlines()
+    except OSError: return []
+def netz_leeren(): (AUS / "netz.log").write_text("")
+def schalter(name, an=True):
+    p = AUS / name
+    if an: p.write_text("1")
+    else: p.unlink(missing_ok=True)
+
+# ---------- Grundzustand für einen Test ----------
+OBS_PW = "obs-GEHEIM-passwort"
+HOOK = "https://discord.com/api/webhooks/123456789/hook-GEHEIM-abcdefghijkl"
+X = {"api_key": "xk-GEHEIM-0001", "api_secret": "xs-GEHEIM-0002", "access_token": "xt-GEHEIM-0003", "access_secret": "xa-GEHEIM-0004"}
+def alles_einrichten(wartezeit=1):
+    """OBS, Discord, X eintragen, testen, einschalten; Stream-Daten setzen."""
+    api("einstellungen_speichern", {"wartezeit": wartezeit, "obs": {"host": "127.0.0.1", "port": OBS_PORT},
+        "stream": {"kanal": "FXDE84", "titel": "Testtitel", "spiel": "Testspiel", "links": {"twitch": "https://twitch.tv/fxde84"}, "plattformen": ["twitch"], "hauptlink": "twitch"}})
+    api("zugang_speichern", "obs", {"passwort": OBS_PW}); api("zugang_testen", "obs"); warten_aufgabe()
+    api("zugang_speichern", "discord", {"webhook": HOOK}); api("zugang_testen", "discord"); warten_aufgabe()
+    api("zugang_speichern", "x", X); api("zugang_testen", "x"); warten_aufgabe()
+    api("plattform_schalten", "discord", True); api("plattform_schalten", "x", True)
+    return warten_bis(lambda: api("zustand")["obs"]["verbunden"], 15)
+
+def geheim_suchen():
+    """Sucht „GEHEIM“ in allen Daten der App (nicht im Tresor der Attrappe). Rückgabe Liste der Fundstellen."""
+    funde = []
+    for p in DATEN.rglob("*"):
+        if p.is_file() and b"GEHEIM" in p.read_bytes(): funde.append(str(p.relative_to(DATEN)))
+    return funde
+
+def frisch(*extra):
+    """Sauberer Ausgangszustand: App aus, Daten und Mitschriften weg (OBS-Attrappe läuft weiter), App an."""
+    import shutil
+    app_stoppen()
+    shutil.rmtree(DATEN, ignore_errors=True); DATEN.mkdir(parents=True)
+    for p in AUS.iterdir():
+        if p.name not in ("obs.log", "app.log", "twitch.log"): p.unlink() if p.is_file() else shutil.rmtree(p)
+    try: obs("aus"); obs(f"passwort?pw={OBS_PW}"); obs("zu?an=0")
+    except Exception: pass
+    try: twitch("stumm?an=0")
+    except Exception: pass
+    return app_starten(*extra)

@@ -1,0 +1,164 @@
+"""Start der App: eigenes Fenster (pywebview) oder – ohne pywebview bzw. mit --browser – als Seite im Browser.
+
+Optionen: --versteckt   ohne Fenster starten (Autostart; nur Symbol neben der Uhr)
+          --browser     Browser-Modus erzwingen (Tests), --port <n> fester Port, --kein-browser öffnet keinen Tab
+Es läuft immer nur EINE Instanz (sonst würde doppelt gepostet). Ein zweiter Start holt die laufende nach vorn.
+"""
+import http.server, io, json, os, secrets, socket, sys, threading, time, webbrowser
+from . import ablauf, api as api_mod, einstellungen, kick, obs, pfade, protokoll, quellen, tray as tray_mod, twitch, videos, youtube
+from .protokoll import LOG
+
+ARG = sys.argv[1:]
+EINZEL_PORT = int(os.environ.get("LP_EINZEL_PORT") or 42084)
+GRUSS, ANTWORT = b"FXDE84-Live-Posting: zeigen\n", b"FXDE84-Live-Posting: ok\n"
+
+class LogStrom(io.TextIOBase):   # print() und Fehlermeldungen landen im Protokoll (pythonw hat keine Konsole)
+    def __init__(self): self.puffer = ""
+    def write(self, s):
+        self.puffer += s
+        while "\n" in self.puffer:
+            z, self.puffer = self.puffer.split("\n", 1)
+            if z.strip(): LOG.schreiben(z)
+        return len(s)
+    def flush(self):
+        if self.puffer.strip(): LOG.schreiben(self.puffer)
+        self.puffer = ""
+
+API = None
+SCHLUESSEL = secrets.token_urlsafe(24); HOST = [""]; ADRESSE = [""]
+FENSTER = [None]; DARF_ZU = [False]
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def __init__(self, *a, **k): super().__init__(*a, directory=str(pfade.UI), **k)
+    def log_message(self, *a): pass
+    def end_headers(self): self.send_header("Cache-Control", "no-store"); super().end_headers()
+    def do_GET(self):
+        if self.headers.get("Host") != HOST[0]: self.send_error(403); return
+        super().do_GET()
+    def do_POST(self):
+        if self.headers.get("Host") != HOST[0] or not secrets.compare_digest(self.headers.get("X-Schluessel") or "", SCHLUESSEL) or not self.path.startswith("/api/"):
+            self.send_error(403); return
+        name = self.path[5:]; laenge = int(self.headers.get("Content-Length") or 0)
+        try: args = json.loads(self.rfile.read(laenge) or b"[]") if laenge else []
+        except ValueError: self.send_error(400); return
+        f = getattr(API, name, None)
+        if not f or name.startswith("_") or not callable(f): self.send_error(404); return
+        try: erg = {"ok": True, "wert": f(*args)}
+        except Exception as e: erg = {"ok": False, "fehler": protokoll.verbergen(str(e))}
+        daten = json.dumps(erg, ensure_ascii=False, default=str).encode("utf-8")
+        self.send_response(200); self.send_header("Content-Type", "application/json; charset=utf-8"); self.send_header("Content-Length", str(len(daten)))
+        self.end_headers(); self.wfile.write(daten)
+
+def server_starten():
+    port = int(ARG[ARG.index("--port") + 1]) if "--port" in ARG else 0
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    HOST[0] = f"127.0.0.1:{srv.server_address[1]}"
+    ADRESSE[0] = f"http://{HOST[0]}/index.html#schluessel={SCHLUESSEL}"
+    (pfade.DATEN / "letzte-adresse.txt").write_text(ADRESSE[0], encoding="utf-8")
+    threading.Thread(target=srv.serve_forever, daemon=True, name="HTTP").start()
+    return srv
+
+def oeffnen():
+    w = FENSTER[0]
+    if w:
+        try: w.show(); w.restore(); w.on_top = True; w.on_top = False
+        except Exception as f: LOG.schreiben(f"Fenster ließ sich nicht öffnen: {f}", "warn")
+    elif ADRESSE[0]: webbrowser.open(ADRESSE[0])
+
+def freier_port():
+    """Freier Port vom Betriebssystem (Windows: 49152–65535) – kollidiert nie mit festen Ports anderer Apps (42001, 42002, 42102 …)."""
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        s.bind(("127.0.0.1", 0)); return s.getsockname()[1]
+
+def einzelinstanz():
+    """True: diese Instanz läuft. False: es läuft schon eine (die wurde nach vorn geholt).
+    Eigener Port 42084 und eigener Gruß – nie die der Werkzeuge-App (42002/42102, „FXDE84-Werkzeuge: …“).
+    Nur die exakt passende Antwort heißt „läuft schon“; alles andere (fremdes Programm, keine Antwort) = trotzdem starten."""
+    s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+    if hasattr(socket, "SO_EXCLUSIVEADDRUSE"): s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+    try: s.bind(("127.0.0.1", EINZEL_PORT)); s.listen(4)
+    except OSError:
+        s.close()
+        try:
+            with socket.create_connection(("127.0.0.1", EINZEL_PORT), timeout=2) as c:
+                c.settimeout(3); c.sendall(GRUSS)
+                if c.recv(64) == ANTWORT: return False
+        except OSError: pass
+        LOG.schreiben(f"Port {EINZEL_PORT} gehört einem anderen Programm – Schutz vor Doppelstart nicht aktiv.", "warn")
+        return True
+    def lauschen():
+        while True:
+            try:
+                c, _ = s.accept()
+                with c:
+                    c.settimeout(2)
+                    if c.recv(64) == GRUSS: c.sendall(ANTWORT); LOG.schreiben("Die App läuft schon – Fenster nach vorn geholt."); oeffnen()
+            except OSError: time.sleep(0.2)
+    threading.Thread(target=lauschen, daemon=True).start()
+    return True
+
+def main():
+    global API
+    pfade.anlegen()
+    if sys.stdout is None or "--browser" in ARG or not sys.stdout.isatty(): sys.stdout = sys.stderr = LogStrom()
+    if "--verknuepfung" in ARG:   # Desktop-Verknüpfung-erstellen.bat: nur Verknüpfung anlegen, App nicht starten
+        from . import verknuepfung
+        try: pfad = verknuepfung.erstellen(); text = f"Desktop-Verknüpfung angelegt: {pfad}"
+        except Exception as f: text = f"Fehler: {f}"
+        LOG.schreiben(text, "fehler" if text.startswith("Fehler") else "ok"); print(text, file=sys.__stdout__ or sys.stdout); return
+    if not einzelinstanz(): return
+    protokoll.aufraeumen()
+    webview = None
+    if "--browser" not in ARG:
+        try: import webview
+        except ImportError: LOG.schreiben("pywebview fehlt – die App öffnet sich im Browser. Für ein eigenes Fenster: pip install pywebview", "warn")
+    LOG.schreiben(f"{pfade.NAME} {pfade.VERSION} gestartet · Daten: {pfade.DATEN}{' (portabel)' if pfade.PORTABEL else ''}")
+    lauf = ablauf.Ablauf(); waechter = obs.Waechter(lauf.melden); tw = twitch.Waechter(lauf.melden)
+    yt = youtube.Waechter(lauf.melden); kk = kick.Waechter(lauf.melden)
+    stream_quellen = {"twitch": tw, "youtube": yt, "kick": kk}
+    lauf.obs_verbunden = lambda: bool(waechter.zustand.get("verbunden"))
+    lauf.zusatz_daten = quellen.daten
+    lauf.weitere_live = lambda quelle: [q for q, w in stream_quellen.items() if q != quelle and w.zustand.get("live")]
+    def beenden():
+        if api_mod.laeuft() or lauf.post_lock.locked():
+            LOG.schreiben("Bitte kurz warten: Es wird gerade gepostet bzw. getestet. Danach beenden.", "warn"); return
+        DARF_ZU[0] = True
+        if FENSTER[0]:
+            try: FENSTER[0].destroy()
+            except Exception: os._exit(0)
+        else: os._exit(0)
+    tray = tray_mod.Tray(oeffnen, beenden, lambda: waechter.zustand.get("live") or any(w.zustand.get("live") for w in stream_quellen.values()))
+    api_mod.K.ablauf, api_mod.K.waechter, api_mod.K.tray, api_mod.K.twitch = lauf, waechter, tray, tw
+    vid = videos.Videos(); vid.stream_ids = lambda: set(yt.ids)
+    api_mod.K.youtube, api_mod.K.kick, api_mod.K.videos = yt, kk, vid
+    API = api_mod.Api()
+    waechter.start(); tw.start(); yt.start(); kk.start(); vid.start(); tray.starten()
+    versteckt = "--versteckt" in ARG
+    if webview:
+        fenster = webview.create_window(pfade.NAME, str(pfade.UI / "index.html"), js_api=API, width=1180, height=820, min_size=(900, 600),
+                                        background_color="#0b0b0b", hidden=versteckt)
+        FENSTER[0] = fenster
+        def schliessen():
+            if DARF_ZU[0]: return True
+            if tray.da and einstellungen.lesen()["fenster"]["in_leiste"]:
+                fenster.hide(); LOG.schreiben("Fenster geschlossen – die App läuft im Hintergrund weiter (Symbol neben der Uhr)."); return False
+            if api_mod.laeuft() or lauf.post_lock.locked():
+                LOG.schreiben("Bitte warten: Es wird gerade gepostet. Danach lässt sich das Fenster schließen.", "warn"); return False
+            return True
+        try: fenster.events.closing += schliessen
+        except Exception: pass
+        symbol = pfade.RESSOURCEN / "live-posting.ico"
+        extra = {"icon": str(symbol)} if symbol.is_file() else {}
+        # Eigener freier Port vom Betriebssystem (nie 42001): Mit private_mode=False ohne http_port nähme pywebview immer
+        # Port 42001 – den benutzt auch die Werkzeuge-App; lief Live-Posting im Hintergrund, öffnete sich sonst im
+        # Werkzeuge-Fenster diese Oberfläche. private_mode=True: die App speichert nichts im Browser-Speicher.
+        webview.start(http_server=True, http_port=freier_port(), private_mode=True, **extra)
+        tray.stoppen()
+        while lauf.post_lock.locked() or api_mod.laeuft(): time.sleep(0.5)
+        os._exit(0)
+    server_starten()
+    LOG.schreiben("Oberfläche im Browser: " + ADRESSE[0].split("#")[0])
+    if "--kein-browser" not in ARG and not versteckt: webbrowser.open(ADRESSE[0])
+    try:
+        while True: time.sleep(3600)
+    except KeyboardInterrupt: pass

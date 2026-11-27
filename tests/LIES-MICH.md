@@ -1,0 +1,46 @@
+# Tests von „FXDE84 Live-Posting“
+
+Gedacht für den Chat im Linux-Container. Am PC braucht das niemand.
+Es geht nichts wirklich hinaus: Discord, X, OBS, die Windows-Anmeldeinformationsverwaltung (keyring) und die Registry (Autostart) sind Attrappen.
+
+## Ablauf
+
+1. Den Projektordner in den Container holen (per device_stage_files: `app/` und `tests/`), z. B. nach `/mnt/user-data/uploads/Live-Posting/`.
+2. Starten:
+   ```
+   bash /mnt/user-data/uploads/Live-Posting/tests/lauf.sh /mnt/user-data/uploads/Live-Posting
+   ```
+   Das Skript kopiert `app/` nach `/tmp/lp-test/app`, startet die OBS-Attrappe (Port 4466/4467) und die App im Browser-Modus (Port 8791), dann alle Tests. Dauer etwa 2 bis 3 Minuten.
+3. Am Ende steht `ALLES BESTANDEN: n Prüfungen` oder welcher Teil abgebrochen ist.
+
+Pakete im Container: `websockets` (installiert lauf.sh bei Bedarf), `pillow`, `playwright` mit Chromium unter `/opt/pw-browsers`.
+
+## Was wozu gehört
+
+| Datei | Inhalt |
+|---|---|
+| `lauf.sh` | Reihenfolge, Start von OBS-Attrappe und App, Endergebnis |
+| `hilfe.py` | `api()`, `pruefe()`, `warten_bis()`, `obs()` (Attrappe steuern), `netz()` (Mitschrift), `frisch()` (sauberer Zustand), `alles_einrichten()`, `geheim_suchen()` |
+| `obs_attrappe.py` | spricht obs-websocket v5 mit dem Paket `websockets` (unabhängig vom Client der App). Steuerung über HTTP: `start`, `stop`, `aktiv?dauer=S`, `trennen`, `beenden`, `passwort?pw=`, `zu?an=1`, `stand` |
+| `attrappen_py/sitecustomize.py` | fängt alle Netzanfragen der App ab, Mitschrift `aus/netz.log`. Schalter (Dateien in `aus/`): `discord-404`, `discord-500`, `discord-429`, `x-401`, `x-402`, `x-media-403`, `netz-weg`; Meta (Seite 5550, Instagram 1784): `meta-190`, `fb-190`, `ig-190`, `ig-status-error`, `ig-publish-400`, `fb-delete-fehler`, `meta-368`; Twitch (Client-ID `abcdefghijklmnopqrstuvwxyz0123`, Nutzer fxde84/424242): `twitch-token-abgelaufen`, `twitch-refresh-kaputt`; Google/YouTube (Kanal UCtest123/@fxde84, Zustand in `yt-tokens.json`, live = Datei `yt-live.json` mit `start`, `titel`, `privat`): `yt-abgelehnt`, `yt-token-abgelaufen`, `yt-refresh-kaputt`, `yt-quota`, `yt-api-aus`; Kick (Kanal fxde84/99887766, live = Datei `kick-live.json`): `kick-token-abgelaufen`, `kick-429`; YouTube-Uploads (Datei `yt-uploads.json`: `{"video": [...], "short": [...]}` mit `id`, `published`, `titel`, `beschreibung`, `privacy`, `upload`, `stream`, `lbc`, `lsd` = liveStreamingDetails für Premieren, `geloescht`): `yt-keine-shorts-liste`; Vorschaubilder (i.ytimg.com): `ytimg-404`, `ytimg-kein-maxres`. Discord-Posts stehen mit `hook=<Webhook-ID>` im Protokoll |
+| `attrappen_py/keyring.py` | Tresor-Attrappe (`aus/tresor.json`), Schalter `aus/tresor-kaputt` |
+| `attrappen_py/winreg_attrappe.py` | Registry-Attrappe für Autostart (über `LP_WINREG=winreg_attrappe`; absichtlich nicht `winreg` genannt, sonst stört sie `mimetypes`) |
+| `attrappen_py/powershell_attrappe.py` | PowerShell-Attrappe für die Desktop-Verknüpfung (über `LP_POWERSHELL`): schreibt die Werte nach `aus/verknuepfung.json`, Schalter `aus/ps-fehler` |
+| `test_einheiten.py` | Platzhalter, leere Platzhalter, X-Länge/Kürzen/Kosten, Verbergen von Geheimnissen, OBS-Anmeldeformel, Webhook-/Rollen-Prüfung, Bilder, kaputte Einstellungen, Abstand der Abfragen rund um eine Premiere |
+| `test_api.py` | Zugänge speichern/testen, Einschalten nur nach Test, neuer Zugang = neu testen, Pause, Eingabeprüfungen, Vorschau, Bilder, Trockenlauf sendet nichts, Autostart, Tresor-Fehler |
+| `test_live.py` | Live-Start → Wartezeit → Posts; Neustart im Fenster, App-Neustart mitten im Stream, Verbindungsabbruch, OBS-Absturz = kein Doppelpost; zu früh beendet; zu spät bemerkt; Pause als letzte Sperre; Jetzt posten; X 402, Discord 500 (unklar, nicht wiederholt), 429; Bild-Anhänge; Rollen-Ping; falsches OBS-Passwort |
+| `test_einzelstart.py` | Doppelstart-Schutz: zweiter Start holt die erste App nach vorn; kein „ok“ auf den Gruß der Werkzeuge-App oder unvollständige Grüße; Ports 42001/42002/42102 bleiben frei; Nachahmer auf dem Port (antwortet falsch oder schweigt) → App startet trotzdem mit Hinweis |
+| `test_meta.py` | MVP 2: Seiten suchen per Token (Tokens bleiben im Programm), von Hand eintragen, Facebook-/Instagram-Test, Bedingungen für Instagram (Bild, Seitenverhältnis, Facebook-Zugang, Facebook-Pause), Facebook mit/ohne Bild, Instagram über unveröffentlichtes Hilfsbild → Container → FINISHED → veröffentlichen → Hilfsbild löschen, Fehler (ERROR, 368, Löschen klappt nicht), Jetzt posten, Oberfläche |
+| `twitch_attrappe.py` | EventSub-WebSocket-Attrappe (Port 4468, Steuerung 4469: `online`, `offline`, `umzug`, `stumm?an=1`, `trennen`, `stand`); teilt Sitzungen/Abos über Dateien in `aus/` mit der HTTP-Attrappe |
+| `test_twitch.py` | MVP 3a: Gerätecode-Anmeldung (pending → Token, ohne Secret/Rechte), Abos, Titel/Kategorie in Vorschau und Posts, Erkennung nur über Twitch, OBS + Twitch ohne Doppelpost, Twitch-Ende bei verbundenem OBS ignoriert, Umzug, fehlende Keepalives, Token erneuern (Refresh einmal verwendbar), Refresh ungültig → „neu anmelden“ ohne Dauerfeuer, Abmelden mit Widerruf, Oberfläche |
+| `test_quellen.py` | MVP 3b: YouTube-Anmeldung per Gerätecode (nur youtube.readonly), Kanal/Link übernehmen, Nachfragen mit broadcastType=all, Live-Start/-Ende, YouTube-Titel in Posts, privater Stream wird nicht gemeldet, Kontingent = Pause, Token erneuern, Anmeldung abgelaufen ohne Dauerfeuer, Abmelden (Schlüssel bleibt), API nicht aktiviert; Kick mit App-Token (falsches Secret, unbekannter Kanal, Link → Name), Titel/Kategorie, YouTube + Kick gleichzeitig = ein Post, Ende auf einer Plattform bei laufender anderer, Reihenfolge der Quellen, App-Neustart mitten im Stream, 429, Token abgelaufen, Entfernen; Oberfläche |
+| `test_videos.py` | 0.5.0/0.6.0: Update von 0.4.0 (alte Einstellungen), Discord-Kanäle anlegen/testen/umbenennen/Webhook ändern/löschen (Webhook nur im Tresor, Hauptkanal bleibt), Zuordnung Live/Video/Short, Einschalten nur getestet; YouTube-Videos: erster Lauf merkt nur, UULF/UUSH-Listen, Video und Short mit richtigem Kanal/Link/Text, {beschreibung}, Rolle je Meldung, privat/in Verarbeitung/Aufzeichnung/zu alt nicht, später öffentlich dann schon, Pause, Fehler nachsenden, unklar nie wiederholt, Instagram mit Vorschaubild (und ohne), Live-Start weiter im Hauptkanal, Neustart ohne Doppelpost, Trockenlauf/Vorschau je Art; Oberfläche. 0.6.0 Premieren: geplant = vorgemerkt (auch nach Neustart), beim Start gepostet, nur einmal, zu spät (> 30 Min.), nicht öffentlich, gelöscht, Live-Stream mit gleicher ID ist keine Premiere, erster Lauf merkt geplante Premieren vor; Spalte/Vorlage/Zuordnung in der Oberfläche |
+| `test_ui.py` | Playwright: Einrichtungs-Assistent komplett, Passwortfelder leeren sich, Einschalten mit Rückfrage, Pause, Trockenlauf, Vorlagen mit Platzhalter-Knöpfen und Vorschau, Bild wählen, Live-Anzeige, Protokoll, Verlauf, Einstellungen, keine Konsolenfehler |
+
+## Regeln
+
+- Neue Funktion = neue Prüfungen (in der passenden Datei oder als neue Testdatei, dann in `lauf.sh` und hier eintragen).
+- Echte Zugangsdaten kommen nie in die Tests. Alle Testwerte enthalten „GEHEIM“. `geheim_suchen()` prüft alle Dateien der App-Daten, die Tests prüfen außerdem API-Antworten, Protokoll und Fenster.
+- Feste Pfade und Ports: `/tmp/lp-test`, 8791 (App), 4466/4467 (OBS-Attrappe), 4468/4469 (Twitch-EventSub-Attrappe), 42184 (Doppelstart-Schutz im Test).
+- `LP_ABFRAGE_SEK=1` (in `hilfe.py`): YouTube/Kick fragen im Test jede Sekunde nach statt alle 30–600 s.
+- Unter Windows (z. B. mit einem Code-Assistenten am PC) laufen die Tests so nicht: Sie brauchen bash, `/tmp` und `pkill`. Mit WSL geht es unverändert.

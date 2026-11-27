@@ -1,0 +1,67 @@
+"""Symbol neben der Uhr (Infobereich der Taskleiste) mit pystray. Ohne pystray/Pillow läuft die App trotzdem (dann ohne Symbol).
+
+Grau = nicht live, Rot = live, Gelb = alles pausiert. Menü: Fenster öffnen · Alles pausieren · Beenden.
+"""
+import threading, time
+from . import einstellungen
+from .einstellungen import PLATTFORMEN
+from .protokoll import LOG
+
+class Tray:
+    def __init__(self, oeffnen, beenden, live):
+        self.oeffnen, self.beenden, self.live = oeffnen, beenden, live
+        self.da, self.icon, self.bilder, self._art = False, None, {}, None
+        try:
+            import pystray
+            from PIL import Image, ImageDraw
+        except ImportError:
+            LOG.schreiben("Hinweis: Symbol neben der Uhr braucht „pystray“ und „Pillow“ (pip install pystray pillow). Die App läuft auch ohne.", "warn")
+            return
+        def bild(farbe):
+            im = Image.new("RGBA", (64, 64), (0, 0, 0, 0)); z = ImageDraw.Draw(im)
+            z.ellipse((4, 4, 60, 60), fill=(20, 20, 20, 255), outline=farbe, width=6)
+            z.ellipse((22, 22, 42, 42), fill=farbe)
+            return im
+        self.bilder = {"aus": bild((150, 150, 150, 255)), "live": bild((255, 0, 0, 255)), "pause": bild((240, 194, 58, 255))}
+        menue = pystray.Menu(
+            pystray.MenuItem("Fenster öffnen", lambda *_: self.oeffnen(), default=True),
+            pystray.MenuItem("Alles pausieren", lambda *_: self._alles_pausieren(), checked=lambda _: self._alles_pausiert()),
+            pystray.Menu.SEPARATOR,
+            pystray.MenuItem("Beenden", lambda *_: self.beenden()))
+        self.icon = pystray.Icon("fxde84-live-posting", self.bilder["aus"], "FXDE84 Live-Posting", menue)
+        self.da = True
+
+    def _alles_pausiert(self):
+        e = einstellungen.lesen()["plattformen"]; return all(e[p]["pause"] for p in PLATTFORMEN)
+    def _alles_pausieren(self):
+        an = not self._alles_pausiert()
+        einstellungen.aendern(lambda d: [d["plattformen"][p].update(pause=an) for p in PLATTFORMEN])
+        LOG.schreiben("Alle Plattformen pausiert (Symbol neben der Uhr)." if an else "Pause für alle Plattformen aufgehoben.", "warn" if an else "info")
+        self.auffrischen()
+
+    def auffrischen(self):
+        if not self.da: return
+        art = "pause" if self._alles_pausiert() else "live" if self.live() else "aus"
+        if art != self._art:
+            self._art = art; self.icon.icon = self.bilder[art]
+            self.icon.title = {"aus": "FXDE84 Live-Posting – nicht live", "live": "FXDE84 Live-Posting – LIVE", "pause": "FXDE84 Live-Posting – alles pausiert"}[art]
+            try: self.icon.update_menu()
+            except Exception: pass
+
+    def starten(self):
+        if not self.da: return
+        def lauf():
+            try: self.icon.run()
+            except Exception as f: LOG.schreiben(f"Symbol neben der Uhr ging nicht: {f}", "warn"); self.da = False
+        def schauen():
+            while self.da:
+                try: self.auffrischen()
+                except Exception: pass
+                time.sleep(3)
+        threading.Thread(target=lauf, daemon=True, name="Tray").start()
+        threading.Thread(target=schauen, daemon=True).start()
+
+    def stoppen(self):
+        if self.da:
+            try: self.icon.stop()
+            except Exception: pass

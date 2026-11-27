@@ -1,0 +1,4 @@
+pywebview>=5
+keyring>=25
+pystray>=0.19
+pillow>=10

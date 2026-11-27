@@ -1,0 +1,609 @@
+"""Schnittstelle für die Oberfläche: Jede öffentliche Methode ist aus JavaScript mit api('name', …) aufrufbar.
+Zugangsdaten gehen nur hinein (zugang_speichern), nie heraus – die Oberfläche sieht nur „vorhanden/fehlt“.
+"""
+import os, re, threading, time, traceback, webbrowser
+from . import ablauf as ablauf_mod, abfrager, autostart, bilder, kick, meta, quellen, twitch, verknuepfung, discord, einstellungen, obs, pfade, protokoll, tresor, videos, vorlagen, x, youtube
+from .einstellungen import NAMEN, PLATTFORMEN
+from .protokoll import LOG, verlauf
+
+AUFGABE = {"name": None, "start": None, "ende": None, "ok": None, "text": ""}   # text = Ergebnis bzw. Fehlermeldung für die Oberfläche
+_aufgabe_lock = threading.Lock()
+def aufgabe(name, f, *a):
+    with _aufgabe_lock:
+        if AUFGABE["name"] and AUFGABE["ende"] is None: return {"ok": False, "fehler": f"Es läuft noch: {AUFGABE['name']}"}
+        AUFGABE.update(name=name, start=time.time(), ende=None, ok=None, text="")
+    def lauf():
+        ok, text = False, ""
+        try:
+            r = f(*a); ok = r is not False; text = r if isinstance(r, str) else ""
+        except (RuntimeError, ValueError, tresor.TresorFehler, obs.ObsFehler) as e: LOG.schreiben(f"✖ {name}: {e}", "fehler"); text = str(e)
+        except Exception as e: LOG.schreiben(f"✖ {name}: {e}\n{traceback.format_exc(limit=3)}", "fehler"); text = f"Unerwarteter Fehler: {e}"
+        AUFGABE.update(ende=time.time(), ok=ok, text=protokoll.verbergen(text))
+    threading.Thread(target=lauf, daemon=True).start()
+    return {"ok": True}
+def laeuft(): return bool(AUFGABE["name"]) and AUFGABE["ende"] is None
+
+LINKS = {"x-konsole": "https://console.x.com", "x-doku-preise": "https://docs.x.com/x-api/getting-started/pricing",
+         "discord-webhooks": "https://support.discord.com/hc/de/articles/228383668", "obs-download": "https://obsproject.com/de/download",
+         "twitch-konsole": "https://dev.twitch.tv/console/apps/create",
+         "google-konsole": "https://console.cloud.google.com/apis/credentials", "youtube-api": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
+         "kick-entwickler": "https://kick.com/settings/developer"}
+TWITCH_ANMELDUNG = {"status": "", "text": "", "code": "", "uri": "", "ende": 0}   # laufende Gerätecode-Anmeldung (ohne Tokens)
+YT_ANMELDUNG = {"status": "", "text": "", "code": "", "uri": "", "ende": 0}       # dasselbe für YouTube (Google)
+EIGENE_SCHRITTE = ("twitch", "youtube", "kick")   # Zugänge mit eigenem Einrichtungsschritt (nicht über zugang_speichern/-testen)
+GRENZEN = {"wartezeit": (0, 3600), "neustart_fenster": (0, 240), "spaet_max": (1, 600)}
+
+def _zahl(v, a, b, name):
+    try: v = int(v)
+    except (TypeError, ValueError): raise ValueError(f"{name}: bitte eine ganze Zahl eintragen.")
+    if not a <= v <= b: raise ValueError(f"{name}: erlaubt sind {a} bis {b}.")
+    return v
+
+_GEFUNDEN = {}   # Ergebnis der letzten Seitensuche (mit Seiten-Tokens) – nur im Speicher, nie an die Oberfläche
+
+class _Teile:   # Verweise auf die laufenden Teile. Absichtlich NICHT als Attribute von Api: pywebview gibt alle Attribute an JavaScript weiter.
+    ablauf = waechter = tray = twitch = youtube = kick = videos = None
+K = _Teile()
+
+class Api:
+
+    # ---------- Übersicht ----------
+    def zustand(self):
+        e = einstellungen.lesen(); platt = {}
+        for p in PLATTFORMEN:
+            c = e["plattformen"][p]; st = tresor.stand(p); ok, code = ablauf_mod.bereit(p, e)
+            platt[p] = {"name": NAMEN[p], "an": c["an"], "pause": c["pause"], "geprueft": c["geprueft"], "zugang": st["da"], "felder": st["felder"],
+                        "bereit": ok, "grund": ablauf_mod.ZUSTAND_TEXT.get(code, ""), "bild": bool(bilder.laden(c.get("bild")))}
+        o = tresor.stand("obs")
+        return {"version": pfade.VERSION, "obs": dict(K.waechter.zustand) if K.waechter else {}, "obs_passwort": o["felder"].get("passwort", False),
+                "obs_geprueft": e["obs"]["geprueft"], "sitzung": K.ablauf.sitzung(), "plattformen": platt, "aufgabe": self.aufgabe_status(),
+                "autostart": autostart.stand(), "autostart_moeglich": autostart.moeglich(), "verknuepfung_moeglich": verknuepfung.moeglich(), "daten": str(pfade.DATEN), "portabel": pfade.PORTABEL,
+                "tray": bool(K.tray and K.tray.da), "tresor_fehler": o.get("fehler"),
+                "twitch": {**(dict(K.twitch.zustand) if K.twitch else {}), "angemeldet": tresor.stand("twitch")["da"], "login": e["twitch"]["login"],
+                           "an": e["twitch"]["an"], "client_id": bool(e["twitch"]["client_id"]), "geprueft": e["twitch"]["geprueft"],
+                           "erkennung": e["twitch"]["erkennung"], "titel_spiel": e["twitch"]["titel_spiel"]},
+                "youtube": {**(dict(K.youtube.zustand) if K.youtube else {}), "angemeldet": tresor.stand("youtube")["da"] and bool(e["youtube"]["kanal_id"]),
+                            "secret": tresor.stand("youtube")["felder"].get("client_secret", False), "kanal": e["youtube"]["handle"] or e["youtube"]["kanal_name"],
+                            "an": e["youtube"]["an"], "client_id": bool(e["youtube"]["client_id"]), "geprueft": e["youtube"]["geprueft"],
+                            "erkennung": e["youtube"]["erkennung"], "titel": e["youtube"]["titel"], "intervall": e["youtube"]["intervall"]},
+                "kick": {**(dict(K.kick.zustand) if K.kick else {}), "eingerichtet": bool(e["kick"]["client_id"] and e["kick"]["slug"] and tresor.stand("kick")["da"]),
+                         "secret": tresor.stand("kick")["da"], "slug": e["kick"]["slug"], "an": e["kick"]["an"], "geprueft": e["kick"]["geprueft"],
+                         "erkennung": e["kick"]["erkennung"], "titel_spiel": e["kick"]["titel_spiel"], "intervall": e["kick"]["intervall"]},
+                "discord_ziele": self._ziele(e),
+                "meldungen": {art: {p: dict(zip(("bereit", "grund"), (lambda r: (r[0], ablauf_mod.ZUSTAND_TEXT.get(r[1], "")))(ablauf_mod.bereit(p, e, art))),
+                                            an=bool(e["meldungen"][art]["plattformen"].get(p))) for p in PLATTFORMEN} for art in einstellungen.VIDEO_ARTEN},
+                "videos": {**(dict(K.videos.zustand) if K.videos else {}), "an": e["youtube"]["videos"], "intervall": e["youtube"]["video_intervall"],
+                           "liste": K.videos.liste(5) if K.videos else []}}
+
+    def _ziele(self, e):
+        """Discord-Kanäle für die Oberfläche – ohne Webhook-Adressen (nur „vorhanden“)."""
+        aus = []
+        for zid, z in sorted(e["discord_ziele"].items(), key=lambda kv: int(kv[0]) if str(kv[0]).isdigit() else 0):
+            aus.append({"id": zid, "name": z.get("name") or f"Kanal {zid}", "webhook": tresor.webhook_da(zid), "geprueft": ablauf_mod.ziel_geprueft(e, zid),
+                        "fuer": [a for a in ("live",) + einstellungen.VIDEO_ARTEN if ablauf_mod.ziel_fuer(e, a) == zid]})
+        return aus
+    def aufgabe_status(self):
+        a = dict(AUFGABE); a["laeuft"] = laeuft(); return a
+    def protokoll(self, seit=0): return LOG.seit(int(seit))
+    def verlauf(self, n=200): return protokoll.verlauf_lesen(int(n))
+
+    # ---------- Einstellungen ----------
+    def einstellungen(self):
+        e = einstellungen.lesen()
+        return {**e, "platzhalter": [{"name": k, "text": vorlagen.BESCHREIBUNG[k], "text_video": vorlagen.BESCHREIBUNG_VIDEO.get(k, vorlagen.BESCHREIBUNG[k]),
+                                      "nur_video": k in vorlagen.NUR_VIDEO} for k in vorlagen.PLATZHALTER], "arten": einstellungen.ARTEN,
+                "stream_plattformen": einstellungen.STREAM_PLATTFORMEN, "max": vorlagen.MAX}
+
+    def einstellungen_speichern(self, teil):
+        teil = teil or {}; neu_obs = [False]; neu_twitch = [False]; neu_quelle = set(); geaendert = []; schaltungen = []
+        def f(d):
+            for k, (a, b) in GRENZEN.items():
+                if k in teil: d[k] = _zahl(teil[k], a, b, {"wartezeit": "Wartezeit", "neustart_fenster": "Neustart-Fenster", "spaet_max": "Grenze „zu spät“"}[k]); geaendert.append(k)
+            if "stream" in teil:
+                s = teil["stream"] or {}
+                for k in ("kanal", "titel", "spiel"):
+                    if k in s: d["stream"][k] = str(s[k] or "")[:300]
+                if "plattformen" in s: d["stream"]["plattformen"] = [p for p in s["plattformen"] if p in einstellungen.STREAM_PLATTFORMEN]
+                if "hauptlink" in s and s["hauptlink"] in einstellungen.STREAM_PLATTFORMEN: d["stream"]["hauptlink"] = s["hauptlink"]
+                for p, u in (s.get("links") or {}).items():
+                    if p not in einstellungen.STREAM_PLATTFORMEN: continue
+                    u = str(u or "").strip()
+                    if u and not re.match(r"^https://\S+$", u): raise ValueError(f"Link für {einstellungen.STREAM_PLATTFORMEN[p]} muss mit https:// beginnen.")
+                    d["stream"]["links"][p] = u
+                geaendert.append("stream")
+            if "obs" in teil:
+                o = teil["obs"] or {}
+                if "an" in o: d["obs"]["an"] = bool(o["an"]); neu_obs[0] = True
+                if "host" in o:
+                    h = str(o["host"] or "").strip() or "127.0.0.1"
+                    if not re.match(r"^[\w.\-]+$", h): raise ValueError("OBS-Adresse: nur Name oder IP, z. B. 127.0.0.1")
+                    if h != d["obs"]["host"]: d["obs"]["host"] = h; d["obs"]["geprueft"] = None; neu_obs[0] = True
+                if "port" in o:
+                    pt = _zahl(o["port"], 1, 65535, "OBS-Port")
+                    if pt != d["obs"]["port"]: d["obs"]["port"] = pt; d["obs"]["geprueft"] = None; neu_obs[0] = True
+                geaendert.append("obs")
+            if "twitch" in teil:
+                tw = teil["twitch"] or {}
+                for k in ("an", "erkennung", "titel_spiel"):
+                    if k in tw: d["twitch"][k] = bool(tw[k])
+                if "an" in tw and tw["an"] and not d["twitch"]["user_id"]: raise ValueError("Twitch: erst anmelden.")
+                neu_twitch[0] = True; geaendert.append("Twitch")
+            for q, schalter in (("youtube", ("an", "erkennung", "titel", "videos")), ("kick", ("an", "erkennung", "titel_spiel"))):
+                if q not in teil: continue
+                t = teil[q] or {}
+                for k in schalter:
+                    if k in t: d[q][k] = bool(t[k])
+                if "intervall" in t: d[q]["intervall"] = _zahl(t["intervall"], *abfrager.GRENZEN, "Abstand der Abfragen (Sekunden)")
+                if q == "youtube" and "video_intervall" in t: d[q]["video_intervall"] = _zahl(t["video_intervall"], *videos.GRENZEN, "Abstand der Video-Abfragen (Sekunden)")
+                if q == "youtube" and t.get("videos") and not d["youtube"]["kanal_id"]: raise ValueError("YouTube: erst anmelden.")
+                if t.get("an") and q == "youtube" and not d["youtube"]["kanal_id"]: raise ValueError("YouTube: erst anmelden.")
+                if t.get("an") and q == "kick" and not d["kick"]["geprueft"]: raise ValueError("Kick: erst eintragen und erfolgreich testen.")
+                neu_quelle.add(q); geaendert.append(NAMEN[q])
+            if "fenster" in teil and "in_leiste" in (teil["fenster"] or {}): d["fenster"]["in_leiste"] = bool(teil["fenster"]["in_leiste"])
+            for p, c in (teil.get("plattformen") or {}).items():
+                if p not in PLATTFORMEN: continue
+                if "text" in c:
+                    t = str(c["text"] or "")
+                    if len(t) > 4000: raise ValueError("Vorlage zu lang.")
+                    d["plattformen"][p]["text"] = t; geaendert.append(f"Vorlage {NAMEN[p]}")
+                if p == "discord" and "rolle" in c: d["plattformen"][p]["rolle"] = discord.rolle_pruefen(c["rolle"])
+                if p == "discord" and "ping" in c: d["plattformen"][p]["ping"] = bool(c["ping"])
+                if p == "discord" and "ziel" in c:
+                    if str(c["ziel"]) not in d["discord_ziele"]: raise ValueError("Diesen Discord-Kanal gibt es nicht.")
+                    d["plattformen"]["discord"]["ziel"] = str(c["ziel"]); geaendert.append("Discord-Kanal Live-Start")
+            for art, m in (teil.get("meldungen") or {}).items():
+                if art not in einstellungen.VIDEO_ARTEN: continue
+                ziel = d["meldungen"][art]; m = m or {}
+                for p, t in (m.get("texte") or {}).items():
+                    if p not in PLATTFORMEN: continue
+                    t = str(t or "")
+                    if len(t) > 4000: raise ValueError("Vorlage zu lang.")
+                    ziel["texte"][p] = t; geaendert.append(f"Vorlage {einstellungen.ARTEN[art]} {NAMEN[p]}")
+                if "rolle" in m: ziel["rolle"] = discord.rolle_pruefen(m["rolle"])
+                if "ping" in m: ziel["ping"] = bool(m["ping"])
+                if "discord_ziel" in m:
+                    if str(m["discord_ziel"]) not in d["discord_ziele"]: raise ValueError("Diesen Discord-Kanal gibt es nicht.")
+                    ziel["discord_ziel"] = str(m["discord_ziel"]); geaendert.append(f"Discord-Kanal {einstellungen.ARTEN[art]}")
+                for p, an in (m.get("plattformen") or {}).items():
+                    if p not in PLATTFORMEN: continue
+                    if an:   # einschalten nur mit getestetem Zugang (bei Discord: getesteter Kanal)
+                        if p == "discord":
+                            zid = ziel["discord_ziel"]
+                            if not tresor.webhook_da(zid) or not ablauf_mod.ziel_geprueft(d, zid):
+                                raise ValueError(f"Discord: Den Kanal „{d['discord_ziele'][zid].get('name')}“ erst eintragen und erfolgreich testen.")
+                        elif not tresor.vorhanden(p) or not d["plattformen"][p]["geprueft"]:
+                            raise ValueError(f"{NAMEN[p]}: Erst den Zugang eintragen und erfolgreich testen, dann einschalten.")
+                    if bool(an) != bool(ziel["plattformen"].get(p)):
+                        ziel["plattformen"][p] = bool(an); schaltungen.append((art, p, bool(an)))
+        d = einstellungen.aendern(f)
+        if neu_obs[0] and K.waechter: K.waechter.neu_verbinden()
+        if neu_twitch[0] and K.twitch: K.twitch.neu_verbinden()
+        for q in neu_quelle:
+            w = getattr(K, q)
+            if w: w.neu_verbinden()
+        if "youtube" in teil and K.videos: K.videos.neu_verbinden()
+        for art, p, an in schaltungen:
+            LOG.schreiben(f"{NAMEN[p]}: Posten bei „{einstellungen.ARTEN[art]}“ {'EINGESCHALTET' if an else 'ausgeschaltet'}.", "ok" if an else "info")
+            verlauf("einstellung", f"{NAMEN[p]}: {einstellungen.ARTEN[art]} {'eingeschaltet' if an else 'ausgeschaltet'}", plattform=p, meldung=art)
+        if geaendert: LOG.schreiben("Einstellungen gespeichert: " + ", ".join(dict.fromkeys(geaendert)))
+        return self.einstellungen()
+
+    def plattform_schalten(self, p, an):
+        if p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")
+        an = bool(an)
+        def f(d):
+            if an:
+                if not tresor.vorhanden(p): raise ValueError(f"{NAMEN[p]}: Erst den Zugang im Einrichtungs-Assistenten eintragen.")
+                if not d["plattformen"][p]["geprueft"]: raise ValueError(f"{NAMEN[p]}: Erst den Zugang erfolgreich testen, dann einschalten.")
+            d["plattformen"][p]["an"] = an
+        einstellungen.aendern(f)
+        LOG.schreiben(f"{NAMEN[p]}: Posten beim Live-Start {'EINGESCHALTET' if an else 'ausgeschaltet'}.", "ok" if an else "info")
+        verlauf("einstellung", f"{NAMEN[p]} {'eingeschaltet' if an else 'ausgeschaltet'}", plattform=p)
+        return self.zustand()
+
+    def pause_setzen(self, p, an):
+        if p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")
+        einstellungen.aendern(lambda d: d["plattformen"][p].update(pause=bool(an)))
+        LOG.schreiben(f"{NAMEN[p]}: {'pausiert – es wird nichts an ' + NAMEN[p] + ' gesendet' if an else 'Pause aufgehoben'}.", "warn" if an else "info")
+        verlauf("einstellung", f"{NAMEN[p]} {'pausiert' if an else 'Pause aufgehoben'}", plattform=p)
+        if K.tray: K.tray.auffrischen()
+        return self.zustand()
+
+    def verknuepfung_erstellen(self):
+        pfad = verknuepfung.erstellen()
+        LOG.schreiben(f"Desktop-Verknüpfung angelegt: {pfad}", "ok"); return pfad
+
+    def autostart_setzen(self, an):
+        r = autostart.setzen(bool(an))
+        LOG.schreiben(f"Autostart mit Windows {'an' if r else 'aus'}."); return r
+
+    # ---------- Vorlagen ----------
+    def vorschau(self, p, text=None, stream=None, art="live"):
+        if p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")
+        e = einstellungen.lesen()
+        if art in einstellungen.VIDEO_ARTEN:
+            m = e["meldungen"][art]
+            v = K.videos.beispiel(art) if K.videos else dict(videos.BEISPIEL[art])
+            r = vorlagen.bauen(p, m["texte"][p] if text is None else text, videos.werte(e, v))
+            r["bild"] = ""; r["vorschaubild"] = p == "instagram"; r["beispiel"] = v.get("titel", "")
+            if p == "discord": r["ping"] = bool(m.get("ping") and m.get("rolle"))
+            return r
+        s = {**e["stream"], **(stream or {})} if stream else e["stream"]
+        r = vorlagen.bauen(p, e["plattformen"][p]["text"] if text is None else text, vorlagen.werte(s, extra=quellen.daten()))
+        b = e["plattformen"][p].get("bild")
+        r["bild"] = b if bilder.laden(b) else ""
+        if p == "discord":
+            c = e["plattformen"]["discord"]; r["ping"] = bool(c.get("ping") and c.get("rolle"))
+        return r
+
+    def bild_hochladen(self, p, daten_url):
+        if p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")
+        name = bilder.speichern(p, daten_url)
+        einstellungen.aendern(lambda d: d["plattformen"][p].update(bild=name))
+        LOG.schreiben(f"{NAMEN[p]}: eigenes Bild gesetzt ({name})."); return {"name": name, "url": bilder.daten_url(name)}
+    def bild_entfernen(self, p):
+        einstellungen.aendern(lambda d: d["plattformen"][p].update(bild=""))
+        LOG.schreiben(f"{NAMEN[p]}: Bild entfernt (es wird ohne Bild gepostet)."); return True
+    def bild(self, p):
+        return bilder.daten_url(einstellungen.lesen()["plattformen"][p].get("bild"))
+
+    # ---------- Zugänge (Einrichtungs-Assistent) ----------
+    def zugang_speichern(self, p, werte):
+        if p not in tresor.FELDER or p in EIGENE_SCHRITTE: raise ValueError("Unbekannter Zugang.")
+        w = {k: str(v or "").strip() for k, v in (werte or {}).items() if k in tresor.FELDER[p]}
+        if p == "discord" and w.get("webhook"): w["webhook"] = discord.adresse_pruefen(w["webhook"])
+        if p in ("x", "facebook", "instagram"):
+            alt = tresor.stand(p)["felder"]
+            fehlt = [k for k in tresor.FELDER[p] if not w.get(k) and not alt.get(k)]
+            if fehlt: raise ValueError({"x": "X braucht alle vier Werte: API Key, API Key Secret, Access Token, Access Token Secret.",
+                                        "facebook": "Facebook braucht Seiten-ID und Seiten-Token.",
+                                        "instagram": "Instagram braucht Konto-ID und Token."}[p])
+            for k, v in w.items():
+                if not v: continue
+                if k in ("page_id", "user_id"):
+                    if not v.isdigit(): raise ValueError(f"{NAMEN[p]}: Die ID besteht nur aus Ziffern.")
+                elif len(v) < (20 if p != "x" else 10) or " " in v: raise ValueError(f"{NAMEN[p]}: „{k}“ sieht nicht richtig aus (zu kurz oder mit Leerzeichen).")
+        if not any(w.values()): raise ValueError("Nichts eingetragen.")
+        tresor.speichern(p, w)
+        if p == "obs":
+            einstellungen.aendern(lambda d: d["obs"].update(geprueft=None))
+            if K.waechter: K.waechter.neu_verbinden()
+        else:   # neuer Zugang = erst wieder testen, dann einschalten
+            einstellungen.aendern(lambda d: d["plattformen"][p].update(geprueft=None, an=False))
+        LOG.schreiben(f"{NAMEN[p]}: Zugang gespeichert (Windows-Anmeldeinformationsverwaltung). Jetzt bitte testen.", "ok")
+        verlauf("einstellung", f"{NAMEN[p]}: Zugang gespeichert", plattform=p)
+        return self.zustand()
+
+    # ---------- Discord-Kanäle (mehrere Webhooks) ----------
+    def _ziel_name(self, name, d, ausser=None):
+        name = str(name or "").strip()
+        if not 1 <= len(name) <= 40: raise ValueError("Name des Kanals: 1 bis 40 Zeichen, z. B. „Live-Ankündigungen“.")
+        if any((z.get("name") or "").lower() == name.lower() for k, z in d["discord_ziele"].items() if k != ausser):
+            raise ValueError("Diesen Namen gibt es schon.")
+        return name
+
+    def discord_ziel_anlegen(self, name, webhook):
+        url = discord.adresse_pruefen(webhook)
+        def f(d):
+            n = self._ziel_name(name, d)
+            zid = str(max(int(k) for k in d["discord_ziele"] if str(k).isdigit()) + 1)
+            d["discord_ziele"][zid] = {"name": n, "geprueft": None}; neu.append((zid, n))
+        neu = []; einstellungen.aendern(f); zid, n = neu[0]
+        tresor.webhook_speichern(zid, url)
+        LOG.schreiben(f"Discord: Kanal „{n}“ angelegt. Jetzt bitte testen.", "ok"); verlauf("einstellung", f"Discord: Kanal „{n}“ angelegt", plattform="discord")
+        return self.zustand()
+
+    def discord_ziel_aendern(self, zid, name=None, webhook=""):
+        zid = str(zid)
+        url = discord.adresse_pruefen(webhook) if str(webhook or "").strip() else ""
+        def f(d):
+            if zid not in d["discord_ziele"]: raise ValueError("Diesen Discord-Kanal gibt es nicht.")
+            if name is not None: d["discord_ziele"][zid]["name"] = self._ziel_name(name, d, ausser=zid)
+            if url:   # neuer Webhook = erst wieder testen
+                if zid == "1": d["plattformen"]["discord"].update(geprueft=None, an=False)
+                else: d["discord_ziele"][zid]["geprueft"] = None
+        e = einstellungen.aendern(f)
+        if url: tresor.webhook_speichern(zid, url)
+        LOG.schreiben(f"Discord: Kanal „{e['discord_ziele'][zid]['name']}“ geändert" + (" – neuer Webhook, bitte testen." if url else "."), "ok")
+        return self.zustand()
+
+    def discord_ziel_testen(self, zid):
+        zid = str(zid)
+        def test():
+            e = einstellungen.lesen()
+            if zid not in e["discord_ziele"]: raise RuntimeError("Diesen Discord-Kanal gibt es nicht.")
+            name = e["discord_ziele"][zid].get("name"); hook = tresor.webhook_lesen(zid)
+            try:
+                if not hook: raise RuntimeError("Kein Webhook eingetragen.")
+                info = discord.testen(hook)
+            except Exception as f:
+                if zid == "1": einstellungen.aendern(lambda d: d["plattformen"]["discord"].update(geprueft=None))
+                else: einstellungen.aendern(lambda d: d["discord_ziele"][zid].update(geprueft=None))
+                verlauf("test", f"Discord-Kanal „{name}“: Test fehlgeschlagen – {f}", ok=False, plattform="discord"); raise
+            g = {"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info}
+            if zid == "1": einstellungen.aendern(lambda d: d["plattformen"]["discord"].update(geprueft=g))
+            else: einstellungen.aendern(lambda d: d["discord_ziele"][zid].update(geprueft=g))
+            LOG.schreiben(f"✔ Discord-Kanal „{name}“: {info}", "ok"); verlauf("test", f"Discord-Kanal „{name}“: OK – {info}", plattform="discord")
+            return f"Kanal „{name}“ funktioniert – {info}"
+        return aufgabe("Discord-Kanal testen", test)
+
+    def discord_ziel_loeschen(self, zid):
+        zid = str(zid)
+        if zid == "1": raise ValueError("Der Hauptkanal bleibt – du kannst nur seinen Webhook ändern oder löschen.")
+        umgehaengt = []
+        def f(d):
+            if zid not in d["discord_ziele"]: raise ValueError("Diesen Discord-Kanal gibt es nicht.")
+            umgehaengt.append(d["discord_ziele"].pop(zid).get("name"))
+            if str(d["plattformen"]["discord"].get("ziel")) == zid: d["plattformen"]["discord"]["ziel"] = "1"; umgehaengt.append("live")
+            for art in einstellungen.VIDEO_ARTEN:
+                if str(d["meldungen"][art].get("discord_ziel")) == zid: d["meldungen"][art]["discord_ziel"] = "1"; umgehaengt.append(art)
+        einstellungen.aendern(f); tresor.webhook_loeschen(zid)
+        name, arten = umgehaengt[0], umgehaengt[1:]
+        LOG.schreiben(f"Discord: Kanal „{name}“ gelöscht." + (f" {', '.join(einstellungen.ARTEN[a] for a in arten)} geht jetzt in den Hauptkanal." if arten else ""), "warn" if arten else "info")
+        verlauf("einstellung", f"Discord: Kanal „{name}“ gelöscht", plattform="discord")
+        return self.zustand()
+
+    # ---------- Meta: Seite per Token finden (Einrichtung Facebook/Instagram) ----------
+    def meta_seiten_suchen(self, token):
+        """Sucht mit einem Systemnutzer- oder Nutzer-Token die Seiten. Gibt nur Namen und IDs zurück, die Seiten-Tokens bleiben hier."""
+        seiten = meta.seiten_suchen(token)
+        _GEFUNDEN.clear(); _GEFUNDEN.update({s["id"]: s for s in seiten})
+        LOG.schreiben(f"Meta: {len(seiten)} Seite(n) gefunden" + (": " + ", ".join(s["name"] for s in seiten) if seiten else " – ist der Token der Seite zugewiesen?"), "ok" if seiten else "warn")
+        return [{"id": s["id"], "name": s["name"], "ig_name": s["ig_name"], "ig": bool(s["ig_id"])} for s in seiten]
+
+    def meta_seite_waehlen(self, seiten_id, mit_instagram=True):
+        s = _GEFUNDEN.get(str(seiten_id))
+        if not s: raise ValueError("Seite nicht (mehr) in der Liste – bitte nochmal suchen.")
+        self.zugang_speichern("facebook", {"page_id": s["id"], "page_token": s["token"]})
+        if mit_instagram and s["ig_id"]: self.zugang_speichern("instagram", {"user_id": s["ig_id"], "token": s["token"]})
+        _GEFUNDEN.clear()
+        LOG.schreiben(f"Meta: Seite „{s['name']}“ übernommen" + (f", Instagram @{s['ig_name']}" if mit_instagram and s["ig_id"] else "") + ". Jetzt testen.", "ok")
+        return self.zustand()
+
+    # ---------- Twitch (Anmeldung per Gerätecode) ----------
+    def twitch_anmelden_start(self, client_id):
+        cid = twitch.client_id_pruefen(client_id)
+        einstellungen.aendern(lambda d: d["twitch"].update(client_id=cid))
+        a = twitch.geraet_start(cid)
+        TWITCH_ANMELDUNG.update(status="wartet", text="Code auf twitch.tv/activate eingeben und zustimmen …", code=a.get("user_code", ""),
+                                uri=a.get("verification_uri", "https://www.twitch.tv/activate"), ende=time.time() + int(a.get("expires_in") or 1800))
+        intervall = max(1, int(a.get("interval") or 5)); dc = a["device_code"]
+        def abholen():
+            nonlocal intervall
+            while TWITCH_ANMELDUNG["status"] == "wartet":
+                if time.time() > TWITCH_ANMELDUNG["ende"]:
+                    TWITCH_ANMELDUNG.update(status="abgelaufen", text="Der Code ist abgelaufen – bitte nochmal „Mit Twitch anmelden“."); return
+                time.sleep(intervall)
+                try: r = twitch.geraet_abholen(cid, dc)
+                except Exception as f:
+                    TWITCH_ANMELDUNG.update(status="fehler", text=str(f)); LOG.schreiben(f"Twitch-Anmeldung: {f}", "fehler"); return
+                if r == "langsamer": intervall += 5; continue
+                if not r: continue
+                try:
+                    info = twitch.pruefen(r["access_token"])
+                    if not info: raise RuntimeError("Token von Twitch ungültig.")
+                    tresor.speichern("twitch", {"access_token": r["access_token"], "refresh_token": r.get("refresh_token", "")})
+                    def setzen(d):
+                        d["twitch"].update(login=info.get("login", ""), user_id=str(info.get("user_id", "")), an=True,
+                                           geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": f"angemeldet als {info.get('login')}"})
+                        if not d["stream"]["links"].get("twitch") and info.get("login"): d["stream"]["links"]["twitch"] = f"https://twitch.tv/{info['login']}"
+                    einstellungen.aendern(setzen)
+                except Exception as f:
+                    TWITCH_ANMELDUNG.update(status="fehler", text=str(f)); LOG.schreiben(f"Twitch-Anmeldung: {f}", "fehler"); return
+                TWITCH_ANMELDUNG.update(status="ok", text=f"Angemeldet als {info.get('login')}.", code="")
+                LOG.schreiben(f"✔ Twitch: angemeldet als {info.get('login')} (ohne besondere Rechte).", "ok")
+                verlauf("test", f"Twitch: angemeldet als {info.get('login')}", plattform="twitch")
+                if K.twitch: K.twitch.neu_verbinden()
+                return
+        threading.Thread(target=abholen, daemon=True, name="Twitch-Anmeldung").start()
+        LOG.schreiben(f"Twitch-Anmeldung gestartet – Code {TWITCH_ANMELDUNG['code']} auf twitch.tv/activate eingeben.")
+        return self.twitch_anmelde_status()
+
+    def twitch_anmelde_status(self):
+        return {k: TWITCH_ANMELDUNG[k] for k in ("status", "text", "code", "uri")}
+
+    def twitch_seite_oeffnen(self):
+        u = TWITCH_ANMELDUNG.get("uri") or ""
+        if not u.startswith("https://www.twitch.tv/activate"): return {"ok": False, "fehler": "Keine Twitch-Anmeldeseite offen."}
+        webbrowser.open(u); return {"ok": True}
+
+    def twitch_testen(self):
+        def test():
+            e = einstellungen.lesen()["twitch"]
+            if not e.get("user_id"): raise RuntimeError("Twitch: nicht angemeldet.")
+            k = twitch.kanal(e["user_id"]); st = twitch.stream(e["user_id"])
+            info = f"{e.get('login')}: Titel „{k['titel'] or '–'}“, Kategorie „{k['spiel'] or '–'}“, {'gerade LIVE' if st else 'nicht live'}"
+            einstellungen.aendern(lambda d: d["twitch"].update(geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info}))
+            LOG.schreiben(f"✔ Twitch: {info}", "ok"); return info
+        return aufgabe("Twitch testen", test)
+
+    def twitch_abmelden(self):
+        e = einstellungen.lesen()["twitch"]
+        try:
+            z = tresor.lesen("twitch")
+            if z.get("access_token") and e.get("client_id"): twitch.widerrufen(e["client_id"], z["access_token"])
+        except tresor.TresorFehler: pass
+        tresor.loeschen("twitch")
+        einstellungen.aendern(lambda d: d["twitch"].update(an=False, login="", user_id="", geprueft=None))
+        TWITCH_ANMELDUNG.update(status="", text="", code="")
+        if K.twitch: K.twitch.neu_verbinden()
+        LOG.schreiben("Twitch: abgemeldet (Anmeldung bei Twitch widerrufen)."); verlauf("einstellung", "Twitch abgemeldet", plattform="twitch")
+        return self.zustand()
+
+    # ---------- YouTube (Anmeldung per Gerätecode bei Google) ----------
+    def youtube_anmelden_start(self, client_id, client_secret=""):
+        cid = youtube.client_id_pruefen(client_id); sec = youtube.secret_pruefen(client_secret)
+        if sec: tresor.speichern("youtube", {"client_secret": sec})
+        sec = tresor.lesen("youtube").get("client_secret")
+        if not sec: raise ValueError("Bitte auch den Clientschlüssel (Client Secret) eintragen.")
+        einstellungen.aendern(lambda d: d["youtube"].update(client_id=cid))
+        a = youtube.geraet_start(cid)
+        YT_ANMELDUNG.update(status="wartet", text="Code auf google.com/device eingeben und zustimmen …", code=a.get("user_code", ""),
+                            uri=a.get("verification_url") or a.get("verification_uri") or youtube.GERAET_SEITE, ende=time.time() + int(a.get("expires_in") or 1800))
+        intervall = max(1, int(a.get("interval") or 5)); dc = a["device_code"]
+        def abholen():
+            nonlocal intervall
+            while YT_ANMELDUNG["status"] == "wartet":
+                if time.time() > YT_ANMELDUNG["ende"]:
+                    YT_ANMELDUNG.update(status="abgelaufen", text="Der Code ist abgelaufen – bitte nochmal „Mit YouTube anmelden“."); return
+                time.sleep(intervall)
+                try: r = youtube.geraet_abholen(cid, sec, dc)
+                except Exception as f:
+                    YT_ANMELDUNG.update(status="fehler", text=str(f)); LOG.schreiben(f"YouTube-Anmeldung: {f}", "fehler"); return
+                if r == "langsamer": intervall += 5; continue
+                if not r: continue
+                try:
+                    if not r.get("refresh_token"): raise RuntimeError("Google hat kein Refresh-Token geschickt – bitte unter myaccount.google.com → Sicherheit → Drittanbieter-Zugriff die App entfernen und neu anmelden.")
+                    tresor.speichern("youtube", {"access_token": r["access_token"], "refresh_token": r["refresh_token"]})
+                    youtube.ZUGANG.gesetzt(r.get("expires_in"))
+                    k = youtube.kanal_info()
+                    def setzen(d):
+                        d["youtube"].update(kanal_id=k["id"], kanal_name=k["name"], handle=k["handle"], an=True,
+                                            geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": f"angemeldet als {k['handle'] or k['name']}"})
+                        if not d["stream"]["links"].get("youtube"): d["stream"]["links"]["youtube"] = youtube.kanal_link(k["handle"], k["id"])
+                    einstellungen.aendern(setzen)
+                except Exception as f:
+                    YT_ANMELDUNG.update(status="fehler", text=str(f)); LOG.schreiben(f"YouTube-Anmeldung: {f}", "fehler"); return
+                YT_ANMELDUNG.update(status="ok", text=f"Angemeldet als {k['handle'] or k['name']}.", code="")
+                LOG.schreiben(f"✔ YouTube: angemeldet als {k['handle'] or k['name']} (nur Lese-Recht).", "ok")
+                verlauf("test", f"YouTube: angemeldet als {k['handle'] or k['name']}", plattform="youtube")
+                if K.youtube: K.youtube.neu_verbinden()
+                return
+        threading.Thread(target=abholen, daemon=True, name="YouTube-Anmeldung").start()
+        LOG.schreiben(f"YouTube-Anmeldung gestartet – Code {YT_ANMELDUNG['code']} auf google.com/device eingeben.")
+        return self.youtube_anmelde_status()
+
+    def youtube_anmelde_status(self):
+        return {k: YT_ANMELDUNG[k] for k in ("status", "text", "code", "uri")}
+
+    def youtube_seite_oeffnen(self):
+        u = YT_ANMELDUNG.get("uri") or ""
+        if not u.startswith(youtube.GERAET_SEITE): return {"ok": False, "fehler": "Keine Google-Anmeldeseite offen."}
+        webbrowser.open(u); return {"ok": True}
+
+    def youtube_testen(self):
+        def test():
+            e = einstellungen.lesen()["youtube"]
+            if not e.get("kanal_id"): raise RuntimeError("YouTube: nicht angemeldet.")
+            k = youtube.kanal_info(); l = youtube.live()
+            jetzt = "gerade LIVE: „" + l["titel"] + "“" + (" (privat – wird nicht gemeldet)" if l["privat"] else "") if l else "nicht live"
+            info = f"{k['handle'] or k['name']}: {jetzt}"
+            einstellungen.aendern(lambda d: d["youtube"].update(kanal_name=k["name"], handle=k["handle"], geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info}))
+            if K.youtube: K.youtube.neu_verbinden()
+            LOG.schreiben(f"✔ YouTube: {info}", "ok"); return info
+        return aufgabe("YouTube testen", test)
+
+    def youtube_abmelden(self):
+        try:
+            z = tresor.lesen("youtube")
+            if z.get("refresh_token") or z.get("access_token"): youtube.widerrufen(z.get("refresh_token") or z["access_token"])
+        except tresor.TresorFehler: pass
+        tresor.loeschen("youtube", nur=("access_token", "refresh_token"))   # Clientschlüssel bleibt für die nächste Anmeldung
+        einstellungen.aendern(lambda d: d["youtube"].update(an=False, kanal_id="", kanal_name="", handle="", geprueft=None))
+        YT_ANMELDUNG.update(status="", text="", code="")
+        if K.youtube: K.youtube.neu_verbinden()
+        LOG.schreiben("YouTube: abgemeldet (Anmeldung bei Google widerrufen)."); verlauf("einstellung", "YouTube abgemeldet", plattform="youtube")
+        return self.zustand()
+
+    # ---------- Kick (App-Token, kein Login) ----------
+    def kick_speichern(self, client_id, client_secret, kanal):
+        cid = kick.client_id_pruefen(client_id); sec = kick.secret_pruefen(client_secret); slug = kick.slug_pruefen(kanal)
+        if not sec and not tresor.stand("kick")["da"]: raise ValueError("Bitte auch das Client-Secret eintragen.")
+        if sec: tresor.speichern("kick", {"client_secret": sec})
+        kick.TOKEN.vergessen()
+        def f(d):
+            d["kick"].update(client_id=cid, slug=slug, user_id="", geprueft=None, an=False)
+            if not d["stream"]["links"].get("kick"): d["stream"]["links"]["kick"] = f"https://kick.com/{slug}"
+        einstellungen.aendern(f)
+        if K.kick: K.kick.neu_verbinden()
+        LOG.schreiben(f"Kick: Zugang für Kanal „{slug}“ gespeichert. Jetzt bitte testen.", "ok"); verlauf("einstellung", "Kick: Zugang gespeichert", plattform="kick")
+        return self.zustand()
+
+    def kick_testen(self):
+        def test():
+            e = einstellungen.lesen()["kick"]
+            if not (e.get("client_id") and e.get("slug")): raise RuntimeError("Kick: erst Client-ID, Client-Secret und Kanal speichern.")
+            try:
+                k = kick.kanal(e["slug"])
+            except Exception:
+                einstellungen.aendern(lambda d: d["kick"].update(geprueft=None, an=False)); raise
+            info = f"{k['slug']}: Titel „{k['titel'] or '–'}“, Kategorie „{k['spiel'] or '–'}“, {'gerade LIVE' if k['live'] else 'nicht live'}"
+            erstes = not e.get("geprueft")
+            einstellungen.aendern(lambda d: d["kick"].update(user_id=k["user_id"], geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info},
+                                                             **({"an": True} if erstes else {})))
+            if K.kick: K.kick.neu_verbinden()
+            LOG.schreiben(f"✔ Kick: {info}", "ok"); verlauf("test", f"Kick: Zugang OK – {info}", plattform="kick"); return info
+        return aufgabe("Kick testen", test)
+
+    def kick_entfernen(self):
+        tresor.loeschen("kick"); kick.TOKEN.vergessen()
+        einstellungen.aendern(lambda d: d["kick"].update(an=False, client_id="", slug="", user_id="", geprueft=None))
+        if K.kick: K.kick.neu_verbinden()
+        LOG.schreiben("Kick: Zugang entfernt."); verlauf("einstellung", "Kick: Zugang entfernt", plattform="kick")
+        return self.zustand()
+
+    def zugang_loeschen(self, p):
+        if p not in tresor.FELDER or p in EIGENE_SCHRITTE: raise ValueError("Unbekannter Zugang.")
+        tresor.loeschen(p)
+        if p == "obs":
+            einstellungen.aendern(lambda d: d["obs"].update(geprueft=None))
+            if K.waechter: K.waechter.neu_verbinden()
+        else: einstellungen.aendern(lambda d: d["plattformen"][p].update(geprueft=None, an=False))
+        LOG.schreiben(f"{NAMEN[p]}: Zugang gelöscht."); verlauf("einstellung", f"{NAMEN[p]}: Zugang gelöscht", plattform=p)
+        return self.zustand()
+
+    def zugang_testen(self, p):
+        if p not in tresor.FELDER or p in EIGENE_SCHRITTE: raise ValueError("Unbekannter Zugang.")
+        def test():
+            LOG.schreiben(f"▶ {NAMEN[p]}: Zugang testen (es wird nichts gepostet)", "titel")
+            e = einstellungen.lesen()
+            if p == "obs":
+                info = obs.einmal_testen(e["obs"]["host"], e["obs"]["port"], tresor.lesen("obs").get("passwort", ""))
+                einstellungen.aendern(lambda d: d["obs"].update(geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info}))
+                if K.waechter: K.waechter.neu_verbinden()
+            else:
+                if not tresor.vorhanden(p): raise RuntimeError("Kein Zugang eingetragen.")
+                z = tresor.lesen(p)
+                info = {"discord": lambda: discord.testen(z["webhook"]), "x": lambda: x.testen(z),
+                        "facebook": lambda: meta.fb_testen(z), "instagram": lambda: meta.ig_testen(z)}[p]()
+                einstellungen.aendern(lambda d: d["plattformen"][p].update(geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info}))
+            LOG.schreiben(f"✔ {NAMEN[p]}: Zugang funktioniert – {info}", "ok")
+            verlauf("test", f"{NAMEN[p]}: Zugang OK – {info}", plattform=p)
+            return f"Zugang funktioniert – {info}"
+        def mit_fehler():
+            try: return test()
+            except Exception as f:
+                if p == "obs": einstellungen.aendern(lambda d: d["obs"].update(geprueft=None))
+                else:   # nicht getestet = postet nicht (bereit() verlangt den Test); der Schalter bleibt, wie er ist
+                    einstellungen.aendern(lambda d: d["plattformen"][p].update(geprueft=None))
+                    LOG.schreiben(f"{NAMEN[p]}: Bis zu einem erfolgreichen Test wird nicht gepostet.", "warn")
+                verlauf("test", f"{NAMEN[p]}: Test fehlgeschlagen – {f}", ok=False, plattform=p)
+                raise
+        return aufgabe(f"{NAMEN[p]} testen", mit_fehler)
+
+    def obs_neu_verbinden(self):
+        if K.waechter: K.waechter.neu_verbinden()
+        return True
+
+    # ---------- Posten ----------
+    def trockenlauf(self, art="live"):
+        if art in einstellungen.VIDEO_ARTEN: return K.videos.trockenlauf(art)
+        return K.ablauf.trockenlauf()
+    def video_nachposten(self, vid):
+        return aufgabe("Video nachposten", lambda: K.videos.nachposten(str(vid)))
+    def video_unklar_klaeren(self, vid, p, angekommen): return K.videos.unklar_klaeren(str(vid), p, bool(angekommen))
+    def jetzt_posten(self, p=None):
+        nur = [p] if p else None
+        if p and p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")
+        return aufgabe("Jetzt posten" + (f" ({NAMEN[p]})" if p else ""), lambda: K.ablauf.jetzt_posten(nur))
+    def unklar_klaeren(self, p, angekommen): return K.ablauf.unklar_klaeren(p, bool(angekommen))
+
+    # ---------- Sonstiges ----------
+    def ordner_oeffnen(self, was):
+        ziel = {"daten": pfade.DATEN, "protokolle": pfade.PROTOKOLLE}.get(was)
+        if ziel and ziel.exists() and hasattr(os, "startfile"): os.startfile(str(ziel)); return {"ok": True}
+        return {"ok": False, "fehler": f"Ordner: {ziel}"}
+    def link_oeffnen(self, name):
+        u = LINKS.get(name)
+        if not u: return {"ok": False, "fehler": "Unbekannter Link."}
+        webbrowser.open(u); return {"ok": True}

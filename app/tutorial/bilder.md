@@ -1,0 +1,89 @@
+# Bilder
+
+Screenshots macht der Entwickler selbst. Schlüssel, Tokens, E-Mail-Adressen und Telefonnummern immer schwärzen.
+Dateiname: `bilder/<kennung>.png`
+
+## Meta
+
+## Bild: ig-kontotyp
+Instagram-App, Menü „Einstellungen und Aktivität“, Bereich „Für Professionals“ mit „Kontotyp und Tools“ markiert; daneben der Bildschirm mit „Zu professionellem Konto wechseln“.
+
+## Bild: fb-seite-anlegen
+facebook.com/pages/create: Formular mit „Name der Seite“, „Kategorie“ (Beispiel „Gaming-Videocreator“) und Knopf „Seite erstellen“.
+
+## Bild: fb-verknuepfte-konten
+Facebook-Seite → Einstellungen → „Verknüpfte Konten“ → Instagram mit Knopf „Konto verbinden“.
+
+## Bild: meta-portfolio-anlegen
+business.facebook.com: Dialog „Business-Portfolio erstellen“ mit Feldern Name des Portfolios, dein Name, geschäftliche E-Mail.
+
+## Bild: meta-portfolio-seiten
+Business-Einstellungen → Konten → Seiten mit „+ Hinzufügen“ und dem Menüpunkt „Eine Facebook-Seite hinzufügen“.
+
+## Bild: meta-portfolio-instagram
+Business-Einstellungen → Konten → Instagram-Konten mit „+ Hinzufügen“.
+
+## Bild: meta-entwickler-start
+developers.facebook.com: Startseite mit „Get Started“ bzw. Registrierungsschritt mit Handynummer und E-Mail (Nummer/E-Mail schwärzen).
+
+## Bild: meta-app-anwendungsfaelle
+App erstellen → „Use cases“: Filter „Content management“, angekreuzt „Manage everything on your Page“ und „Manage messaging & content on Instagram“.
+
+## Bild: meta-app-rechte
+App-Dashboard → Use cases → Instagram → „API setup with Facebook login“ mit „Add“ bei instagram_basic und instagram_content_publish.
+
+## Bild: meta-app-veroeffentlichen
+App-Dashboard: oben der Schalter „App Mode: Development / Live“ bzw. der Bereich „Publish“; dazu „App settings → Basic“ mit dem Feld „Privacy Policy URL“.
+
+## Bild: meta-systemnutzer-anlegen
+Business-Einstellungen → Nutzer → Systemnutzer → „+ Hinzufügen“: Name „Live-Posting“, Rolle „Mitarbeiter“.
+
+## Bild: meta-systemnutzer-assets
+Systemnutzer „Live-Posting“ geöffnet: Liste der zugewiesenen Assets (App mit „Vollständige Kontrolle“, Seite mit „Inhalte“, Instagram-Konto).
+
+## Bild: meta-token-erzeugen
+Dialog „Token generieren“: App gewählt, Ablauf „Nie“, die fünf Berechtigungen angehakt. Den erzeugten Token NICHT zeigen.
+
+## YouTube
+
+## Bild: yt-projekt-neu
+Google Cloud Console „Neues Projekt“: Feld Projektname „Live-Posting“, Knopf „Erstellen“.
+
+## Bild: yt-api-aktivieren
+Seite „YouTube Data API v3“ mit Knopf „Aktivieren“, oben das gewählte Projekt sichtbar.
+
+## Bild: yt-zielgruppe-veroeffentlichen
+Google Auth Platform → Zielgruppe: Veröffentlichungsstatus „Testen“ mit Knopf „App veröffentlichen“.
+
+## Bild: yt-client-typ
+Google Auth Platform → Clients → Client erstellen: Anwendungstyp „Fernseher und Geräte mit begrenzter Eingabe“ ausgewählt. Client-ID und Schlüssel NICHT zeigen.
+
+## Bild: yt-nicht-ueberprueft
+Warnung „Google hat diese App nicht überprüft“ mit aufgeklapptem „Erweitert“ und dem Link „Weiter zu Live-Posting (unsicher)“.
+
+## X
+
+## Bild: x-rechte
+console.x.com → App → Settings → User authentication settings: „Read and write“ ausgewählt, Typ „Web App, Automated App or Bot“.
+
+## Bild: x-schluessel
+console.x.com → App → Keys and tokens: Bereiche „API Key and Secret“ und „Access Token and Secret“ mit „Created with Read and Write permissions“. Alle Werte schwärzen.
+
+## Bild: x-guthaben
+console.x.com → Billing/Credits: Guthaben kaufen und Ausgabenlimit. Zahlungsdaten schwärzen.
+
+## Discord
+
+## Bild: dc-webhook
+Discord → Kanal bearbeiten → Integrationen → Webhooks: Webhook mit Name, Bild, Kanal und Knopf „Webhook-URL kopieren“.
+
+## Twitch / Kick / OBS
+
+## Bild: tw-app
+dev.twitch.tv → „Ihre Anwendung registrieren“: Name, OAuth-Umleitungs-URL http://localhost, Kategorie „Application Integration“, Client-Typ „Öffentlich“ markiert.
+
+## Bild: kick-app
+kick.com → Settings → Developer → App erstellen: Name, Redirect URL http://localhost, keine Scopes angehakt. Client-Secret NICHT zeigen.
+
+## Bild: obs-websocket
+OBS → Werkzeuge → WebSocket-Servereinstellungen: „WebSocket-Server aktivieren“ angehakt, Port 4455, Knopf „Verbindungsinformationen anzeigen“. Passwort NICHT zeigen.

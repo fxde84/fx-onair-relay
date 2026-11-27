@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FXDE84 Live-Posting</title>
+<link rel="stylesheet" href="app.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<header class="kopf">
+  <div class="marke">FXDE84 <span class="akzent">Live-Posting</span></div>
+  <nav class="nav" aria-label="Bereiche">
+    <button class="nav-knopf aktiv" data-seite="uebersicht">Übersicht</button>
+    <button class="nav-knopf" data-seite="einrichtung">Einrichtung<span class="nav-zahl" id="ei-offen" hidden></span></button>
+    <button class="nav-knopf" data-seite="vorlagen">Vorlagen</button>
+    <button class="nav-knopf rechts" data-seite="protokoll">Protokoll<span class="nav-zahl" id="pr-neu" hidden></span></button>
+    <button class="nav-knopf" data-seite="verlauf">Verlauf</button>
+    <button class="nav-knopf" data-seite="einstellungen">Einstellungen</button>
+  </nav>
+  <div class="live-marke" id="live-marke" title="Zustand der Live-Erkennung">nicht live</div>
+</header>
+
+<main class="haupt">
+  <!-- Übersicht -->
+  <section class="seite" id="s-uebersicht">
+    <h1>Übersicht</h1>
+    <div class="raster">
+      <div class="karte" id="ue-obs">
+        <h2>Live-Erkennung</h2>
+        <p class="zeile"><span class="punkt" id="ue-obs-punkt"></span><span><b>OBS:</b> <span id="ue-obs-text">…</span></span></p>
+        <p class="zeile" id="ue-twitch-zeile" hidden><span class="punkt" id="ue-twitch-punkt"></span><span><b>Twitch:</b> <span id="ue-twitch-text">…</span></span></p>
+        <p class="zeile" id="ue-youtube-zeile" hidden><span class="punkt" id="ue-youtube-punkt"></span><span><b>YouTube:</b> <span id="ue-youtube-text">…</span></span></p>
+        <p class="zeile" id="ue-kick-zeile" hidden><span class="punkt" id="ue-kick-punkt"></span><span><b>Kick:</b> <span id="ue-kick-text">…</span></span></p>
+        <div class="knopfreihe"><button class="knopf knopf-rand klein" id="ue-obs-neu">Neu verbinden</button></div>
+      </div>
+      <div class="karte" id="ue-stream">
+        <h2>Aktueller Stream</h2>
+        <div id="ue-sitzung"><p class="gedimmt">Noch kein Stream erkannt.</p></div>
+      </div>
+    </div>
+
+    <div class="karte abstand" id="ue-videos" hidden>
+      <div class="zeile-kopf"><h2>YouTube-Videos, Shorts und Premieren</h2><span class="zustand" id="ue-videos-text"></span></div>
+      <div id="ue-videos-liste"></div>
+    </div>
+
+    <h2 class="abstand">Posten beim Live-Start</h2>
+    <div class="raster" id="ue-plattformen"></div>
+
+    <div class="raster abstand">
+      <div class="karte">
+        <h2>Nächster Stream</h2>
+        <p class="gedimmt klein" id="ns-hinweis">Füllt die Platzhalter {titel} und {spiel}.</p>
+        <label class="feld">Titel <input id="ns-titel" maxlength="300" placeholder="z. B. Neue Icons bauen"></label>
+        <label class="feld">Spiel / Kategorie <input id="ns-spiel" maxlength="300" placeholder="z. B. Just Chatting"></label>
+        <div class="knopfreihe"><button class="knopf knopf-rot" id="ns-speichern">Speichern</button><span class="meldung" id="ns-meldung"></span></div>
+      </div>
+      <div class="karte">
+        <h2>Probe</h2>
+        <p class="gedimmt klein">„So würde gepostet“ zeigt die fertigen Texte aller Plattformen und ob sie posten würden. Es wird nichts gesendet.</p>
+        <div class="knopfreihe">
+          <select id="trocken-art" aria-label="Meldung"><option value="live">Live-Start</option><option value="video">Neues Video</option><option value="short">Neuer Short</option><option value="premiere">Premiere</option></select>
+          <button class="knopf knopf-rand" id="trocken-knopf">So würde gepostet</button>
+        </div>
+        <div id="trocken-ergebnis"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Einrichtung -->
+  <section class="seite" id="s-einrichtung" hidden>
+    <h1>Einrichtung</h1>
+    <p class="einleitung">Schritt für Schritt: Jeder Zugang wird hier eingetragen und getestet. Die Werte landen in der Windows-Anmeldeinformationsverwaltung – die App zeigt sie nie wieder an, nur „vorhanden“ oder „fehlt“. Eine Plattform postet erst, wenn ihr Test geklappt hat und du sie ausdrücklich einschaltest.</p>
+    <p class="warnung" id="ei-tresor-fehler" hidden></p>
+    <ol class="schritte" id="ei-schritte">
+      <li class="schritt" data-schritt="obs">
+        <div class="schritt-kopf"><h2>1 · OBS verbinden</h2><span class="marke-stand" id="ei-obs-stand"></span></div>
+        <ol class="anleitung">
+          <li>OBS öffnen → <b>Werkzeuge → WebSocket-Servereinstellungen</b>.</li>
+          <li>Häkchen <b>„WebSocket-Server aktivieren“</b> setzen. Port bleibt meist <b>4455</b>.</li>
+          <li><b>„Verbindungsinformationen anzeigen“</b> → Server-Passwort kopieren und unten einfügen.</li>
+        </ol>
+        <div class="felder2">
+          <label class="feld">Adresse <input id="ei-obs-host" value="127.0.0.1"></label>
+          <label class="feld">Port <input id="ei-obs-port" type="number" min="1" max="65535" value="4455"></label>
+        </div>
+        <label class="feld">Server-Passwort <input id="ei-obs-passwort" type="password" autocomplete="off" placeholder="leer lassen = gespeichertes behalten"></label>
+        <div class="knopfreihe">
+          <button class="knopf knopf-rot" data-speichern="obs">Speichern</button>
+          <button class="knopf knopf-rand" data-testen="obs">Verbindung testen</button>
+          <button class="knopf-text" data-loeschen="obs">Passwort löschen</button>
+        </div>
+        <p class="ergebnis" id="ei-obs-ergebnis"></p>
+      </li>
+
+      <li class="schritt" data-schritt="discord">
+        <div class="schritt-kopf"><h2>2 · Discord</h2><span class="marke-stand" id="ei-discord-stand"></span></div>
+        <ol class="anleitung">
+          <li>In Discord den Kanal öffnen, in den die Meldungen sollen → Zahnrad <b>„Kanal bearbeiten“ → Integrationen → Webhooks</b>.</li>
+          <li><b>„Neuer Webhook“</b>, Namen und Bild wählen → <b>„Webhook-URL kopieren“</b> und unten einfügen.</li>
+          <li>Optional: Rolle zum Anpingen – in Discord unter Einstellungen → Erweitert den Entwicklermodus einschalten, dann Rechtsklick auf die Rolle → <b>„Rollen-ID kopieren“</b>.</li>
+        </ol>
+        <h3>Hauptkanal</h3>
+        <label class="feld">Webhook-URL <input id="ei-discord-webhook" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"></label>
+        <div class="knopfreihe">
+          <button class="knopf knopf-rot" data-speichern="discord">Speichern</button>
+          <button class="knopf knopf-rand" data-testen="discord">Zugang testen</button>
+          <button class="knopf-text" data-loeschen="discord">Zugang löschen</button>
+          <button class="knopf-text" data-link="discord-webhooks">Hilfe bei Discord ↗</button>
+        </div>
+        <p class="gedimmt klein">Der Test liest nur den Namen des Webhooks – es wird nichts gepostet. Rolle und Ping stellst du unter „Vorlagen → Discord“ ein.</p>
+        <p class="ergebnis" id="ei-discord-ergebnis"></p>
+        <h3>Weitere Kanäle (optional)</h3>
+        <p class="gedimmt klein">Trennt dein Server z. B. Live-Ankündigungen und Video-/Social-Media-Meldungen? Dann leg für jeden weiteren Kanal einen eigenen Webhook an (wie oben) und gib ihm einen Namen.</p>
+        <div class="dz-liste" id="ei-dz-liste"></div>
+        <div class="felder2">
+          <label class="feld">Name <input id="ei-dz-name" maxlength="40" autocomplete="off" placeholder="z. B. Neue Videos"></label>
+          <label class="feld">Webhook-URL <input id="ei-dz-webhook" type="password" autocomplete="off" placeholder="https://discord.com/api/webhooks/…"></label>
+        </div>
+        <div class="knopfreihe"><button class="knopf knopf-rand" id="ei-dz-anlegen">Kanal hinzufügen</button></div>
+        <h3>Welche Meldung geht in welchen Kanal?</h3>
+        <div class="felder3" id="ei-dz-zuordnung">
+          <label class="feld">Live-Start <select data-dz-art="live"></select></label>
+          <label class="feld">Neues Video <select data-dz-art="video"></select></label>
+          <label class="feld">Neuer Short <select data-dz-art="short"></select></label>
+          <label class="feld">Premiere <select data-dz-art="premiere"></select></label>
+        </div>
+        <p class="ergebnis" id="ei-dz-ergebnis"></p>
+      </li>
+
+      <li class="schritt" data-schritt="x">
+        <div class="schritt-kopf"><h2>3 · X</h2><span class="marke-stand" id="ei-x-stand"></span></div>
+        <ol class="anleitung">
+          <li><b>console.x.com</b> öffnen (mit deinem X-Konto) → Projekt und App anlegen.</li>
+          <li>In der App unter <b>„User authentication settings“</b>: App-Rechte <b>„Read and write“</b>, Typ „Web App, Automated App or Bot“. Callback-URL und Website dürfen z. B. deine Kanal-Adresse sein.</li>
+          <li>Unter <b>„Keys and tokens“</b>: <b>API Key und Secret</b> erzeugen, danach <b>Access Token und Secret</b> erzeugen (erst NACH dem Umstellen auf „Read and write“, sonst darf die App nicht posten).</li>
+          <li>Guthaben kaufen (<b>Billing → Credits</b>). X kostet pro Post: ca. 0,015 $ ohne Link, 0,20 $ mit Link.</li>
+        </ol>
+        <div class="felder2">
+          <label class="feld">API Key <input id="ei-x-api_key" type="password" autocomplete="off"></label>
+          <label class="feld">API Key Secret <input id="ei-x-api_secret" type="password" autocomplete="off"></label>
+          <label class="feld">Access Token <input id="ei-x-access_token" type="password" autocomplete="off"></label>
+          <label class="feld">Access Token Secret <input id="ei-x-access_secret" type="password" autocomplete="off"></label>
+        </div>
+        <div class="knopfreihe">
+          <button class="knopf knopf-rot" data-speichern="x">Speichern</button>
+          <button class="knopf knopf-rand" data-testen="x">Zugang testen</button>
+          <button class="knopf-text" data-loeschen="x">Zugang löschen</button>
+          <button class="knopf-text" data-link="x-konsole">console.x.com ↗</button>
+          <button class="knopf-text" data-link="x-doku-preise">Preise bei X ↗</button>
+        </div>
+        <p class="gedimmt klein">Der Test liest nur deinen X-Namen – es wird nichts gepostet.</p>
+        <p class="ergebnis" id="ei-x-ergebnis"></p>
+      </li>
+
+      <li class="schritt" data-schritt="meta">
+        <div class="schritt-kopf"><h2>4 · Facebook &amp; Instagram</h2><span class="marke-stand" id="ei-facebook-stand"></span><span class="marke-stand" id="ei-instagram-stand"></span></div>
+        <ol class="anleitung">
+          <li>Voraussetzung: eine <b>Facebook-Seite</b> und ein <b>professionelles Instagram-Konto</b>, das mit der Seite verbunden ist, dazu eine Meta-App mit den Rechten <b>pages_manage_posts, pages_read_engagement, pages_show_list, instagram_basic, instagram_content_publish</b>.</li>
+          <li>Im Meta Business-Portfolio unter <b>Nutzer → Systemnutzer</b> einen Systemnutzer wählen (oder anlegen), ihm die App und die Seite zuweisen und <b>„Token generieren“</b> (Ablauf „Nie“, die Rechte oben ankreuzen).</li>
+          <li>Den Token unten einfügen und <b>„Seiten suchen“</b>. Die App holt Seiten-ID, Seiten-Token und das verbundene Instagram-Konto selbst. Der Token selbst wird nicht gespeichert.</li>
+        </ol>
+        <label class="feld">Systemnutzer- oder Nutzer-Token <input id="ei-meta-token" type="password" autocomplete="off" placeholder="EAA…"></label>
+        <div class="knopfreihe"><button class="knopf knopf-rot" id="ei-meta-suchen">Seiten suchen</button></div>
+        <div id="ei-meta-liste"></div>
+        <div class="knopfreihe">
+          <button class="knopf knopf-rand" data-testen="facebook">Facebook testen</button>
+          <button class="knopf knopf-rand" data-testen="instagram">Instagram testen</button>
+          <button class="knopf-text" data-loeschen="facebook">Facebook-Zugang löschen</button>
+          <button class="knopf-text" data-loeschen="instagram">Instagram-Zugang löschen</button>
+        </div>
+        <p class="gedimmt klein">Die Tests lesen nur den Namen der Seite bzw. des Instagram-Kontos – es wird nichts gepostet. Instagram postet über ein unsichtbares Hilfsbild auf der Facebook-Seite, das danach wieder gelöscht wird; deshalb braucht Instagram auch den Facebook-Zugang.</p>
+        <p class="ergebnis" id="ei-facebook-ergebnis"></p>
+        <p class="ergebnis" id="ei-instagram-ergebnis"></p>
+        <details class="kasten"><summary>Von Hand eintragen (statt suchen)</summary>
+          <div class="felder2">
+            <label class="feld">Seiten-ID <input id="ei-facebook-page_id" inputmode="numeric" autocomplete="off"></label>
+            <label class="feld">Seiten-Token <input id="ei-facebook-page_token" type="password" autocomplete="off"></label>
+          </div>
+          <div class="knopfreihe"><button class="knopf knopf-rot klein" data-speichern="facebook">Facebook speichern</button></div>
+          <div class="felder2">
+            <label class="feld">Instagram-Konto-ID <input id="ei-instagram-user_id" inputmode="numeric" autocomplete="off"></label>
+            <label class="feld">Instagram-Token <input id="ei-instagram-token" type="password" autocomplete="off"></label>
+          </div>
+          <div class="knopfreihe"><button class="knopf knopf-rot klein" data-speichern="instagram">Instagram speichern</button></div>
+        </details>
+      </li>
+
+      <li class="schritt" data-schritt="twitch">
+        <div class="schritt-kopf"><h2>5 · Twitch (optional)</h2><span class="marke-stand" id="ei-twitch-stand"></span></div>
+        <p class="gedimmt klein">Damit kommen {titel} und {spiel} automatisch aus deinem Twitch-Kanal, und die App erkennt den Live-Start auch ohne OBS (z. B. wenn sie nicht auf dem Streaming-PC läuft). Die App bekommt dabei keine besonderen Rechte – sie liest nur, was ohnehin öffentlich ist.</p>
+        <ol class="anleitung">
+          <li><b>dev.twitch.tv/console</b> öffnen (mit deinem Twitch-Konto) → <b>„Anwendung registrieren“</b>.</li>
+          <li>Name z. B. „FXDE84 Live-Posting“, OAuth-Umleitungs-URL <b>http://localhost</b>, Kategorie „Application Integration“, <b>Client-Typ „Öffentlich“ (Public)</b> → Erstellen.</li>
+          <li>Bei der Anwendung auf <b>„Verwalten“</b> → <b>Client-ID</b> kopieren und unten einfügen (die Client-ID ist nicht geheim). Ein Client-Secret braucht es nicht.</li>
+          <li><b>„Mit Twitch anmelden“</b> → den angezeigten Code auf twitch.tv/activate eingeben und zustimmen.</li>
+        </ol>
+        <label class="feld">Client-ID <input id="ei-twitch-client" autocomplete="off" spellcheck="false"></label>
+        <div class="knopfreihe">
+          <button class="knopf knopf-rot" id="ei-twitch-anmelden">Mit Twitch anmelden</button>
+          <button class="knopf knopf-rand" id="ei-twitch-testen">Testen</button>
+          <button class="knopf-text" id="ei-twitch-abmelden">Abmelden</button>
+          <button class="knopf-text" data-link="twitch-konsole">dev.twitch.tv ↗</button>
+        </div>
+        <div class="twitch-code" id="ei-twitch-code" hidden>
+          <p>Code: <b id="ei-twitch-code-text"></b></p>
+          <button class="knopf knopf-rand klein" id="ei-twitch-seite">twitch.tv/activate öffnen</button>
+        </div>
+        <p class="ergebnis" id="ei-twitch-ergebnis"></p>
+        <label class="haken"><input type="checkbox" id="ei-twitch-an"> Twitch benutzen</label>
+        <label class="haken"><input type="checkbox" id="ei-twitch-erkennung"> Live-Start und -Ende auch über Twitch erkennen</label>
+        <label class="haken"><input type="checkbox" id="ei-twitch-titel"> Titel und Kategorie für {titel}/{spiel} von Twitch holen</label>
+      </li>
+
+      <li class="schritt" data-schritt="youtube">
+        <div class="schritt-kopf"><h2>6 · YouTube (optional)</h2><span class="marke-stand" id="ei-youtube-stand"></span></div>
+        <p class="gedimmt klein">Die App fragt regelmäßig bei YouTube nach, ob du live bist, und holt den Titel des Streams für {titel}. Sie bekommt nur das Recht „YouTube-Konto ansehen“ – ändern kann sie nichts. Einmalig brauchst du ein eigenes (kostenloses) Google-Cloud-Projekt; das dauert etwa 10 Minuten.</p>
+        <ol class="anleitung">
+          <li><b>console.cloud.google.com</b> öffnen (mit dem Google-Konto deines YouTube-Kanals) → oben <b>„Projekt auswählen“ → „Neues Projekt“</b>, Name z. B. „Live-Posting“.</li>
+          <li><b>„YouTube Data API v3“</b> suchen und <b>„Aktivieren“</b>.</li>
+          <li><b>Google Auth Platform</b> (OAuth-Zustimmungsbildschirm) einrichten: App-Name, deine E-Mail, Zielgruppe <b>„Extern“</b>. Dann unter <b>„Zielgruppe“ → „App veröffentlichen“</b> (Status „In Produktion“) – sonst läuft die Anmeldung nach 7 Tagen ab.</li>
+          <li><b>„Clients“ → „Client erstellen“</b> → Anwendungstyp <b>„Fernseher und Geräte mit begrenzter Eingabe“</b> → Erstellen. <b>Client-ID</b> und <b>Clientschlüssel</b> unten einfügen.</li>
+          <li><b>„Mit YouTube anmelden“</b> → Code auf google.com/device eingeben → Konto/Kanal wählen. Hinweis „Google hat diese App nicht überprüft“ → <b>„Erweitert“ → „Weiter zu Live-Posting“</b> (normal bei deiner eigenen App).</li>
+        </ol>
+        <div class="felder2">
+          <label class="feld">Client-ID <input id="ei-youtube-client" autocomplete="off" spellcheck="false" placeholder="…apps.googleusercontent.com"></label>
+          <label class="feld">Clientschlüssel <input id="ei-youtube-secret" type="password" autocomplete="off" placeholder="leer lassen = gespeicherten behalten"></label>
+        </div>
+        <div class="knopfreihe">
+          <button class="knopf knopf-rot" id="ei-youtube-anmelden">Mit YouTube anmelden</button>
+          <button class="knopf knopf-rand" id="ei-youtube-testen">Testen</button>
+          <button class="knopf-text" id="ei-youtube-abmelden">Abmelden</button>
+          <button class="knopf-text" data-link="google-konsole">Google Cloud ↗</button>
+          <button class="knopf-text" data-link="youtube-api">YouTube Data API ↗</button>
+        </div>
+        <div class="twitch-code geraet-code" id="ei-youtube-code" hidden>
+          <p>Code: <b id="ei-youtube-code-text"></b></p>
+          <button class="knopf knopf-rand klein" id="ei-youtube-seite">google.com/device öffnen</button>
+        </div>
+        <p class="ergebnis" id="ei-youtube-ergebnis"></p>
+        <label class="haken"><input type="checkbox" id="ei-youtube-an"> YouTube benutzen</label>
+        <label class="haken"><input type="checkbox" id="ei-youtube-erkennung"> Live-Start und -Ende über YouTube erkennen</label>
+        <label class="haken"><input type="checkbox" id="ei-youtube-titel"> Titel des Streams für {titel} von YouTube holen</label>
+        <label class="feld feld-kurz">Nachfragen alle … Sekunden (30–600) <input id="ei-youtube-intervall" type="number" min="30" max="600" step="10"></label>
+        <p class="gedimmt klein">Jede Abfrage kostet 1 von 10.000 kostenlosen Einheiten am Tag: alle 60 s = 1.440 am Tag. Private Streams meldet die App absichtlich nicht.</p>
+        <h3>Neue Videos, Shorts und Premieren</h3>
+        <label class="haken"><input type="checkbox" id="ei-youtube-videos"> Neue Videos, Shorts und Premieren melden</label>
+        <label class="feld feld-kurz">Nach neuen Videos fragen alle … Sekunden (120–3600) <input id="ei-youtube-video-intervall" type="number" min="120" max="3600" step="60"></label>
+        <p class="gedimmt klein">Beim ersten Einschalten merkt sich die App alle vorhandenen Videos – gemeldet werden nur neue, öffentliche. Stream-Aufzeichnungen meldet die App nicht. Premieren sind eine eigene Meldung und gehen raus, sobald die Premiere startet (nicht schon bei der Ankündigung); kurz vor dem geplanten Start fragt die App jede Minute nach. Wohin gepostet wird: „9 · Einschalten“, Texte: „Vorlagen“, Discord-Kanal: „2 · Discord“. Kosten: 2–3 von 10.000 Einheiten je Abfrage (alle 5 Min. ≈ 600 am Tag).</p>
+      </li>
+
+      <li class="schritt" data-schritt="kick">
+        <div class="schritt-kopf"><h2>7 · Kick (optional)</h2><span class="marke-stand" id="ei-kick-stand"></span></div>
+        <p class="gedimmt klein">Die App fragt regelmäßig bei Kick nach, ob du live bist, und holt Titel und Kategorie für {titel}/{spiel}. Dafür brauchst du eine eigene Kick-App (kostenlos); mit deinem Kick-Konto meldet sich die App nicht an – sie liest nur, was ohnehin öffentlich ist.</p>
+        <ol class="anleitung">
+          <li><b>kick.com</b> → Profil → <b>Einstellungen → Entwickler</b> → <b>„App erstellen“</b> (falls Kick es verlangt: vorher Zwei-Faktor-Anmeldung einschalten).</li>
+          <li>Name z. B. „FXDE84 Live-Posting“, Weiterleitungs-URL <b>http://localhost</b>, keine Rechte (Scopes) ankreuzen → Erstellen.</li>
+          <li><b>Client-ID</b> und <b>Client-Secret</b> unten einfügen, dazu deinen Kanalnamen wie in kick.com/<i>name</i>.</li>
+        </ol>
+        <div class="felder2">
+          <label class="feld">Client-ID <input id="ei-kick-client" autocomplete="off" spellcheck="false"></label>
+          <label class="feld">Client-Secret <input id="ei-kick-secret" type="password" autocomplete="off" placeholder="leer lassen = gespeichertes behalten"></label>
+        </div>
+        <label class="feld">Kick-Kanal <input id="ei-kick-kanal" autocomplete="off" spellcheck="false" placeholder="z. B. fxde84"></label>
+        <div class="knopfreihe">
+          <button class="knopf knopf-rot" id="ei-kick-speichern">Speichern</button>
+          <button class="knopf knopf-rand" id="ei-kick-testen">Testen</button>
+          <button class="knopf-text" id="ei-kick-entfernen">Entfernen</button>
+          <button class="knopf-text" data-link="kick-entwickler">kick.com Entwickler ↗</button>
+        </div>
+        <p class="ergebnis" id="ei-kick-ergebnis"></p>
+        <label class="haken"><input type="checkbox" id="ei-kick-an"> Kick benutzen</label>
+        <label class="haken"><input type="checkbox" id="ei-kick-erkennung"> Live-Start und -Ende über Kick erkennen</label>
+        <label class="haken"><input type="checkbox" id="ei-kick-titel"> Titel und Kategorie für {titel}/{spiel} von Kick holen</label>
+        <label class="feld feld-kurz">Nachfragen alle … Sekunden (30–600) <input id="ei-kick-intervall" type="number" min="30" max="600" step="10"></label>
+      </li>
+
+      <li class="schritt" data-schritt="stream">
+        <div class="schritt-kopf"><h2>8 · Dein Kanal</h2><span class="marke-stand" id="ei-stream-stand"></span></div>
+        <p class="gedimmt klein">Für die Platzhalter {kanal}, {plattform}, {link}, {twitch}, {youtube}, {kick}.</p>
+        <label class="feld">Kanalname <input id="ei-kanal" maxlength="100" placeholder="z. B. FXDE84"></label>
+        <div class="plattform-zeilen" id="ei-links"></div>
+        <div class="knopfreihe"><button class="knopf knopf-rot" id="ei-stream-speichern">Speichern</button><span class="meldung" id="ei-stream-meldung"></span></div>
+      </li>
+
+      <li class="schritt" data-schritt="an">
+        <div class="schritt-kopf"><h2>9 · Einschalten</h2></div>
+        <p class="gedimmt klein">Erst Vorlagen prüfen (Seite „Vorlagen“) und „So würde gepostet“ ausprobieren. Dann hier oder in der Übersicht einschalten.</p>
+        <h3>Beim Live-Start posten</h3>
+        <div class="raster" id="ei-schalter"></div>
+        <h3>Neue Videos, Shorts und Premieren posten</h3>
+        <div id="ei-video-matrix"></div>
+      </li>
+    </ol>
+  </section>
+
+  <!-- Vorlagen -->
+  <section class="seite" id="s-vorlagen" hidden>
+    <h1>Vorlagen</h1>
+    <div class="arten" role="tablist" id="vo-arten">
+      <span class="gedimmt klein">Meldung:</span>
+      <button class="art-knopf aktiv" data-art="live" role="tab">Live-Start</button>
+      <button class="art-knopf" data-art="video" role="tab">Neues Video</button>
+      <button class="art-knopf" data-art="short" role="tab">Neuer Short</button>
+      <button class="art-knopf" data-art="premiere" role="tab">Premiere</button>
+    </div>
+    <div class="reiter" role="tablist">
+      <button class="reiter-knopf aktiv" data-vorlage="discord" role="tab">Discord</button>
+      <button class="reiter-knopf" data-vorlage="x" role="tab">X</button>
+      <button class="reiter-knopf" data-vorlage="facebook" role="tab">Facebook</button>
+      <button class="reiter-knopf" data-vorlage="instagram" role="tab">Instagram</button>
+    </div>
+    <div class="vorlage-raster">
+      <div>
+        <label class="feld">Text <textarea id="vo-text" rows="9" spellcheck="true"></textarea></label>
+        <p class="zaehler" id="vo-zaehler"></p>
+        <p class="gedimmt klein">Platzhalter anklicken, um sie an der Schreibmarke einzufügen:</p>
+        <div class="chips" id="vo-platzhalter"></div>
+        <fieldset class="kasten" id="vo-discord-extra">
+          <legend>Discord</legend>
+          <label class="feld">Rollen-ID zum Anpingen (optional) <input id="vo-rolle" inputmode="numeric" placeholder="nur Ziffern"></label>
+          <label class="haken"><input type="checkbox" id="vo-ping"> <span id="vo-ping-text">Rolle beim Live-Start anpingen</span></label>
+          <p class="gedimmt klein" id="vo-discord-ziel"></p>
+        </fieldset>
+        <p class="gedimmt klein kasten-hinweis" id="vo-video-hinweis" hidden>Bild: Instagram nimmt automatisch das Vorschaubild des Videos. Discord, X und Facebook zeigen die Vorschau über den Link. Die Vorschau rechts nutzt das zuletzt erkannte Video bzw. ein Beispiel.</p>
+        <fieldset class="kasten" id="vo-bild-kasten">
+          <legend>Bild (optional)</legend>
+          <div class="bild-zeile">
+            <img id="vo-bild-mini" alt="" hidden>
+            <span id="vo-bild-text" class="gedimmt">kein Bild</span>
+            <button class="knopf knopf-rand klein" id="vo-bild-waehlen">Bild wählen …</button>
+            <button class="knopf-text" id="vo-bild-weg" hidden>entfernen</button>
+            <input type="file" id="vo-bild-datei" accept="image/png,image/jpeg,image/gif,image/webp" hidden>
+          </div>
+          <p class="gedimmt klein" id="vo-bild-hinweis"></p>
+        </fieldset>
+        <div class="knopfreihe">
+          <button class="knopf knopf-rot" id="vo-speichern">Speichern</button>
+          <button class="knopf-text" id="vo-zuruecksetzen">Änderungen verwerfen</button>
+          <span class="meldung" id="vo-meldung"></span>
+        </div>
+      </div>
+      <div>
+        <h3>Vorschau</h3>
+        <div class="vorschau" id="vo-vorschau"></div>
+        <ul class="hinweise" id="vo-hinweise"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Protokoll -->
+  <section class="seite seite-voll" id="s-protokoll" hidden>
+    <div class="zeile-kopf"><h1>Protokoll</h1>
+      <label class="haken"><input type="checkbox" id="pr-nur-fehler"> Nur Hinweise und Fehler</label>
+      <button class="knopf-text" id="pr-ordner">Protokoll-Ordner öffnen</button>
+    </div>
+    <div class="protokoll" id="pr-inhalt" aria-live="polite"></div>
+  </section>
+
+  <!-- Verlauf -->
+  <section class="seite" id="s-verlauf" hidden>
+    <h1>Verlauf</h1>
+    <table class="tabelle"><thead><tr><th>Zeit</th><th>Art</th><th>Was</th></tr></thead><tbody id="vl-inhalt"></tbody></table>
+  </section>
+
+  <!-- Einstellungen -->
+  <section class="seite" id="s-einstellungen" hidden>
+    <h1>Einstellungen</h1>
+    <div class="raster">
+      <div class="karte">
+        <h2>Zeitpunkt</h2>
+        <label class="feld">Wartezeit nach dem Live-Start (Sekunden) <input id="es-wartezeit" type="number" min="0" max="3600"></label>
+        <p class="gedimmt klein">Endet der Stream vorher, wird nichts gepostet (z. B. kurzer Test).</p>
+        <label class="feld">Neustart gilt als derselbe Stream innerhalb von (Minuten) <input id="es-neustart" type="number" min="0" max="240"></label>
+        <p class="gedimmt klein">Schutz vor Doppelposts, wenn OBS abstürzt oder du kurz neu startest.</p>
+        <label class="feld">Läuft der Stream schon länger als (Minuten), nicht mehr automatisch posten <input id="es-spaet" type="number" min="1" max="600"></label>
+      </div>
+      <div class="karte">
+        <h2>Programm</h2>
+        <label class="haken"><input type="checkbox" id="es-obs-an"> Live-Erkennung über OBS eingeschaltet</label>
+        <label class="haken"><input type="checkbox" id="es-leiste"> Fenster schließen = im Hintergrund weiterlaufen (Symbol neben der Uhr)</label>
+        <label class="haken"><input type="checkbox" id="es-autostart"> Mit Windows starten (unsichtbar, nur Symbol)</label>
+        <p class="gedimmt klein" id="es-info"></p>
+        <div class="knopfreihe"><button class="knopf knopf-rand klein" id="es-verknuepfung">Desktop-Verknüpfung erstellen</button><span class="meldung" id="es-vk-meldung"></span></div>
+        <div class="knopfreihe"><button class="knopf-text" id="es-ordner">Daten-Ordner öffnen</button></div>
+      </div>
+    </div>
+    <div class="knopfreihe"><button class="knopf knopf-rot" id="es-speichern">Speichern</button><span class="meldung" id="es-meldung"></span></div>
+  </section>
+</main>
+
+<footer class="fuss"><button class="protokoll-leiste" id="protokoll-leiste" title="Protokoll öffnen"></button></footer>
+
+<div class="dialog-hinter" id="dialog" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dl-titel">
+    <h2 id="dl-titel"></h2>
+    <div id="dl-text"></div>
+    <div class="knopfreihe"><button class="knopf knopf-rot" id="dl-ja">Ja</button><button class="knopf knopf-rand" id="dl-nein">Abbrechen</button></div>
+  </div>
+</div>
+</body>
+</html>
