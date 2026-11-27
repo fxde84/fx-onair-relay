@@ -82,6 +82,31 @@ class Api:
             aus.append({"id": zid, "name": z.get("name") or f"Kanal {zid}", "webhook": tresor.webhook_da(zid), "geprueft": ablauf_mod.ziel_geprueft(e, zid),
                         "fuer": [a for a in ("live",) + einstellungen.VIDEO_ARTEN if ablauf_mod.ziel_fuer(e, a) == zid]})
         return aus
+    def kontrollpunkte_stand(self):
+        """Für das Einrichtungs-Tutorial (Wunsch 13): welche Kontrollpunkte schon erledigt sind – gespeichert bzw. getestet.
+        Schlüssel = Kennungen aus doku/tutorial-schnittstelle.md. Nur ja/nein und ein kurzer Text, nie Zugangsdaten."""
+        z = self.zustand(); pl = z["plattformen"]
+        def g(geprueft, voraus=True):
+            ok = bool(voraus and geprueft)
+            return {"erledigt": ok, "text": (f"getestet am {geprueft.get('zeit', '')}: {geprueft.get('info', '')}".strip(": ") if ok and isinstance(geprueft, dict) else "")}
+        def da(ok, text): return {"erledigt": bool(ok), "text": text if ok else ""}
+        tw, yt, ki = z["twitch"], z["youtube"], z["kick"]
+        return {
+            "testen:obs": g(z["obs_geprueft"]),
+            "testen:discord": g(pl["discord"]["geprueft"], pl["discord"]["zugang"]),
+            "testen:x": g(pl["x"]["geprueft"], pl["x"]["zugang"]),
+            "meta:seiten_suchen": da(pl["facebook"]["zugang"], "Facebook-Seite schon übernommen"),
+            "meta:seite_waehlen": da(pl["facebook"]["zugang"], "Facebook-Seite schon übernommen"),
+            "testen:facebook": g(pl["facebook"]["geprueft"], pl["facebook"]["zugang"]),
+            "testen:instagram": g(pl["instagram"]["geprueft"], pl["instagram"]["zugang"]),
+            "anmelden:twitch": da(tw["angemeldet"] and tw["login"], f"angemeldet als {tw['login']}"),
+            "testen:twitch": g(tw["geprueft"], tw["angemeldet"]),
+            "anmelden:youtube": da(yt["angemeldet"], f"angemeldet als {yt['kanal']}"),
+            "testen:youtube": g(yt["geprueft"], yt["angemeldet"]),
+            "speichern:kick": da(ki["eingerichtet"], f"Kanal „{ki['slug']}“ eingetragen"),
+            "testen:kick": g(ki["geprueft"], ki["eingerichtet"]),
+        }
+
     def aufgabe_status(self):
         a = dict(AUFGABE); a["laeuft"] = laeuft(); return a
     def protokoll(self, seit=0): return LOG.seit(int(seit))
@@ -352,13 +377,48 @@ class Api:
         return [{"id": s["id"], "name": s["name"], "ig_name": s["ig_name"], "ig": bool(s["ig_id"])} for s in seiten]
 
     def meta_seite_waehlen(self, seiten_id, mit_instagram=True):
+        """Übernimmt eine gefundene Seite. Drei Fälle je Plattform:
+        - dieselbe Seite / dasselbe Instagram-Konto wie bisher = nur der Schlüssel wird erneuert, Schalter und Test bleiben
+          (sonst würden Meldungen nach dem Erneuern des 60-Tage-Schlüssels unbemerkt ausbleiben);
+        - andere Seite / anderes Konto = neu: ungetestet und ausgeschaltet;
+        - ein gespeicherter Instagram-Zugang, der nicht zu dieser Seite gehört (Seite gewechselt, Haken aus, anderes Konto),
+          wird gelöscht und ausgeschaltet – sonst könnte der nächste Post aufs alte Konto gehen."""
         s = _GEFUNDEN.get(str(seiten_id))
         if not s: raise ValueError("Seite nicht (mehr) in der Liste – bitte nochmal suchen.")
-        self.zugang_speichern("facebook", {"page_id": s["id"], "page_token": s["token"]})
-        if mit_instagram and s["ig_id"]: self.zugang_speichern("instagram", {"user_id": s["ig_id"], "token": s["token"]})
+        try: alt_fb = tresor.lesen("facebook"); alt_ig = tresor.lesen("instagram")
+        except tresor.TresorFehler: alt_fb = alt_ig = {}
+        gleiche_seite = bool(alt_fb.get("page_id")) and alt_fb.get("page_id") == s["id"] and bool(alt_fb.get("page_token"))
+        ig_neu = bool(mit_instagram and s["ig_id"])
+        gleiches_ig = ig_neu and gleiche_seite and alt_ig.get("user_id") == s["ig_id"] and bool(alt_ig.get("token"))
+        ergebnis = {}
+        if gleiche_seite:
+            tresor.speichern("facebook", {"page_token": s["token"]}); ergebnis["facebook"] = "erneuert"
+        else:
+            self.zugang_speichern("facebook", {"page_id": s["id"], "page_token": s["token"]}); ergebnis["facebook"] = "neu"
+        if gleiches_ig:
+            tresor.speichern("instagram", {"token": s["token"]}); ergebnis["instagram"] = "erneuert"
+        elif ig_neu:
+            self.zugang_speichern("instagram", {"user_id": s["ig_id"], "token": s["token"]}); ergebnis["instagram"] = "neu"
+        elif any(alt_ig.values()) and not (gleiche_seite and alt_ig.get("user_id") and alt_ig.get("user_id") == s["ig_id"]):
+            tresor.loeschen("instagram")
+            einstellungen.aendern(lambda d: d["plattformen"]["instagram"].update(geprueft=None, an=False))
+            ergebnis["instagram"] = "entfernt"
+        else:
+            ergebnis["instagram"] = "unveraendert" if any(alt_ig.values()) else "keins"
         _GEFUNDEN.clear()
-        LOG.schreiben(f"Meta: Seite „{s['name']}“ übernommen" + (f", Instagram @{s['ig_name']}" if mit_instagram and s["ig_id"] else "") + ". Jetzt testen.", "ok")
-        return self.zustand()
+        ig_text = {"erneuert": f"Instagram @{s['ig_name']}: Schlüssel erneuert, Einstellungen bleiben.",
+                   "neu": f"Instagram @{s['ig_name']}: neu übernommen – ungetestet und AUSGESCHALTET.",
+                   "entfernt": "Der bisherige Instagram-Zugang gehörte nicht zu dieser Seite und wurde entfernt (Instagram ist aus).",
+                   "unveraendert": "Instagram unverändert (alter Schlüssel – zum Erneuern den Haken setzen).",
+                   "keins": ""}[ergebnis["instagram"]]
+        fb_text = (f"Facebook „{s['name']}“: Schlüssel erneuert, Einstellungen bleiben." if ergebnis["facebook"] == "erneuert"
+                   else f"Facebook „{s['name']}“: neu übernommen – ungetestet und AUSGESCHALTET.")
+        text = " ".join(t for t in (fb_text, ig_text) if t)
+        neu = "neu" in ergebnis.values()
+        text += " Jetzt testen" + (" und danach wieder einschalten (Übersicht bzw. Einrichtung 9)." if neu else " – zur Sicherheit einmal.")
+        LOG.schreiben("Meta: " + text, "warn" if neu or ergebnis["instagram"] == "entfernt" else "ok")
+        verlauf("einstellung", f"Meta: Seite „{s['name']}“ übernommen (Facebook {ergebnis['facebook']}, Instagram {ergebnis['instagram']})", plattform="facebook")
+        return {**self.zustand(), "meta_ergebnis": {**ergebnis, "text": text}}
 
     # ---------- Twitch (Anmeldung per Gerätecode) ----------
     def twitch_anmelden_start(self, client_id):
@@ -396,7 +456,7 @@ class Api:
                 if K.twitch: K.twitch.neu_verbinden()
                 return
         threading.Thread(target=abholen, daemon=True, name="Twitch-Anmeldung").start()
-        LOG.schreiben(f"Twitch-Anmeldung gestartet – Code {TWITCH_ANMELDUNG['code']} auf twitch.tv/activate eingeben.")
+        LOG.schreiben("Twitch-Anmeldung gestartet – den Code aus dem Fenster auf twitch.tv/activate eingeben.")   # Code nie ins Protokoll (wird zur Fehlersuche geteilt)
         return self.twitch_anmelde_status()
 
     def twitch_anmelde_status(self):
@@ -470,7 +530,7 @@ class Api:
                 if K.youtube: K.youtube.neu_verbinden()
                 return
         threading.Thread(target=abholen, daemon=True, name="YouTube-Anmeldung").start()
-        LOG.schreiben(f"YouTube-Anmeldung gestartet – Code {YT_ANMELDUNG['code']} auf google.com/device eingeben.")
+        LOG.schreiben("YouTube-Anmeldung gestartet – den Code aus dem Fenster auf google.com/device eingeben.")   # Code nie ins Protokoll
         return self.youtube_anmelde_status()
 
     def youtube_anmelde_status(self):

@@ -25,6 +25,9 @@ pruefe("angemeldet als fxde84, Benutzer-ID gespeichert, Twitch an", z["angemelde
 pruefe("Twitch-Link im Kanal automatisch eingetragen", e["stream"]["links"]["twitch"] == "https://twitch.tv/fxde84")
 pruefe("Tokens im Tresor (Attrappe), nicht in den App-Daten", "tw-refresh-GEHEIM" in (AUS / "tresor.json").read_text() and not geheim_suchen())
 pruefe("Anmelde-Status gibt keine Tokens heraus", "GEHEIM" not in json.dumps(api("twitch_anmelde_status")))
+pruefe("Gerätecode steht NICHT im Protokoll (Fenster und Datei)", not [z for z in log() if "ABCD-EFGH" in z or "ABCDEFGH" in z]
+       and not any("ABCD-EFGH" in d.read_text(encoding="utf-8") or "ABCDEFGH" in d.read_text(encoding="utf-8") for d in (DATEN / "protokolle").glob("*.log")))
+pruefe("Protokoll nennt den Start der Anmeldung ohne Code", any("Twitch-Anmeldung gestartet" in z and "aus dem Fenster" in z for z in log()))
 
 # EventSub
 pruefe("EventSub verbunden", warten_bis(lambda: tw()["verbunden"], 15), tw())

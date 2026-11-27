@@ -70,7 +70,7 @@ input[type=checkbox]{width:auto;accent-color:var(--rot)}
 .marke-stand{font:600 .8125rem/1 var(--font-text);padding:.35rem .6rem;border:1px solid var(--linie);color:var(--gedimmt);white-space:nowrap}
 .marke-stand.ok{border-color:var(--gruen);color:var(--gruen)}.marke-stand.warn{border-color:var(--gelb);color:var(--gelb)}.marke-stand.fehler{border-color:#ff6b6b;color:#ff6b6b}
 .ergebnis{margin:.5rem 0 0;font-weight:600}
-.ergebnis.ok{color:var(--gruen)}.ergebnis.fehler{color:#ff6b6b}
+.ergebnis.ok{color:var(--gruen)}.ergebnis.fehler{color:#ff6b6b}.ergebnis.warn{color:var(--gelb)}
 .warnung{background:#3a2a00;border:1px solid var(--gelb);padding:.75rem 1rem;max-width:62rem}
 .plattform-zeilen{display:flex;flex-direction:column;gap:.4rem;margin:.5rem 0}
 .plattform-zeile{display:grid;grid-template-columns:7rem 1fr auto;gap:.75rem;align-items:center}

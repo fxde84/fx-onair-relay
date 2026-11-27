@@ -20,6 +20,10 @@ META_TOKEN = "EAA-systemnutzer-GEHEIM-0123456789"
 
 frisch()
 z = api("zustand")
+k = api("kontrollpunkte_stand")
+pruefe("Tutorial-Kontrollpunkte: alle 13 Kennungen der Schnittstelle, frisch alles offen", sorted(k) == sorted(["testen:obs", "testen:discord", "testen:x", "meta:seiten_suchen",
+       "meta:seite_waehlen", "testen:facebook", "testen:instagram", "anmelden:twitch", "testen:twitch", "anmelden:youtube", "testen:youtube", "speichern:kick", "testen:kick"])
+       and not any(v["erledigt"] for v in k.values()), k)
 pruefe("Facebook und Instagram erscheinen als Plattformen", "facebook" in z["plattformen"] and "instagram" in z["plattformen"])
 pruefe("Reihenfolge Discord, X, Facebook, Instagram", list(z["plattformen"]) == ["discord", "x", "facebook", "instagram"])
 
@@ -36,11 +40,17 @@ pruefe("Wahl einer unbekannten Seite abgelehnt", "nochmal suchen" in (api_fehler
 z = api("meta_seite_waehlen", "5550", True)
 pruefe("Seite übernommen: Facebook + Instagram vorhanden, ungetestet", z["plattformen"]["facebook"]["zugang"] and z["plattformen"]["instagram"]["zugang"]
        and not z["plattformen"]["facebook"]["geprueft"] and not z["plattformen"]["instagram"]["geprueft"])
+m = z.get("meta_ergebnis") or {}
+pruefe("Erste Übernahme: beide „neu“, Rückmeldung sagt ungetestet und AUSGESCHALTET", m.get("facebook") == "neu" and m.get("instagram") == "neu"
+       and "AUSGESCHALTET" in m.get("text", "") and not z["plattformen"]["facebook"]["an"] and not z["plattformen"]["instagram"]["an"], m)
+pruefe("Rückmeldung der Übernahme enthält keine Tokens", "GEHEIM" not in json.dumps(m) and "token" not in json.dumps(m).lower())
 tresor = (AUS / "tresor.json").read_text()
 pruefe("Seiten-Token liegt im Tresor (Attrappe)", "seite-GEHEIM-token-5550" in tresor and "|facebook.page_id" in tresor and "|instagram.user_id" in tresor)
 pruefe("Seitenliste nach der Wahl verworfen", "nochmal suchen" in (api_fehler("meta_seite_waehlen", "5550", True) or ""))
-api("meta_seiten_suchen", META_TOKEN); z = api("meta_seite_waehlen", "5551", True)
-pruefe("Seite ohne Instagram: Instagram-Zugang bleibt (vorige Wahl), Facebook neu", z["plattformen"]["facebook"]["zugang"])
+api("meta_seiten_suchen", META_TOKEN); z = api("meta_seite_waehlen", "5551", True); m = z.get("meta_ergebnis") or {}
+pruefe("Seitenwechsel zu einer Seite ohne Instagram: Facebook neu, alter Instagram-Zugang entfernt", z["plattformen"]["facebook"]["zugang"] and m.get("facebook") == "neu"
+       and m.get("instagram") == "entfernt" and not z["plattformen"]["instagram"]["zugang"] and not z["plattformen"]["instagram"]["an"], m)
+pruefe("entfernter Instagram-Zugang ist auch aus dem Tresor weg", "|instagram.user_id" not in (AUS / "tresor.json").read_text())
 api("meta_seiten_suchen", META_TOKEN); api("meta_seite_waehlen", "5550", True)
 
 # ---------- Von Hand ----------
@@ -57,6 +67,10 @@ pruefe("Instagram-Test mit falschem Token: Fehler", not a["ok"] and "190" in a["
 api("zugang_testen", "instagram"); a = warten_aufgabe()
 pruefe("Instagram-Test ok: @Konto", a["ok"] and "@fxde84_ig" in a["text"], a)
 pruefe("Tests posten nichts", not any(l.startswith("META POST") for l in meta()))
+k = api("kontrollpunkte_stand")
+pruefe("Tutorial-Kontrollpunkte: Seite übernommen, Facebook und Instagram getestet", k["meta:seite_waehlen"]["erledigt"] and k["testen:facebook"]["erledigt"]
+       and k["testen:instagram"]["erledigt"] and "@fxde84_ig" in k["testen:instagram"]["text"] and not k["testen:twitch"]["erledigt"], k)
+pruefe("Tutorial-Kontrollpunkte: nichts Geheimes", "GEHEIM" not in json.dumps(k))
 
 # ---------- Bedingungen für Instagram ----------
 api("plattform_schalten", "facebook", True); z = api("plattform_schalten", "instagram", True)
@@ -133,6 +147,28 @@ api("pause_setzen", "facebook", False); obs("stop"); time.sleep(0.4)
 netz_leeren(); t = {x["plattform"]: x for x in api("trockenlauf")["plattformen"]}
 pruefe("Trockenlauf: alle vier würden posten, nichts gesendet", all(x["bereit"] for x in t.values()) and netz() == [], t)
 
+# ---------- Schlüssel erneuern / Seite wechseln (Befund 4 + Wunsch 12 aus dem Tutorial) ----------
+def an_und_test(z, p): return z["plattformen"][p]["an"] and bool(z["plattformen"][p]["geprueft"]) and z["plattformen"][p]["zugang"]
+z = api("zustand"); pruefe("Ausgangslage: Facebook und Instagram an und getestet", an_und_test(z, "facebook") and an_und_test(z, "instagram"))
+netz_leeren(); api("meta_seiten_suchen", META_TOKEN); z = api("meta_seite_waehlen", "5550", True); m = z["meta_ergebnis"]
+pruefe("Erneuern (gleiche Seite, gleiches Instagram): beide „erneuert“", m["facebook"] == "erneuert" and m["instagram"] == "erneuert", m)
+pruefe("Erneuern: Schalter und Test bleiben – Facebook und Instagram weiter an und bereit", an_und_test(z, "facebook") and an_und_test(z, "instagram")
+       and z["plattformen"]["facebook"]["bereit"] and z["plattformen"]["instagram"]["bereit"], z["plattformen"])
+pruefe("Erneuern: Rückmeldung ohne „AUSGESCHALTET“", "AUSGESCHALTET" not in m["text"] and "erneuert" in m["text"])
+pruefe("Erneuern: nichts gepostet", not any(l.startswith("META POST") for l in meta()))
+api("meta_seiten_suchen", META_TOKEN); z = api("meta_seite_waehlen", "5550", False); m = z["meta_ergebnis"]
+pruefe("Gleiche Seite ohne Haken: Instagram unverändert und weiter an", m["facebook"] == "erneuert" and m["instagram"] == "unveraendert" and an_und_test(z, "instagram"), m)
+api("meta_seiten_suchen", META_TOKEN); z = api("meta_seite_waehlen", "5551", True); m = z["meta_ergebnis"]
+pruefe("Wechsel auf andere Seite: Facebook neu und aus", m["facebook"] == "neu" and not z["plattformen"]["facebook"]["an"] and not z["plattformen"]["facebook"]["geprueft"], m)
+pruefe("Wechsel auf andere Seite: altes Instagram entfernt, aus, kein Zugang", m["instagram"] == "entfernt" and not z["plattformen"]["instagram"]["an"]
+       and not z["plattformen"]["instagram"]["zugang"] and not z["plattformen"]["instagram"]["bereit"], m)
+api("meta_seiten_suchen", META_TOKEN); z = api("meta_seite_waehlen", "5550", False); m = z["meta_ergebnis"]
+pruefe("Zurück zur alten Seite ohne Haken: Facebook neu, kein Instagram", m["facebook"] == "neu" and m["instagram"] == "keins" and not z["plattformen"]["instagram"]["zugang"], m)
+api("meta_seiten_suchen", META_TOKEN); z = api("meta_seite_waehlen", "5550", True); m = z["meta_ergebnis"]
+pruefe("Instagram nachträglich übernehmen (gleiche Seite): Facebook erneuert, Instagram neu und aus", m["facebook"] == "erneuert" and m["instagram"] == "neu"
+       and z["plattformen"]["instagram"]["zugang"] and not z["plattformen"]["instagram"]["an"], m)
+pruefe("Protokoll der Übernahmen ohne Tokens", "GEHEIM" not in json.dumps(api("protokoll", 0)))
+
 # ---------- Oberfläche ----------
 frisch(); basis, schl = adresse(); fehler = []
 with sync_playwright() as pw:
@@ -143,11 +179,20 @@ with sync_playwright() as pw:
     s.fill("#ei-meta-token", META_TOKEN); s.click("#ei-meta-suchen"); s.wait_for_selector("#ei-meta-uebernehmen")
     pruefe("UI: Token-Feld nach der Suche leer", s.input_value("#ei-meta-token") == "")
     pruefe("UI: beide Seiten zur Auswahl, Instagram-Name angezeigt", "FXDE84 Testseite" in s.inner_text("#ei-meta-liste") and "@fxde84_ig" in s.inner_text("#ei-meta-liste"))
+    pruefe("UI: Haken „Instagram mit übernehmen“ beim ersten Einrichten nicht vorausgewählt", not s.is_checked("#ei-meta-ig"))
+    s.check("#ei-meta-ig")
     s.click("#ei-meta-uebernehmen"); s.wait_for_function("document.querySelector('#ei-facebook-stand').textContent.includes('bitte testen')", timeout=8000)
     pruefe("UI: übernommen, beide Stände „bitte testen“", "bitte testen" in s.inner_text("#ei-instagram-stand"))
+    pruefe("UI: Rückmeldung sagt deutlich „ungetestet und AUSGESCHALTET“ (gelb)", "AUSGESCHALTET" in s.inner_text("#ei-facebook-ergebnis")
+           and "warn" in (s.get_attribute("#ei-facebook-ergebnis", "class") or ""), s.inner_text("#ei-facebook-ergebnis"))
     s.click('[data-testen="facebook"]'); s.wait_for_function("document.querySelector('#ei-facebook-stand').textContent.includes('getestet')", timeout=10000)
     s.click('[data-testen="instagram"]'); s.wait_for_function("document.querySelector('#ei-instagram-stand').textContent.includes('getestet')", timeout=10000)
     pruefe("UI: Testergebnisse am Schritt", "FXDE84 Testseite" in s.inner_text("#ei-facebook-ergebnis") and "@fxde84_ig" in s.inner_text("#ei-instagram-ergebnis"))
+    s.fill("#ei-meta-token", META_TOKEN); s.click("#ei-meta-suchen"); s.wait_for_selector("#ei-meta-uebernehmen")
+    pruefe("UI: Haken vorausgewählt, wenn Instagram schon eingerichtet ist", s.is_checked("#ei-meta-ig"))
+    s.click("#ei-meta-uebernehmen"); s.wait_for_function("document.querySelector('#ei-facebook-ergebnis').textContent.includes('erneuert')", timeout=8000)
+    pruefe("UI: Erneuern – Rückmeldung „erneuert“ (grün), Stände bleiben „getestet“", "ok" in (s.get_attribute("#ei-facebook-ergebnis", "class") or "")
+           and "getestet" in s.inner_text("#ei-facebook-stand") and "getestet" in s.inner_text("#ei-instagram-stand"), s.inner_text("#ei-facebook-ergebnis"))
     s.click('[data-seite="vorlagen"]'); s.wait_for_timeout(600)
     s.click('.reiter-knopf[data-vorlage="instagram"]'); s.wait_for_timeout(700)
     pruefe("UI: Instagram-Reiter zeigt Pflicht-Hinweis fürs Bild", "PFLICHT" in s.inner_text("#vo-bild-hinweis") and "Ohne Bild postet Instagram nicht" in s.inner_text("#vo-vorschau"))

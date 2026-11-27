@@ -350,11 +350,13 @@ $('#ei-meta-suchen').addEventListener('click', () => speichernMitFehler('faceboo
   leeren($('#ei-meta-liste'), seiten.length ? el('div', { klasse: 'meta-liste' },
     seiten.map((s, i) => el('label', {}, el('input', { type: 'radio', name: 'meta-seite', value: s.id, checked: i === 0 }), el('b', {}, s.name),
       el('span', { klasse: 'gedimmt klein' }, s.ig ? `Instagram: @${s.ig_name}` : 'kein Instagram-Konto verbunden'))),
-    el('label', { klasse: 'haken' }, el('input', { type: 'checkbox', id: 'ei-meta-ig', checked: true }), 'Instagram-Konto mit übernehmen (falls verbunden)'),
+    el('label', { klasse: 'haken' }, el('input', { type: 'checkbox', id: 'ei-meta-ig', checked: !!(Z && Z.plattformen.instagram.zugang) }), 'Instagram-Konto mit übernehmen (falls verbunden)'),
+    el('p', { klasse: 'gedimmt klein' }, 'Ohne Haken wird ein bisheriger Instagram-Zugang entfernt, wenn er nicht zu dieser Seite gehört. Gleiche Seite wie bisher = nur der Schlüssel wird erneuert, Schalter bleiben.'),
     el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rot', id: 'ei-meta-uebernehmen', onclick: () => speichernMitFehler('facebook', async () => {
       const w = $('input[name=meta-seite]:checked'); if (!w) throw new Error('Bitte eine Seite wählen.');
-      Z = await api('meta_seite_waehlen', w.value, $('#ei-meta-ig').checked); leeren($('#ei-meta-liste'));
-      r.textContent = 'Übernommen. Jetzt „Facebook testen“ und „Instagram testen“.'; r.className = 'ergebnis ok'; await zustandLaden();
+      const erg = await api('meta_seite_waehlen', w.value, $('#ei-meta-ig').checked); Z = erg; leeren($('#ei-meta-liste'));
+      const m = erg.meta_ergebnis || {}, neu = m.facebook === 'neu' || m.instagram === 'neu' || m.instagram === 'entfernt';
+      r.textContent = m.text || 'Übernommen. Jetzt testen.'; r.className = 'ergebnis ' + (neu ? 'warn' : 'ok'); await zustandLaden();
     }) }, 'Übernehmen'))) : null);
 }));
 $$('[data-loeschen]').forEach(k => k.addEventListener('click', () => speichernMitFehler(k.dataset.loeschen, async () => {

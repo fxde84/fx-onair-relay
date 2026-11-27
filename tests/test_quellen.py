@@ -43,6 +43,8 @@ pruefe("angemeldet als @fxde84, Kanal-ID gespeichert, YouTube an", z["angemeldet
 pruefe("YouTube-Link (…/live) im Kanal automatisch eingetragen", e["stream"]["links"]["youtube"] == "https://www.youtube.com/@fxde84/live", e["stream"]["links"])
 pruefe("Tokens und Clientschlüssel im Tresor, nicht in den App-Daten", "yt-refresh-GEHEIM" in tresor() and YT_SECRET in tresor() and not geheim_suchen(), geheim_suchen())
 pruefe("Anmelde-Status und Zustand geben nichts Geheimes heraus", "GEHEIM" not in json.dumps(api("youtube_anmelde_status")) + json.dumps(api("zustand")))
+pruefe("Google-Gerätecode steht NICHT im Protokoll (Fenster und Datei)", not [z for z in log() if "WXYZ-1234" in z]
+       and not any("WXYZ-1234" in d.read_text(encoding="utf-8") for d in (DATEN / "protokolle").glob("*.log")))
 pruefe("Erkennung läuft: verbunden, nicht live", warten_bis(lambda: yt()["verbunden"] and "nicht live" in yt()["text"], 10), yt())
 pruefe("Abfrage mit broadcastStatus=active und broadcastType=all (auch „Jetzt streamen“)", any("liveBroadcasts?part=snippet,status&broadcastStatus=active&broadcastType=all" in l for l in netz()))
 api("youtube_testen"); a = warten_aufgabe()
@@ -109,6 +111,10 @@ pruefe("App-Token per Client Credentials, kein Login mit dem Kick-Konto", any("g
 z = kk()
 pruefe("Kick nach erstem erfolgreichem Test an, Secret im Tresor, nicht in den Daten", z["an"] and z["eingerichtet"] and KICK_SECRET in tresor() and not geheim_suchen(), (z, geheim_suchen()))
 pruefe("Erkennung läuft: verbunden, nicht live", warten_bis(lambda: kk()["verbunden"] and "nicht live" in kk()["text"], 10), kk())
+k = api("kontrollpunkte_stand")
+pruefe("Tutorial-Kontrollpunkte: Kick gespeichert + getestet, YouTube angemeldet + getestet", k["speichern:kick"]["erledigt"] and k["testen:kick"]["erledigt"]
+       and k["anmelden:youtube"]["erledigt"] and k["testen:youtube"]["erledigt"] and "fxde84" in k["speichern:kick"]["text"], k)
+pruefe("Tutorial-Kontrollpunkte: nichts Geheimes", "GEHEIM" not in json.dumps(k))
 
 alt = sitzung()["id"]; time.sleep(1.1); netz_leeren(); kick_live()
 pruefe("Live-Start über Kick erkannt", warten_bis(lambda: sitzung()["id"] != alt and sitzung().get("quelle") == "kick", 10), sitzung())
