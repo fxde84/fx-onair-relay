@@ -53,6 +53,20 @@ api("zugang_testen", "x"); warten_aufgabe(); api("plattform_schalten", "x", True
 z = api("pause_setzen", "x", True)
 pruefe("Pause: X nicht bereit, Grund pausiert", not z["plattformen"]["x"]["bereit"] and z["plattformen"]["x"]["grund"] == "pausiert")
 z = api("pause_setzen", "x", False); pruefe("Pause aufheben: X wieder bereit", z["plattformen"]["x"]["bereit"])
+# „Alles pausieren“ (Symbol neben der Uhr) – Einzelpausen bleiben beim Aufheben erhalten (Wunsch 18)
+def pausen(z): return {p: x["pause"] for p, x in z["plattformen"].items()}
+api("pause_setzen", "discord", True); z = api("alles_pausieren", True)
+pruefe("Alles pausieren: alle vier pausiert", all(pausen(z).values()), pausen(z))
+z = api("alles_pausieren", False)
+pruefe("Aufheben: vorher einzeln pausiertes Discord bleibt pausiert, Rest frei", pausen(z) == {"discord": True, "x": False, "facebook": False, "instagram": False}
+       and z["pausiert_bleiben"] == ["discord"], pausen(z))
+pruefe("Aufheben: Protokoll nennt, was pausiert bleibt", any("pausiert bleiben" in t and "Discord" in t for t in log()))
+api("alles_pausieren", True); api("pause_setzen", "discord", False); api("pause_setzen", "discord", True)
+z = api("alles_pausieren", False)
+pruefe("Einzelpause währenddessen aufgehoben → wird beim Aufheben nicht wiederhergestellt", not pausen(z)["discord"] and not any(pausen(z).values()), pausen(z))
+api("pause_setzen", "x", True); api("alles_pausieren", True); api("alles_pausieren", True); z = api("alles_pausieren", False)
+pruefe("Zweimal „alles pausieren“ überschreibt die Merkliste nicht", pausen(z) == {"discord": False, "x": True, "facebook": False, "instagram": False}, pausen(z))
+z = api("pause_setzen", "x", False); pruefe("danach wieder alles frei", not any(pausen(z).values()))
 
 # Zugang löschen
 api("zugang_speichern", "obs", {"passwort": OBS_PW})

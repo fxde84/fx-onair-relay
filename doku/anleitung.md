@@ -61,8 +61,8 @@ Seite **Vorlagen**: oben die **Meldung** wählen (Live-Start, Neues Video, Neuer
 1. OBS meldet „Stream gestartet“ (sofort). Ohne OBS melden Twitch (Sekunden bis etwa 1 Minute), YouTube oder Kick (je nach Abfrage-Abstand, Standard 60 s). In der App steht oben „live · post in … s“.
    Melden mehrere Plattformen denselben Stream, gibt es trotzdem nur einen Post. Endet der Stream auf einer Plattform, während er auf einer anderen noch läuft, bleibt er „live“.
 2. Nach der **Wartezeit** (Standard 60 s) postet die App auf alle eingeschalteten, nicht pausierten Plattformen.
-3. Endest du den Stream vor Ablauf der Wartezeit, wird nichts gepostet (gut für Test-Streams).
-4. **Nur einmal pro Stream:** Startest du innerhalb von 20 Minuten nach dem Ende neu (oder stürzt OBS ab), gilt das als derselbe Stream. Startet die App mitten im Stream neu, gilt das auch.
+3. Endest du den Stream vor Ablauf der Wartezeit, wird nichts gepostet (gut für Test-Streams). Startest du danach den echten Stream, gilt er als **neuer** Stream und wird normal gepostet – auch innerhalb der 20 Minuten. Meldet eine Plattform den Test-Stream erst verspätet, zeigt die Übersicht **Jetzt posten**.
+4. **Nur einmal pro Stream:** Wurde schon gepostet und startest du innerhalb von 20 Minuten nach dem Ende neu (oder stürzt OBS ab), gilt das als derselbe Stream. Startet die App mitten im Stream neu, gilt das auch.
 5. Läuft der Stream schon länger als 15 Minuten, wenn die App ihn bemerkt (z. B. App erst später gestartet), postet sie nicht automatisch. In der Übersicht gibt es dann **Jetzt posten**.
 
 Alle Zeiten kannst du unter **Einstellungen** ändern.
@@ -83,7 +83,7 @@ Schritt für Schritt für Twitch, YouTube und Kick: `doku/pruefliste-twitch-yout
 
 
 - **So würde gepostet** (Übersicht): zeigt die fertigen Texte und ob jede Plattform posten würde. Es wird nichts gesendet. Daneben die Meldung wählen: Live-Start, Neues Video (mit dem zuletzt erkannten Video bzw. einem Beispiel) oder Neuer Short.
-- **Pausieren** je Plattform (Übersicht) oder **Alles pausieren** (Symbol neben der Uhr): Es geht garantiert nichts an diese Plattform. Die Pause wird direkt vor dem Senden noch einmal geprüft.
+- **Pausieren** je Plattform (Übersicht) oder **Alles pausieren** (Symbol neben der Uhr): Es geht garantiert nichts an diese Plattform. Die Pause wird direkt vor dem Senden noch einmal geprüft. Hebst du „Alles pausieren“ wieder auf, bleiben Plattformen pausiert, die du vorher schon einzeln pausiert hattest.
 - Zum echten Probelauf: In OBS einen kurzen Test-Stream starten und vor Ablauf der Wartezeit beenden. Die App zeigt „abgebrochen – nichts gepostet“.
 
 ## 7. Wenn etwas schiefgeht

@@ -4,6 +4,7 @@ Zugangsdaten gehen nur hinein (zugang_speichern), nie heraus – die Oberfläche
 import os, re, threading, time, traceback, webbrowser
 from . import ablauf as ablauf_mod, abfrager, autostart, bilder, kick, meta, quellen, twitch, verknuepfung, discord, einstellungen, obs, pfade, protokoll, tresor, videos, vorlagen, x, youtube
 from .einstellungen import NAMEN, PLATTFORMEN
+from . import tray as tray_mod
 from .protokoll import LOG, verlauf
 
 AUFGABE = {"name": None, "start": None, "ende": None, "ok": None, "text": ""}   # text = Ergebnis bzw. Fehlermeldung für die Oberfläche
@@ -228,11 +229,21 @@ class Api:
 
     def pause_setzen(self, p, an):
         if p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")
-        einstellungen.aendern(lambda d: d["plattformen"][p].update(pause=bool(an)))
+        def f(d):
+            d["plattformen"][p]["pause"] = bool(an)
+            if not an:   # einzeln aufgehoben = beim späteren Aufheben von „Alles pausieren“ nicht wieder pausieren
+                d["pause_vorher"] = [q for q in (d.get("pause_vorher") or []) if q != p]
+        einstellungen.aendern(f)
         LOG.schreiben(f"{NAMEN[p]}: {'pausiert – es wird nichts an ' + NAMEN[p] + ' gesendet' if an else 'Pause aufgehoben'}.", "warn" if an else "info")
         verlauf("einstellung", f"{NAMEN[p]} {'pausiert' if an else 'Pause aufgehoben'}", plattform=p)
         if K.tray: K.tray.auffrischen()
         return self.zustand()
+
+    def alles_pausieren(self, an):
+        """Wie „Alles pausieren“ im Symbol neben der Uhr (Einzelpausen bleiben beim Aufheben erhalten)."""
+        bleibt = tray_mod.alles_pausieren(bool(an))
+        if K.tray: K.tray.auffrischen()
+        return {**self.zustand(), "pausiert_bleiben": bleibt}
 
     def verknuepfung_erstellen(self):
         pfad = verknuepfung.erstellen()

@@ -117,4 +117,37 @@ pruefe("Premiere seit über 30 Min. fällig → wieder normaler Abstand", _mit(_
 pruefe("nie öfter als alle 30 s", _mit(_iso(5)) >= 30)
 pruefe("Meldungsarten: Premiere ist eigene Art mit Standard alles aus", einstellungen.ARTEN["premiere"] == "Premiere" and "premiere" in einstellungen.VIDEO_ARTEN
        and not any(einstellungen.STANDARD["meldungen"]["premiere"]["plattformen"].values()))
+
+# 0.6.2: abgebrochener Test-Stream, danach echter Stream (Wunsch 17)
+import json
+from livepost import ablauf as ab
+einstellungen.aendern(lambda d: d.update(wartezeit=60, neustart_fenster=20))
+A = ab.Ablauf(); A.alle_posten = lambda *a, **k: None
+A.live_start("obs", 0); A.live_stop("Stream beendet"); test_id = A.sitzung()["id"]
+pruefe("Test-Stream vor der Wartezeit beendet: abgebrochen", A.sitzung()["status"] == "abgebrochen")
+A.live_start("youtube", dauer=_t.time() - A.stand["sitzung"]["start"] - 1)   # YouTube meldet den ALTEN Stream verspätet
+s = A.sitzung()
+pruefe("Verspätete Meldung des alten Streams: dieselbe Sitzung, läuft, noch nichts gepostet („Jetzt posten“ möglich)",
+       s["id"] == test_id and s["status"] == "abgebrochen" and s["ende"] is None, s)
+pruefe("… Protokoll weist auf „Jetzt posten“ hin", any("Jetzt posten" in z["t"] for z in protokoll.LOG.seit(0)))
+A.live_stop("Stream beendet")
+A.obs_verbunden = lambda: True; vorher = json.dumps(A.stand)
+A.live_start("twitch", dauer=_t.time() - A.stand["sitzung"]["start"] - 1)
+pruefe("OBS verbunden: verspätete Twitch-Meldung des beendeten Test-Streams ändert nichts", json.dumps(A.stand) == vorher)
+A.obs_verbunden = lambda: False; _t.sleep(1.1)
+A.live_start("obs", 0); s = A.sitzung()
+pruefe("Echter Stream nach dem abgebrochenen Test (im Neustart-Fenster): NEUER Stream, Wartezeit läuft", s["id"] != test_id and s["status"] == "wartet" and A.timer is not None, s)
+pruefe("… der Test-Stream liegt bei den alten Sitzungen", A.stand["alte"][0]["id"] == test_id)
+pruefe("… Protokoll: „gilt als neuer Stream“", any("gilt als neuer Stream" in z["t"] for z in protokoll.LOG.seit(0)))
+A.live_stop("Stream beendet")
+_alt = A.stand["sitzung"]; _alt.update(status="gepostet"); A.live_start("obs", 0)
+pruefe("Gepostete Sitzung + Neustart im Fenster: weiter derselbe Stream (kein Doppelpost)", A.sitzung()["id"] == _alt["id"] and A.sitzung()["status"] == "gepostet")
+if A.timer: A.timer.cancel()
+
+# 0.6.2: „Alles pausieren“ merkt Einzelpausen (Wunsch 18)
+einstellungen.aendern(lambda d: [d["plattformen"][p].update(pause=(p == "x")) for p in einstellungen.PLATTFORMEN])
+pruefe("Alles pausieren gibt nichts zurück und pausiert alle", einstellungen.alles_pausieren(True) == [] and all(einstellungen.lesen()["plattformen"][p]["pause"] for p in einstellungen.PLATTFORMEN))
+pruefe("Aufheben: X bleibt pausiert (war vorher einzeln pausiert)", einstellungen.alles_pausieren(False) == ["x"]
+       and [p for p in einstellungen.PLATTFORMEN if einstellungen.lesen()["plattformen"][p]["pause"]] == ["x"])
+pruefe("Merkliste danach leer", einstellungen.lesen()["pause_vorher"] == [])
 fertig()

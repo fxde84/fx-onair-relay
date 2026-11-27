@@ -3,6 +3,8 @@
 Regeln
 - Eine Stream-Sitzung beginnt mit dem Live-Start. Startet der Stream innerhalb von „neustart_fenster“ Minuten nach dem Ende
   (oder nach einer abgerissenen Verbindung zu OBS) erneut, ist es dieselbe Sitzung: kein zweiter Post.
+  Ausnahme: Die vorige Sitzung wurde vor dem Posten beendet („abgebrochen“, z. B. kurzer Test-Stream) und der neue Stream
+  beginnt erst nach ihrem Ende → neuer Stream, es wird normal gepostet (es gab ja noch keinen Post).
 - Gepostet wird erst nach „wartezeit“ Sekunden. Endet der Stream vorher, wird nichts gepostet (z. B. kurzer Test-Stream).
 - Bemerkt die App einen Stream erst, wenn er schon länger als „spaet_max“ Minuten läuft, postet sie nicht mehr.
 - Eine Plattform postet nur, wenn sie eingeschaltet, nicht pausiert, mit Zugang versehen und erfolgreich getestet ist.
@@ -138,14 +140,28 @@ class Ablauf:
                 s["quellen"] = s.get("quellen", [s.get("quelle")]) + [quelle]
                 LOG.schreiben(f"{QUELLEN.get(quelle, quelle)} bestätigt den Live-Start (kein zweiter Post).")
                 self._speichern(); return
-            if s:
+            # Spielraum für die Uhrzeit, die Twitch/YouTube/Kick als Startzeit liefern (OBS meldet den Start sofort, Uhr der App)
+            if s and s.get("status") == "abgebrochen" and s.get("ende") is not None and start > s["ende"] + (0 if quelle == "obs" else 10) \
+                    and not any((v or {}).get("s") in ("ok", "unklar") for v in (s.get("posts") or {}).values()):
+                # Vorige Sitzung ohne Post abgebrochen (Test-Stream) und dieser Stream beginnt NACH ihrem Ende = neuer Stream.
+                # Meldet eine Plattform den alten Stream nur verspätet (Startzeit vor dem Ende), bleibt es dieselbe Sitzung (unten).
+                LOG.schreiben("Der vorige Start wurde vor dem Posten beendet (z. B. Test-Stream) – dieser Start gilt als neuer Stream.")
+            elif s and s.get("status") == "abgebrochen" and s.get("ende") is not None and quelle != "obs" and self.obs_verbunden():
+                # Twitch/YouTube/Kick melden den schon beendeten Test-Stream verspätet. OBS ist verbunden und hat das Ende gemeldet:
+                # nichts wieder öffnen (sonst gälte der nächste echte Start als derselbe Stream).
+                LOG.schreiben(f"{QUELLEN.get(quelle, quelle)} meldet den schon beendeten Stream verspätet – OBS ist verbunden und entscheidet, nichts geändert.")
+                return
+            elif s:
                 # derselbe laufende Stream (App/OBS neu verbunden): Startzeit passt UND der Stream wurde nicht regulär beendet
                 gleich_start = dauer > 0 and abs(start - s["start"]) < 120 and (s.get("ende") is None or s.get("ende_grund") == "Verbindung zu OBS weg")
                 # Ende = gemeldetes Ende, sonst das letzte Lebenszeichen (App war zu oder OBS abgestürzt)
                 ende = s["ende"] if s.get("ende") is not None else s.get("gesehen", s["start"])
                 neustart = -120 <= start - ende <= e["neustart_fenster"] * 60   # Start lange VOR dem alten Ende passt nicht dazu
                 if gleich_start or neustart:
-                    if gleich_start and s.get("ende_grund") == "Verbindung zu OBS weg":
+                    if s.get("status") == "abgebrochen":   # derselbe Stream, aber es wurde noch nichts gepostet
+                        LOG.schreiben("Der Stream läuft (wieder) – für ihn wurde noch nichts gepostet. Posten geht von Hand: Übersicht → „Jetzt posten“.", "warn")
+                        verlauf("start", "Stream läuft weiter, noch nichts gepostet – „Jetzt posten“ möglich", sitzung=s["id"])
+                    elif gleich_start and s.get("ende_grund") == "Verbindung zu OBS weg":
                         LOG.schreiben("OBS wieder verbunden – der Stream läuft weiter (kein neuer Post).")
                     elif s.get("ende") is not None or not gleich_start:
                         LOG.schreiben(f"Stream wieder gestartet ({round(max(0, start - ende) / 60, 1)} Min. nach dem Ende) – gilt als derselbe Stream, es wird nicht erneut gepostet.", "warn")
@@ -154,7 +170,7 @@ class Ablauf:
                     if s.get("status") == "wartet" and not self.timer:   # App wurde in der Wartezeit neu gestartet
                         self._planen(s, max(0, s["start"] + e["wartezeit"] - jetzt))
                     self._speichern(); return
-                self.stand["alte"] = ([s] + self.stand["alte"])[:20]
+            if s: self.stand["alte"] = ([s] + self.stand["alte"])[:20]
             sid = datetime.datetime.fromtimestamp(start).strftime("%Y-%m-%d-%H%M%S")
             s = {"id": sid, "start": start, "start_text": datetime.datetime.fromtimestamp(start).strftime("%d.%m.%Y %H:%M:%S"),
                  "quelle": quelle, "quellen": [quelle], "ende": None, "status": "wartet", "posts": {}}

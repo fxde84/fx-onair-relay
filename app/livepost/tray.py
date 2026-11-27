@@ -4,8 +4,23 @@ Grau = nicht live, Rot = live, Gelb = alles pausiert. Menü: Fenster öffnen · 
 """
 import threading, time
 from . import einstellungen
-from .einstellungen import PLATTFORMEN
-from .protokoll import LOG
+from .einstellungen import NAMEN, PLATTFORMEN
+from .protokoll import LOG, verlauf
+
+def alles_pausiert():
+    e = einstellungen.lesen()["plattformen"]; return all(e[p]["pause"] for p in PLATTFORMEN)
+
+def alles_pausieren(an):
+    """Alle Plattformen pausieren bzw. die Pause aufheben. Beim Aufheben bleiben Plattformen pausiert,
+    die schon vorher einzeln pausiert waren (Wunsch 18 aus dem Tutorial-Chat). Rückgabe: Liste, die pausiert bleibt."""
+    bleibt = einstellungen.alles_pausieren(bool(an))
+    if an:
+        LOG.schreiben("Alle Plattformen pausiert (Symbol neben der Uhr).", "warn"); verlauf("einstellung", "Alles pausiert")
+    else:
+        rest = ", ".join(NAMEN[p] for p in bleibt)
+        LOG.schreiben("Pause für alle Plattformen aufgehoben." + (f" Einzeln pausiert bleiben (wie vorher): {rest}." if rest else ""), "info")
+        verlauf("einstellung", "Pause für alle aufgehoben" + (f" – pausiert bleiben: {rest}" if rest else ""))
+    return bleibt
 
 class Tray:
     def __init__(self, oeffnen, beenden, live):
@@ -31,12 +46,9 @@ class Tray:
         self.icon = pystray.Icon("fxde84-live-posting", self.bilder["aus"], "FXDE84 Live-Posting", menue)
         self.da = True
 
-    def _alles_pausiert(self):
-        e = einstellungen.lesen()["plattformen"]; return all(e[p]["pause"] for p in PLATTFORMEN)
+    def _alles_pausiert(self): return alles_pausiert()
     def _alles_pausieren(self):
-        an = not self._alles_pausiert()
-        einstellungen.aendern(lambda d: [d["plattformen"][p].update(pause=an) for p in PLATTFORMEN])
-        LOG.schreiben("Alle Plattformen pausiert (Symbol neben der Uhr)." if an else "Pause für alle Plattformen aufgehoben.", "warn" if an else "info")
+        alles_pausieren(not alles_pausiert())
         self.auffrischen()
 
     def auffrischen(self):

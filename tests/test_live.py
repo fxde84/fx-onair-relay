@@ -61,6 +61,12 @@ netz_leeren(); obs("start"); time.sleep(0.8); obs("stop"); time.sleep(3.5)
 pruefe("zu früh beendet: nichts gepostet", posts() == [], posts())
 pruefe("zu früh beendet: Status abgebrochen", sitzung()["status"] == "abgebrochen" and sitzung()["id"] != alt_id)
 
+# 6b. Echter Stream kurz nach dem abgebrochenen Test-Stream, im Neustart-Fenster (Wunsch 17)
+api("einstellungen_speichern", {"neustart_fenster": 20}); a = sid(); time.sleep(1.1); netz_leeren(); obs("start")
+pruefe("nach abgebrochenem Test-Stream: neuer Stream, wird gepostet", bis_status("gepostet", neu_seit=a) and len(posts()) == 2, (sitzung(), posts()))
+pruefe("Protokoll: „gilt als neuer Stream“", any("gilt als neuer Stream" in t for t in log()))
+obs("stop"); time.sleep(0.4); api("einstellungen_speichern", {"neustart_fenster": 0})
+
 # 7. Pause als letzte Sperre und „Jetzt posten“
 api("einstellungen_speichern", {"wartezeit": 1}); api("pause_setzen", "x", True)
 a = sid(); time.sleep(1.1); netz_leeren(); obs("start"); bis_status("gepostet", "teilweise", neu_seit=a)

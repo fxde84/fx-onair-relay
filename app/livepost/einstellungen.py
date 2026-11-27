@@ -9,6 +9,7 @@ STANDARD = {
     "wartezeit": 60,           # Sekunden nach dem Live-Start, bis gepostet wird (Stream soll sicher laufen)
     "neustart_fenster": 20,    # Minuten: startet der Stream innerhalb dieser Zeit nach dem Ende neu, gilt er als derselbe Stream
     "spaet_max": 15,           # Minuten: bemerkt die App einen Stream erst, wenn er schon länger läuft, postet sie nicht mehr
+    "pause_vorher": [],        # vom Symbol „Alles pausieren“ gemerkt: Plattformen, die schon vorher einzeln pausiert waren
     "obs": {"an": True, "host": "127.0.0.1", "port": 4455, "geprueft": None},
     "stream": {
         "kanal": "",                                   # dein Name, z. B. FXDE84
@@ -105,3 +106,22 @@ def aendern(f):
     """f(d) ändert d; wird gespeichert und zurückgegeben (unter Sperre, damit sich zwei Änderungen nicht überschreiben)."""
     with _lock:
         d = lesen(); f(d); schreiben(d); return d
+
+
+def alles_pausieren(an):
+    """„Alles pausieren“ (Symbol neben der Uhr): an=True pausiert alle Plattformen und merkt, welche schon vorher einzeln
+    pausiert waren; an=False hebt die Pause auf und stellt diese Einzelpausen wieder her.
+    Rückgabe: Liste der Plattformen, die pausiert bleiben."""
+    bleibt = []
+    def f(d):
+        pl = d["plattformen"]
+        if an:
+            if not all(pl[p]["pause"] for p in PLATTFORMEN):   # schon alles pausiert = Merkliste nicht überschreiben
+                d["pause_vorher"] = [p for p in PLATTFORMEN if pl[p]["pause"]]
+            for p in PLATTFORMEN: pl[p]["pause"] = True
+        else:
+            vorher = [p for p in (d.get("pause_vorher") or []) if p in PLATTFORMEN]
+            for p in PLATTFORMEN: pl[p]["pause"] = p in vorher
+            bleibt.extend(vorher); d["pause_vorher"] = []
+    aendern(f)
+    return bleibt

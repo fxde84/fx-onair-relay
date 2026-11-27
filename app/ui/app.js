@@ -100,7 +100,7 @@ function uebersicht() {
   const liefern = [tw.angemeldet && tw.an && tw.titel_spiel && 'Twitch', yt.angemeldet && yt.an && yt.titel && 'YouTube', kk.eingerichtet && kk.an && kk.titel_spiel && 'Kick'].filter(Boolean);
   $('#ns-hinweis').textContent = liefern.length
     ? `Titel und Kategorie kommen beim Posten von ${liefern.join(' / ')}. Die Felder hier gelten nur, wenn dort nichts geliefert wird.` : 'Füllt die Platzhalter {titel} und {spiel}.';
-  const s = Z.sitzung, live = s && s.ende == null && ['wartet', 'postet', 'gepostet', 'teilweise', 'fehler', 'nichts', 'zu_spaet'].includes(s.status);
+  const s = Z.sitzung, live = s && s.ende == null && ['wartet', 'postet', 'gepostet', 'teilweise', 'fehler', 'nichts', 'zu_spaet', 'abgebrochen'].includes(s.status);
   const lm = $('#live-marke');
   lm.className = 'live-marke' + (live ? (s.status === 'wartet' ? ' wartet' : ' live') : '');
   const erkennt = o.verbunden || [tw, yt, kk].some(x => x.verbunden);
@@ -112,7 +112,7 @@ function uebersicht() {
     leeren(box,
       el('p', {}, el('b', {}, live ? 'Läuft seit ' : 'Letzter Stream: '), s.start_text, s.ende != null ? ' (beendet)' : ''),
       el('p', { id: 'ue-status', klasse: 'zustand ' + (s.status === 'gepostet' ? 'ok' : ['fehler', 'teilweise', 'abgebrochen', 'zu_spaet'].includes(s.status) ? 'warn' : '') },
-        STATUS[s.status] || s.status, s.status === 'wartet' ? ` (noch ${s.wartet_noch} s)` : ''),
+        live && s.status === 'abgebrochen' ? 'läuft wieder – für diesen Stream wurde noch nichts gepostet' : (STATUS[s.status] || s.status), s.status === 'wartet' ? ` (noch ${s.wartet_noch} s)` : ''),
       posts.length ? el('ul', { klasse: 'posts' }, posts.map(([p, v]) => {
         const [t, k] = POST[v.s] || [v.s, ''];
         return el('li', { 'data-post': p }, el('b', {}, NAMEN[p] || p), el('span', { klasse: 'zustand ' + k }, t), v.zeit ? el('span', { klasse: 'gedimmt klein' }, v.zeit) : null,
@@ -120,7 +120,7 @@ function uebersicht() {
           v.s === 'unklar' ? [el('button', { klasse: 'knopf-text', onclick: () => klaeren(p, true) }, 'ist angekommen'), el('button', { klasse: 'knopf-text', onclick: () => klaeren(p, false) }, 'fehlt')] : null,
           live && ['fehler', 'ungeprueft', 'ohne_zugang', 'pause', 'aus', 'ohne_bild', 'ohne_facebook', 'facebook_pause'].includes(v.s) && Z.plattformen[p] && Z.plattformen[p].bereit ? el('button', { klasse: 'knopf knopf-rand klein', 'data-jetzt': p, onclick: () => jetztPosten(p) }, 'Jetzt posten') : null);
       })) : null,
-      live && ['zu_spaet', 'nichts'].includes(s.status) ? el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rand', id: 'ue-jetzt', onclick: () => jetztPosten(null) }, 'Jetzt posten')) : null);
+      live && ['zu_spaet', 'nichts', 'abgebrochen'].includes(s.status) ? el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rand', id: 'ue-jetzt', onclick: () => jetztPosten(null) }, 'Jetzt posten')) : null);
   }
   const pl = $('#ue-plattformen'); leeren(pl, Object.entries(Z.plattformen).map(([p, x]) => plattformKarte(p, x)));
   videosZeigen();
