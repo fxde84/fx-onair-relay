@@ -391,20 +391,20 @@ $('#ei-twitch-abmelden').addEventListener('click', () => speichernMitFehler('twi
 }));
 for (const [id, k] of [['#ei-twitch-an', 'an'], ['#ei-twitch-erkennung', 'erkennung'], ['#ei-twitch-titel', 'titel_spiel']])
   $(id).addEventListener('change', e => speichernMitFehler('twitch', async () => { E = await api('einstellungen_speichern', { twitch: { [k]: e.target.checked } }); await zustandLaden(); }));
-// YouTube (Gerätecode bei Google) – gleicher Ablauf wie Twitch
+// YouTube (Anmeldung im Browser bei Google): die App wartet, bis Google den Browser zurückschickt
 async function youtubeWarten() {
-  for (let i = 0; i < 900; i++) {
+  for (let i = 0; i < 400; i++) {
     const s = await api('youtube_anmelde_status'); const r = $('#ei-youtube-ergebnis');
     r.textContent = s.text; r.className = 'ergebnis ' + (s.status === 'ok' ? 'ok' : s.status === 'wartet' ? '' : 'fehler');
-    $('#ei-youtube-code').hidden = s.status !== 'wartet'; $('#ei-youtube-code-text').textContent = s.code || '';
+    $('#ei-youtube-warten').hidden = s.status !== 'wartet';
     if (s.status !== 'wartet') { eiGefuellt = false; await zustandLaden(); await einrichtungFuellen(true); return; }
     await new Promise(r => setTimeout(r, 2000));
   }
 }
 $('#ei-youtube-anmelden').addEventListener('click', () => speichernMitFehler('youtube', async () => {
-  const s = await api('youtube_anmelden_start', $('#ei-youtube-client').value, $('#ei-youtube-secret').value);
+  await api('youtube_anmelden_start', $('#ei-youtube-client').value, $('#ei-youtube-secret').value);
   $('#ei-youtube-secret').value = '';   // Schlüssel nicht im Fenster stehen lassen
-  $('#ei-youtube-code').hidden = false; $('#ei-youtube-code-text').textContent = s.code; youtubeWarten();
+  $('#ei-youtube-warten').hidden = false; youtubeWarten();
 }));
 $('#ei-youtube-seite').addEventListener('click', () => versuch(() => api('youtube_seite_oeffnen')));
 async function quelleTesten(q) {

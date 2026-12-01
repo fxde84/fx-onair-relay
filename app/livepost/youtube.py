@@ -1,23 +1,28 @@
-"""YouTube: Anmeldung per Gerätecode bei Google, Live-Erkennung durch Nachfragen, Titel des laufenden Streams.
+"""YouTube: Anmeldung im Browser bei Google, Live-Erkennung durch Nachfragen, Titel des laufenden Streams.
 
-- Jeder Nutzer legt ein eigenes Google-Cloud-Projekt an (Weg a): YouTube Data API v3 aktivieren, OAuth-Client vom Typ
-  „Fernseher und Geräte mit begrenzter Eingabe“ (TVs and Limited Input devices) → Client-ID + Clientschlüssel.
+- Jeder Nutzer legt ein eigenes Google-Projekt an (Weg a), am einfachsten im „persönlichen Modus“ von Google
+  (console.cloud.google.com/auth/overview/personal): nur das eigene Konto darf sich anmelden, kein 7-Tage-Ablauf, keine
+  Warnseite „nicht überprüft“. Client-Typ „Desktopanwendung“ → Client-ID + Clientschlüssel. Dazu YouTube Data API v3 aktivieren.
+- Anmeldung (ab 0.7.0): OAuth 2.0 für Desktop-Apps – Browser öffnet die Google-Seite, Google schickt den Browser danach an
+  http://127.0.0.1:<freier Port>/ zurück, dort wartet die App kurz (nur auf diesem PC erreichbar). PKCE (S256) und ein
+  Zufallswert „state“ schützen die Anmeldung. Der frühere Gerätecode-Weg (Client-Typ „Fernseher“) ist entfernt; bestehende
+  Anmeldungen laufen weiter, neu anmelden geht nur mit einem Client vom Typ „Desktopanwendung“.
 - Recht (Scope): nur youtube.readonly (lesen). Die App kann nichts an deinem Kanal ändern.
 - Abfrage: liveBroadcasts.list (broadcastStatus=active, broadcastType=all – „all“, damit auch „Jetzt streamen“ zählt).
   Kostet 1 Einheit, Tageskontingent 10.000 → jede Minute = 1.440 Einheiten am Tag.
-- Projekt im Status „Testen“: Google lässt die Anmeldung nach 7 Tagen ablaufen. Darum in der Anleitung: „In Produktion“
-  stellen (ohne Prüfung durch Google; beim Anmelden kommt dann der Hinweis „App nicht überprüft“ – bei der eigenen App normal).
+- Zielgruppe „Extern“ im Status „Testen“: Google lässt die Anmeldung nach 7 Tagen ablaufen (im persönlichen Modus nicht).
 - Private Streams werden absichtlich nicht gemeldet (sonst ginge ein privater Test-Link hinaus).
-Geprüft gegen developers.google.com am 24.11.2026.
+Geprüft gegen developers.google.com / support.google.com am 24.11. und 01.12.2026.
 """
-import re, threading, time, urllib.parse
+import base64, hashlib, html, http.server, os, re, secrets, threading, time, urllib.parse
 from . import abfrager, einstellungen, netz, protokoll, tresor
 from .protokoll import LOG
 
 OAUTH = "https://oauth2.googleapis.com"
 API = "https://www.googleapis.com/youtube/v3"
 SCOPE = "https://www.googleapis.com/auth/youtube.readonly"
-GERAET_SEITE = "https://www.google.com/device"
+AUTH = "https://accounts.google.com/o/oauth2/v2/auth"
+WARTEN_SEK = int(os.environ.get("LP_YT_ANMELDUNG_SEK", "600"))   # so lange wartet die App auf die Bestätigung im Browser
 FORM = {"Content-Type": "application/x-www-form-urlencoded"}
 
 class AnmeldungNoetig(abfrager.Dauerhaft):
@@ -36,37 +41,77 @@ def _grund(a):
 def client_id_pruefen(cid):
     cid = str(cid or "").strip()
     if not re.fullmatch(r"[0-9]+-[A-Za-z0-9_]+\.apps\.googleusercontent\.com", cid):
-        raise ValueError("Die Client-ID endet auf „.apps.googleusercontent.com“ (Google Cloud → APIs und Dienste → Anmeldedaten).")
+        raise ValueError("Die Client-ID endet auf „.apps.googleusercontent.com“ (Google Auth Platform → Clients).")
     return cid
 def secret_pruefen(s):
     s = str(s or "").strip()
     if s and (len(s) < 10 or " " in s): raise ValueError("Der Clientschlüssel sieht nicht richtig aus (zu kurz oder mit Leerzeichen).")
     return s
 
-# ---------- Anmeldung (Gerätecode) ----------
-def geraet_start(cid):
-    s, a, _ = netz.anfrage(f"{OAUTH}/device/code", "POST", _form({"client_id": cid, "scope": SCOPE}), FORM)
-    if s == 200 and a.get("device_code"): return a
-    g = _grund(a)
-    if g in ("invalid_client", "unauthorized_client"):
-        raise RuntimeError("Google kennt diese Client-ID nicht, oder der Client-Typ ist falsch – nötig ist „Fernseher und Geräte mit begrenzter Eingabe“.")
-    if g == "invalid_scope": raise RuntimeError("Google lehnt das Recht „YouTube lesen“ ab – ist die YouTube Data API v3 im Projekt aktiviert?")
-    if g == "rate_limit_exceeded": raise RuntimeError("Google: zu viele Anmeldeversuche – bitte in ein paar Minuten nochmal.")
-    raise RuntimeError(f"Google: Fehler {s} – {_text(a)}")
+# ---------- Anmeldung im Browser (OAuth 2.0 für Desktop-Apps: Loopback + PKCE) ----------
+SEITE = """<!doctype html><html lang="de"><meta charset="utf-8"><title>FXDE84 Live-Posting</title>
+<body style="font-family:Segoe UI,Arial,sans-serif;background:#1b1d23;color:#eee;padding:40px"><h2>FXDE84 Live-Posting</h2><p>{text}</p></body></html>"""
 
-def geraet_abholen(cid, secret, device_code):
-    """None = noch nicht bestätigt, „langsamer“ = Google bittet um längere Abstände, sonst die Token-Antwort."""
-    s, a, _ = netz.anfrage(f"{OAUTH}/token", "POST", _form({"client_id": cid, "client_secret": secret, "device_code": device_code,
-                                                          "grant_type": "urn:ietf:params:oauth:grant-type:device_code"}), FORM)
+def token_holen(cid, secret, code, verifier, redirect):
+    s, a, _ = netz.anfrage(f"{OAUTH}/token", "POST", _form({"client_id": cid, "client_secret": secret, "code": code, "code_verifier": verifier,
+                                                          "grant_type": "authorization_code", "redirect_uri": redirect}), FORM)
     if s == 200 and a.get("access_token"): return a
     g = _grund(a)
-    if g == "authorization_pending": return None
-    if g == "slow_down": return "langsamer"
-    if g == "access_denied": raise RuntimeError("Anmeldung bei Google abgelehnt (auf der Google-Seite „Abbrechen“ gewählt?).")
-    if g in ("expired_token", "invalid_grant"): raise RuntimeError("Der Code ist abgelaufen – bitte nochmal „Mit YouTube anmelden“.")
-    if g == "invalid_client": raise RuntimeError("Clientschlüssel falsch, oder der Client-Typ ist nicht „Fernseher und Geräte mit begrenzter Eingabe“.")
-    if g == "org_internal": raise RuntimeError("Das Google-Projekt ist nur für eine Organisation freigegeben – Zielgruppe auf „Extern“ stellen.")
-    raise RuntimeError(f"Google-Anmeldung: {_text(a)}")
+    if g in ("invalid_client", "unauthorized_client"): raise RuntimeError("Google: Clientschlüssel falsch, oder der Client ist nicht vom Typ „Desktopanwendung“.")
+    if g == "invalid_grant": raise RuntimeError("Google: Die Bestätigung war ungültig oder zu alt – bitte nochmal „Im Browser anmelden“.")
+    if g == "org_internal": raise RuntimeError("Das Google-Projekt ist nur für eine Organisation freigegeben – Zielgruppe prüfen.")
+    raise RuntimeError(f"Google-Anmeldung: Fehler {s} – {_text(a)}")
+
+class BrowserAnmeldung:
+    """Eine laufende Anmeldung: kleiner Empfänger auf 127.0.0.1 (nur dieser PC), der Googles Rücksprung annimmt.
+    fertig(antwort) wird mit der Token-Antwort aufgerufen und liefert den Text für die Browserseite; Fehler → fehler(text)."""
+    def __init__(self, cid, secret, fertig, fehler):
+        self.cid, self.secret, self.fertig, self.fehler = cid, secret, fertig, fehler
+        self.verifier = secrets.token_urlsafe(64)   # 86 Zeichen (erlaubt: 43–128)
+        challenge = base64.urlsafe_b64encode(hashlib.sha256(self.verifier.encode()).digest()).rstrip(b"=").decode()
+        self.state = secrets.token_urlsafe(24); self.erledigt = False; anm = self
+        class Empfang(http.server.BaseHTTPRequestHandler):
+            def log_message(self, *a): pass      # nichts auf die Konsole (die Adresse enthält den Einmal-Code)
+            def do_GET(self):
+                u = urllib.parse.urlsplit(self.path); q = dict(urllib.parse.parse_qsl(u.query))
+                if u.path != "/" or not ("code" in q or "error" in q): return self._seite(404, "Hier gibt es nichts.")
+                if anm.erledigt: return self._seite(200, "Diese Anmeldung ist schon abgeschlossen. Du kannst das Fenster schließen.")
+                if not secrets.compare_digest(q.get("state", ""), anm.state):
+                    return self._seite(400, "Diese Antwort gehört nicht zu der Anmeldung, die die App gestartet hat. Bitte in der App nochmal „Im Browser anmelden“.")
+                anm.erledigt = True
+                if "error" in q:
+                    t = ("Anmeldung abgelehnt (auf der Google-Seite abgebrochen)." if q["error"] == "access_denied" else f"Google meldet einen Fehler: {q['error']}")
+                    anm.fehler(t); self._seite(200, t + " Du kannst das Fenster schließen."); return anm.schliessen()
+                try:
+                    r = token_holen(anm.cid, anm.secret, q["code"], anm.verifier, anm.redirect)
+                    text = anm.fertig(r)
+                    self._seite(200, f"✔ {text} Du kannst dieses Fenster schließen und zur App zurückkehren.")
+                except Exception as f:
+                    anm.fehler(str(f)); self._seite(200, f"✖ {f}")
+                anm.schliessen()
+            def _seite(self, code, text):
+                d = SEITE.format(text=html.escape(text)).encode()
+                self.send_response(code); self.send_header("Content-Type", "text/html; charset=utf-8"); self.send_header("Content-Length", str(len(d)))
+                self.send_header("Cache-Control", "no-store"); self.end_headers(); self.wfile.write(d)
+        self.server = http.server.HTTPServer(("127.0.0.1", 0), Empfang)
+        self.redirect = f"http://127.0.0.1:{self.server.server_address[1]}/"
+        self.adresse = AUTH + "?" + urllib.parse.urlencode({"client_id": cid, "redirect_uri": self.redirect, "response_type": "code", "scope": SCOPE,
+                                                            "code_challenge": challenge, "code_challenge_method": "S256", "state": self.state,
+                                                            "access_type": "offline", "prompt": "consent"})
+        self.ende = time.time() + WARTEN_SEK
+        threading.Thread(target=self.server.serve_forever, kwargs={"poll_interval": 0.3}, daemon=True, name="YouTube-Anmeldung").start()
+        threading.Thread(target=self._wache, daemon=True, name="YouTube-Anmeldung-Zeit").start()
+    def _wache(self):
+        while not self.erledigt and time.time() < self.ende: time.sleep(0.5)
+        if not self.erledigt:
+            self.erledigt = True; self.fehler("Keine Bestätigung im Browser – die Anmeldung ist abgelaufen. Bitte nochmal „Im Browser anmelden“.", abgelaufen=True)
+            self.schliessen()
+    def schliessen(self):
+        self.erledigt = True
+        threading.Thread(target=self._zu, daemon=True).start()   # nicht im Empfangs-Thread selbst warten
+    def _zu(self):
+        try: self.server.shutdown(); self.server.server_close()
+        except Exception: pass
 
 def widerrufen(token):
     try: netz.anfrage(f"{OAUTH}/revoke", "POST", _form({"token": token}), FORM)
@@ -90,7 +135,7 @@ class Zugang:
                 self.gesetzt(a.get("expires_in")); return a["access_token"]
             if s in (400, 401) and _grund(a) in ("invalid_grant", "invalid_client", "unauthorized_client"):
                 raise AnmeldungNoetig("YouTube: Anmeldung abgelaufen oder widerrufen – bitte unter Einrichtung neu anmelden. "
-                                      "(Steht dein Google-Projekt noch auf „Testen“, läuft sie nach 7 Tagen ab – siehe Anleitung.)")
+                                      "(Bei Zielgruppe „Extern“ im Status „Testen“ läuft sie nach 7 Tagen ab – der persönliche Modus hat das nicht.)")
             raise RuntimeError(f"YouTube: Erneuern der Anmeldung ging nicht ({s}) – {_text(a)}")
 
 ZUGANG = Zugang()

@@ -150,4 +150,23 @@ pruefe("Alles pausieren gibt nichts zurück und pausiert alle", einstellungen.al
 pruefe("Aufheben: X bleibt pausiert (war vorher einzeln pausiert)", einstellungen.alles_pausieren(False) == ["x"]
        and [p for p in einstellungen.PLATTFORMEN if einstellungen.lesen()["plattformen"][p]["pause"]] == ["x"])
 pruefe("Merkliste danach leer", einstellungen.lesen()["pause_vorher"] == [])
+
+# 0.7.0: YouTube-Anmeldung im Browser – Empfänger auf 127.0.0.1, Ablauf ohne Bestätigung
+import socket, urllib.error, urllib.request
+from livepost import youtube as yt
+yt.WARTEN_SEK = 1.5; erg = {}
+anm = yt.BrowserAnmeldung("1-a.apps.googleusercontent.com", "x" * 12, lambda r: "ok", lambda t, abgelaufen=False: erg.update(t=t, ab=abgelaufen))
+port = anm.server.server_address[1]; _oh = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+def _hol(pfad):
+    try: r = _oh.open(f"http://127.0.0.1:{port}{pfad}", timeout=5); return r.status
+    except urllib.error.HTTPError as f: return f.code
+pruefe("Empfänger lauscht nur auf 127.0.0.1, Rücksprung-Adresse passt", anm.server.server_address[0] == "127.0.0.1" and anm.redirect == f"http://127.0.0.1:{port}/")
+pruefe("Adresse: Google-Anmeldeseite mit PKCE S256", anm.adresse.startswith(yt.AUTH + "?") and "code_challenge_method=S256" in anm.adresse and "client_secret" not in anm.adresse)
+pruefe("andere Pfade (z. B. favicon) → 404, nichts passiert", _hol("/favicon.ico") == 404 and not erg)
+pruefe("Antwort mit falschem state → 400, Anmeldung läuft weiter", _hol("/?code=x&state=falsch") == 400 and not erg and not anm.erledigt)
+_t.sleep(2.5)
+def _offen(p):
+    try: socket.create_connection(("127.0.0.1", p), timeout=1).close(); return True
+    except OSError: return False
+pruefe("ohne Bestätigung: nach der Wartezeit „abgelaufen“, Empfänger geschlossen", erg.get("ab") is True and "abgelaufen" in erg.get("t", "") and not _offen(port), erg)
 fertig()

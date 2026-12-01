@@ -27,10 +27,10 @@ def laeuft(): return bool(AUFGABE["name"]) and AUFGABE["ende"] is None
 LINKS = {"x-konsole": "https://console.x.com", "x-doku-preise": "https://docs.x.com/x-api/getting-started/pricing",
          "discord-webhooks": "https://support.discord.com/hc/de/articles/228383668", "obs-download": "https://obsproject.com/de/download",
          "twitch-konsole": "https://dev.twitch.tv/console/apps/create",
-         "google-konsole": "https://console.cloud.google.com/apis/credentials", "youtube-api": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
+         "google-konsole": "https://console.cloud.google.com/apis/credentials", "google-personal": "https://console.cloud.google.com/auth/overview/personal", "youtube-api": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
          "kick-entwickler": "https://kick.com/settings/developer"}
 TWITCH_ANMELDUNG = {"status": "", "text": "", "code": "", "uri": "", "ende": 0}   # laufende Gerätecode-Anmeldung (ohne Tokens)
-YT_ANMELDUNG = {"status": "", "text": "", "code": "", "uri": "", "ende": 0}       # dasselbe für YouTube (Google)
+YT_ANMELDUNG = {"status": "", "text": "", "uri": "", "laeuft": None}             # laufende Browser-Anmeldung bei Google (ohne Tokens)
 EIGENE_SCHRITTE = ("twitch", "youtube", "kick")   # Zugänge mit eigenem Einrichtungsschritt (nicht über zugang_speichern/-testen)
 GRENZEN = {"wartezeit": (0, 3600), "neustart_fenster": (0, 240), "spaet_max": (1, 600)}
 
@@ -501,55 +501,49 @@ class Api:
         LOG.schreiben("Twitch: abgemeldet (Anmeldung bei Twitch widerrufen)."); verlauf("einstellung", "Twitch abgemeldet", plattform="twitch")
         return self.zustand()
 
-    # ---------- YouTube (Anmeldung per Gerätecode bei Google) ----------
+    # ---------- YouTube (Anmeldung im Browser bei Google, ab 0.7.0) ----------
     def youtube_anmelden_start(self, client_id, client_secret=""):
         cid = youtube.client_id_pruefen(client_id); sec = youtube.secret_pruefen(client_secret)
         if sec: tresor.speichern("youtube", {"client_secret": sec})
         sec = tresor.lesen("youtube").get("client_secret")
         if not sec: raise ValueError("Bitte auch den Clientschlüssel (Client Secret) eintragen.")
         einstellungen.aendern(lambda d: d["youtube"].update(client_id=cid))
-        a = youtube.geraet_start(cid)
-        YT_ANMELDUNG.update(status="wartet", text="Code auf google.com/device eingeben und zustimmen …", code=a.get("user_code", ""),
-                            uri=a.get("verification_url") or a.get("verification_uri") or youtube.GERAET_SEITE, ende=time.time() + int(a.get("expires_in") or 1800))
-        intervall = max(1, int(a.get("interval") or 5)); dc = a["device_code"]
-        def abholen():
-            nonlocal intervall
-            while YT_ANMELDUNG["status"] == "wartet":
-                if time.time() > YT_ANMELDUNG["ende"]:
-                    YT_ANMELDUNG.update(status="abgelaufen", text="Der Code ist abgelaufen – bitte nochmal „Mit YouTube anmelden“."); return
-                time.sleep(intervall)
-                try: r = youtube.geraet_abholen(cid, sec, dc)
-                except Exception as f:
-                    YT_ANMELDUNG.update(status="fehler", text=str(f)); LOG.schreiben(f"YouTube-Anmeldung: {f}", "fehler"); return
-                if r == "langsamer": intervall += 5; continue
-                if not r: continue
-                try:
-                    if not r.get("refresh_token"): raise RuntimeError("Google hat kein Refresh-Token geschickt – bitte unter myaccount.google.com → Sicherheit → Drittanbieter-Zugriff die App entfernen und neu anmelden.")
-                    tresor.speichern("youtube", {"access_token": r["access_token"], "refresh_token": r["refresh_token"]})
-                    youtube.ZUGANG.gesetzt(r.get("expires_in"))
-                    k = youtube.kanal_info()
-                    def setzen(d):
-                        d["youtube"].update(kanal_id=k["id"], kanal_name=k["name"], handle=k["handle"], an=True,
-                                            geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": f"angemeldet als {k['handle'] or k['name']}"})
-                        if not d["stream"]["links"].get("youtube"): d["stream"]["links"]["youtube"] = youtube.kanal_link(k["handle"], k["id"])
-                    einstellungen.aendern(setzen)
-                except Exception as f:
-                    YT_ANMELDUNG.update(status="fehler", text=str(f)); LOG.schreiben(f"YouTube-Anmeldung: {f}", "fehler"); return
-                YT_ANMELDUNG.update(status="ok", text=f"Angemeldet als {k['handle'] or k['name']}.", code="")
-                LOG.schreiben(f"✔ YouTube: angemeldet als {k['handle'] or k['name']} (nur Lese-Recht).", "ok")
-                verlauf("test", f"YouTube: angemeldet als {k['handle'] or k['name']}", plattform="youtube")
-                if K.youtube: K.youtube.neu_verbinden()
-                return
-        threading.Thread(target=abholen, daemon=True, name="YouTube-Anmeldung").start()
-        LOG.schreiben("YouTube-Anmeldung gestartet – den Code aus dem Fenster auf google.com/device eingeben.")   # Code nie ins Protokoll
+        alt = YT_ANMELDUNG.get("laeuft")
+        if alt: alt.schliessen()                       # eine ältere, noch offene Anmeldung beenden
+        def fertig(r):
+            if not r.get("refresh_token"): raise RuntimeError("Google hat kein Refresh-Token geschickt – bitte unter myaccount.google.com → Sicherheit → Drittanbieter-Zugriff die App entfernen und neu anmelden.")
+            tresor.speichern("youtube", {"access_token": r["access_token"], "refresh_token": r["refresh_token"]})
+            youtube.ZUGANG.gesetzt(r.get("expires_in"))
+            k = youtube.kanal_info(); wer = k["handle"] or k["name"]
+            def setzen(d):
+                d["youtube"].update(kanal_id=k["id"], kanal_name=k["name"], handle=k["handle"], an=True,
+                                    geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": f"angemeldet als {wer}"})
+                if not d["stream"]["links"].get("youtube"): d["stream"]["links"]["youtube"] = youtube.kanal_link(k["handle"], k["id"])
+            einstellungen.aendern(setzen)
+            YT_ANMELDUNG.update(status="ok", text=f"Angemeldet als {wer}.", uri="", laeuft=None)
+            LOG.schreiben(f"✔ YouTube: angemeldet als {wer} (nur Lese-Recht).", "ok")
+            verlauf("test", f"YouTube: angemeldet als {wer}", plattform="youtube")
+            if K.youtube: K.youtube.neu_verbinden()
+            return f"YouTube: angemeldet als {wer}."
+        def fehler(text, abgelaufen=False):
+            if YT_ANMELDUNG.get("laeuft") is not anm: return   # inzwischen neu gestartet
+            YT_ANMELDUNG.update(status="abgelaufen" if abgelaufen else "fehler", text=text, uri="", laeuft=None)
+            LOG.schreiben(f"YouTube-Anmeldung: {text}", "warn" if abgelaufen else "fehler")
+        anm = youtube.BrowserAnmeldung(cid, sec, fertig, fehler)
+        YT_ANMELDUNG.update(status="wartet", uri=anm.adresse, laeuft=anm,
+                            text="Im Browser bei Google anmelden und „Zulassen“ wählen … Zeigt Google einen Fehler wie „invalid_request“ oder "
+                                 "„redirect_uri_mismatch“, ist der Client nicht vom Typ „Desktopanwendung“.")
+        try: webbrowser.open(anm.adresse)
+        except Exception: pass                         # Knopf „Anmeldeseite öffnen“ bleibt
+        LOG.schreiben("YouTube-Anmeldung gestartet – die Google-Seite öffnet sich im Browser.")
         return self.youtube_anmelde_status()
 
     def youtube_anmelde_status(self):
-        return {k: YT_ANMELDUNG[k] for k in ("status", "text", "code", "uri")}
+        return {k: YT_ANMELDUNG[k] for k in ("status", "text", "uri")}
 
     def youtube_seite_oeffnen(self):
         u = YT_ANMELDUNG.get("uri") or ""
-        if not u.startswith(youtube.GERAET_SEITE): return {"ok": False, "fehler": "Keine Google-Anmeldeseite offen."}
+        if YT_ANMELDUNG.get("status") != "wartet" or not u.startswith(youtube.AUTH + "?"): return {"ok": False, "fehler": "Keine Google-Anmeldung offen."}
         webbrowser.open(u); return {"ok": True}
 
     def youtube_testen(self):
@@ -571,7 +565,8 @@ class Api:
         except tresor.TresorFehler: pass
         tresor.loeschen("youtube", nur=("access_token", "refresh_token"))   # Clientschlüssel bleibt für die nächste Anmeldung
         einstellungen.aendern(lambda d: d["youtube"].update(an=False, kanal_id="", kanal_name="", handle="", geprueft=None))
-        YT_ANMELDUNG.update(status="", text="", code="")
+        if YT_ANMELDUNG.get("laeuft"): YT_ANMELDUNG["laeuft"].schliessen()
+        YT_ANMELDUNG.update(status="", text="", uri="", laeuft=None)
         if K.youtube: K.youtube.neu_verbinden()
         LOG.schreiben("YouTube: abgemeldet (Anmeldung bei Google widerrufen)."); verlauf("einstellung", "YouTube abgemeldet", plattform="youtube")
         return self.zustand()

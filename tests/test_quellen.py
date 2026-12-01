@@ -2,7 +2,7 @@
 Live-Start/-Ende durch Nachfragen, Titel/Kategorie in den Posts, Reihenfolge der Quellen, mehrere Plattformen gleichzeitig ohne Doppelpost,
 privater YouTube-Stream wird nicht gemeldet, Kontingent/429 = Pause, Token erneuern, Anmeldung abgelaufen ohne Dauerfeuer,
 App-Neustart mitten im Stream, Abmelden/Entfernen, Oberfläche."""
-import datetime, json, time
+import datetime, json, re, socket, time, urllib.parse
 from hilfe import *
 from playwright.sync_api import sync_playwright
 
@@ -31,20 +31,41 @@ api("zugang_speichern", "x", X); api("zugang_testen", "x"); warten_aufgabe(); ap
 pruefe("YouTube am Anfang: nicht angemeldet, Erkennung aus", not yt()["angemeldet"] and not yt()["verbunden"])
 pruefe("falsch geformte Client-ID abgelehnt", "googleusercontent" in (api_fehler("youtube_anmelden_start", "abc", YT_SECRET) or ""))
 pruefe("ohne Clientschlüssel abgelehnt", "Clientschlüssel" in (api_fehler("youtube_anmelden_start", YT_CID, "") or ""))
-pruefe("unbekannte Client-ID: Hinweis auf den richtigen Client-Typ", "Fernseher" in (api_fehler("youtube_anmelden_start", "999-zzzz.apps.googleusercontent.com", YT_SECRET) or ""))
+s = api("youtube_anmelden_start", "999-zzzz.apps.googleusercontent.com", YT_SECRET); time.sleep(1.5)
+pruefe("unbekannte Client-ID: App wartet, Hinweis auf den richtigen Client-Typ „Desktopanwendung“", api("youtube_anmelde_status")["status"] == "wartet"
+       and "Desktopanwendung" in api("youtube_anmelde_status")["text"], api("youtube_anmelde_status"))
 pruefe("Zugänge von Twitch/YouTube/Kick nicht über den allgemeinen Weg speicherbar", "Unbekannt" in (api_fehler("zugang_speichern", "youtube", {"client_secret": "x" * 20}) or ""))
-netz_leeren(); s = api("youtube_anmelden_start", YT_CID, YT_SECRET)
-pruefe("Gerätecode und google.com/device angezeigt", s["code"] == "WXYZ-1234" and s["status"] == "wartet" and s["uri"].startswith("https://www.google.com/device"), s)
-pruefe("Anmeldung fertig, sobald Google zustimmt (erst „pending“, dann Token)", warten_bis(lambda: api("youtube_anmelde_status")["status"] == "ok", 15), api("youtube_anmelde_status"))
-pruefe("es wurde nachgefragt, bis zugestimmt war", zaehle("grant=urn:ietf:params:oauth:grant-type:device_code") >= 2)
-pruefe("nur das Lese-Recht youtube.readonly angefragt", [l for l in netz() if "scope=" in l] and all("scope=https://www.googleapis.com/auth/youtube.readonly" in l for l in netz() if "scope=" in l))
+alt_port = urllib.parse.urlsplit(json.loads((AUS / "yt-auth.json").read_text())["redirect_uri"]).port
+netz_leeren(); schalter("yt-falscher-state"); s = api("youtube_anmelden_start", YT_CID, YT_SECRET)
+auf = json.loads((AUS / "yt-auth.json").read_text())
+pruefe("Anmeldung im Browser: Google-Seite geöffnet, App wartet", s["status"] == "wartet" and s["uri"].startswith("https://accounts.google.com/o/oauth2/v2/auth?")
+       and any(l.startswith("BROWSER accounts.google.com/o/oauth2/v2/auth") for l in netz()), s)
+pruefe("Rücksprung nur an 127.0.0.1 (dieser PC), freier Port", re.fullmatch(r"http://127\.0\.0\.1:\d+/", auf.get("redirect_uri", "")) is not None, auf.get("redirect_uri"))
+pruefe("PKCE mit S256, Zufallswert „state“, Antworttyp „code“, offline + Zustimmung", auf.get("code_challenge_method") == "S256" and len(auf.get("code_challenge", "")) == 43
+       and len(auf.get("state", "")) >= 24 and auf.get("response_type") == "code" and auf.get("access_type") == "offline" and auf.get("prompt") == "consent", auf)
+pruefe("nur das Lese-Recht youtube.readonly angefragt", auf.get("scope") == "https://www.googleapis.com/auth/youtube.readonly")
+pruefe("Client-ID in der Adresse, aber kein Clientschlüssel", auf.get("client_id") == YT_CID and "GEHEIM" not in s["uri"] and "client_secret" not in s["uri"])
+pruefe("Anmeldung fertig, sobald Google den Browser zurückschickt", warten_bis(lambda: api("youtube_anmelde_status")["status"] == "ok", 15), api("youtube_anmelde_status"))
+schalter("yt-falscher-state", False)
+pruefe("fremde Antwort (falscher state) abgewiesen, Anmeldung lief trotzdem richtig weiter", (AUS / "yt-browser-fremd.html").read_text().startswith("400")
+       and "gehört nicht zu der Anmeldung" in (AUS / "yt-browser-fremd.html").read_text())
+pruefe("Code nur mit dem passenden PKCE-Wert eingetauscht", zaehle("GOOGLE PKCE ok") == 1 and zaehle("GOOGLE PKCE FALSCH") == 0 and zaehle("grant=authorization_code") == 1)
+pruefe("Browserseite sagt „angemeldet“ und „Fenster schließen“", warten_bis(lambda: (AUS / "yt-browser.html").exists(), 5)
+       and (AUS / "yt-browser.html").read_text().startswith("200") and "angemeldet als @fxde84" in (AUS / "yt-browser.html").read_text()
+       and "schließen" in (AUS / "yt-browser.html").read_text())
+port = urllib.parse.urlsplit(auf["redirect_uri"]).port
+def offen(p):
+    try: socket.create_connection(("127.0.0.1", p), timeout=1).close(); return True
+    except OSError: return False
+pruefe("Empfänger danach wieder zu (Port frei), auch der der älteren Anmeldung", warten_bis(lambda: not offen(port) and not offen(alt_port), 5))
+pruefe("die ältere, unbestätigte Anmeldung (unbekannte Client-ID) wurde ersetzt", api("youtube_anmelde_status")["status"] == "ok")
 z = yt(); e = api("einstellungen")
 pruefe("angemeldet als @fxde84, Kanal-ID gespeichert, YouTube an", z["angemeldet"] and z["kanal"] == "@fxde84" and e["youtube"]["kanal_id"] == "UCtest123" and z["an"], z)
 pruefe("YouTube-Link (…/live) im Kanal automatisch eingetragen", e["stream"]["links"]["youtube"] == "https://www.youtube.com/@fxde84/live", e["stream"]["links"])
 pruefe("Tokens und Clientschlüssel im Tresor, nicht in den App-Daten", "yt-refresh-GEHEIM" in tresor() and YT_SECRET in tresor() and not geheim_suchen(), geheim_suchen())
 pruefe("Anmelde-Status und Zustand geben nichts Geheimes heraus", "GEHEIM" not in json.dumps(api("youtube_anmelde_status")) + json.dumps(api("zustand")))
-pruefe("Google-Gerätecode steht NICHT im Protokoll (Fenster und Datei)", not [z for z in log() if "WXYZ-1234" in z]
-       and not any("WXYZ-1234" in d.read_text(encoding="utf-8") for d in (DATEN / "protokolle").glob("*.log")))
+pruefe("Einmal-Code und state stehen NICHT im Protokoll (Fenster und Datei)", not [z for z in log() if "yt-code" in z or auf["state"] in z]
+       and not any("yt-code" in d.read_text(encoding="utf-8") or auf["state"] in d.read_text(encoding="utf-8") for d in (DATEN / "protokolle").glob("*.log")))
 pruefe("Erkennung läuft: verbunden, nicht live", warten_bis(lambda: yt()["verbunden"] and "nicht live" in yt()["text"], 10), yt())
 pruefe("Abfrage mit broadcastStatus=active und broadcastType=all (auch „Jetzt streamen“)", any("liveBroadcasts?part=snippet,status&broadcastStatus=active&broadcastType=all" in l for l in netz()))
 api("youtube_testen"); a = warten_aufgabe()
@@ -85,7 +106,18 @@ schalter("yt-refresh-kaputt", False); schalter("yt-token-abgelaufen", False)
 netz_leeren(); z = api("youtube_abmelden")
 pruefe("Abmelden: bei Google widerrufen, Tokens weg, Clientschlüssel bleibt", not z["youtube"]["angemeldet"] and zaehle("GOOGLE WIDERRUFEN") == 1
        and "yt-refresh-GEHEIM" not in tresor() and YT_SECRET in tresor())
+pruefe("ohne laufende Anmeldung öffnet „Anmeldeseite“ nichts", api("youtube_seite_oeffnen")["ok"] is False)
 pruefe("YouTube einschalten ohne Anmeldung abgelehnt", "erst anmelden" in (api_fehler("einstellungen_speichern", {"youtube": {"an": True}}) or ""))
+schalter("yt-browser-still"); api("youtube_anmelden_start", YT_CID, ""); netz_leeren()
+pruefe("„Anmeldeseite nochmal öffnen“ öffnet dieselbe Google-Seite", api("youtube_seite_oeffnen")["ok"] and zaehle("BROWSER accounts.google.com") == 1)
+schalter("yt-browser-still", False)
+schalter("yt-abgelehnt"); api("youtube_anmelden_start", YT_CID, "")
+pruefe("„Abbrechen“ auf der Google-Seite: verständliche Meldung, nicht angemeldet", warten_bis(lambda: api("youtube_anmelde_status")["status"] == "fehler", 10)
+       and "abgelehnt" in api("youtube_anmelde_status")["text"] and not yt()["angemeldet"], api("youtube_anmelde_status"))
+schalter("yt-abgelehnt", False); schalter("yt-code-alt"); api("youtube_anmelden_start", YT_CID, "")
+pruefe("ungültige/alte Bestätigung: Meldung „nochmal anmelden“", warten_bis(lambda: api("youtube_anmelde_status")["status"] == "fehler", 10)
+       and "nochmal" in api("youtube_anmelde_status")["text"], api("youtube_anmelde_status"))
+schalter("yt-code-alt", False)
 s = api("youtube_anmelden_start", YT_CID, "")
 pruefe("neu anmelden ohne erneute Eingabe des Clientschlüssels", warten_bis(lambda: api("youtube_anmelde_status")["status"] == "ok", 15) and yt()["angemeldet"])
 schalter("yt-api-aus"); api("youtube_testen"); a = warten_aufgabe()
@@ -157,16 +189,17 @@ with sync_playwright() as pw:
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
     s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1000)
     s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
-    pruefe("UI: YouTube-Schritt mit Anleitung (Client-Typ, „In Produktion“)", "Fernseher und Geräte mit begrenzter Eingabe" in s.inner_text('[data-schritt="youtube"]')
-           and "App veröffentlichen" in s.inner_text('[data-schritt="youtube"]') and "nicht angemeldet" in s.inner_text("#ei-youtube-stand"))
+    pruefe("UI: YouTube-Schritt mit Anleitung (persönlicher Modus, Desktopanwendung)", "Desktopanwendung" in s.inner_text('[data-schritt="youtube"]')
+           and "persönlicher Modus" in s.inner_text('[data-schritt="youtube"]') and "Fernseher" not in s.inner_text('[data-schritt="youtube"]')
+           and "nicht angemeldet" in s.inner_text("#ei-youtube-stand"))
     pruefe("UI: Kick-Schritt mit Anleitung", "Entwickler" in s.inner_text('[data-schritt="kick"]') and "nicht eingerichtet" in s.inner_text("#ei-kick-stand"))
     pruefe("UI: Nummerierung bis 9 · Einschalten", "9 · einschalten" in s.inner_text('[data-schritt="an"]').lower() and "8 · dein kanal" in s.inner_text('[data-schritt="stream"]').lower())
     s.fill("#ei-youtube-client", YT_CID); s.fill("#ei-youtube-secret", YT_SECRET); s.click("#ei-youtube-anmelden")
-    s.wait_for_selector("#ei-youtube-code:not([hidden])", timeout=5000)
-    pruefe("UI: Google-Code angezeigt, Schlüsselfeld geleert", s.inner_text("#ei-youtube-code-text") == "WXYZ-1234" and s.input_value("#ei-youtube-secret") == "")
+    s.wait_for_function("document.querySelector('#ei-youtube-secret').value === ''", timeout=5000)
+    pruefe("UI: Schlüsselfeld nach dem Klick geleert", s.input_value("#ei-youtube-secret") == "")
     s.wait_for_function("document.querySelector('#ei-youtube-ergebnis').textContent.includes('Angemeldet als @fxde84')", timeout=15000)
     s.wait_for_function("document.querySelector('#ei-youtube-stand').textContent !== 'nicht angemeldet'", timeout=10000)
-    pruefe("UI: YouTube angemeldet, Code ausgeblendet", s.is_hidden("#ei-youtube-code") and s.is_checked("#ei-youtube-an"))
+    pruefe("UI: YouTube angemeldet, Warte-Hinweis ausgeblendet", s.is_hidden("#ei-youtube-warten") and s.is_checked("#ei-youtube-an"))
     s.fill("#ei-kick-client", KICK_CID); s.fill("#ei-kick-secret", KICK_SECRET); s.fill("#ei-kick-kanal", "fxde84"); s.click("#ei-kick-speichern")
     s.wait_for_function("document.querySelector('#ei-kick-ergebnis').textContent.includes('Gespeichert')", timeout=5000)
     pruefe("UI: Kick gespeichert, Secret-Feld geleert, Einschalten noch gesperrt", s.input_value("#ei-kick-secret") == "" and s.is_disabled("#ei-kick-an"))

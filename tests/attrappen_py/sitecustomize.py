@@ -1,7 +1,7 @@
 """Test-Attrappe: fängt ALLE Netzanfragen der App ab (urllib). Nichts geht wirklich hinaus.
 Mitschrift: $LP_AUS/netz.log. Schalter (Dateien in $LP_AUS): discord-404, discord-500, discord-429, x-401, x-402, x-media-403, netz-weg
 """
-import base64, email.message, io, json, os, pathlib, urllib.error, urllib.parse, urllib.request
+import base64, email.message, hashlib, io, json, os, pathlib, threading, time, urllib.error, urllib.parse, urllib.request, webbrowser
 AUS = pathlib.Path(os.environ.get("LP_AUS", "/tmp/lp-test/aus"))
 _echt = urllib.request.urlopen
 
@@ -196,17 +196,15 @@ def _google(url, u, methode, daten, req):
     tok = _tw_lesen("yt-tokens.json", {}); gueltig = auth == f"Bearer {tok.get('access')}" and not schalter("yt-token-abgelaufen")
     log(f"GOOGLE {methode} {u.netloc}{u.path}" + (f"?{u.query}" if u.query else "") + (f" grant={f.get('grant_type','')}" if f.get("grant_type") else "")
         + (f" scope={f.get('scope')}" if f.get("scope") else "") + (" auth=gueltig" if gueltig else " auth=ungueltig" if auth else ""))
-    if u.path == "/device/code":
-        if f.get("client_id") != YT_CID: raise _g_fehler(url, 401, "invalid_client", "The OAuth client was not found.")
-        if f.get("scope") != YT_SCOPE: raise _g_fehler(url, 400, "invalid_scope")
-        (AUS / "yt-wartet").write_text("1")
-        return Antwort(json.dumps({"device_code": "yt-geraet-1", "user_code": "WXYZ-1234", "verification_url": "https://www.google.com/device",
-                                   "expires_in": 1800, "interval": 1}).encode())
     if u.path == "/token":
         if f.get("client_id") != YT_CID or f.get("client_secret") != YT_SECRET: raise _g_fehler(url, 401, "invalid_client", "Unauthorized")
-        if f.get("grant_type", "").endswith("device_code"):
-            if schalter("yt-abgelehnt"): raise _g_fehler(url, 403, "access_denied", "Forbidden")
-            if (AUS / "yt-wartet").exists(): (AUS / "yt-wartet").unlink(); raise _g_fehler(url, 428, "authorization_pending", "Precondition Required")
+        if f.get("grant_type") == "authorization_code":
+            auf = json.loads((AUS / "yt-auth.json").read_text()) if (AUS / "yt-auth.json").exists() else {}
+            pkce = base64.urlsafe_b64encode(hashlib.sha256(f.get("code_verifier", "").encode()).digest()).rstrip(b"=").decode()
+            ok = (f.get("code") == "4/yt-code-GEHEIM" and f.get("redirect_uri") == auf.get("redirect_uri")
+                  and auf.get("code_challenge_method") == "S256" and pkce == auf.get("code_challenge") and not schalter("yt-code-alt"))
+            log(f"GOOGLE PKCE {'ok' if ok else 'FALSCH'}")
+            if not ok: raise _g_fehler(url, 400, "invalid_grant", "Bad Request")
             n = tok.get("n", 0) + 1; t = {"n": n, "access": f"ya29-yt-access-GEHEIM-{n:04d}", "refresh": f"1//yt-refresh-GEHEIM-{n:04d}"}
             _tw_schreiben("yt-tokens.json", t); (AUS / "yt-token-abgelaufen").unlink(missing_ok=True)
             return Antwort(json.dumps({"access_token": t["access"], "refresh_token": t["refresh"], "expires_in": 3599, "scope": YT_SCOPE, "token_type": "Bearer"}).encode())
@@ -294,3 +292,26 @@ def _kick(url, u, methode, daten, req):
     raise fehler_(url, 404, {"message": "Attrappe kennt diesen Aufruf nicht"})
 
 urllib.request.urlopen = urlopen
+
+
+# ---------- Browser (webbrowser.open): öffnet nichts; spielt bei der Google-Anmeldung den Rücksprung nach ----------
+# Schalter: yt-browser-still (Nutzer tut nichts), yt-abgelehnt (Abbrechen), yt-falscher-state (fremde Antwort zuerst)
+_direkt = urllib.request.build_opener(urllib.request.ProxyHandler({}))
+def _browser(url, *a, **k):
+    u = urllib.parse.urlsplit(url); log(f"BROWSER {u.netloc}{u.path}")
+    if u.netloc == "accounts.google.com" and u.path == "/o/oauth2/v2/auth":
+        q = dict(urllib.parse.parse_qsl(u.query)); (AUS / "yt-auth.json").write_text(json.dumps(q))
+        log("GOOGLE AUTH " + " ".join(f"{k}={q.get(k, '')}" for k in ("scope", "code_challenge_method", "access_type", "prompt", "response_type")))
+        if schalter("yt-browser-still") or q.get("client_id") != YT_CID: return True   # unbekannter Client: Google zeigt nur eine Fehlerseite
+        def zurueck():
+            time.sleep(0.4)
+            def holen(par):
+                try: r = _direkt.open(q["redirect_uri"] + "?" + urllib.parse.urlencode(par), timeout=30); return r.status, r.read().decode()
+                except urllib.error.HTTPError as f: return f.code, f.read().decode()
+            if schalter("yt-falscher-state"):
+                st, t = holen({"code": "4/fremd-GEHEIM", "state": "fremd"}); (AUS / "yt-browser-fremd.html").write_text(f"{st}\n{t}")
+            par = {"error": "access_denied", "state": q["state"]} if schalter("yt-abgelehnt") else {"code": "4/yt-code-GEHEIM", "scope": q.get("scope", ""), "state": q["state"]}
+            st, t = holen(par); (AUS / "yt-browser.html").write_text(f"{st}\n{t}")
+        threading.Thread(target=zurueck, daemon=True).start()
+    return True
+webbrowser.open = _browser

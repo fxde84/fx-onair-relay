@@ -19,6 +19,8 @@ Beispiel: `{link}` = YouTube, YouTube ist live, Kick auch → `{titel}` von YouT
 
 ## YouTube
 ### Einrichtung (einmalig, ca. 10 Minuten)
+> **Ab Version 0.7.0 anders:** Anmeldung im Browser statt Gerätecode, Google-Projekt im persönlichen Modus, Client-Typ „Desktopanwendung“. Siehe `doku/youtube-browser-anmeldung-0-7-0-erklaerung.md`. Die Schritte unten beschreiben den alten Weg (bis 0.6.2).
+
 1. **console.cloud.google.com** mit dem Google-Konto deines Kanals öffnen → neues Projekt (z. B. „Live-Posting“).
 2. **YouTube Data API v3** suchen → **Aktivieren**.
 3. **Google Auth Platform** (OAuth-Zustimmungsbildschirm): App-Name, deine E-Mail, Zielgruppe **Extern**. Danach unter **Zielgruppe → „App veröffentlichen“** auf **„In Produktion“** stellen.
