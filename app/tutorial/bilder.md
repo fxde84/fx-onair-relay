@@ -27,10 +27,10 @@ Business-Einstellungen → Konten → Instagram-Konten mit „+ Hinzufügen“.
 developers.facebook.com: Startseite mit „Get Started“ bzw. Registrierungsschritt mit Handynummer und E-Mail (Nummer/E-Mail schwärzen).
 
 ## Bild: meta-app-anwendungsfaelle
-App erstellen → „Use cases“: Filter „Content management“, angekreuzt „Manage everything on your Page“ und „Manage messaging & content on Instagram“.
+App erstellen → „Use cases“: Filter „Content management“, angekreuzt „Manage everything on your Page“. „Manage messaging & content on Instagram“ ebenfalls angekreuzt, aber im Bild deutlich beschriftet mit „nur für Instagram“.
 
 ## Bild: meta-app-rechte
-App-Dashboard → Use cases → Instagram → „API setup with Facebook login“ mit „Add“ bei instagram_basic und instagram_content_publish.
+Zwei Teile. Oben: App-Dashboard → Use cases → „Manage everything on your Page“ → „Customize“ mit pages_show_list, pages_read_engagement, pages_manage_posts. Unten, beschriftet mit „nur für Instagram“: Instagram-Anwendungsfall → „API setup with Facebook login“ mit „Add“ bei instagram_basic und instagram_content_publish.
 
 ## Bild: meta-app-veroeffentlichen
 App-Dashboard: oben der Schalter „App Mode: Development / Live“ bzw. der Bereich „Publish“; dazu „App settings → Basic“ mit dem Feld „Privacy Policy URL“.
@@ -39,10 +39,13 @@ App-Dashboard: oben der Schalter „App Mode: Development / Live“ bzw. der Ber
 Business-Einstellungen → Nutzer → Systemnutzer → „+ Hinzufügen“: Name „Live-Posting“, Rolle „Mitarbeiter“.
 
 ## Bild: meta-systemnutzer-assets
-Systemnutzer „Live-Posting“ geöffnet: Liste der zugewiesenen Assets (App mit „Vollständige Kontrolle“, Seite mit „Inhalte“, Instagram-Konto).
+Systemnutzer „Live-Posting“ geöffnet: Liste der zugewiesenen Assets (App mit „Vollständige Kontrolle“, Seite mit „Inhalte“). Die Zeile mit dem Instagram-Konto beschriftet mit „nur für Instagram“.
 
 ## Bild: meta-token-erzeugen
-Dialog „Token generieren“: App gewählt, Ablauf „Nie“, die fünf Berechtigungen angehakt. Den erzeugten Token NICHT zeigen.
+Dialog „Token generieren“: App gewählt, Ablauf „Nie“, die drei Seitenrechte angehakt; instagram_basic und instagram_content_publish angehakt und beschriftet mit „nur für Instagram“. Den erzeugten Token NICHT zeigen.
+
+## Bild: google-sites-veroeffentlichen
+Google Sites im Editor: Titel „Datenschutzerklärung“, darunter das Textfeld mit dem eingefügten (fertig ausgefüllten) Datenschutz-Text, oben rechts „Veröffentlichen“. Daneben der Dialog „Im Web veröffentlichen“ mit „Webadresse“ und „Wer darf meine Website ansehen? Jeder“. Als Text die erfundenen Beispieldaten aus doku/beispiel-datenschutz-youtube.txt nehmen (Erika Beispiel), dann ist nichts zu schwärzen. Wird in `yt-seite` und `meta-datenschutz-seite` benutzt. Fertig 02.12.2026: zusammengesetzt aus zwei echten Aufnahmen (Editor mit Beispieltext, abgedunkelt wie bei Google; Dialog und Kopfleiste aus der Erstveröffentlichung), weil der Dialog nur beim ersten Veröffentlichen erscheint.
 
 ## YouTube
 
@@ -53,13 +56,13 @@ Google Cloud Console „Neues Projekt“: Feld Projektname „Live-Posting“, K
 Seite „YouTube Data API v3“ mit Knopf „Aktivieren“, oben das gewählte Projekt sichtbar.
 
 ## Bild: yt-zielgruppe-veroeffentlichen
-Google Auth Platform → Zielgruppe: Veröffentlichungsstatus „Testen“ mit Knopf „App veröffentlichen“.
+Google Auth Platform → Zielgruppe: Veröffentlichungsstatus „Test“ mit Knopf „App veröffentlichen“.
 
 ## Bild: yt-client-typ
-Google Auth Platform → Clients → Client erstellen: Anwendungstyp „Fernseher und Geräte mit begrenzter Eingabe“ ausgewählt. Client-ID und Schlüssel NICHT zeigen.
+Google Auth Platform → Clients → Client erstellen: Anwendungstyp „Desktopanwendung“ ausgewählt. Client-ID und Schlüssel NICHT zeigen.
 
 ## Bild: yt-nicht-ueberprueft
-Warnung „Google hat diese App nicht überprüft“ mit aufgeklapptem „Erweitert“ und dem Link „Weiter zu Live-Posting (unsicher)“.
+Warnung „Google hat diese App nicht überprüft“ mit aufgeklapptem „Erweitert“ und dem Link „Live-Posting öffnen (unsicher)“. E-Mail-Adresse schwärzen.
 
 ## X
 
@@ -86,4 +89,4 @@ dev.twitch.tv → „Ihre Anwendung registrieren“: Name, OAuth-Umleitungs-URL 
 kick.com → Settings → Developer → App erstellen: Name, Redirect URL http://localhost, keine Scopes angehakt. Client-Secret NICHT zeigen.
 
 ## Bild: obs-websocket
-OBS → Werkzeuge → WebSocket-Servereinstellungen: „WebSocket-Server aktivieren“ angehakt, Port 4455, Knopf „Verbindungsinformationen anzeigen“. Passwort NICHT zeigen.
+OBS → Werkzeuge → WebSocket-Servereinstellungen: „WebSocket-Server aktivieren“ angehakt, Port 4455, Knopf „Verbindungsinformationen anzeigen“. Passwort und QR-Code NICHT zeigen (das Fenster „Verbindungsinformationen“ gar nicht aufnehmen).

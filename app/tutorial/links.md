@@ -13,14 +13,15 @@ Format: `- kennung: https://…`
 - meta-business-einstellungen: https://business.facebook.com/settings
 - meta-entwickler: https://developers.facebook.com/
 - meta-app-erstellen: https://developers.facebook.com/apps/creation/
+- meta-sharing-debugger: https://developers.facebook.com/tools/debug/
 
 ## YouTube / Google
 - google-projekt-neu: https://console.cloud.google.com/projectcreate
 - google-auth-platform: https://console.cloud.google.com/auth/overview
 - google-zielgruppe: https://console.cloud.google.com/auth/audience
 - google-clients: https://console.cloud.google.com/auth/clients
-- google-geraet: https://www.google.com/device
 - youtube-studio: https://studio.youtube.com/
+- google-sites: https://sites.google.com/new
 
 ## Twitch / Kick
 - twitch-sicherheit: https://www.twitch.tv/settings/security

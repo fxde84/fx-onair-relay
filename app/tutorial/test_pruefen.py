@@ -1,6 +1,6 @@
 """Tests für pruefen.py. Aufruf im Ordner app/tutorial:  python3 -m unittest test_pruefen -v"""
 import os, tempfile, unittest
-from pruefen import pruefen, sichtbare_schritte
+from pruefen import pruefen, sichtbare_fragen, sichtbare_schritte, vorlage_fuellen, seite_pruefen, fragen_fuer
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 
@@ -48,14 +48,14 @@ quellen:
 """ + "\n".join(schritte)
 
 class Pruefen(unittest.TestCase):
-    def ordner(self, dateien):
+    def ordner(self, dateien, **optionen):
         tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup); d = tmp.name
         basis = {"einstieg.md": EINSTIEG, "bilder.md": BILDER, "links.md": LINKS, "begriffe.md": "# Begriffe\n"}
         basis.update(dateien)
         for n, t in basis.items():
             if t is None: continue
             with open(os.path.join(d, n), "w", encoding="utf-8") as f: f.write(t)
-        return pruefen(d)
+        return pruefen(d, **optionen)
 
     def hat(self, fehler, *teile):
         self.assertTrue(any(all(t in f for t in teile) for f in fehler), f"erwartet {teile} in {fehler}")
@@ -154,50 +154,378 @@ class Pruefen(unittest.TestCase):
     def test_unbekannter_begriff(self):
         self.hat(self.ordner({"test.md": baustein(schritt(kopf={"begriffe": "gibtsnicht"}))}), "gibtsnicht")
 
+    # --- Prüfbericht 2, Befund 7: Geheimnisse in keiner Meldung ---
+    def test_geheimnis_in_feldwert_wird_in_keiner_meldung_ausgegeben(self):
+        geheim = "EAAB" + "x" * 30
+        f = self.ordner({"test.md": baustein(schritt(kopf={"bild": geheim, "link": geheim, "begriffe": geheim}))})
+        self.hat(f, "Schlüssel")
+        self.hat(f, "Bild")   # die Bild-Meldung gibt es weiterhin – nur ohne den Wert
+        self.assertFalse(any(geheim in z or "EAAB" in z for z in f), f)
+
+    def test_geheimnis_meldung_nennt_zeile_und_schritt(self):
+        self.hat(self.ordner({"test.md": baustein(schritt("s7", text="Token: EAAB" + "x" * 30))}), "test.md", "Zeile", "Schritt s7")
+
+    # --- Befund 8: Fragen, doppelte Felder, leere Bedingungen, Reihenfolge ---
+    def test_unbekanntes_fragefeld(self):
+        e = EINSTIEG.replace("art: mehrfach\n", "art: mehrfach\nzeigen_wen: programm=obs\n")
+        self.hat(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), "posten", "zeigen_wen")
+
+    def test_doppeltes_fragefeld(self):
+        e = EINSTIEG.replace("art: mehrfach\n", "art: mehrfach\nart: einfach\n")
+        self.hat(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), "posten", "art", "mehrfach gesetzt")
+
+    def test_doppeltes_schrittfeld(self):
+        t = baustein(schritt()).replace("bild: b1\n", "bild: b1\nbild: b1\n")
+        self.hat(self.ordner({"test.md": t}), "s1", "bild", "mehrfach gesetzt")
+
+    def test_doppeltes_kopffeld(self):
+        t = baustein(schritt()).replace("titel: Test\n", "titel: Test\ntitel: Nochmal\n")
+        self.hat(self.ordner({"test.md": t}), "test.md", "titel", "mehrfach gesetzt")
+
+    def test_leere_kopfbedingung(self):
+        self.hat(self.ordner({"test.md": baustein(schritt(), zeigen="")}), "test.md", "zeigen_wenn", "leer")
+
+    def test_leere_fragebedingung(self):
+        e = EINSTIEG.replace("art: mehrfach\n", "art: mehrfach\nzeigen_wenn:\n")
+        self.hat(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), "posten", "leer")
+
+    def test_frage_haengt_von_spaeterer_frage_ab(self):
+        e = EINSTIEG.replace("art: einfach\n", "art: einfach\nzeigen_wenn: posten=facebook\n", 1)
+        self.hat(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), "programm", "posten", "später")
+
+    def test_frage_haengt_von_frueherer_frage_ab_ok(self):
+        e = EINSTIEG.replace("art: mehrfach\n", "art: mehrfach\nzeigen_wenn: programm=obs\n")
+        self.assertEqual(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), [])
+
+    # --- Befund 9: Register, Duplikate, Link-Host, Datum ---
+    def test_register_fehlen_bei_vollstaendigkeit(self):
+        f = self.ordner({"bilder.md": None, "links.md": None, "begriffe.md": None, "test.md": baustein(schritt(kopf={"bild": None, "link": None}))},
+                        vollstaendig=True)
+        for r in ("bilder.md", "begriffe.md", "links.md"):
+            self.hat(f, r, "fehlt")
+
+    def test_doppelte_bild_kennung(self):
+        self.hat(self.ordner({"bilder.md": BILDER + "\n## Bild: b1\nNochmal.\n", "test.md": baustein(schritt())}), "b1", "doppelt")
+
+    def test_doppelte_begriff_kennung(self):
+        b = "# Begriffe\n\n## Begriff: x\nA.\n\n## Begriff: x\nB.\n"
+        self.hat(self.ordner({"begriffe.md": b, "test.md": baustein(schritt())}), "begriffe.md", "doppelt")
+
+    def test_doppelte_link_kennung(self):
+        self.hat(self.ordner({"links.md": LINKS + "- l1: https://example.com/andere\n", "test.md": baustein(schritt())}), "l1", "doppelt")
+
+    def test_link_ohne_host(self):
+        f = self.ordner({"links.md": LINKS + "- l2: https://\n", "test.md": baustein(schritt(kopf={"link": "l2"}))})
+        self.hat(f, "l2", "Host")
+
+    def test_link_ohne_https(self):
+        self.hat(self.ordner({"links.md": LINKS + "- l2: http://example.com\n", "test.md": baustein(schritt())}), "l2", "https")
+
+    def test_offen_blockiert_auslieferung(self):
+        t = baustein(schritt(kopf={"bild": None}, text="OFFEN (Entscheidung Entwickler): noch klären."))
+        self.assertEqual(self.ordner({"test.md": t}), [])
+        self.hat(self.ordner({"test.md": t}, bilder_pruefen=True), "test.md", "Zeile", "OFFEN")
+
+    # --- Pflicht-Schritte und geplante Kontrollpunkte ---
+    def test_pflicht_braucht_kontrollpunkt(self):
+        self.hat(self.ordner({"test.md": baustein(schritt(kopf={"pflicht": "ja", "kontrollpunkt": "–"}))}), "s1", "pflicht", "Kontrollpunkt")
+
+    def test_pflicht_mit_kontrollpunkt_ok(self):
+        self.assertEqual(self.ordner({"test.md": baustein(schritt(kopf={"pflicht": "ja"}))}), [])
+
+    def test_pflicht_falscher_wert(self):
+        self.hat(self.ordner({"test.md": baustein(schritt(kopf={"pflicht": "vielleicht"}))}), "pflicht")
+
+    def test_geplanter_kontrollpunkt_ok_aber_nicht_auslieferbar(self):
+        t = baustein(schritt(kopf={"kontrollpunkt": "datenschutz:pruefen", "bild": None}))
+        self.assertEqual(self.ordner({"test.md": t}), [])
+        self.hat(self.ordner({"test.md": t}, bilder_pruefen=True), "datenschutz:pruefen", "geplant")
+
+    # --- Datenschutz-Vorlage ---
+    def vorlage(self, felder=None, text="Datenschutzerklärung {{datum}}\n{{name}}\n{{adresse}}\nE-Mail: {{email}}"):
+        f = felder if felder is not None else {"name": "art: text\npflicht: ja", "adresse": "art: text\npflicht: nein",
+                                               "email": "art: email\npflicht: ja"}
+        teile = ["# Vorlage", ""] + [f"## Feld: {k}\ntext: Feld {k} (z. B. Beispiel {k})\n{v}\n" for k, v in f.items()]
+        return "\n".join(teile) + "\n## Text\n```text\n" + text + "\n```\n"
+
+    def test_vorlage_ok(self):
+        self.assertEqual(self.ordner({"test.md": baustein(schritt()), "datenschutz-vorlage.md": self.vorlage()}), [])
+
+    def test_vorlage_platzhalter_ohne_feld(self):
+        self.hat(self.ordner({"test.md": baustein(schritt()), "datenschutz-vorlage.md": self.vorlage(text="{{name}} {{email}} {{adresse}} {{kanal}}")}),
+                 "kanal", "kein Feld")
+
+    def test_vorlage_feld_unbenutzt(self):
+        self.hat(self.ordner({"test.md": baustein(schritt()), "datenschutz-vorlage.md": self.vorlage(text="{{name}} {{email}}")}),
+                 "adresse", "nicht benutzt")
+
+    def test_vorlage_freiwilliges_feld_nicht_allein(self):
+        self.hat(self.ordner({"test.md": baustein(schritt()), "datenschutz-vorlage.md": self.vorlage(text="{{name}} {{adresse}}\n{{email}}")}),
+                 "adresse", "allein")
+
+    def test_vorlage_braucht_email_pflichtfeld(self):
+        v = self.vorlage(felder={"name": "art: text\npflicht: ja"}, text="{{name}}")
+        self.hat(self.ordner({"test.md": baustein(schritt()), "datenschutz-vorlage.md": v}), "email")
+
+    def test_vorlage_unbekanntes_feld(self):
+        v = self.vorlage(felder={"name": "art: text\npflicht: ja\npflict: nein", "email": "art: email\npflicht: ja"}, text="{{name}} {{email}}")
+        self.hat(self.ordner({"test.md": baustein(schritt()), "datenschutz-vorlage.md": v}), "pflict")
+
+    def test_vorlage_fehlt_bei_kontrollpunkt(self):
+        t = baustein(schritt(kopf={"kontrollpunkt": "datenschutz:ausfuellen"}))
+        self.hat(self.ordner({"test.md": t}, vollstaendig=True), "datenschutz-vorlage.md", "fehlt")
+
+    def test_vorlage_fuellen(self):
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        with open(os.path.join(tmp.name, "datenschutz-vorlage.md"), "w", encoding="utf-8") as f: f.write(self.vorlage())
+        t = vorlage_fuellen(tmp.name, {"name": "Erika  Beispiel", "email": "erika@example.org"}, datum="27.11.2026")
+        self.assertEqual(t, "Datenschutzerklärung 27.11.2026\nErika Beispiel\nE-Mail: erika@example.org")   # leere Adresse → Zeile weg
+        for werte, teil in (({"email": "erika@example.org"}, "name: bitte ausfüllen"),
+                            ({"name": "Beispiel name", "email": "erika@example.org"}, "Beispiel"),
+                            ({"name": "Erika", "email": "keine-mail"}, "E-Mail"),
+                            ({"name": "{{name}}", "email": "erika@example.org"}, "Klammern")):
+            with self.assertRaises(ValueError) as f:
+                vorlage_fuellen(tmp.name, werte)
+            self.assertIn(teil, str(f.exception))
+
+    def test_seite_pruefen(self):
+        w = {"name": "Erika Beispiel", "email": "erika@example.org"}
+        self.assertEqual(seite_pruefen("Datenschutzerklärung … Erika  Beispiel … erika@example.org", w), [])
+        self.assertTrue(any("Lücken" in p for p in seite_pruefen("Datenschutzerklärung {{name}} erika@example.org", w)))
+        self.assertTrue(any("name" in p for p in seite_pruefen("Datenschutzerklärung erika@example.org", w)))
+        self.assertTrue(any("Datenschutz" in p for p in seite_pruefen("Anmelden – Google-Konto", None)))
+        self.assertEqual(seite_pruefen("Datenschutzerklärung meiner Website", None), [])
+
+    def test_echte_vorlage_laesst_sich_fuellen(self):
+        t = vorlage_fuellen(HIER, {"name": "Erika Beispiel", "email": "erika@example.org", "kanal": "ErikaLive",
+                                   "app_name": "Live-Posting", "anbieter": "Google Sites"}, datum="27.11.2026")
+        self.assertNotIn("{{", t)
+        self.assertEqual(seite_pruefen(t, {"name": "Erika Beispiel", "email": "erika@example.org"}), [])
+
+    def test_youtube_vorlage_fuellen_und_pflichttexte(self):
+        w = {"name": "Erika Beispiel", "email": "erika@example.org", "youtube_kanal": "ErikaLive",
+             "google_app_name": "Live-Posting", "anbieter": "Google Sites"}
+        t = vorlage_fuellen(HIER, w, datum="02.12.2026", datei="datenschutz-vorlage-youtube.md")
+        self.assertNotIn("{{", t)
+        self.assertEqual(seite_pruefen(t, {"name": "Erika Beispiel", "email": "erika@example.org"}), [])
+        for muss in ("YouTube-API-Dienste", "youtube.com/t/terms", "policies.google.com/privacy", "myaccount.google.com/permissions"):
+            self.assertIn(muss, t)
+        self.assertNotIn("Meta", t)   # eigener Text, kein Meta-Rest
+        with self.assertRaises(ValueError) as f:
+            vorlage_fuellen(HIER, {k: v for k, v in w.items() if k != "youtube_kanal"}, datei="datenschutz-vorlage-youtube.md")
+        self.assertIn("youtube_kanal: bitte ausfüllen", str(f.exception))
+
+    def test_youtube_vorlage_pflichttext_fehlt(self):
+        # Fehlt einer der Google-Pflichtpunkte im Text, meldet die Prüfung es.
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        for name in ("datenschutz-vorlage-youtube.md",):
+            with open(os.path.join(HIER, name), encoding="utf-8") as f: inhalt = f.read()
+            with open(os.path.join(tmp.name, name), "w", encoding="utf-8") as f:
+                f.write(inhalt.replace("myaccount.google.com/permissions", "example.org/zugriff"))
+        fehler = pruefen(tmp.name)
+        self.assertTrue(any("Widerruf" in x for x in fehler), fehler)
+
+    def test_gleiche_kennung_in_vorlagen_muss_gleich_sein(self):
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup)
+        for name in ("datenschutz-vorlage.md", "datenschutz-vorlage-youtube.md"):
+            with open(os.path.join(HIER, name), encoding="utf-8") as f: inhalt = f.read()
+            if name.endswith("youtube.md"):   # email in der zweiten Vorlage freiwillig machen
+                inhalt = inhalt.replace("art: email\npflicht: ja", "art: email\npflicht: nein")
+            with open(os.path.join(tmp.name, name), "w", encoding="utf-8") as f: f.write(inhalt)
+        fehler = pruefen(tmp.name)
+        self.assertTrue(any("Feld email: pflicht weicht" in x for x in fehler), fehler)
+
+    def test_vorlage_youtube_fehlt_bei_kontrollpunkt(self):
+        t = baustein(schritt(kopf={"kontrollpunkt": "datenschutz:ausfuellen-youtube"}))
+        self.hat(self.ordner({"test.md": t}, vollstaendig=True), "datenschutz-vorlage-youtube.md", "fehlt")
+
+    def test_datum_ohne_bindestriche(self):
+        t = baustein(schritt()).replace("geprueft: 2026-11-27", "geprueft: 20261127")
+        self.hat(self.ordner({"test.md": t}), "geprueft")
+
 
 class Pfade(unittest.TestCase):
-    """Welche Schritte sieht ein Nutzer? Läuft gegen die echten Tutorial-Dateien."""
-    def sicht(self, **a):
-        return sichtbare_schritte(HIER, {k: (v.split(",") if k in ("streamen", "posten") else v) for k, v in a.items()})
+    """Welche Fragen und Schritte sieht ein Nutzer? Läuft gegen die echten Tutorial-Dateien.
+    Die Listen sind vollständig und in der richtigen Reihenfolge – jede Änderung an Bedingungen fällt hier auf.
+    Ändert sich ein Weg absichtlich: Liste prüfen, anpassen und den Grund in doku/tutorial-fortschritt.md notieren."""
+    def antw(self, **a):
+        return {k: (v.split(",") if k in ("streamen", "posten") else v) for k, v in a.items()}
+
+    def weg(self, antworten, fragen, schritte):
+        self.assertEqual(sichtbare_fragen(HIER, antworten), fragen)
+        self.assertEqual(sichtbare_schritte(HIER, antworten), schritte)
+
+    META_ANFANG = ["meta-ueberblick", "meta-fb-konto", "meta-2fa"]
+    DATENSCHUTZ = ["meta-datenschutz-text", "meta-datenschutz-seite", "meta-datenschutz-pruefen"]
+    META_APP = ["meta-app-anlegen", "meta-app-rechte"] + DATENSCHUTZ + ["meta-app-live", "meta-systemnutzer", "meta-systemnutzer-zuweisen", "meta-token"]
+    META_APP_EIGENE_WEBSITE = ["meta-app-anlegen", "meta-app-rechte", "meta-datenschutz-pruefen", "meta-app-live", "meta-systemnutzer",
+                               "meta-systemnutzer-zuweisen", "meta-token"]
+    KANAL = ["kanal-links", "kanal-einschalten"]
+    TWITCH = ["tw-2fa", "tw-app", "tw-in-app"]
+    YOUTUBE_EIGENE_WEBSITE = ["yt-ueberblick", "yt-kanal", "yt-seite", "yt-projekt", "yt-api", "yt-zustimmung", "yt-produktion", "yt-client", "yt-in-app"]
+    YOUTUBE = ["yt-ueberblick", "yt-kanal", "yt-datenschutz-text"] + YOUTUBE_EIGENE_WEBSITE[2:]
 
     def test_echte_dateien_fehlerfrei(self):
         self.assertEqual(pruefen(HIER, vollstaendig=True), [])
 
-    def test_twitch_instagram_alles_neu(self):
-        s = self.sicht(programm="anderes", streamen="twitch", posten="instagram", ig_konto="keins", fb_profil="nein",
-                       fb_seite="keine", meta_business="keins", meta_entwickler="nein")
-        for n in ("meta-fb-konto", "meta-ig-konto", "meta-ig-professionell", "meta-seite-anlegen", "meta-ig-verbinden",
-                  "meta-portfolio-anlegen", "meta-portfolio-seite", "meta-portfolio-instagram", "meta-app-live", "tw-app", "obs-anderes"):
-            self.assertIn(n, s)
-        for n in ("meta-seite-fremd", "obs-websocket", "yt-client", "x-schluessel", "dc-webhook", "kick-app"):
-            self.assertNotIn(n, s)
+    def test_weg1_twitch_instagram_alles_neu(self):
+        self.weg(self.antw(programm="anderes", streamen="twitch", posten="instagram", ig_konto="keins", fb_profil="nein",
+                           fb_seite="keine", meta_business="keins", meta_entwickler="nein"),
+                 ["programm", "streamen", "posten", "ig_konto", "fb_profil", "fb_seite", "meta_business", "meta_entwickler", "datenschutz_seite"],
+                 ["obs-anderes"] + self.TWITCH + self.META_ANFANG +
+                 ["meta-ig-konto", "meta-ig-professionell", "meta-seite-anlegen", "meta-ig-verbinden", "meta-portfolio-anlegen",
+                  "meta-portfolio-seite", "meta-portfolio-instagram", "meta-entwickler-registrieren"] + self.META_APP +
+                 ["meta-in-app", "meta-in-app-instagram", "meta-sperre"] + self.KANAL)
 
-    def test_multistream_alles_vorhanden(self):
-        s = self.sicht(programm="obs", streamen="twitch,youtube,kick", posten="discord,x,facebook,instagram", ig_konto="professionell",
-                       fb_profil="ja", fb_seite="eigene", ig_verbunden="ja", meta_business="ja-seite-drin", meta_entwickler="ja",
-                       x_konsole="app-da", discord_server="eigener", google_cloud="ja")
-        for n in ("meta-fb-konto", "meta-ig-professionell", "meta-seite-anlegen", "meta-ig-verbinden", "meta-portfolio-seite",
-                  "meta-entwickler-registrieren", "x-konsole", "x-app-anlegen", "yt-projekt", "dc-server", "dc-fremd", "obs-anderes"):
-            self.assertNotIn(n, s)
-        for n in ("x-rechte", "meta-app-live", "obs-websocket", "yt-in-app", "kick-in-app", "tw-in-app", "dc-in-app"):
-            self.assertIn(n, s)
+    def test_weg2_multistream_alles_vorhanden(self):
+        self.weg(self.antw(programm="obs", streamen="twitch,youtube,kick", posten="discord,x,facebook,instagram", ig_konto="professionell",
+                           fb_profil="ja", fb_seite="eigene", ig_verbunden="ja", meta_business="ja-seite-drin", meta_entwickler="ja",
+                           datenschutz_seite="eigene", x_konsole="app-da", discord_server="eigener"),
+                 ["programm", "streamen", "posten", "ig_konto", "fb_profil", "fb_seite", "ig_verbunden", "meta_business",
+                  "meta_entwickler", "datenschutz_seite", "x_konsole", "discord_server"],
+                 ["obs-websocket", "obs-in-app"] + self.TWITCH + self.YOUTUBE_EIGENE_WEBSITE + ["kick-2fa", "kick-app", "kick-in-app",
+                  "dc-kanal", "dc-webhook", "dc-rolle", "dc-in-app", "x-ueberblick", "x-rechte", "x-schluessel", "x-guthaben", "x-in-app",
+                  "meta-ueberblick", "meta-2fa", "meta-portfolio-instagram"] + self.META_APP_EIGENE_WEBSITE +
+                 ["meta-in-app", "meta-in-app-instagram", "meta-sperre"] + self.KANAL)
 
-    def test_youtube_discord_fremder_server(self):
-        s = self.sicht(programm="anderes", streamen="youtube", posten="discord", discord_server="fremd", google_cloud="nein")
-        for n in ("dc-fremd", "yt-kanal", "yt-projekt", "yt-in-app", "obs-anderes", "dc-in-app"):
-            self.assertIn(n, s)
-        self.assertFalse([n for n in s if n.startswith(("meta-", "x-", "tw-", "kick-", "dc-server"))], s)
+    def test_weg3_youtube_fremder_discord_mit_fertiger_adresse(self):
+        self.weg(self.antw(programm="anderes", streamen="youtube", posten="discord", discord_server="fremd-adresse"),
+                 ["programm", "streamen", "posten", "datenschutz_seite", "discord_server"],
+                 ["obs-anderes"] + self.YOUTUBE +
+                 ["dc-fremd", "dc-rolle", "dc-in-app"] + self.KANAL)
 
-    def test_agenturseite_ueberspringt_nichts(self):
-        s = self.sicht(programm="obs", streamen="twitch", posten="instagram", ig_konto="professionell", fb_profil="nein",
-                       fb_seite="fremd", meta_business="ja-seite-drin", meta_entwickler="nein")
-        for n in ("meta-fb-konto", "meta-seite-fremd", "meta-ig-verbinden", "meta-portfolio-seite"):
-            self.assertIn(n, s)
+    def test_weg3b_fremder_discord_ohne_adresse_zeigt_webhook(self):
+        s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="discord", discord_server="fremd"))
+        self.assertEqual([n for n in s if n.startswith("dc-")], ["dc-fremd", "dc-kanal", "dc-webhook", "dc-rolle", "dc-in-app"])
+
+    def test_weg4_agenturseite(self):
+        self.weg(self.antw(programm="obs", streamen="twitch", posten="instagram", ig_konto="professionell", fb_profil="ja",
+                           fb_seite="fremd", meta_business="ja-seite-drin", meta_entwickler="ja"),
+                 ["programm", "streamen", "posten", "ig_konto", "fb_profil", "fb_seite", "meta_business", "meta_entwickler", "datenschutz_seite"],
+                 ["obs-websocket", "obs-in-app"] + self.TWITCH + ["meta-ueberblick", "meta-2fa", "meta-seite-fremd", "meta-seite-anlegen",
+                  "meta-ig-verbinden", "meta-portfolio-seite", "meta-portfolio-instagram"] + self.META_APP +
+                 ["meta-in-app", "meta-in-app-instagram", "meta-sperre"] + self.KANAL)
+
+    def test_weg5_nur_facebook(self):
+        self.weg(self.antw(programm="anderes", streamen="twitch", posten="facebook", fb_profil="nein", fb_seite="keine",
+                           meta_business="keins", meta_entwickler="nein"),
+                 ["programm", "streamen", "posten", "fb_profil", "fb_seite", "meta_business", "meta_entwickler", "datenschutz_seite"],
+                 ["obs-anderes"] + self.TWITCH + self.META_ANFANG +
+                 ["meta-seite-anlegen", "meta-portfolio-anlegen", "meta-portfolio-seite", "meta-entwickler-registrieren"] +
+                 self.META_APP + ["meta-in-app", "meta-sperre"] + self.KANAL)
 
     def test_weiss_nicht_zeigt_mehr(self):
-        s = self.sicht(programm="weiss-nicht", streamen="twitch", posten="discord", discord_server="weiss-nicht")
-        for n in ("obs-websocket", "obs-anderes", "dc-server", "dc-fremd"):
+        s = sichtbare_schritte(HIER, self.antw(programm="weiss-nicht", streamen="twitch", posten="discord", discord_server="weiss-nicht"))
+        for n in ("obs-websocket", "obs-anderes", "dc-server", "dc-fremd", "dc-kanal", "dc-webhook"):
             self.assertIn(n, s)
+
+    def test_seite_unklar_zeigt_klaerung(self):
+        s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="facebook", fb_seite="weiss-nicht"))
+        self.assertIn("meta-seite-fremd", s)
+        self.assertIn("meta-seite-anlegen", s)
+
+    def test_ohne_instagram_konto_keine_verbindungsfrage(self):
+        # Alte Antwort ig_verbunden=ja (z. B. vor einer Änderung) darf das Verbinden nicht ausblenden
+        a = self.antw(programm="obs", streamen="twitch", posten="instagram", ig_konto="keins", fb_seite="eigene", ig_verbunden="ja")
+        self.assertNotIn("ig_verbunden", sichtbare_fragen(HIER, a))
+        self.assertIn("meta-ig-verbinden", sichtbare_schritte(HIER, a))
+
+    def test_youtube_normaler_weg_ohne_persoenlichen_modus(self):
+        # Live 02.12.2026: persönlicher Modus scheitert bei Brand-Kanälen; Hauptweg = normales Projekt, Extern, veröffentlicht
+        a = self.antw(programm="obs", streamen="youtube", posten="discord")
+        self.assertNotIn("google_cloud", sichtbare_fragen(HIER, a))
+        s = sichtbare_schritte(HIER, a)
+        for n in ("yt-datenschutz-text", "yt-seite", "yt-projekt", "yt-api", "yt-zustimmung", "yt-produktion", "yt-client", "yt-in-app"):
+            self.assertIn(n, s)
+        self.assertNotIn("yt-personal", s)
+        self.assertLess(s.index("yt-datenschutz-text"), s.index("yt-seite"))
+        self.assertLess(s.index("yt-seite"), s.index("yt-zustimmung"))
+        self.assertLess(s.index("yt-zustimmung"), s.index("yt-produktion"))
+        self.assertLess(s.index("yt-produktion"), s.index("yt-in-app"))
+
+    def test_datenschutz_pflichtschritte(self):
+        # Ohne eigene Website (oder „weiß nicht“): alle drei Datenschutz-Schritte, Prüfung immer
+        for antwort in ("nein", "weiss-nicht"):
+            s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="facebook", datenschutz_seite=antwort))
+            self.assertEqual([n for n in s if "datenschutz" in n], self.DATENSCHUTZ)
+            self.assertLess(s.index("meta-datenschutz-pruefen"), s.index("meta-app-live"))
+        s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="facebook", datenschutz_seite="eigene"))
+        self.assertEqual([n for n in s if "datenschutz" in n], ["meta-datenschutz-pruefen"])
+
+    def test_nur_facebook_keine_instagram_kontrolle(self):
+        s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="facebook"))
+        self.assertFalse([n for n in s if "-ig-" in n or n.endswith("instagram")], s)
+
+
+class Wann(unittest.TestCase):
+    """Feld wann in einstieg.md: Pop-up (start) oder zu Beginn eines Bausteins (Einbau-Auftrag 02.12.2026)."""
+    EIN = EINSTIEG.replace("art: mehrfach\n", "art: mehrfach\nwann: start\n") + """
+## Frage: seite
+text: Hast du eine Seite?
+art: einfach
+wann: test
+zeigen_wenn: posten=facebook
+
+### Antworten
+- ja: Ja
+- weiss-nicht: Weiß nicht
+"""
+
+    def ordner(self, einstieg, *schritte):
+        tmp = tempfile.TemporaryDirectory(); self.addCleanup(tmp.cleanup); d = tmp.name
+        for n, x in {"einstieg.md": einstieg, "bilder.md": BILDER, "links.md": LINKS, "begriffe.md": "# Begriffe\n",
+                     "test.md": baustein(*schritte)}.items():
+            with open(os.path.join(d, n), "w", encoding="utf-8") as f: f.write(x)
+        return d
+
+    def test_ok_und_fragen_fuer(self):
+        d = self.ordner(self.EIN, schritt(kopf={"ueberspringen_wenn": "seite=ja"}))
+        self.assertEqual(pruefen(d), [])
+        a = {"programm": "obs", "posten": ["facebook"]}
+        self.assertEqual(fragen_fuer(d, a, "start"), ["programm", "posten"])
+        self.assertEqual(fragen_fuer(d, a, "test"), ["seite"])
+        self.assertEqual(fragen_fuer(d, {"programm": "obs", "posten": ["instagram"]}, "test"), [])
+
+    def test_unbekannter_baustein(self):
+        d = self.ordner(self.EIN.replace("wann: test", "wann: gibtsnicht"), schritt())
+        self.assertTrue(any("wann 'gibtsnicht'" in f for f in pruefen(d)), pruefen(d))
+
+    def test_startfrage_haengt_von_bausteinfrage_ab(self):
+        ein = self.EIN + """
+## Frage: spaeter
+text: Noch eine?
+art: einfach
+zeigen_wenn: seite=ja
+
+### Antworten
+- ja: Ja
+- weiss-nicht: Weiß nicht
+"""
+        self.assertTrue(any("Frage spaeter" in f and "wann" in f for f in pruefen(self.ordner(ein, schritt()))))
+
+    def test_kopf_braucht_startfrage(self):
+        tmp = self.ordner(self.EIN, schritt())
+        with open(os.path.join(tmp, "test.md"), "w", encoding="utf-8") as f:
+            f.write(baustein(schritt(), zeigen="seite=ja"))
+        self.assertTrue(any("Kopf-zeigen_wenn" in f for f in pruefen(tmp)))
+
+    def test_schritt_braucht_frage_aus_anderem_baustein(self):
+        d = self.ordner(self.EIN.replace("wann: test", "wann: anderer"), schritt(kopf={"ueberspringen_wenn": "seite=ja"}))
+        with open(os.path.join(d, "anderer.md"), "w", encoding="utf-8") as f:
+            f.write(baustein(schritt("s2"), name="anderer"))
+        self.assertTrue(any("Schritt s1" in f and "Frage seite" in f for f in pruefen(d)), pruefen(d))
+
+    def test_echte_dateien(self):
+        a = {"programm": "obs", "streamen": ["youtube"], "posten": ["instagram", "x", "discord"], "ig_konto": "professionell"}
+        self.assertEqual(fragen_fuer(HIER, a, "start"), ["programm", "streamen", "posten"])
+        meta = fragen_fuer(HIER, a, "meta")
+        self.assertIn("datenschutz_seite", meta)
+        self.assertNotIn("programm", meta)
+        self.assertEqual(fragen_fuer(HIER, a, "youtube"), ["datenschutz_seite"])
+        self.assertEqual(fragen_fuer(HIER, a, "x"), ["x_konsole"])
+        self.assertEqual(fragen_fuer(HIER, a, "discord"), ["discord_server"])
+        self.assertEqual(fragen_fuer(HIER, a, "twitch"), [])
+
 
 if __name__ == "__main__":
     unittest.main()

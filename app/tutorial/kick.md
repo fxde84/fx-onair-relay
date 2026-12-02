@@ -23,9 +23,10 @@ Kick lässt die Entwickler-Einstellungen erst zu, wenn 2FA aktiv ist. Außerdem 
 
 ### So geht's
 1. **kick.com/settings/security** öffnen (Knopf unten).
-2. **„Enable 2FA“** (2FA aktivieren).
-3. Den QR-Code mit einer Authentifizierungs-App (z. B. Google Authenticator) scannen. **Der QR-Code ist geheim** – nicht auf dem Stream zeigen und keinen Screenshot davon teilen.
-4. **„Continue Setup“** und den Code aus der App eingeben.
+2. **Bevor du klickst:** Gleich erscheint ein **geheimer QR-Code**. Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören. Keinen Screenshot davon machen oder teilen.
+3. **„Enable 2FA“** (2FA aktivieren).
+4. Den QR-Code mit einer Authentifizierungs-App (z. B. Google Authenticator) scannen.
+5. **„Continue Setup“** und den Code aus der App eingeben.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Auf der Sicherheitsseite steht „Remove 2FA“ (2FA entfernen) – dann ist es an.
@@ -38,6 +39,7 @@ Auf der Sicherheitsseite steht „Remove 2FA“ (2FA entfernen) – dann ist es 
 titel: Eine Kick-App anlegen
 abschnitt: Kick vorbereiten
 kontrollpunkt: –
+begriffe: entwickler-app, client-id, secret
 hinweis: sicherheit
 bild: kick-app
 link: kick-entwickler
@@ -69,6 +71,7 @@ Unter „Developer“ steht deine App mit ihrer Client-ID.
 titel: Kick in der App eintragen und testen
 abschnitt: In der App eintragen
 kontrollpunkt: speichern:kick, testen:kick
+begriffe: windows-tresor, test-knopf
 
 ### Was machst du gerade?
 Du trägst Client-ID, Client-Secret und deinen Kanalnamen ein und lässt die App prüfen.

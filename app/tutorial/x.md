@@ -14,6 +14,7 @@ quellen:
 titel: Was dich bei X erwartet – und was es kostet
 abschnitt: Bevor es losgeht
 kontrollpunkt: –
+begriffe: guthaben-x
 hinweis: kosten
 link: x-doku-preise
 
@@ -74,6 +75,7 @@ titel: Eine X-App anlegen
 abschnitt: Deine X-App
 ueberspringen_wenn: x_konsole=app-da
 kontrollpunkt: –
+begriffe: entwickler-app
 link: x-konsole
 
 ### Was machst du gerade?
@@ -130,6 +132,7 @@ Unter „User authentication settings“ steht bei den App-Rechten **„Read and
 titel: Die vier Schlüssel erzeugen
 abschnitt: Deine X-App
 kontrollpunkt: –
+begriffe: token, secret
 hinweis: sicherheit
 bild: x-schluessel
 
@@ -144,25 +147,29 @@ Du erzeugst vier Werte, die die Live-Posting-App zum Posten braucht:
 | **Access Token Secret** | das Passwort dazu |
 
 ### Warum brauchst du das?
-Mit diesen vier Werten darf die App auf deinem Konto posten – ohne dein X-Passwort zu kennen. Sie laufen nicht von selbst ab. Wenn du sie neu erzeugst, werden die alten sofort ungültig.
+Mit diesen vier Werten darf die App auf deinem Konto posten – ohne dein X-Passwort zu kennen. Sie laufen nicht von selbst ab. Wenn du sie neu erzeugst, werden die alten sofort ungültig – auch in jedem anderen Programm, das dieselben Werte benutzt.
 
 **Wichtig:** Diese Schlüssel sind wie ein Haustürschlüssel zu deinem X-Konto. Nie weitergeben, nie in einen Chat kopieren, nie auf dem Stream zeigen.
 
 ### So geht's
+**Zuerst prüfen – bevor du irgendetwas erzeugst:**
+- Postet die Live-Posting-App schon auf X (Test zeigt deinen X-Namen)? Dann bist du fertig – nichts neu erzeugen.
+- Benutzt ein **anderes Programm** diese X-App schon (z. B. ein Bot oder ein Stream-Tool)? Dann **nichts** neu erzeugen, weder API Key noch Access Token – sonst hört das andere Programm sofort auf zu funktionieren. Hast du alle vier Werte noch und steht beim Access Token „Read and Write“: diese Werte nehmen. Sonst lieber eine **eigene, neue X-App** nur für Live-Posting anlegen (Schritt „Eine X-App anlegen“) und dort weitermachen.
+
+**Bei einer neuen App, die nur Live-Posting benutzt:**
 1. Deine App öffnen → **„Keys and tokens“** (Schlüssel und Tokens).
-2. Bei **„API Key and Secret“** („Consumer Keys“):
-   - **Neue App:** auf **„Generate“** → beide Werte kopieren und gleich in die Live-Posting-App einfügen.
-   - **Vorhandene App, die schon von einem anderen Programm benutzt wird:** **nicht** neu erzeugen – sonst hört das andere Programm auf zu funktionieren. Nimm die vorhandenen Werte, falls du sie noch hast. Sonst lieber eine eigene, neue App für Live-Posting anlegen.
+2. Bei **„API Key and Secret“** („Consumer Keys“) auf **„Generate“** → beide Werte kopieren und gleich in die Live-Posting-App einfügen.
 3. Bei **„Access Token and Secret“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte kopieren und einfügen. Das Access Token muss **nach** dem Umstellen auf „Read and write“ erzeugt sein.
 4. Prüfen: Beim Access Token steht **„Created with Read and Write permissions“** (mit Lese- und Schreibrechten erzeugt).
 
-X zeigt die Werte nur einmal. Hast du einen verpasst: einfach neu erzeugen.
+X zeigt die Werte nur einmal. Hast du einen verpasst und benutzt **nur Live-Posting** diese App: einfach neu erzeugen.
 
 ### Woran erkenne ich, dass ich das schon habe?
 In der Live-Posting-App steht bei X „vorhanden“ und der Test zeigt deinen X-Namen. Beim Access Token in der Konsole steht „Read and Write“.
 
 ### Typische Fehler
-- **Access Token wurde vor dem Umstellen auf „Read and write“ erzeugt:** Steht dort „Created with Read permissions“, auf „Regenerate“ klicken und die neuen Werte eintragen.
+- **Access Token wurde vor dem Umstellen auf „Read and write“ erzeugt:** Steht dort „Created with Read permissions“, auf „Regenerate“ klicken und die neuen Werte eintragen – aber nur, wenn kein anderes Programm diese App benutzt. Sonst eine eigene App für Live-Posting anlegen.
+- **Anderes Programm postet plötzlich nicht mehr:** Die Schlüssel wurden neu erzeugt, die alten sind ungültig. Die neuen Werte auch im anderen Programm eintragen – und künftig jedem Programm eine eigene X-App geben.
 - **Bearer Token oder Client ID/Client Secret statt der vier Werte:** Die braucht die Live-Posting-App nicht. Es müssen API Key, API Key Secret, Access Token und Access Token Secret sein.
 - **Sieht bei dir anders aus?** Statt „API Key“ steht manchmal „Consumer Key“, statt „Regenerate“ ein Pfeil-Symbol.
 
@@ -178,7 +185,7 @@ link: x-konsole
 Du lädst in der Konsole ein kleines **Guthaben** auf und setzt eine **Obergrenze**, wie viel höchstens verbraucht werden darf.
 
 ### Warum brauchst du das?
-Ohne Guthaben postet X nichts. Die Obergrenze schützt dich: Selbst wenn etwas schiefgeht (z. B. ein Schlüssel in falsche Hände gerät), kann nie mehr als dein Limit abgebucht werden. Die Live-Posting-App postet ohnehin nur **einmal pro Stream**.
+Ohne Guthaben postet X nichts. Die Obergrenze schützt dich: Selbst wenn etwas schiefgeht (z. B. ein Schlüssel in falsche Hände gerät), kann nie mehr als dein Limit abgebucht werden. Die Live-Meldung postet die App ohnehin nur **einmal pro Stream**. Meldest du über X auch neue Videos oder Shorts, kommen diese Posts dazu.
 
 ### So geht's
 1. In der Konsole den Bereich für **Guthaben/Abrechnung** öffnen („Billing“ → „Credits“).
@@ -198,12 +205,13 @@ In der Konsole siehst du ein Guthaben größer als 0.
 titel: Schlüssel in die App eintragen und testen
 abschnitt: In der App eintragen
 kontrollpunkt: testen:x
+begriffe: windows-tresor, test-knopf
 
 ### Was machst du gerade?
 Du trägst die vier Werte in die Live-Posting-App ein und lässt sie prüfen.
 
 ### Warum brauchst du das?
-Die App legt die Werte im **Windows-Tresor** ab und zeigt sie danach nie wieder an. Der Test prüft, ob X die Schlüssel annimmt. Er **postet nichts** – er liest nur deinen X-Namen. Auch das Lesen kann bei X einen Bruchteil eines Cents vom Guthaben kosten.
+Die App legt die Werte im **Windows-Tresor** ab und zeigt sie danach nie wieder an. Der Test prüft, ob X die Schlüssel annimmt. Er **postet nichts** – er liest nur deinen X-Konto-Namen. Auch dieses Lesen kostet bei X Guthaben: laut aktueller X-Preisliste etwa **1 Cent pro Test** (Stand November 2026). Also nicht dauernd auf „Testen“ klicken.
 
 ### So geht's
 1. **API Key**, **API Key Secret**, **Access Token** und **Access Token Secret** in die vier Felder einfügen.

@@ -37,6 +37,7 @@ Unter „Sicherheit und Privatsphäre“ steht bei der Zwei-Faktor-Authentifizie
 titel: Eine Twitch-Anwendung registrieren
 abschnitt: Twitch vorbereiten
 kontrollpunkt: –
+begriffe: entwickler-app, client-id
 bild: tw-app
 link: twitch-konsole
 
@@ -59,7 +60,7 @@ Twitch will wissen, welches Programm nach deinen Kanaldaten fragt. Mit der Anwen
 Unter „Anwendungen“ steht deine Anwendung; bei „Verwalten“ siehst du die Client-ID und den Client-Typ „Öffentlich“.
 
 ### Typische Fehler
-- **Client-Typ „Vertraulich“ gewählt:** Dann klappt die Anmeldung per Code nicht. Den Typ kann man nachträglich nicht ändern – neue Anwendung anlegen.
+- **Client-Typ „Vertraulich“ gewählt:** Dann verlangt Twitch bei der Anmeldung zusätzlich ein Client-Secret. Die Live-Posting-App schickt keins – die Anmeldung scheitert. Den Typ kann man nachträglich nicht ändern – neue Anwendung mit „Öffentlich“ anlegen.
 - **„Name bereits vergeben“:** Etwas Eigenes anhängen.
 - **Client Secret erzeugt:** Brauchst du nicht. Die Client-ID ist nicht geheim, ein Secret gibt es bei „Öffentlich“ nicht.
 - **Sieht bei dir anders aus?** Die Konsole ist oft auf Englisch: „Applications“ = Anwendungen, „Manage“ = Verwalten, „Client Type: Public“ = Öffentlich.
@@ -68,6 +69,7 @@ Unter „Anwendungen“ steht deine Anwendung; bei „Verwalten“ siehst du die
 titel: In der App mit Twitch anmelden
 abschnitt: In der App eintragen
 kontrollpunkt: anmelden:twitch, testen:twitch
+begriffe: geraetecode, test-knopf
 link: twitch-aktivieren
 
 ### Was machst du gerade?
@@ -78,10 +80,11 @@ Mit der Anmeldung erlaubst du deiner eigenen Twitch-Anwendung, über deinen Kana
 
 ### So geht's
 1. **Client-ID** in das Feld einfügen.
-2. **„Mit Twitch anmelden“** klicken. Die App zeigt einen kurzen **Code**.
-3. **twitch.tv/activate** öffnen (Knopf in der App), den Code eingeben. Prüfe, dass der Name **deiner** Anwendung angezeigt wird, und bestätige nur Codes, die du gerade selbst gestartet hast → **„Autorisieren“**. Den Code und das Protokoll der App währenddessen nicht teilen oder auf dem Stream zeigen.
-4. Zurück in der App auf **„Testen“**. Es erscheint dein Kanalname.
-5. Auswählen, wofür Twitch genutzt wird: **Live-Start und -Ende erkennen** und/oder **Titel und Kategorie** für `{titel}`/`{spiel}` holen.
+2. **Bevor du klickst:** Gleich erscheint ein Anmelde-Code. Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören. Den Code niemandem zeigen oder schicken.
+3. **„Mit Twitch anmelden“** klicken. Die App zeigt einen kurzen **Code**.
+4. **twitch.tv/activate** öffnen (Knopf in der App), den Code eingeben. Prüfe, dass der Name **deiner** Anwendung angezeigt wird, und bestätige nur Codes, die du gerade selbst gestartet hast → **„Autorisieren“**.
+5. Zurück in der App auf **„Testen“**. Es erscheint dein Kanalname.
+6. Auswählen, wofür Twitch genutzt wird: **Live-Start und -Ende erkennen** und/oder **Titel und Kategorie** für `{titel}`/`{spiel}` holen.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Bei Twitch steht „vorhanden“, und der Test zeigt deinen Kanalnamen.

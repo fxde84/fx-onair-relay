@@ -1,12 +1,14 @@
 # Einstiegsfragen
 
-Diese Fragen kommen ganz am Anfang. Aus den Antworten baut sich das Tutorial zusammen: Es zeigt nur die Bausteine und Schritte, die du wirklich brauchst.
+Ein paar kurze Fragen vorab: Womit und wo streamst du, und wo soll die App posten? Danach zeigt die Einrichtung nur die Plattformen, die du brauchst, und das Tutorial nur die passenden Schritte. Ein paar Fragen zum Stand (z. B. zu Instagram oder Facebook) kommen erst, wenn du mit der jeweiligen Plattform anfängst.
 „Weiß ich nicht“ ist immer in Ordnung – dann zeigt das Tutorial den Schritt lieber einmal zu viel.
-Die Fragen lassen sich jederzeit neu starten.
+Die Fragen lassen sich jederzeit neu starten, und über „Plattform hinzufügen“ kannst du später weitere Plattformen dazunehmen.
+**Postet die App bei dir schon?** Dann prüfe vor jedem Schritt, der einen Schlüssel oder Zugang **neu erzeugt**, erst in der Einrichtung: Steht dort „vorhanden“, klappt der Test und zeigt er das richtige Konto bzw. die richtige Seite? Dann „Hab ich schon“. Ein neu erzeugter Schlüssel kann den laufenden ungültig machen.
 
 ## Frage: programm
 text: Womit streamst du?
 art: einfach
+wann: start
 
 ### Antworten
 - obs: Mit OBS Studio
@@ -19,6 +21,7 @@ OBS Studio erkennst du am Programmnamen „OBS Studio“ und dem runden Logo mit
 ## Frage: streamen
 text: Wo streamst du? (Mindestens eine ankreuzen. Mehrere, wenn du gleichzeitig auf mehreren Plattformen streamst.)
 art: mehrfach
+wann: start
 
 ### Antworten
 - twitch: Twitch
@@ -28,6 +31,7 @@ art: mehrfach
 ## Frage: posten
 text: Wo soll die App für dich posten, wenn du live gehst? (Mindestens eine ankreuzen.)
 art: mehrfach
+wann: start
 
 ### Antworten
 - discord: Discord (in deinem Server)
@@ -43,6 +47,7 @@ Gut zu wissen: **X kostet Geld.** X lässt Programme nur gegen Guthaben posten �
 ## Frage: ig_konto
 text: Was für ein Instagram-Konto hast du?
 art: einfach
+wann: meta
 zeigen_wenn: posten=instagram
 
 ### Antworten
@@ -57,6 +62,7 @@ In der Instagram-App: auf dein Profilbild unten rechts → oben rechts die drei 
 ## Frage: fb_profil
 text: Hast du ein persönliches Facebook-Konto (ein Profil mit deinem Namen)?
 art: einfach
+wann: meta
 zeigen_wenn: posten=facebook | posten=instagram
 
 ### Antworten
@@ -70,6 +76,7 @@ Kannst du dich auf facebook.com anmelden und siehst dein eigenes Profil mit dein
 ## Frage: fb_seite
 text: Gibt es schon eine Facebook-Seite für deinen Kanal?
 art: einfach
+wann: meta
 zeigen_wenn: posten=facebook | posten=instagram
 
 ### Antworten
@@ -82,9 +89,10 @@ zeigen_wenn: posten=facebook | posten=instagram
 Ein **Profil** ist dein persönliches Facebook-Konto (mit deinem Namen, deinen Freunden). Eine **Seite** ist ein öffentlicher Auftritt, z. B. für deinen Kanal – ohne Freunde, mit Followern. Auf facebook.com links im Menü auf „Seiten“ klicken: Steht dort unter „Deine Seiten und Profile“ eine Seite, hast du Zugriff darauf. Ob du sie voll verwaltest, siehst du auf der Seite unter „Einstellungen“ → „Seitenzugriff“.
 
 ## Frage: ig_verbunden
-text: Ist dein Instagram-Konto schon mit deiner eigenen Facebook-Seite verbunden?
+text: Ist dein professionelles Instagram-Konto – das, auf dem gepostet werden soll – schon mit deiner eigenen Facebook-Seite verbunden?
 art: einfach
-zeigen_wenn: posten=instagram & fb_seite=eigene
+wann: meta
+zeigen_wenn: posten=instagram & fb_seite=eigene & ig_konto=professionell
 
 ### Antworten
 - ja: Ja
@@ -92,11 +100,12 @@ zeigen_wenn: posten=instagram & fb_seite=eigene
 - weiss-nicht: Weiß ich nicht
 
 ### So siehst du es nach
-Auf facebook.com zu deiner Seite wechseln → „Einstellungen“ → „Verknüpfte Konten“ → „Instagram“. Steht dort dein Instagram-Name, ist es verbunden. Keine Sorge, wenn du es nicht findest: Die App prüft das später ohnehin selbst.
+Auf facebook.com zu deiner Seite wechseln → „Einstellungen“ → „Verknüpfte Konten“ → „Instagram“. Steht dort **genau der** Instagram-Name, auf dem gepostet werden soll, ist es verbunden. Steht dort ein anderes Konto, ist die Antwort „Nein“. Keine Sorge, wenn du es nicht findest: Die App prüft das später ohnehin selbst.
 
 ## Frage: meta_business
 text: Hast du schon ein „Business-Portfolio“ bei Meta (früher „Business Manager“)?
 art: einfach
+wann: meta
 zeigen_wenn: posten=facebook | posten=instagram
 
 ### Antworten
@@ -111,6 +120,7 @@ business.facebook.com öffnen. Fragt Meta dich, ob du ein Business-Portfolio ers
 ## Frage: meta_entwickler
 text: Warst du schon einmal im Entwicklerbereich von Meta (developers.facebook.com) und hast dich dort registriert?
 art: einfach
+wann: meta
 zeigen_wenn: posten=facebook | posten=instagram
 
 ### Antworten
@@ -121,9 +131,24 @@ zeigen_wenn: posten=facebook | posten=instagram
 ### So siehst du es nach
 developers.facebook.com öffnen und oben rechts auf „Meine Apps“ klicken. Kommt stattdessen eine Seite zum Registrieren („Jetzt starten“), bist du noch nicht registriert.
 
+## Frage: datenschutz_seite
+text: Hast du eine eigene Website mit einer Datenschutzerklärung, die du selbst ändern kannst?
+art: einfach
+wann: meta, youtube
+zeigen_wenn: posten=facebook | posten=instagram | streamen=youtube
+
+### Antworten
+- eigene: Ja, eine eigene Website mit Datenschutzerklärung, die ich selbst bearbeiten kann
+- nein: Nein
+- weiss-nicht: Weiß ich nicht
+
+### So siehst du es nach
+Meta (für deine Meta-App) und Google (für deinen YouTube-Zugang) verlangen die Internetadresse einer **Datenschutzerklärung**. Hast du keine eigene Website: kein Problem – das Tutorial hilft dir, aus einem fertigen Muster deine eigene zu erstellen und kostenlos zu veröffentlichen. Ein Profil bei Twitch, YouTube oder Instagram zählt nicht als eigene Website.
+
 ## Frage: x_konsole
 text: Warst du schon einmal in der Entwicklerkonsole von X (console.x.com)?
 art: einfach
+wann: x
 zeigen_wenn: posten=x
 
 ### Antworten
@@ -137,26 +162,15 @@ console.x.com öffnen und mit deinem X-Konto anmelden. Siehst du dort eine App m
 ## Frage: discord_server
 text: In welchen Discord-Server soll gepostet werden?
 art: einfach
+wann: discord
 zeigen_wenn: posten=discord
 
 ### Antworten
 - eigener: In meinen eigenen Server (ich habe ihn angelegt oder bin Admin)
 - fremd: In einen Server, den jemand anderes verwaltet (z. B. ein Moderator)
+- fremd-adresse: In einen fremden Server – und ich habe vom Server-Team schon eine fertige Webhook-Adresse bekommen
 - keiner: Ich habe noch keinen Discord-Server
 - weiss-nicht: Weiß ich nicht
 
 ### So siehst du es nach
 Hast du den Server selbst angelegt, ist es deiner. Sonst: Wer dir die Rechte gegeben hat, weiß es. Ob du im gewünschten Kanal Webhooks anlegen darfst, siehst du erst im Kanal selbst (Zahnrad → „Integrationen“ → „Webhooks“).
-
-## Frage: google_cloud
-text: Hast du schon ein Projekt in der „Google Cloud Console“?
-art: einfach
-zeigen_wenn: streamen=youtube
-
-### Antworten
-- nein: Nein, noch nie gehört
-- ja: Ja, ich habe dort schon ein Projekt
-- weiss-nicht: Weiß ich nicht
-
-### So siehst du es nach
-console.cloud.google.com öffnen (mit dem Google-Konto deines YouTube-Kanals). Oben links neben „Google Cloud“ steht der Projektname. Steht dort „Projekt auswählen“ und die Liste ist leer, hast du noch keins. Tipp: Auch wenn du schon Projekte hast, ist ein eigenes Projekt nur für Live-Posting übersichtlicher.

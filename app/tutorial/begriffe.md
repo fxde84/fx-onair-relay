@@ -27,7 +27,7 @@ Die Verwaltung bei Meta (früher „Business Manager“) unter business.facebook
 Die Webseite business.facebook.com, auf der du dein Business-Portfolio verwaltest. Die Einstellungen findest du dort links unter „Einstellungen“.
 
 ## Begriff: systemnutzer
-Ein „Roboter-Mitarbeiter“ in deinem Business-Portfolio. Er ist für Programme gedacht. Sein Schlüssel läuft nicht ab und hängt nicht an deinem persönlichen Login – darum postet die App auch noch in Monaten, ohne dass du dich neu anmelden musst.
+Ein „Roboter-Mitarbeiter“ in deinem Business-Portfolio. Er ist für Programme gedacht. Für ihn kannst du in der Regel einen Schlüssel ohne festes Ablaufdatum erzeugen, und der hängt nicht an deinem persönlichen Login – darum postet die App auch noch in Monaten, ohne dass du dich neu anmelden musst. (Bietet Meta nur 60 Tage an, musst du den Schlüssel vor Ablauf erneuern.)
 
 ## Begriff: berechtigungen
 Was ein Schlüssel darf, z. B. „auf der Seite posten“ (`pages_manage_posts`) oder „auf Instagram veröffentlichen“ (`instagram_content_publish`). Nur das ankreuzen, was die App braucht – so kann ein Schlüssel im schlimmsten Fall wenig anrichten.
@@ -42,16 +42,19 @@ Anmeldung wie beim Smart-TV: Die App zeigt dir einen kurzen Code, du öffnest ei
 Die „Nummer“ deiner Entwickler-App (z. B. bei Twitch, Google, Kick). Sie ist nicht geheim. Das zugehörige „Client Secret“ dagegen schon.
 
 ## Begriff: oauth-zustimmung
-Der Bildschirm, auf dem du bestätigst: „Ja, diese App darf auf mein Konto zugreifen.“ Bei deiner eigenen App warnt Google oft „Diese App wurde nicht überprüft“ – das ist normal, weil du die App selbst gebaut hast und nur du sie benutzt.
+Die Google-Seite, auf der du bestätigst: „Ja, diese App darf auf mein Konto zugreifen.“ Du siehst sie im Browser beim Anmelden. Weil Google deine eigene App nicht überprüft hat, steht dort eine Warnung „nicht überprüft“. Bei deiner eigenen App ist das normal.
 
 ## Begriff: windows-tresor
 Die „Anmeldeinformationsverwaltung“ von Windows – ein sicherer Speicher, den auch Browser und andere Programme nutzen. Die App legt deine Schlüssel dort ab. Du findest sie unter Systemsteuerung → Anmeldeinformationsverwaltung → Windows-Anmeldeinformationen, Einträge „FXDE84 Live-Posting“.
 
 ## Begriff: test-knopf
-Prüft, ob ein Schlüssel funktioniert, ohne etwas zu posten. Die App liest dabei nur den Namen deiner Seite oder deines Kontos.
+Prüft, ob ein Schlüssel funktioniert, ohne etwas zu posten. Die App liest dabei nur den Namen deiner Seite oder deines Kontos. Bei X kostet auch dieses Lesen etwas Guthaben (etwa 1 Cent pro Test).
 
 ## Begriff: obs-websocket
 Eine eingebaute Funktion von OBS Studio, über die andere Programme erfahren, wann du live gehst. Die App merkt so sofort, dass dein Stream startet.
 
 ## Begriff: guthaben-x
 X lässt Programme nur gegen Bezahlung posten. Du lädst ein Guthaben auf, und jeder Post kostet einen kleinen Betrag. Ohne Guthaben postet die App nicht auf X.
+
+## Begriff: datenschutzerklaerung
+Ein öffentlicher Text, der sagt, welche Daten ein Programm verarbeitet, wozu, wohin sie gehen und wie man ihre Löschung verlangen kann. Meta verlangt für jede Meta-App die Internetadresse einer solchen Erklärung – und zwar deiner eigenen. Das Tutorial erzeugt sie aus einem Muster mit deinen Angaben.

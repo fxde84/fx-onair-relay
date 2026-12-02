@@ -11,6 +11,7 @@ titel: In OBS den WebSocket-Server einschalten
 abschnitt: Live-Erkennung über OBS
 ueberspringen_wenn: programm=anderes
 kontrollpunkt: –
+begriffe: obs-websocket
 hinweis: sicherheit
 bild: obs-websocket
 
@@ -43,6 +44,7 @@ titel: OBS in der App verbinden und testen
 abschnitt: Live-Erkennung über OBS
 ueberspringen_wenn: programm=anderes
 kontrollpunkt: testen:obs
+begriffe: test-knopf
 
 ### Was machst du gerade?
 Du trägst das OBS-Passwort in die App ein und prüfst die Verbindung.
