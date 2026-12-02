@@ -129,7 +129,7 @@ pflicht: ja
 
 ## Begriffe, Bilder, Links
 
-- `begriffe.md`: `## Begriff: <kennung>` + Text.
+- `begriffe.md`: `## Begriff: <kennung>`, darunter `titel: <Überschrift im Erklär-Kästchen>`, eine Leerzeile, dann der Text (seit 02.12.2026).
 - `bilder.md`: `## Bild: <kennung>` + Beschreibung, was zu sehen sein soll.
 - `links.md`: `- <kennung>: https://…` (vollständige Adresse mit Host, nur `https`).
 - Jede Kennung nur einmal. Alle drei Dateien müssen vorhanden sein.

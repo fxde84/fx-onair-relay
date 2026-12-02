@@ -2,6 +2,9 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben).
 
+## 0.9.1 – 02.12.2026
+- Geändert: Die Erklär-Kästchen im Tutorial zeigen den Namen des Begriffs als Überschrift (z. B. „Business-Portfolio“).
+
 ## 0.9.0 – 02.12.2026
 - Neu: Einrichtungs-Tutorial direkt in der Einrichtung. Links stehen kompakte Karten (ein Klick öffnet die Felder), rechts erklärt das Tutorial Schritt für Schritt, was zu tun ist und warum.
 - Neu: Beim ersten Öffnen der Einrichtung drei kurze Fragen (womit und wo du streamst, wo gepostet werden soll). Danach zeigt die Einrichtung nur die Karten, die du brauchst. Weitere Plattformen kommen über „Plattform hinzufügen“ dazu.

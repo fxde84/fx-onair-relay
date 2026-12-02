@@ -236,10 +236,26 @@ class Pruefen(unittest.TestCase):
     def test_pflicht_falscher_wert(self):
         self.hat(self.ordner({"test.md": baustein(schritt(kopf={"pflicht": "vielleicht"}))}), "pflicht")
 
-    def test_geplanter_kontrollpunkt_ok_aber_nicht_auslieferbar(self):
+    def test_datenschutz_kontrollpunkt_seit_0_9_0_auslieferbar(self):
         t = baustein(schritt(kopf={"kontrollpunkt": "datenschutz:pruefen", "bild": None}))
         self.assertEqual(self.ordner({"test.md": t}), [])
-        self.hat(self.ordner({"test.md": t}, bilder_pruefen=True), "datenschutz:pruefen", "geplant")
+        self.assertFalse([f for f in self.ordner({"test.md": t}, bilder_pruefen=True) if "datenschutz" in f])
+
+    def test_geplanter_kontrollpunkt_ok_aber_nicht_auslieferbar(self):
+        import pruefen as P
+        alt = set(P.GEPLANTE_KONTROLLPUNKTE); P.GEPLANTE_KONTROLLPUNKTE.add("neu:geplant")
+        try:
+            t = baustein(schritt(kopf={"kontrollpunkt": "neu:geplant", "bild": None}))
+            self.assertEqual(self.ordner({"test.md": t}), [])
+            self.hat(self.ordner({"test.md": t}, bilder_pruefen=True), "neu:geplant", "geplant")
+        finally:
+            P.GEPLANTE_KONTROLLPUNKTE.clear(); P.GEPLANTE_KONTROLLPUNKTE.update(alt)
+
+    def test_begriff_braucht_titel(self):
+        self.hat(self.ordner({"begriffe.md": "# Begriffe\n\n## Begriff: x\nNur Text.\n"}), "Begriff x", "titel fehlt")
+        self.assertEqual(self.ordner({"begriffe.md": "# Begriffe\n\n## Begriff: x\ntitel: X\n\nText.\n",
+                                      "test.md": baustein(schritt())}), [])
+        self.hat(self.ordner({"begriffe.md": "# Begriffe\n\n## Begriff: x\ntitel: X\nfarbe: rot\n\nText.\n"}), "unbekanntes Feld 'farbe'")
 
     # --- Datenschutz-Vorlage ---
     def vorlage(self, felder=None, text="Datenschutzerklärung {{datum}}\n{{name}}\n{{adresse}}\nE-Mail: {{email}}"):

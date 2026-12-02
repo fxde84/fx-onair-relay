@@ -741,7 +741,7 @@ function tfSchrittAnsicht(p, s, st, pos) {
     el('div', { klasse: 'tf-kasten' + (s.hinweis ? ' ' + s.hinweis : '') }, s.hinweis ? el('b', {}, s.hinweis === 'kosten' ? 'Kosten' : 'Sicherheit') : null, el('h4', {}, "So geht's"), md(s.so)),
     s.bild && TI.bilder[s.bild] && TI.bilder[s.bild].da ? tfBild(s.bild) : null,
     s.links.length ? el('div', { klasse: 'knopfreihe' }, s.links.filter(l => TI.links[l]).map(l => el('button', { klasse: 'knopf-text', 'data-tf-link': l, onclick: () => versuch(() => api('link_oeffnen', l)) }, TI.links[l] + ' ↗'))) : null,
-    s.begriffe.filter(x => TI.begriffe[x]).map(x => el('details', { klasse: 'tf-begriff', 'data-begriff': x }, el('summary', {}, x.replace(/-/g, ' ')), md(TI.begriffe[x]))),
+    s.begriffe.filter(x => TI.begriffe[x]).map(x => el('details', { klasse: 'tf-begriff', 'data-begriff': x }, el('summary', {}, TI.begriffe[x].titel), md(TI.begriffe[x].text))),
     el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Woran erkenne ich, dass ich das schon habe?'), md(s.woran)),
     el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Typische Fehler'), md(s.fehler)),
     kps.length ? el('ul', { klasse: 'tf-kp' }, kps.map(k => el('li', { klasse: TS.kontrollpunkte[k] ? 'ok' : '' }, (TS.kontrollpunkte[k] ? '✔ ' : '○ ') + (KP_NAME[k] || k)))) : null,

@@ -22,6 +22,8 @@ pruefe("Kontrollpunkte nur aus der Schnittstelle", {k for s in alle_schritte for
 pruefe("Pflicht-Schritte: meta-datenschutz-text, meta-datenschutz-pruefen, yt-datenschutz-text",
        sorted(s["id"] for s in alle_schritte if s["pflicht"]) == ["meta-datenschutz-pruefen", "meta-datenschutz-text", "yt-datenschutz-text"])
 pruefe("Mehrere Kontrollpunkte je Schritt (Wunsch 2): meta-in-app", T.schritt_baustein("meta-in-app")[1]["kontrollpunkte"] == ["meta:seiten_suchen", "meta:seite_waehlen", "testen:facebook"])
+pruefe("Wunsch 35: jeder Begriff mit Titel, die Zeile „titel:“ steht nicht im Text", all(b["titel"] and b["text"] and not b["text"].startswith("titel:") for b in I["begriffe"].values())
+       and I["begriffe"]["business-portfolio"]["titel"] == "Business-Portfolio")
 pruefe("Begriffe und Bilder gelesen (Erklär-Kästchen, Screenshots)", "api" in I["begriffe"] and I["bilder"]["yt-client-typ"]["da"] and not I["bilder"]["ig-kontotyp"]["da"])
 pruefe("Einleitung aus einstieg.md (ohne Überschrift)", I["einleitung"].startswith("Ein paar kurze Fragen vorab") and "# " not in I["einleitung"][:3])
 pruefe("Datenschutz-Vorlagen: Felder Meta und YouTube", [f["id"] for f in I["vorlagen"]["datenschutz:ausfuellen"]["felder"]] == ["name", "anschrift", "email", "kanal", "app_name", "anbieter"]
@@ -221,7 +223,8 @@ with sync_playwright() as pw:
            all(sichtbar(s, k) for k in ("obs", "meta", "twitch", "stream", "an", "neu")) and not any(sichtbar(s, k) for k in ("discord", "x", "youtube", "kick")))
     pruefe("UI: Plan rechts OBS, Twitch, Meta, Kanal", s.eval_on_selector_all("#tf-plan > li", "l => l.map(x => x.dataset.baustein)") == ["obs", "twitch", "meta", "kanal"])
     pruefe("UI: OBS-Schritt 1 mit Texten, Sicherheits-Kasten, Begriff, Aufklappern", "Schritt 1 von 2" in s.inner_text(".tf-ort") and s.is_visible(".tf-kasten.sicherheit")
-           and s.locator('.tf-begriff[data-begriff="obs-websocket"]').count() == 1 and s.locator("details.tf-auf summary", has_text="Typische Fehler").count() == 1)
+           and s.inner_text('.tf-begriff[data-begriff="obs-websocket"] summary') == I["begriffe"]["obs-websocket"]["titel"]
+           and "titel:" not in s.text_content('.tf-begriff[data-begriff="obs-websocket"]') and s.locator("details.tf-auf summary", has_text="Typische Fehler").count() == 1)
     s.click("#tf-habich"); s.wait_for_timeout(400)
     pruefe("UI: „Hab ich schon“ → nächster Schritt, Karte-öffnen-Knopf beim Kontrollpunkt", "Schritt 2 von 2" in s.inner_text(".tf-ort") and s.is_visible("#tf-karte"))
     s.click("#tf-karte"); s.wait_for_selector('#ei-lb-inhalt > [data-schritt="obs"]')

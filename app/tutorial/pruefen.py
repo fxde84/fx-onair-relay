@@ -18,9 +18,10 @@ import datetime, os, re, sys, urllib.parse
 # Aus doku/tutorial-schnittstelle.md – bei Änderungen dort hier nachziehen.
 KONTROLLPUNKTE = {"testen:obs", "testen:discord", "testen:x", "meta:seiten_suchen", "meta:seite_waehlen",
                   "testen:facebook", "testen:instagram", "anmelden:twitch", "testen:twitch",
-                  "anmelden:youtube", "testen:youtube", "speichern:kick", "testen:kick"}
-# Geplant (Wünsche an den App-Chat): im Text erlaubt, aber --auslieferung meldet sie, bis die App sie kann.
-GEPLANTE_KONTROLLPUNKTE = {"datenschutz:ausfuellen", "datenschutz:ausfuellen-youtube", "datenschutz:pruefen"}
+                  "anmelden:youtube", "testen:youtube", "speichern:kick", "testen:kick",
+                  "datenschutz:ausfuellen", "datenschutz:ausfuellen-youtube", "datenschutz:pruefen"}   # datenschutz:* seit App 0.9.0
+# Geplant (Wünsche an den App-Chat): im Text erlaubt, aber --auslieferung meldet sie, bis die App sie kann. Zurzeit keine.
+GEPLANTE_KONTROLLPUNKTE = set()
 APP_LINKS = {"x-konsole", "x-doku-preise", "discord-webhooks", "obs-download", "twitch-konsole",
              "google-konsole", "youtube-api", "kick-entwickler"}
 UEBERSCHRIFTEN = ["Was machst du gerade?", "Warum brauchst du das?", "So geht's",
@@ -227,6 +228,20 @@ def _register(ordner, name, marke, fehler):
     return set(liste)
 
 
+def _begriffe_pruefen(ordner, fehler):
+    """Jeder Begriff: Feld titel (Überschrift im Erklär-Kästchen, App 0.9.0), sonst keine Felder, und ein Text."""
+    p = os.path.join(ordner, "begriffe.md")
+    if not os.path.exists(p):
+        return
+    for bid, felder, _, inhalt in _bloecke(_lesen(p), "Begriff"):
+        if not felder.get("titel"):
+            fehler.append(f"begriffe.md, Begriff {bid}: titel fehlt (Zeile 'titel: …' direkt unter der Überschrift)")
+        for k in sorted(set(felder) - {"titel"}):
+            fehler.append(f"begriffe.md, Begriff {bid}: unbekanntes Feld '{k}' (nach titel eine Leerzeile, dann der Text)")
+        if not inhalt.strip():
+            fehler.append(f"begriffe.md, Begriff {bid}: Text fehlt")
+
+
 def _links(ordner, fehler):
     p = os.path.join(ordner, "links.md")
     links = set(APP_LINKS)
@@ -393,6 +408,7 @@ def pruefen(ordner, vollstaendig=False, bilder_pruefen=False):
                               f"(Fragen dürfen nur von früheren Fragen abhängen)")
     bilder = _register(ordner, "bilder.md", "Bild", fehler)
     begriffe = _register(ordner, "begriffe.md", "Begriff", fehler)
+    _begriffe_pruefen(ordner, fehler)
     links = _links(ordner, fehler)
     for name in sorted(os.listdir(ordner)):
         if name.endswith(".md") and os.path.isfile(os.path.join(ordner, name)):

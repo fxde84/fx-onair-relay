@@ -80,7 +80,8 @@ def _bloecke(text, marke):
     return aus
 
 def _register(name, marke):
-    """begriffe.md / bilder.md: '## <marke>: <id>' + Text bis zur nächsten '##'-Zeile."""
+    """begriffe.md / bilder.md: '## <marke>: <id>' + Text bis zur nächsten '##'-Zeile.
+    Begriffe (seit Wunsch 35): erste Zeile 'titel: …' = Überschrift im Erklär-Kästchen, gehört nicht zum Text."""
     p = ORDNER / name
     if not p.is_file(): return {}
     aus = {}
@@ -162,8 +163,13 @@ def inhalt():
         zw = kopf.get("zeigen_wenn")
         bausteine.append({"id": kopf.get("baustein") or name[:-3], "titel": kopf.get("titel") or name[:-3],
                           "zeigen_wenn": zw if isinstance(zw, str) else "", "schritte": schritte})
+    begriffe = {}
+    for k, v in _register("begriffe.md", "Begriff").items():
+        zeilen = v.split("\n")
+        titel = zeilen[0].split(":", 1)[1].strip() if zeilen and zeilen[0].startswith("titel:") else ""
+        begriffe[k] = {"titel": titel or k.replace("-", " "), "text": "\n".join(zeilen[1:]).strip() if titel else v}
     bilder = {k: {"text": v, "da": (ORDNER / "bilder" / f"{k}.png").is_file()} for k, v in _register("bilder.md", "Bild").items() if KENNUNG.match(k)}
-    neu = {"einleitung": einleitung, "fragen": fragen, "bausteine": bausteine, "begriffe": _register("begriffe.md", "Begriff"),
+    neu = {"einleitung": einleitung, "fragen": fragen, "bausteine": bausteine, "begriffe": begriffe,
            "bilder": bilder, "vorlagen": {kp: _vorlage(d) for kp, d in FORMULARE.items()}}
     with _cache_lock: _CACHE.update(stempel=st, inhalt=neu)
     return neu
