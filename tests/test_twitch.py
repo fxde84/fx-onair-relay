@@ -126,6 +126,8 @@ with sync_playwright() as pw:
     pruefe("UI: „GEHEIM“ nie im Fenster", "GEHEIM" not in s.content())
     br.close()
 pruefe("UI: keine Fehler in der Browser-Konsole", not fehler, fehler)
+z = api("twitch_entfernen")
+pruefe("Twitch ganz entfernen: abgemeldet, keine Client-ID mehr", not z["twitch"]["angemeldet"] and not api("einstellungen")["twitch"]["client_id"], z["twitch"])
 pruefe("„GEHEIM“ in keiner Datei der App-Daten", not geheim_suchen(), geheim_suchen())
 pruefe("„GEHEIM“ nicht im Protokoll", "GEHEIM" not in json.dumps(api("protokoll", 0)))
 pruefe("kein Zugriff auf unbekannte Adressen", not any("GESPERRT" in l for l in netz()))

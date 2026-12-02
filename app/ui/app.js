@@ -416,8 +416,16 @@ async function quelleTesten(q) {
 }
 $('#ei-youtube-testen').addEventListener('click', () => speichernMitFehler('youtube', () => quelleTesten('youtube')));
 $('#ei-youtube-abmelden').addEventListener('click', () => speichernMitFehler('youtube', async () => {
-  if (!await frage('Bei YouTube abmelden?', el('p', {}, 'Die Anmeldung wird gelöscht und bei Google widerrufen. Titel und Live-Erkennung über YouTube fallen dann weg. Der Clientschlüssel bleibt gespeichert.'), 'Abmelden')) return;
+  if (!await frage('Bei YouTube abmelden?', el('p', {}, 'Die Anmeldung wird gelöscht und bei Google widerrufen. Titel und Live-Erkennung über YouTube fallen dann weg. Client-ID und Clientschlüssel bleiben gespeichert (ganz löschen: „Zugang ganz entfernen“).'), 'Abmelden')) return;
   Z = await api('youtube_abmelden'); $('#ei-youtube-ergebnis').textContent = 'Abgemeldet.'; eiGefuellt = false; await einrichtungFuellen(true);
+}));
+$('#ei-youtube-entfernen').addEventListener('click', () => speichernMitFehler('youtube', async () => {
+  if (!await frage('YouTube-Zugang ganz entfernen?', el('p', {}, 'Die Anmeldung wird bei Google widerrufen. Gelöscht werden außerdem Client-ID, Clientschlüssel, Kanal und die gemerkten Videos. Dein Google-Projekt bei Google bleibt bestehen (dort selbst löschen, wenn du es nicht mehr brauchst).'), 'Ganz entfernen')) return;
+  Z = await api('youtube_entfernen'); $('#ei-youtube-ergebnis').textContent = 'Zugang ganz entfernt.'; eiGefuellt = false; await einrichtungFuellen(true);
+}));
+$('#ei-twitch-entfernen').addEventListener('click', () => speichernMitFehler('twitch', async () => {
+  if (!await frage('Twitch-Zugang ganz entfernen?', el('p', {}, 'Die Anmeldung wird bei Twitch widerrufen und gelöscht, außerdem die Client-ID. Deine Twitch-App in der Entwicklerkonsole bleibt bestehen.'), 'Ganz entfernen')) return;
+  Z = await api('twitch_entfernen'); $('#ei-twitch-ergebnis').textContent = 'Zugang ganz entfernt.'; eiGefuellt = false; await einrichtungFuellen(true);
 }));
 // Kick (App-Token, kein Login)
 $('#ei-kick-speichern').addEventListener('click', () => speichernMitFehler('kick', async () => {
@@ -588,6 +596,10 @@ $('#es-verknuepfung').addEventListener('click', () => versuch(async () => {
   meldung('#es-vk-meldung', 'lege an …'); await api('verknuepfung_erstellen'); meldung('#es-vk-meldung', 'Auf dem Desktop angelegt', 'ok');
 }, '#es-vk-meldung'));
 $('#es-ordner').addEventListener('click', () => versuch(() => api('ordner_oeffnen', 'daten')));
+$('#es-daten-loeschen').addEventListener('click', async () => {
+  if (!await frage('Verlauf und Protokoll löschen?', el('p', {}, 'Der Verlauf und alle Protokoll-Dateien werden sofort gelöscht. Einstellungen und Zugänge bleiben.'), 'Löschen')) return;
+  await versuch(async () => { await api('verlauf_protokoll_loeschen'); leeren($('#pr-inhalt')); $('#es-daten-meldung').textContent = 'Gelöscht.'; });
+});
 
 // ---------- Start ----------
 (async () => {

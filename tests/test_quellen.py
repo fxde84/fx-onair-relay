@@ -194,6 +194,17 @@ pruefe("App-Token nie im Protokoll", "kick-app-GEHEIM" not in json.dumps(api("pr
 z = api("kick_entfernen")
 pruefe("Kick entfernen: Secret aus dem Tresor, nicht mehr eingerichtet", not z["kick"]["eingerichtet"] and KICK_SECRET not in tresor())
 
+# ================= Aufbewahrung / ganz entfernen (Wünsche 32/33) =================
+pruefe("vorher: YouTube angemeldet", yt()["angemeldet"])
+netz_leeren(); r = api("taeglich_pflegen")
+pruefe("tägliche Pflege liest den YouTube-Kanal neu (1 Abfrage)", r["kanal"] == "@fxde84" and zaehle("/youtube/v3/channels") == 1, (r, netz()))
+z = api("youtube_entfernen"); y = z["youtube"]
+pruefe("YouTube ganz entfernen: abgemeldet, kein Clientschlüssel, keine Client-ID", not y["angemeldet"] and not y["secret"] and not y["client_id"]
+       and YT_SECRET not in tresor() and "youtube.client_secret" not in tresor(), y)
+pruefe("… Widerruf bei Google, gemerkte Videos gelöscht", zaehle("/revoke") >= 1 and not (DATEN / "videos.json").exists())
+pruefe("… Einstellungen ohne Kanal", api("einstellungen")["youtube"]["kanal_id"] == "" and api("einstellungen")["youtube"]["client_id"] == "")
+r = api("taeglich_pflegen"); pruefe("Pflege ohne YouTube-Anmeldung: keine YouTube-Abfrage, kein Fehler", r["kanal"] == "")
+
 # ================= Oberfläche =================
 api("youtube_abmelden")
 basis, schl = adresse(); fehler = []

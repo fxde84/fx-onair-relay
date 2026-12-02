@@ -169,4 +169,25 @@ def _offen(p):
     try: socket.create_connection(("127.0.0.1", p), timeout=1).close(); return True
     except OSError: return False
 pruefe("ohne Bestätigung: nach der Wartezeit „abgelaufen“, Empfänger geschlossen", erg.get("ab") is True and "abgelaufen" in erg.get("t", "") and not _offen(port), erg)
+# 0.7.2: Aufbewahrung 30 Tage (Protokoll, Verlauf, gemerkte Videos)
+import time as _tt, pathlib as _pl
+from livepost import pfade as _pf, videos as _vd
+_pf.anlegen(); _pf.PROTOKOLLE.mkdir(parents=True, exist_ok=True)
+alt_log = _pf.PROTOKOLLE / "2000-01-01.log"; alt_log.write_text("alt\n"); os.utime(alt_log, (_tt.time() - 40 * 86400,) * 2)
+jung_log = _pf.PROTOKOLLE / "2099-01-01.log"; jung_log.write_text("jung\n")
+_alt = _tt.strftime("%Y-%m-%dT%H:%M:%S", _tt.localtime(_tt.time() - 31 * 86400)); _jung = _tt.strftime("%Y-%m-%dT%H:%M:%S")
+_pf.VERLAUF.write_text(json.dumps({"zeit": _alt, "art": "video", "text": "alt"}) + "\nkaputt\n" + json.dumps({"zeit": _jung, "art": "video", "text": "jung"}) + "\n", encoding="utf-8")
+d, e = protokoll.aufraeumen()
+pruefe("Aufräumen: Protokoll-Datei älter als 30 Tage weg, junge bleibt", d == 1 and not alt_log.exists() and jung_log.exists())
+pruefe("Aufräumen: Verlauf-Einträge älter als 30 Tage (und kaputte Zeilen) weg", e == 2 and [x["text"] for x in protokoll.verlauf_lesen()] == ["jung"])
+(_pf.DATEN / "videos.json").write_text(json.dumps({"kanal_id": "UC1", "bekannt": ["a", "b"], "videos": [{"id": "a", "zeit": "01.01.2000 10:00"}, {"id": "b", "zeit": _tt.strftime("%d.%m.%Y %H:%M")}],
+                                                   "premieren": {"p": {"seit": _tt.time() - 40 * 86400}}}), encoding="utf-8")
+V = _vd.Videos()
+pruefe("alte videos.json (ohne „gesehen“): IDs gelten ab jetzt als gesehen", set(V.stand["gesehen"]) == {"a", "b"} and all(_tt.time() - t < 60 for t in V.stand["gesehen"].values()))
+V.stand["gesehen"]["a"] = _tt.time() - 31 * 86400
+n = V.aufraeumen()
+pruefe("Videos aufräumen: ID „a“ (30 Tage nicht geliefert), alter Listeneintrag und alte Premiere weg", n == 3 and V.stand["bekannt"] == ["b"]
+       and [x["id"] for x in V.stand["videos"]] == ["b"] and V.stand["premieren"] == {}, V.stand)
+pruefe("… und gespeichert", json.loads((_pf.DATEN / "videos.json").read_text())["bekannt"] == ["b"])
+V.vergessen(); pruefe("„vergessen“: Datei weg, nichts gemerkt", not (_pf.DATEN / "videos.json").exists() and V.stand["bekannt"] == [])
 fertig()

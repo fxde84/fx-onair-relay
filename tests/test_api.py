@@ -168,4 +168,12 @@ if _lm.exists():
     pruefe("alle Links aus app/tutorial/links.md stehen mit gleicher Adresse in LINKS", _soll and all(_api_mod.LINKS.get(k) == v for k, v in _soll.items()),
            {k: v for k, v in _soll.items() if _api_mod.LINKS.get(k) != v})
     pruefe("alle Links nur https://", all(v.startswith("https://") for v in _api_mod.LINKS.values()))
+# Verlauf und Protokoll löschen (Knopf in den Einstellungen) + tägliche Pflege
+pruefe("vorher: Verlauf und Protokoll-Datei vorhanden", api("verlauf", 5) and list((DATEN / "protokolle").glob("*.log")))
+r = api("taeglich_pflegen"); pruefe("tägliche Pflege ohne YouTube: nichts Junges gelöscht", r["verlauf"] == 0 and r["protokoll_dateien"] == 0 and api("verlauf", 5), r)
+api("verlauf_protokoll_loeschen")
+pruefe("Verlauf gelöscht", api("verlauf", 50) == [])
+pruefe("Protokoll im Fenster nur noch mit der Löschmeldung", [z["t"] for z in api("protokoll", 0)] == ["Verlauf und Protokoll gelöscht (Knopf in den Einstellungen)."], api("protokoll", 0))
+pruefe("Protokoll-Dateien gelöscht (neu nur die Löschmeldung)", all("Verlauf und Protokoll gelöscht" in p.read_text(encoding="utf-8") and len(p.read_text(encoding="utf-8").splitlines()) == 1
+       for p in (DATEN / "protokolle").glob("*.log")))
 fertig()

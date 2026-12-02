@@ -628,6 +628,49 @@ class Api:
             LOG.schreiben(f"✔ Kick: {info}", "ok"); verlauf("test", f"Kick: Zugang OK – {info}", plattform="kick"); return info
         return aufgabe("Kick testen", test)
 
+    def youtube_entfernen(self):
+        """„Zugang ganz entfernen“: abmelden (Widerruf bei Google) und zusätzlich Clientschlüssel, Client-ID, Kanal und gemerkte Videos löschen."""
+        self.youtube_abmelden()
+        tresor.loeschen("youtube")
+        einstellungen.aendern(lambda d: d["youtube"].update(client_id="", an=False, kanal_id="", kanal_name="", handle="", geprueft=None))
+        if K.videos: K.videos.vergessen()
+        else: (pfade.DATEN / "videos.json").unlink(missing_ok=True)
+        LOG.schreiben("YouTube: Zugang ganz entfernt (Clientschlüssel, Client-ID, Kanal und gemerkte Videos gelöscht).")
+        verlauf("einstellung", "YouTube: Zugang ganz entfernt", plattform="youtube")
+        return self.zustand()
+
+    def twitch_entfernen(self):
+        """„Zugang ganz entfernen“: abmelden (Widerruf bei Twitch) und zusätzlich die Client-ID löschen."""
+        self.twitch_abmelden()
+        einstellungen.aendern(lambda d: d["twitch"].update(client_id=""))
+        LOG.schreiben("Twitch: Zugang ganz entfernt (Client-ID gelöscht)."); verlauf("einstellung", "Twitch: Zugang ganz entfernt", plattform="twitch")
+        return self.zustand()
+
+    # ---------- Aufbewahrung und Löschen (Wünsche 32/33, YouTube-Richtlinie III.E.4) ----------
+    def taeglich_pflegen(self):
+        """Beim Start und einmal täglich: Protokoll/Verlauf älter als 30 Tage löschen, gemerkte Videos aufräumen,
+        YouTube-Kanalname und @Handle neu lesen (1 Einheit Kontingent)."""
+        dateien, eintraege = protokoll.aufraeumen()
+        videos_n = K.videos.aufraeumen() if K.videos else 0
+        kanal = ""
+        e = einstellungen.lesen()["youtube"]
+        if e.get("kanal_id") and tresor.stand("youtube")["felder"].get("refresh_token"):
+            try:
+                k = youtube.kanal_info()
+                if k["id"] == e["kanal_id"]:
+                    einstellungen.aendern(lambda d: d["youtube"].update(kanal_name=k["name"], handle=k["handle"]))
+                    kanal = k["handle"] or k["name"]
+                else: LOG.schreiben("YouTube: Die Anmeldung gehört inzwischen zu einem anderen Kanal – bitte unter Einrichtung prüfen.", "warn")
+            except Exception as f: LOG.schreiben(f"YouTube: Kanalname nicht aufgefrischt – {f}", "warn")
+        if dateien or eintraege or videos_n:
+            LOG.schreiben(f"Aufgeräumt (älter als {protokoll.AUFBEWAHRUNG_TAGE} Tage): {dateien} Protokoll-Datei(en), {eintraege} Verlauf-Einträge, {videos_n} gemerkte Video-Einträge.")
+        return {"protokoll_dateien": dateien, "verlauf": eintraege, "videos": videos_n, "kanal": kanal}
+
+    def verlauf_protokoll_loeschen(self):
+        protokoll.alles_loeschen()
+        LOG.schreiben("Verlauf und Protokoll gelöscht (Knopf in den Einstellungen).")
+        return {"ok": True}
+
     def kick_entfernen(self):
         tresor.loeschen("kick"); kick.TOKEN.vergessen()
         einstellungen.aendern(lambda d: d["kick"].update(an=False, client_id="", slug="", user_id="", geprueft=None))

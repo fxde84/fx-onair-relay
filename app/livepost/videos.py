@@ -85,10 +85,14 @@ class Videos(threading.Thread):
         try: d = json.loads(self.datei().read_text(encoding="utf-8"))
         except (OSError, ValueError): d = {}
         pr = d.get("premieren") if isinstance(d.get("premieren"), dict) else {}
-        return {"kanal_id": d.get("kanal_id", ""), "bekannt": list(d.get("bekannt") or []), "videos": list(d.get("videos") or []), "premieren": pr}
+        bekannt = list(d.get("bekannt") or []); jetzt = time.time()
+        g = d.get("gesehen") if isinstance(d.get("gesehen"), dict) else {}
+        gesehen = {v: g.get(v, jetzt) for v in bekannt}   # ab 0.7.2: wann zuletzt von YouTube geliefert (ältere Dateien: ab jetzt)
+        return {"kanal_id": d.get("kanal_id", ""), "bekannt": bekannt, "gesehen": gesehen, "videos": list(d.get("videos") or []), "premieren": pr}
     def _speichern(self):
         with self.lock:
             self.stand["bekannt"] = self.stand["bekannt"][-MAX_GEMERKT:]; self.stand["videos"] = self.stand["videos"][:MAX_LISTE]
+            g = self.stand.setdefault("gesehen", {}); self.stand["gesehen"] = {v: g.get(v, time.time()) for v in self.stand["bekannt"]}
             pr = self.stand.setdefault("premieren", {})
             if len(pr) > PREMIERE_MAX:   # älteste zuerst vergessen
                 for vid in sorted(pr, key=lambda v: pr[v].get("seit", 0))[:len(pr) - PREMIERE_MAX]: pr.pop(vid, None)
@@ -97,6 +101,36 @@ class Videos(threading.Thread):
     def _merken(self, vid):
         with self.lock:
             if vid not in self.stand["bekannt"]: self.stand["bekannt"].append(vid)
+            self.stand.setdefault("gesehen", {})[vid] = time.time()
+
+    # ---------- Aufbewahrung (YouTube-Richtlinie III.E.4: gespeicherte YouTube-Daten höchstens 30 Tage) ----------
+    def aufraeumen(self, tage=30):
+        """Video-IDs, die YouTube seit `tage` nicht mehr geliefert hat, und ältere Einträge der Liste/Premieren vergessen.
+        Unbedenklich: Was älter als 24 Stunden ist, wird nie gepostet, nur gemerkt. Rückgabe: Anzahl vergessener Einträge."""
+        grenze = time.time() - tage * 86400; n = 0
+        def erkannt(v):
+            if v.get("ts"): return v["ts"]
+            try: return time.mktime(time.strptime(v.get("zeit", ""), "%d.%m.%Y %H:%M"))
+            except ValueError: return 0
+        with self.lock:
+            g = self.stand.setdefault("gesehen", {})
+            alt = [v for v in self.stand["bekannt"] if g.get(v, 0) < grenze]
+            self.stand["bekannt"] = [v for v in self.stand["bekannt"] if v not in alt]
+            for v in alt: g.pop(v, None)
+            liste = [v for v in self.stand["videos"] if erkannt(v) >= grenze]
+            pr = self.stand.get("premieren") or {}
+            alte_pr = [v for v in pr if (pr[v].get("seit") or 0) < grenze]
+            for v in alte_pr: pr.pop(v, None)
+            n = len(alt) + len(self.stand["videos"]) - len(liste) + len(alte_pr); self.stand["videos"] = liste
+        if n: self._speichern()
+        return n
+
+    def vergessen(self):
+        """„Zugang ganz entfernen“: alles Gemerkte löschen (Datei weg)."""
+        with self.lock:
+            self.stand = {"kanal_id": "", "bekannt": [], "gesehen": {}, "videos": [], "premieren": {}}
+            try: self.datei().unlink(missing_ok=True)
+            except OSError: pass
     def eintrag(self, vid):
         with self.lock: return next((v for v in self.stand["videos"] if v["id"] == vid), None)
     def liste(self, n=5):
@@ -159,7 +193,7 @@ class Videos(threading.Thread):
         self._merken(vid); self.wartend.discard(vid)
         titel = sn.get("title", "")
         v = {"id": vid, "art": art, "titel": titel, "link": link(vid, art), "beschreibung": kurz(sn.get("description")),
-             "zeit": time.strftime("%d.%m.%Y %H:%M"), "posts": {}}
+             "zeit": time.strftime("%d.%m.%Y %H:%M"), "ts": time.time(), "posts": {}}
         with self.lock: self.stand["videos"].insert(0, v)
         self._speichern()   # erst merken und speichern, dann posten → nie doppelt
         LOG.schreiben(f"{'🎞️' if art == 'premiere' else '🎬'} {ARTEN[art]} erkannt: „{titel}“", "titel")
@@ -178,7 +212,7 @@ class Videos(threading.Thread):
         self.zustand.update(verbunden=True, zuletzt=time.strftime("%H:%M:%S"), text=f"fragt alle {round(intervall(e))} s nach neuen Videos, Shorts und Premieren")
         if self.letzter_fehler: LOG.schreiben("YouTube-Videos: Abfrage klappt wieder.", "ok"); self.letzter_fehler = ""
         if erster:
-            with self.lock: self.stand = {"kanal_id": kid, "bekannt": list(gefunden), "videos": [], "premieren": {}}
+            with self.lock: self.stand = {"kanal_id": kid, "bekannt": list(gefunden), "gesehen": {v: time.time() for v in gefunden}, "videos": [], "premieren": {}}
             LOG.schreiben(f"YouTube-Videos: {len(gefunden)} vorhandene Videos/Shorts gemerkt – gemeldet werden nur neue.", "ok")
             kandidaten = [v for v, art in gefunden.items() if art == "video"]
             if kandidaten:   # geplante Premieren unter den vorhandenen trotzdem beim Start melden
@@ -188,6 +222,9 @@ class Videos(threading.Thread):
             self._speichern()
             return []
         with self.lock:
+            g = self.stand.setdefault("gesehen", {})
+            for v in gefunden:
+                if v in g: g[v] = time.time()   # wieder von YouTube geliefert = aufgefrischt
             neu = [v for v in gefunden if v not in self.stand["bekannt"]]
             offen = [v for v in self.stand["premieren"] if v not in neu]
         if not neu and not offen: return []

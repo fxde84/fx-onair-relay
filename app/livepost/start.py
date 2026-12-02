@@ -133,6 +133,13 @@ def main():
     api_mod.K.youtube, api_mod.K.kick, api_mod.K.videos = yt, kk, vid
     API = api_mod.Api()
     waechter.start(); tw.start(); yt.start(); kk.start(); vid.start(); tray.starten()
+    def pflege():   # beim Start und dann alle 24 Stunden: alte Daten löschen, YouTube-Kanalname auffrischen
+        time.sleep(30)
+        while True:
+            try: API.taeglich_pflegen()
+            except Exception as f: LOG.schreiben(f"Tägliche Pflege: {f}", "warn")
+            time.sleep(24 * 3600)
+    threading.Thread(target=pflege, daemon=True, name="Pflege").start()
     versteckt = "--versteckt" in ARG
     if webview:
         fenster = webview.create_window(pfade.NAME, str(pfade.UI / "index.html"), js_api=API, width=1180, height=820, min_size=(900, 600),

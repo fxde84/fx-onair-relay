@@ -101,4 +101,5 @@ Einstellungen → **Mit Windows starten**. Die App startet dann unsichtbar, nur 
 
 - Programm: `Live-Posting\app\`
 - Daten (Einstellungen, Protokolle, Verlauf, Bilder, Stream-Stand, `videos.json` = bekannte und gemeldete Videos): `%APPDATA%\FXDE84 Live-Posting\`. Liegt neben dem Programm eine Datei `portable.txt`, stattdessen im Unterordner `daten\` (portable Version).
+- **Aufbewahrung und Löschen (ab 0.7.2):** Protokoll, Verlauf und gemerkte YouTube-Videos löscht die App nach **30 Tagen** von selbst. Den YouTube-Kanalnamen liest sie täglich neu. Sofort löschen: Einstellungen → **„Verlauf und Protokoll jetzt löschen“**. Zugänge ganz löschen: Einrichtung → **„Zugang löschen“**, bei YouTube und Twitch **„Zugang ganz entfernen“** (widerruft die Anmeldung und löscht auch Client-ID und Clientschlüssel), bei Kick **„Entfernen“**.
 - Zugangsdaten: nur in der Windows-Anmeldeinformationsverwaltung.
