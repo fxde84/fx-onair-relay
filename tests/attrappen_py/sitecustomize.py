@@ -77,6 +77,8 @@ def urlopen(req, *a, **k):
         return _kick(url, u, methode, daten, req)
     if u.netloc in ("api.github.com", "github.com"):
         return _github(url, u, methode)
+    if u.hostname == "datenschutz.example.org":
+        return _ds_seite(url, u, methode, req)
     log(f"GESPERRT {methode} {u.netloc}{u.path}")
     raise urllib.error.URLError("Attrappe: im Test gehen keine echten Anfragen hinaus")
 # ---------- Meta (Facebook-Seite 5550, Instagram-Konto 1784) ----------
@@ -292,6 +294,20 @@ def _kick(url, u, methode, daten, req):
                                                         "key": "", "url": "", "language": "de", "is_mature": False, "custom_tags": []}}], "message": "OK"}).encode())
     log(f"GESPERRT KICK {methode} {u.netloc}{u.path}")
     raise fehler_(url, 404, {"message": "Attrappe kennt diesen Aufruf nicht"})
+
+# ---------- Veröffentlichte Datenschutz-Seite (Tutorial, Kontrollpunkt datenschutz:pruefen) ----------
+# Seiten in $LP_AUS/ds-seiten.json: {"/pfad": {"status": 200, "html": "…", "location": "…"}}. Unbekannter Pfad = 404.
+def _ds_seite(url, u, methode, req):
+    log(f"DSSEITE {methode} {u.path} cookie={'ja' if req.get_header('Cookie') else 'nein'} auth={'ja' if req.get_header('Authorization') else 'nein'}")
+    try: seiten = json.loads((AUS / "ds-seiten.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError): seiten = {}
+    s = seiten.get(u.path)
+    if not s: raise fehler(url, 404, b"Not Found")
+    if s.get("location"):
+        m = email.message.Message(); m["Location"] = s["location"]
+        raise urllib.error.HTTPError(url, s.get("status", 302), "Weiter", m, io.BytesIO(b""))
+    if s.get("status", 200) != 200: raise fehler(url, s["status"], b"")
+    return Antwort(s.get("html", "").encode("utf-8"), typ="text/html; charset=utf-8")
 
 # ---------- GitHub Releases (Update-Suche) ----------
 # Ohne $LP_AUS/gh-release.json antwortet releases/latest mit 404 (wie ein privates Repo ohne Release).

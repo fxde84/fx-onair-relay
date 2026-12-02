@@ -15,7 +15,12 @@ with sync_playwright() as pw:
     pruefe("ohne Zugänge öffnet sich die Einrichtung", s.is_visible("#s-einrichtung"))
     pruefe("Schritt 1 (OBS) ist als Nächstes markiert", s.get_attribute('[data-schritt="obs"]', "class").count("naechster") == 1)
     pruefe("Menü zeigt 3 offene Pflicht-Schritte (OBS, eine Plattform, Kanal)", s.inner_text("#ei-offen") == "3")
-    pruefe("Anleitung für OBS sichtbar", "WebSocket-Servereinstellungen" in s.inner_text('[data-schritt="obs"]'))
+    pruefe("beim ersten Öffnen kommt das Fragen-Pop-up", s.is_visible("#tf-popup"))
+    popup_zu(s)
+    pruefe("Pop-up weggeklickt: alle Karten sichtbar", all(s.is_visible(f'#ei-schritte > [data-schritt="{k}"]') for k in ("obs", "discord", "x", "meta", "twitch", "youtube", "kick", "stream", "an", "neu")))
+    pruefe("Pop-up weggeklickt: Hinweis im Tutorial mit Knopf zu den Fragen", s.is_visible("#tf-ohne-antworten") and "Beantworte die Fragen" in s.inner_text("#tf-ohne-antworten"))
+    karte(s, "obs")
+    pruefe("Anleitung für OBS sichtbar (Karte offen)", "WebSocket-Servereinstellungen" in s.inner_text('#ei-lb-inhalt [data-schritt="obs"]'))
 
     # OBS
     s.fill("#ei-obs-port", str(OBS_PORT)); s.fill("#ei-obs-passwort", OBS_PW)
@@ -28,6 +33,7 @@ with sync_playwright() as pw:
     pruefe("OBS: Stand „verbunden“", True)
 
     # Discord: erst falsch, dann richtig
+    karte(s, "discord")
     s.fill("#ei-discord-webhook", "https://example.com/nix"); s.click('[data-speichern="discord"]'); s.wait_for_timeout(500)
     pruefe("Discord: falsche Adresse -> Fehlermeldung am Schritt", "Webhook-Adresse" in s.inner_text("#ei-discord-ergebnis") and "fehler" in s.get_attribute("#ei-discord-ergebnis", "class"))
     s.fill("#ei-discord-webhook", HOOK); s.click('[data-speichern="discord"]'); s.wait_for_timeout(700)
@@ -36,6 +42,7 @@ with sync_playwright() as pw:
     pruefe("Discord getestet", "Live-Bot" in s.inner_text("#ei-discord-ergebnis"))
 
     # X
+    karte(s, "x")
     for k, v in X.items(): s.fill(f"#ei-x-{k}", v)
     s.click('[data-speichern="x"]'); s.wait_for_timeout(700)
     pruefe("X: alle vier Felder nach dem Speichern leer", all(s.input_value(f"#ei-x-{k}") == "" for k in X))
@@ -43,9 +50,11 @@ with sync_playwright() as pw:
     pruefe("X getestet mit @Name", "@fxde84_test" in s.inner_text("#ei-x-ergebnis"))
 
     # Kanal
+    karte(s, "stream")
     s.fill("#ei-kanal", "FXDE84"); s.fill('#ei-links input[data-link="twitch"]', "https://twitch.tv/fxde84")
     s.click("#ei-stream-speichern"); s.wait_for_timeout(2500)
     pruefe("alle Schritte erledigt: keine Zahl mehr am Menü", s.is_hidden("#ei-offen"))
+    karte(s, "an")
     pruefe("Schalter jetzt aktivierbar", s.is_enabled('#ei-schalter [data-an="discord"]'))
 
     # Übersicht: Einschalten mit Rückfrage

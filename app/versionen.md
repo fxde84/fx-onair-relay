@@ -2,6 +2,13 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben).
 
+## 0.9.0 – 02.12.2026
+- Neu: Einrichtungs-Tutorial direkt in der Einrichtung. Links stehen kompakte Karten (ein Klick öffnet die Felder), rechts erklärt das Tutorial Schritt für Schritt, was zu tun ist und warum.
+- Neu: Beim ersten Öffnen der Einrichtung drei kurze Fragen (womit und wo du streamst, wo gepostet werden soll). Danach zeigt die Einrichtung nur die Karten, die du brauchst. Weitere Plattformen kommen über „Plattform hinzufügen“ dazu.
+- Neu: Klappt der Test einer Plattform, gilt ihr Tutorial-Teil automatisch als erledigt. Das Tutorial lässt sich ausblenden.
+- Neu: Formular für die eigene Datenschutzerklärung (Meta und YouTube) mit fertigem Mustertext zum Kopieren, und eine Prüfung der veröffentlichten Seite.
+- Neu: Findet „Seiten suchen“ eine Facebook-Seite ohne verbundenes Instagram, sagt die App das deutlich.
+
 ## 0.8.0 – 02.12.2026
 - Neu: Die Versionsnummer steht rechts oben. Ein Klick darauf zeigt diesen Versionsverlauf und den Stand der Update-Suche.
 - Neu: Die App sucht einmal am Tag bei GitHub nach einer neuen Version und zeigt dann „Update“ neben der Versionsnummer. Abschaltbar unter Einstellungen.

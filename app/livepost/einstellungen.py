@@ -67,6 +67,9 @@ STANDARD = {
     "fenster": {"in_leiste": True},   # Fenster schließen = weiter im Hintergrund (Symbol neben der Uhr)
     "updates": {"pruefen": True},     # einmal täglich bei GitHub nach einer neuen Version fragen (updates.py)
     "version_gesehen": "",            # Version beim letzten Start – für „Neu in dieser Version“
+    # Einrichtungs-Tutorial (tutorial.py) – keine Geheimnisse; Formularwerte sind persönliche Angaben, nie ins Protokoll
+    "tutorial": {"antworten": {}, "popup_weg": False, "aus": False, "aktiv": "", "stelle": {}, "erledigt": {},
+                 "formular": {}, "formular_ok": {}, "seite": {"url": "", "geprueft": ""}},
 }
 STREAM_PLATTFORMEN = {"twitch": "Twitch", "youtube": "YouTube", "kick": "Kick"}
 ARTEN = {"live": "Live-Start", "video": "Neues Video", "short": "Neuer Short", "premiere": "Premiere"}   # Meldungsarten

@@ -2,7 +2,7 @@
 
 Windows-App für Streamer: Sie erkennt, wenn du **live gehst** und wenn auf deinem YouTube-Kanal ein **neues Video, ein Short oder eine Premiere** startet, und postet dann automatisch auf **Discord, X, Facebook und Instagram**.
 
-> **Stand:** Version 0.8.0, in Entwicklung. Es gibt noch kein fertiges Programm zum Herunterladen (.exe/Installer). Das kommt mit dem ersten Release.
+> **Stand:** Version 0.9.0, in Entwicklung. Es gibt noch kein fertiges Programm zum Herunterladen (.exe/Installer). Das kommt mit dem ersten Release.
 
 ## Was die App kann
 
@@ -13,7 +13,7 @@ Windows-App für Streamer: Sie erkennt, wenn du **live gehst** und wenn auf dein
 - **Sicher ausprobieren:** „So würde gepostet“ zeigt die Texte, ohne etwas zu senden. Jede Plattform lässt sich pausieren.
 - **Nur einmal pro Stream:** kein zweiter Post nach einem Neustart von OBS oder der App.
 - **Läuft im Hintergrund:** Symbol neben der Uhr, auf Wunsch mit Windows starten.
-- **Oberfläche auf Deutsch**, Einrichtungs-Assistent mit Test für jeden Zugang.
+- **Oberfläche auf Deutsch**, Einrichtung mit Test für jeden Zugang und einem freiwilligen **Schritt-für-Schritt-Tutorial** daneben (erklärt auch, *warum* man etwas tut). Es zeigt nur die Plattformen, die du nutzt.
 - **Updates:** Die App sucht einmal am Tag nach einer neuen Version (abschaltbar), zeigt den Versionsverlauf ([`app/versionen.md`](app/versionen.md)) und installiert ein Update auf Knopfdruck, nachdem sie die Prüfsumme des Installers geprüft hat.
 
 ## Sicherheit und Datenschutz

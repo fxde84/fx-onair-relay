@@ -70,13 +70,17 @@
   </section>
 
   <!-- Einrichtung -->
-  <section class="seite" id="s-einrichtung" hidden>
-    <h1>Einrichtung</h1>
-    <p class="einleitung">Schritt für Schritt: Jeder Zugang wird hier eingetragen und getestet. Die Werte landen in der Windows-Anmeldeinformationsverwaltung – die App zeigt sie nie wieder an, nur „vorhanden“ oder „fehlt“. Eine Plattform postet erst, wenn ihr Test geklappt hat und du sie ausdrücklich einschaltest.</p>
+  <section class="seite ei-seite" id="s-einrichtung" hidden>
+   <div class="ei-spalten" id="ei-spalten">
+    <div class="ei-rahmen">
+     <div class="ei-bereich" id="ei-bereich">
+    <div class="ei-kopf"><h1>Einrichtung</h1>
+      <div class="knopfreihe"><button class="knopf-text" id="tf-einblenden" hidden>Tutorial einblenden</button><button class="knopf-text" id="tf-fragen-neu">Fragen neu beantworten</button></div></div>
+    <p class="einleitung">Schritt für Schritt: Jeder Zugang wird hier eingetragen und getestet. Die Werte landen in der Windows-Anmeldeinformationsverwaltung – die App zeigt sie nie wieder an, nur „vorhanden“ oder „fehlt“. Eine Plattform postet erst, wenn ihr Test geklappt hat und du sie ausdrücklich einschaltest. Klick auf eine Karte öffnet sie.</p>
     <p class="warnung" id="ei-tresor-fehler" hidden></p>
-    <ol class="schritte" id="ei-schritte">
+    <ol class="schritte karten" id="ei-schritte">
       <li class="schritt" data-schritt="obs">
-        <div class="schritt-kopf"><h2>1 · OBS verbinden</h2><span class="marke-stand" id="ei-obs-stand"></span></div>
+        <div class="schritt-kopf"><h2>OBS verbinden</h2><span class="marke-stand" id="ei-obs-stand"></span></div>
         <ol class="anleitung">
           <li>OBS öffnen → <b>Werkzeuge → WebSocket-Servereinstellungen</b>.</li>
           <li>Häkchen <b>„WebSocket-Server aktivieren“</b> setzen. Port bleibt meist <b>4455</b>.</li>
@@ -96,7 +100,7 @@
       </li>
 
       <li class="schritt" data-schritt="discord">
-        <div class="schritt-kopf"><h2>2 · Discord</h2><span class="marke-stand" id="ei-discord-stand"></span></div>
+        <div class="schritt-kopf"><h2>Discord</h2><span class="marke-stand" id="ei-discord-stand"></span></div>
         <ol class="anleitung">
           <li>In Discord den Kanal öffnen, in den die Meldungen sollen → Zahnrad <b>„Kanal bearbeiten“ → Integrationen → Webhooks</b>.</li>
           <li><b>„Neuer Webhook“</b>, Namen und Bild wählen → <b>„Webhook-URL kopieren“</b> und unten einfügen.</li>
@@ -131,7 +135,7 @@
       </li>
 
       <li class="schritt" data-schritt="x">
-        <div class="schritt-kopf"><h2>3 · X</h2><span class="marke-stand" id="ei-x-stand"></span></div>
+        <div class="schritt-kopf"><h2>X</h2><span class="marke-stand" id="ei-x-stand"></span></div>
         <ol class="anleitung">
           <li><b>console.x.com</b> öffnen (mit deinem X-Konto) → Projekt und App anlegen.</li>
           <li>In der App unter <b>„User authentication settings“</b>: App-Rechte <b>„Read and write“</b>, Typ „Web App, Automated App or Bot“. Callback-URL und Website dürfen z. B. deine Kanal-Adresse sein.</li>
@@ -156,7 +160,7 @@
       </li>
 
       <li class="schritt" data-schritt="meta">
-        <div class="schritt-kopf"><h2>4 · Facebook &amp; Instagram</h2><span class="marke-stand" id="ei-facebook-stand"></span><span class="marke-stand" id="ei-instagram-stand"></span></div>
+        <div class="schritt-kopf"><h2>Facebook &amp; Instagram</h2><span class="marke-stand" id="ei-facebook-stand"></span><span class="marke-stand" id="ei-instagram-stand"></span></div>
         <ol class="anleitung">
           <li>Voraussetzung: eine <b>Facebook-Seite</b> und ein <b>professionelles Instagram-Konto</b>, das mit der Seite verbunden ist, dazu eine Meta-App mit den Rechten <b>pages_manage_posts, pages_read_engagement, pages_show_list, instagram_basic, instagram_content_publish</b>.</li>
           <li>Im Meta Business-Portfolio unter <b>Nutzer → Systemnutzer</b> einen Systemnutzer wählen (oder anlegen), ihm die App und die Seite zuweisen und <b>„Token generieren“</b> (Ablauf „Nie“, die Rechte oben ankreuzen).</li>
@@ -189,7 +193,7 @@
       </li>
 
       <li class="schritt" data-schritt="twitch">
-        <div class="schritt-kopf"><h2>5 · Twitch (optional)</h2><span class="marke-stand" id="ei-twitch-stand"></span></div>
+        <div class="schritt-kopf"><h2>Twitch</h2><span class="marke-stand" id="ei-twitch-stand"></span></div>
         <p class="gedimmt klein">Damit kommen {titel} und {spiel} automatisch aus deinem Twitch-Kanal, und die App erkennt den Live-Start auch ohne OBS (z. B. wenn sie nicht auf dem Streaming-PC läuft). Die App bekommt dabei keine besonderen Rechte – sie liest nur, was ohnehin öffentlich ist.</p>
         <ol class="anleitung">
           <li><b>dev.twitch.tv/console</b> öffnen (mit deinem Twitch-Konto) → <b>„Anwendung registrieren“</b>.</li>
@@ -216,7 +220,7 @@
       </li>
 
       <li class="schritt" data-schritt="youtube">
-        <div class="schritt-kopf"><h2>6 · YouTube (optional)</h2><span class="marke-stand" id="ei-youtube-stand"></span></div>
+        <div class="schritt-kopf"><h2>YouTube</h2><span class="marke-stand" id="ei-youtube-stand"></span></div>
         <p class="gedimmt klein">Die App fragt regelmäßig bei YouTube nach, ob du live bist, und holt den Titel des Streams für {titel}. Sie bekommt nur das Recht „YouTube-Konto ansehen“ – ändern kann sie nichts. Einmalig brauchst du ein eigenes (kostenloses) Google-Projekt; das dauert etwa 10 Minuten.</p>
         <ol class="anleitung">
           <li><b>„Google: neues Projekt ↗“</b> (mit dem Google-Konto, das deinen YouTube-Kanal verwaltet) → Name z. B. „Live-Posting“ → <b>Erstellen</b>. Oben in der Konsole dieses Projekt auswählen.</li>
@@ -253,11 +257,11 @@
         <h3>Neue Videos, Shorts und Premieren</h3>
         <label class="haken"><input type="checkbox" id="ei-youtube-videos"> Neue Videos, Shorts und Premieren melden</label>
         <label class="feld feld-kurz">Nach neuen Videos fragen alle … Sekunden (120–3600) <input id="ei-youtube-video-intervall" type="number" min="120" max="3600" step="60"></label>
-        <p class="gedimmt klein">Beim ersten Einschalten merkt sich die App alle vorhandenen Videos – gemeldet werden nur neue, öffentliche. Stream-Aufzeichnungen meldet die App nicht. Premieren sind eine eigene Meldung und gehen raus, sobald die Premiere startet (nicht schon bei der Ankündigung); kurz vor dem geplanten Start fragt die App jede Minute nach. Wohin gepostet wird: „9 · Einschalten“, Texte: „Vorlagen“, Discord-Kanal: „2 · Discord“. Kosten: 2–3 von 10.000 Einheiten je Abfrage (alle 5 Min. ≈ 600 am Tag).</p>
+        <p class="gedimmt klein">Beim ersten Einschalten merkt sich die App alle vorhandenen Videos – gemeldet werden nur neue, öffentliche. Stream-Aufzeichnungen meldet die App nicht. Premieren sind eine eigene Meldung und gehen raus, sobald die Premiere startet (nicht schon bei der Ankündigung); kurz vor dem geplanten Start fragt die App jede Minute nach. Wohin gepostet wird: Karte „Einschalten“, Texte: „Vorlagen“, Discord-Kanal: Karte „Discord“. Kosten: 2–3 von 10.000 Einheiten je Abfrage (alle 5 Min. ≈ 600 am Tag).</p>
       </li>
 
       <li class="schritt" data-schritt="kick">
-        <div class="schritt-kopf"><h2>7 · Kick (optional)</h2><span class="marke-stand" id="ei-kick-stand"></span></div>
+        <div class="schritt-kopf"><h2>Kick</h2><span class="marke-stand" id="ei-kick-stand"></span></div>
         <p class="gedimmt klein">Die App fragt regelmäßig bei Kick nach, ob du live bist, und holt Titel und Kategorie für {titel}/{spiel}. Dafür brauchst du eine eigene Kick-App (kostenlos); mit deinem Kick-Konto meldet sich die App nicht an – sie liest nur, was ohnehin öffentlich ist.</p>
         <ol class="anleitung">
           <li><b>kick.com</b> → Profil → <b>Einstellungen → Entwickler</b> → <b>„App erstellen“</b> (falls Kick es verlangt: vorher Zwei-Faktor-Anmeldung einschalten).</li>
@@ -283,7 +287,7 @@
       </li>
 
       <li class="schritt" data-schritt="stream">
-        <div class="schritt-kopf"><h2>8 · Dein Kanal</h2><span class="marke-stand" id="ei-stream-stand"></span></div>
+        <div class="schritt-kopf"><h2>Dein Kanal</h2><span class="marke-stand" id="ei-stream-stand"></span></div>
         <p class="gedimmt klein">Für die Platzhalter {kanal}, {plattform}, {link}, {twitch}, {youtube}, {kick}.</p>
         <label class="feld">Kanalname <input id="ei-kanal" maxlength="100" placeholder="z. B. FXDE84"></label>
         <div class="plattform-zeilen" id="ei-links"></div>
@@ -291,14 +295,27 @@
       </li>
 
       <li class="schritt" data-schritt="an">
-        <div class="schritt-kopf"><h2>9 · Einschalten</h2></div>
+        <div class="schritt-kopf"><h2>Einschalten</h2></div>
         <p class="gedimmt klein">Erst Vorlagen prüfen (Seite „Vorlagen“) und „So würde gepostet“ ausprobieren. Dann hier oder in der Übersicht einschalten.</p>
         <h3>Beim Live-Start posten</h3>
         <div class="raster" id="ei-schalter"></div>
         <h3>Neue Videos, Shorts und Premieren posten</h3>
         <div id="ei-video-matrix"></div>
       </li>
+      <li class="schritt karte-neu" data-schritt="neu">
+        <div class="schritt-kopf"><h2>+ Plattform hinzufügen</h2></div>
+      </li>
     </ol>
+     </div>
+     <div class="ei-lightbox" id="ei-lightbox" hidden>
+       <div class="ei-lightbox-innen" role="dialog" aria-label="Karte">
+         <button class="knopf-text lb-x" id="ei-lb-x" title="Schließen (Esc)" aria-label="Schließen">✕</button>
+         <div id="ei-lb-inhalt"></div>
+       </div>
+     </div>
+    </div>
+    <aside class="ei-tutorial" id="tf" aria-label="Tutorial"></aside>
+   </div>
   </section>
 
   <!-- Vorlagen -->
@@ -404,6 +421,18 @@
 </main>
 
 <footer class="fuss"><button class="protokoll-leiste" id="protokoll-leiste" title="Protokoll öffnen"></button></footer>
+
+<div class="dialog-hinter dialog-unten" id="tf-popup" hidden>
+  <div class="dialog dialog-breit" role="dialog" aria-modal="true" aria-labelledby="tp-titel">
+    <div class="dialog-kopf"><h2 id="tp-titel">Ein paar Fragen vorab</h2><button class="knopf-text" id="tp-x" title="Später (Esc)" aria-label="Schließen">✕</button></div>
+    <div class="tf-text" id="tp-einleitung"></div>
+    <div id="tp-fragen"></div>
+    <p class="ergebnis fehler" id="tp-fehler"></p>
+    <div class="knopfreihe"><button class="knopf knopf-rot" id="tp-ok">Übernehmen</button><button class="knopf knopf-rand" id="tp-spaeter">Später</button></div>
+  </div>
+</div>
+
+<div class="dialog-hinter dialog-unten" id="tf-zoom" hidden><img id="tf-zoom-bild" alt=""></div>
 
 <div class="dialog-hinter dialog-unten" id="versionen" hidden>
   <div class="dialog dialog-breit" role="dialog" aria-modal="true" aria-labelledby="vs-titel">

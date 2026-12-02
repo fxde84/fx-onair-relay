@@ -15,7 +15,7 @@ export PLAYWRIGHT_BROWSERS_PATH="${PLAYWRIGHT_BROWSERS_PATH:-/opt/pw-browsers}"
 (cd "$T" && LP_AUS="$T/aus" nohup python3 "$HIER/twitch_attrappe.py" 4468 > "$T/aus/twitch.log" 2>&1 &)
 sleep 1
 gesamt=0; fehl=0
-for t in test_einheiten.py test_api.py test_live.py test_einzelstart.py test_meta.py test_twitch.py test_quellen.py test_videos.py test_ui.py test_updates.py; do
+for t in test_einheiten.py test_api.py test_live.py test_einzelstart.py test_meta.py test_twitch.py test_quellen.py test_videos.py test_ui.py test_updates.py test_tutorial.py; do
   aus=$(cd "$HIER" && PYTHONPATH="$HIER/attrappen_py" timeout 600 python3 "$t" 2>&1); z=$(echo "$aus" | grep -c "^OK"); gesamt=$((gesamt + z))
   if echo "$aus" | grep -q "Prüfungen bestanden"; then echo "✔ $t: $z Prüfungen"
   else fehl=$((fehl + 1)); echo "✖ $t: nach $z Prüfungen abgebrochen"; echo "$aus" | grep -v "^OK" | tail -8; fi

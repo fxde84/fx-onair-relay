@@ -2,7 +2,7 @@
 Zugangsdaten gehen nur hinein (zugang_speichern), nie heraus – die Oberfläche sieht nur „vorhanden/fehlt“.
 """
 import os, re, threading, time, traceback, webbrowser
-from . import ablauf as ablauf_mod, abfrager, autostart, bilder, kick, meta, quellen, twitch, verknuepfung, discord, einstellungen, obs, pfade, protokoll, tresor, updates, videos, vorlagen, x, youtube
+from . import ablauf as ablauf_mod, abfrager, autostart, bilder, kick, meta, quellen, twitch, verknuepfung, discord, einstellungen, obs, pfade, protokoll, tresor, tutorial, updates, videos, vorlagen, x, youtube
 from .einstellungen import NAMEN, PLATTFORMEN
 from . import tray as tray_mod
 from .protokoll import LOG, verlauf
@@ -119,7 +119,93 @@ class Api:
             "testen:youtube": g(yt["geprueft"], yt["angemeldet"]),
             "speichern:kick": da(ki["eingerichtet"], f"Kanal „{ki['slug']}“ eingetragen"),
             "testen:kick": g(ki["geprueft"], ki["eingerichtet"]),
+            **self._datenschutz_kp(),
         }
+    def _datenschutz_kp(self):
+        t = einstellungen.lesen()["tutorial"]; ok = t.get("formular_ok") or {}; s = t.get("seite") or {}
+        return {"datenschutz:ausfuellen": {"erledigt": bool(ok.get("datenschutz:ausfuellen")), "text": "Datenschutz-Text erzeugt" if ok.get("datenschutz:ausfuellen") else ""},
+                "datenschutz:ausfuellen-youtube": {"erledigt": bool(ok.get("datenschutz:ausfuellen-youtube")),
+                                                   "text": "Datenschutz-Text erzeugt" if ok.get("datenschutz:ausfuellen-youtube") else ""},
+                "datenschutz:pruefen": {"erledigt": bool(s.get("geprueft")), "text": f"geprüft am {s['geprueft']}: {s.get('url', '')}" if s.get("geprueft") else ""}}
+
+    # ---------- Einrichtungs-Tutorial (tutorial.py, Texte aus app/tutorial/) ----------
+    def _eingerichtet(self, z):
+        """Plattformen mit vorhandenem Zugang (Wunsch 31b: ihre Karten bleiben sichtbar, Vorbelegung im Pop-up)."""
+        pl, aus = z["plattformen"], set()
+        if z["obs_passwort"] or z["obs_geprueft"]: aus.add("obs")
+        for p in PLATTFORMEN:
+            if pl[p]["zugang"]: aus.add(p)
+        if z["twitch"]["angemeldet"] or z["twitch"]["client_id"]: aus.add("twitch")
+        if z["youtube"]["angemeldet"] or z["youtube"]["unvollstaendig"] or z["youtube"]["client_id"]: aus.add("youtube")
+        if z["kick"]["eingerichtet"] or z["kick"]["secret"]: aus.add("kick")
+        return aus
+    def tutorial_inhalt(self):
+        """Alle Texte des Tutorials (unverändert aus app/tutorial/) – Links nur als Kennungen aus LINKS, mit Adresse zur Anzeige."""
+        i = tutorial.inhalt()
+        links = {k: re.sub(r"^https://(www\.)?", "", u).split("/")[0] for k, u in LINKS.items()}
+        return {**i, "links": links, "karte_baustein": tutorial.KARTE_BAUSTEIN, "karte_kp": tutorial.KARTE_KP,
+                "karte_schritt": tutorial.KARTE_SCHRITT, "kp_karte": tutorial.KP_KARTE}
+    def tutorial_stand(self):
+        z = self.zustand()
+        kp = {k: v["erledigt"] for k, v in self.kontrollpunkte_stand().items()}
+        return tutorial.stand(einstellungen.lesen()["tutorial"], kp, self._eingerichtet(z))
+    def tutorial_antworten(self, antworten, wann="start"):
+        if wann != "start" and wann not in {b["id"] for b in tutorial.inhalt()["bausteine"]}: raise ValueError("Unbekannter Baustein.")
+        alt = einstellungen.lesen()["tutorial"]["antworten"]
+        neu = tutorial.antworten_pruefen(antworten, alt, wann)
+        einstellungen.aendern(lambda d: d["tutorial"].update(antworten=neu))
+        return self.tutorial_stand()
+    def tutorial_merken(self, teil):
+        """Tutorial-Zustand merken: aus (ausgeblendet), popup_weg, aktiv (Baustein), stelle {baustein: schritt}, erledigt {schritt: ja/nein}."""
+        teil = teil or {}; bs = {b["id"]: {s["id"] for s in b["schritte"]} for b in tutorial.inhalt()["bausteine"]}
+        def f(d):
+            t = d["tutorial"]
+            for k in ("aus", "popup_weg"):
+                if k in teil: t[k] = bool(teil[k])
+            if "aktiv" in teil:
+                if teil["aktiv"] not in bs: raise ValueError("Unbekannter Baustein.")
+                t["aktiv"] = teil["aktiv"]
+            for b, sid in (teil.get("stelle") or {}).items():
+                if b not in bs or sid not in bs[b]: raise ValueError("Unbekannter Schritt.")
+                t["stelle"][b] = sid
+            for sid, an in (teil.get("erledigt") or {}).items():
+                _, s = tutorial.schritt_baustein(sid)
+                if not s: raise ValueError("Unbekannter Schritt.")
+                if an and s["pflicht"]: raise ValueError("Dieser Schritt ist Pflicht: Er ist erst erledigt, wenn seine Prüfung geklappt hat.")
+                if an: t["erledigt"][sid] = True
+                else: t["erledigt"].pop(sid, None)
+        einstellungen.aendern(f)
+        return self.tutorial_stand()
+    def tutorial_formular(self, kp, werte):
+        """Datenschutz-Formular (Wünsche 23/30): Werte merken (gleiche Kennungen teilen ihren Wert), prüfen, Text erzeugen."""
+        if kp not in tutorial.FORMULARE: raise ValueError("Unbekanntes Formular.")
+        v = tutorial.inhalt()["vorlagen"].get(kp)
+        if not v: raise ValueError("Die Datenschutz-Vorlage fehlt.")
+        ids = {f["id"] for f in v["felder"]}
+        werte = {k: " ".join(str(w or "").split())[:300] for k, w in (werte or {}).items() if k in ids}
+        try: text, probleme = tutorial.vorlage_fuellen(kp, werte), []
+        except ValueError as f: text, probleme = "", str(f).split("\n")
+        def f(d): d["tutorial"]["formular"].update(werte); d["tutorial"]["formular_ok"][kp] = not probleme
+        einstellungen.aendern(f)
+        if not probleme: LOG.schreiben("Tutorial: Datenschutz-Text erzeugt.", "ok")
+        return {"ok": not probleme, "text": text, "probleme": probleme, "stand": self.tutorial_stand()}
+    def tutorial_seite_pruefen(self, url):
+        """Veröffentlichte Datenschutz-Seite einmal lesend abrufen und prüfen (Wunsch 24)."""
+        try:
+            url = tutorial.adresse_pruefen(url)
+            text = tutorial.seite_holen(url)
+            t = einstellungen.lesen()["tutorial"]
+            werte = t["formular"] if any((t.get("formular_ok") or {}).values()) else None
+            probleme = tutorial.seite_pruefen(text, werte)
+            if probleme and len(text) < 200:
+                probleme.append("Die Seite liefert ohne JavaScript kaum Text – die App kann sie so nicht lesen. Bitte dem Entwickler melden.")
+        except ValueError as f:
+            probleme = [str(f)]; url = str(url or "").strip()[:500]
+        einstellungen.aendern(lambda d: d["tutorial"].update(seite={"url": url, "geprueft": "" if probleme else tutorial.jetzt()}))
+        if not probleme: LOG.schreiben("Tutorial: Datenschutz-Seite geprüft.", "ok")
+        return {"ok": not probleme, "probleme": probleme, "stand": self.tutorial_stand()}
+    def tutorial_bild(self, kennung):
+        return tutorial.bild_daten(kennung)
 
     def aufgabe_status(self):
         a = dict(AUFGABE); a["laeuft"] = laeuft(); return a

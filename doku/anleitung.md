@@ -24,7 +24,17 @@ Sonst: Doppelklick auf **`app\Start.bat`**. Das Fenster öffnet sich. Beim erste
 
 ## 3. Einrichtung (Seite „Einrichtung“)
 
-Die Schritte stehen in der App mit Anleitung. Der rot umrandete ist der nächste.
+**Aufbau (ab 0.9.0):**
+- **Erstes Öffnen:** Ein Fenster stellt drei Fragen: womit und wo du streamst und wo gepostet werden soll. Danach zeigt die Einrichtung nur die passenden **Karten**. „Später“ schließt das Fenster, dann siehst du alle Karten.
+- **Links stehen die Karten**, eine je Plattform, dazu „Dein Kanal“, „Einschalten“ und „+ Plattform hinzufügen“. Ein Klick auf eine Karte öffnet ihre Felder und Knöpfe. Schließen mit ✕ oder Esc. Die rot umrandete Karte ist die nächste Pflicht.
+- **Rechts steht das Tutorial**, freiwillig. Es erklärt Schritt für Schritt, was du tust und warum, mit Knöpfen „Zurück“, „Hab ich schon“, „Weiter“ und „Karte öffnen“.
+  - **Fragen zu einer Plattform** stellt es erst, wenn du mit ihr anfängst (z. B. zu Instagram und Facebook).
+  - **Test geklappt:** Klappt der Test einer Karte, gilt die ganze Plattform im Tutorial als erledigt.
+  - **Ausblenden:** „Tutorial ausblenden“ schaltet es ab, die App merkt sich das.
+- **Weitere Plattform:** „+ Plattform hinzufügen“ oder „Fragen neu beantworten“ öffnet die Fragen mit deinen bisherigen Antworten. Abwählen löscht keinen Zugang. Eingerichtete Plattformen behalten ihre Karte.
+- **Datenschutzerklärung (Meta, YouTube):** Das Tutorial bietet ein **Formular**. Daraus entsteht dein Text zum Kopieren. Danach prüft „Seitenprüfung öffnen“ die veröffentlichte Seite. Dabei ruft die App die Adresse einmal lesend ab. Name und E-Mail aus dem Formular bleiben auf diesem PC, in den Einstellungen.
+
+Die Karten im Einzelnen:
 
 1. **OBS:** In OBS unter Werkzeuge → WebSocket-Servereinstellungen den Server aktivieren und das Passwort kopieren. In der App einfügen, **Speichern**, **Verbindung testen**.
 2. **Discord:** Webhook im Kanal anlegen (Kanal bearbeiten → Integrationen → Webhooks) und die URL beim **Hauptkanal** einfügen. Dann **Speichern** und **Zugang testen**. Der Test postet nichts.

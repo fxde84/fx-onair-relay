@@ -37,7 +37,8 @@ V = u.verlauf_lesen()
 pruefe("versionen.md: oberster Eintrag = Version der App", V and V[0]["version"] == pfade.VERSION, (V[:1], pfade.VERSION))
 pruefe("versionen.md: neueste zuerst, keine doppelt", all(u.tupel(a["version"]) > u.tupel(b["version"]) for a, b in zip(V, V[1:])))
 pruefe("versionen.md: jeder Eintrag mit Datum und mindestens einem Punkt", all(len(e["datum"]) == 10 and e["punkte"] for e in V))
-pruefe("versionen.md: reicht zurück bis 0.1.0 (12 Versionen)", V[-1]["version"] == "0.1.0" and len(V) == 12, [e["version"] for e in V])
+VORHER = V[1]["version"]   # vorletzte Version (für „Neu in dieser Version“)
+pruefe("versionen.md: reicht zurück bis 0.1.0 (mindestens 12 Versionen)", V[-1]["version"] == "0.1.0" and len(V) >= 12, [e["version"] for e in V])
 pruefe("versionen.md: kein „GEHEIM“, keine persönlichen Bezüge", "GEHEIM" not in u.VERLAUF.read_text() and "Werkzeuge" not in u.VERLAUF.read_text())
 t = "# Titel\nEinleitung\n- nicht vor der ersten Version\n## 1.0.0 – 01.01.2027\n- Erster Punkt\n  geht weiter\n\nText dazwischen\n- Zweiter\n## 0.9.0 - 31.12.2026\n- Alt\n## kaputt\n- zählt zu 0.9.0\n"
 w = u.verlauf_lesen(t)
@@ -62,7 +63,7 @@ pruefe("… gemerkte Version gespeichert", einstellungen.lesen()["version_gesehe
 u.start_merken(); pruefe("gleiche Version: nichts anzeigen", u.neu_seit_abholen() == [])
 def nach_update(alt):
     einstellungen.aendern(lambda d: d.update(version_gesehen=alt)); u.start_merken(); return u.neu_seit_abholen()
-pruefe("Update von 0.7.2: nur die aktuelle Version", nach_update("0.7.2") == [pfade.VERSION])
+pruefe("Update von der vorigen Version: nur die aktuelle", nach_update(VORHER) == [pfade.VERSION])
 pruefe("… nur einmal je Start", u.neu_seit_abholen() == [])
 pruefe("Update von 0.6.0: alle Versionen dazwischen", nach_update("0.6.0") == [e["version"] for e in V if u.tupel(e["version"]) > (0, 6, 0)])
 pruefe("Update von vor 0.8.0 (keine gemerkte Version): nur die aktuelle", nach_update("") == [pfade.VERSION])
@@ -103,7 +104,7 @@ os.environ.pop("LP_UPDATE_ART", None)
 UMGEBUNG["LP_UPDATE_ART"] = "installiert"; UMGEBUNG["LP_UPDATE_STARTER"] = str(HIER / "attrappen_py" / "installer_attrappe.py")
 p = frisch()
 v = api("versionen")
-pruefe("API versionen: Version, Verlauf, nach Neuinstallation nichts „neu“", v["version"] == pfade.VERSION and len(v["eintraege"]) == 12 and v["neu"] == [], v["neu"])
+pruefe("API versionen: Version, Verlauf, nach Neuinstallation nichts „neu“", v["version"] == pfade.VERSION and len(v["eintraege"]) == len(V) and v["neu"] == [], v["neu"])
 pruefe("Zustand enthält den Update-Stand", api("zustand")["update"] == {"status": "", "neu": "", "laden": ""})
 pruefe("Standard: tägliche Suche an", api("einstellungen")["updates"]["pruefen"] is True)
 api("einstellungen_speichern", {"updates": {"pruefen": False}}); netz_leeren()
@@ -158,11 +159,11 @@ pruefe("Protokoll-Datei: Installer geladen, Prüfsumme stimmt",
        any("Prüfsumme stimmt" in q.read_text(encoding="utf-8") for q in (DATEN / "protokolle").glob("*.log")))
 
 # Neustart: alter Installer wird aufgeräumt; „Neu in dieser Version“ nach einem Update
-e = json.loads((DATEN / "einstellungen.json").read_text(encoding="utf-8")); e["version_gesehen"] = "0.7.2"
+e = json.loads((DATEN / "einstellungen.json").read_text(encoding="utf-8")); e["version_gesehen"] = VORHER
 (DATEN / "einstellungen.json").write_text(json.dumps(e), encoding="utf-8"); weg("gh-release.json", "installer.txt")
 p = app_starten()
 r = api("taeglich_pflegen"); pruefe("Pflege löscht den alten Installer", r["installer"] == 1 and not list((DATEN / "update").glob("*")), r)
-pruefe("Protokoll: „Aktualisiert auf Version … (vorher 0.7.2)“", any(f"Aktualisiert auf Version {pfade.VERSION} (vorher 0.7.2)" in z for z in log()))
+pruefe("Protokoll: „Aktualisiert auf Version … (vorher …)“", any(f"Aktualisiert auf Version {pfade.VERSION} (vorher {VORHER})" in z for z in log()))
 
 # ================= Oberfläche =================
 basis, schl = adresse(); URL = f"{basis}/index.html#schluessel={schl}"; fehler = []
@@ -174,18 +175,19 @@ with sync_playwright() as pw:
     pruefe("nach dem Update öffnet sich „Versionen“ von selbst", True)
     pruefe("… mit Hinweis „auf Version 0.8.0 aktualisiert“", f"auf Version {pfade.VERSION} aktualisiert" in s.inner_text("#vs-neu-hinweis"))
     pruefe("… die neue Version ist aufgeklappt und markiert, ältere zu",
-           s.eval_on_selector_all("#vs-liste details", "l => l.map(d => [d.open, d.classList.contains('neu')])") == [[True, True]] + [[False, False]] * 11)
+           s.eval_on_selector_all("#vs-liste details", "l => l.map(d => [d.open, d.classList.contains('neu')])") == [[True, True]] + [[False, False]] * (len(V) - 1))
     pruefe("… Stand: auf GitHub noch keine Version", "noch keine Version veröffentlicht" in s.inner_text("#vs-update"), s.inner_text("#vs-update"))
     s.keyboard.press("Escape"); s.wait_for_timeout(200)
     pruefe("Esc schließt das Fenster", s.is_hidden("#versionen"))
     pruefe("Version steht oben: v0.8.0, ohne Update-Marke", s.inner_text("#kopf-version-text") == f"v{pfade.VERSION}" and s.is_hidden("#kopf-update"))
     s.reload(); s.wait_for_timeout(1500)
     pruefe("beim nächsten Laden öffnet es sich nicht noch einmal", s.is_hidden("#versionen"))
+    popup_zu(s)   # Fragen-Pop-up der Einrichtung (seit 0.9.0) wegklicken
 
     release(); dateien()
     s.click("#kopf-version"); s.wait_for_selector("#versionen:not([hidden])")
-    pruefe("Klick auf die Version öffnet „Versionen“, neueste aufgeklappt", s.eval_on_selector("#vs-liste details", "d => d.open") and len(s.query_selector_all("#vs-liste details")) == 12)
-    pruefe("Versionsverlauf zeigt die Punkte", "Herunterladen und installieren" in s.inner_text("#vs-liste") and "Erste Version" in s.text_content("#vs-liste"))
+    pruefe("Klick auf die Version öffnet „Versionen“, neueste aufgeklappt", s.eval_on_selector("#vs-liste details", "d => d.open") and len(s.query_selector_all("#vs-liste details")) == len(V))
+    pruefe("Versionsverlauf zeigt die Punkte", "Herunterladen und installieren" in s.text_content("#vs-liste") and "Erste Version" in s.text_content("#vs-liste"))
     s.click("#vs-pruefen"); s.wait_for_selector("#vs-installieren", timeout=8000)
     pruefe("„Jetzt suchen“: neue Version 9.9.9 mit Notizen als Text", "Neue Version 9.9.9" in s.inner_text("#vs-update") and "<b>fett</b>" in s.inner_text(".vs-notizen"))
     pruefe("… keine HTML-Einschleusung aus den Notizen", s.query_selector(".vs-notizen b") is None)

@@ -54,7 +54,7 @@ code{font:.8125rem/1.4 Consolas,monospace;background:var(--tief);border:1px soli
 input,textarea{background:var(--tief);color:var(--text);border:1px solid #444;padding:.5rem .6rem;font:400 .9375rem/1.4 var(--font-text);width:100%}
 input:focus,textarea:focus{border-color:#fff;outline:none}
 textarea{resize:vertical;min-height:9rem}
-input[type=checkbox]{width:auto;accent-color:var(--rot)}
+input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--rot)}
 .haken{display:flex;align-items:center;gap:.5rem;margin:.4rem 0;cursor:pointer}
 .felder2{display:grid;grid-template-columns:repeat(auto-fit,minmax(14rem,1fr));gap:0 1rem}
 .kasten{border:1px solid var(--linie);padding:.5rem 1rem .75rem;margin:1rem 0 0}
@@ -171,3 +171,77 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .vs-liste details.neu summary::after{content:"neu";margin-left:.5rem;background:var(--gelb);color:#111;padding:.05rem .4rem;border-radius:.6rem;font-size:.7rem;text-transform:uppercase}
 .vs-liste ul{margin:.4rem 0 .2rem;padding-left:1.25rem}
 .vs-liste li{margin:.15rem 0}
+
+/* Einrichtung: Karten links, Tutorial rechts (0.9.0) */
+.haupt.haupt-ei{overflow:hidden;padding-bottom:1rem}
+.ei-seite{height:100%}
+.ei-spalten{display:grid;grid-template-columns:minmax(0,1fr) minmax(22rem,34rem);gap:1.25rem;height:100%}
+.ei-spalten.ohne-tutorial{grid-template-columns:minmax(0,1fr)}
+.ei-rahmen{position:relative;min-height:0;height:100%}
+.ei-bereich{height:100%;overflow:auto;padding-right:.25rem}
+.ei-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
+.ei-kopf .knopfreihe{margin:0}
+.schritte.karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.75rem;max-width:none}
+.karten > .schritt{cursor:pointer;padding:.85rem 1rem;transition:border-color .15s}
+.karten > .schritt:hover{border-color:#777}
+.karten > .schritt:not(.offen) > :not(.schritt-kopf){display:none}
+.karten .schritt-kopf{flex-wrap:wrap;gap:.4rem .6rem;justify-content:flex-start}
+.karten .schritt-kopf h2{font-size:1.3rem;margin:0;flex-basis:100%}
+.karten .marke-stand + .marke-stand{margin-left:0}
+.karte-neu{border-style:dashed!important;display:flex;align-items:center;justify-content:center;color:var(--gedimmt)}
+.karte-neu h2{text-align:center}
+.marke-tut{font:600 .75rem/1 var(--font-text);padding:.3rem .5rem;background:#ffffff12;color:var(--gedimmt);white-space:nowrap}
+.marke-tut.fast{color:var(--gelb)}
+.ei-lightbox{position:absolute;inset:0;background:#000d;z-index:5;display:flex}
+.ei-lightbox-innen{position:relative;flex:1;overflow:auto;background:var(--karte);border:1px solid var(--linie);border-top:3px solid var(--rot);padding:1.25rem 1.5rem}
+.ei-lightbox-innen .schritt{background:none;border:0;padding:0;cursor:default}
+.ei-lightbox-innen .schritt-kopf{justify-content:flex-start;gap:.75rem;padding-right:2.5rem}
+.lb-x{position:absolute;top:.6rem;right:.8rem;font-size:1.25rem;text-decoration:none;z-index:1}
+.lb-text{width:100%;min-height:16rem;font:.875rem/1.45 Consolas,monospace;background:var(--tief);color:var(--text);border:1px solid var(--linie);padding:.6rem}
+
+/* Tutorial rechts */
+.ei-tutorial{position:relative;min-height:0;overflow:auto;background:var(--karte);border:1px solid var(--linie);border-top:3px solid var(--rot);padding:1rem 1.1rem}
+.tf-kopf{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.tf-kopf h2{margin:0}
+.tf-hinweis{background:#ffffff0d;border-left:3px solid var(--gelb);padding:.6rem .8rem;margin:.6rem 0}
+.tf-plan{list-style:none;margin:.75rem 0;padding:0;display:flex;flex-direction:column;gap:.35rem}
+.tf-b{border:1px solid var(--linie)}
+.tf-b.aktiv{border-color:#666}
+.tf-b-kopf{display:flex;width:100%;justify-content:space-between;align-items:center;gap:.5rem;background:none;border:0;color:var(--text);cursor:pointer;padding:.55rem .7rem;font:600 .9375rem/1.2 var(--font-text);text-align:left}
+.tf-b-kopf:hover{background:#ffffff0a}
+.tf-b-stand{font-weight:400;font-size:.8125rem;color:var(--gedimmt);white-space:nowrap}
+.tf-b-stand.ok{color:var(--gruen)}.tf-b-stand.fast{color:var(--gelb)}
+.tf-b-inhalt{padding:.2rem .8rem .9rem;border-top:1px solid var(--linie)}
+.tf-liste{list-style:none;margin:.4rem 0;padding:0;max-height:11rem;overflow:auto;border-bottom:1px solid var(--linie)}
+.tf-liste button{display:flex;gap:.45rem;width:100%;background:none;border:0;color:var(--gedimmt);cursor:pointer;padding:.2rem .1rem;text-align:left;font:.8125rem/1.35 var(--font-text)}
+.tf-liste button:hover{color:#fff}
+.tf-liste .erledigt{color:var(--gruen)}
+.tf-liste .aktuell{color:#fff;font-weight:600}
+.tf-ort{color:var(--gedimmt);font-size:.8125rem;margin:.6rem 0 .2rem}
+.tf-schritt h3{font-size:1.45rem;margin:.1rem 0 .5rem}
+.tf-schritt h4{font:600 .875rem/1.3 var(--font-text);color:var(--gedimmt);margin:.8rem 0 .25rem;text-transform:none;letter-spacing:0}
+.tf-text p{margin:0 0 .5rem}.tf-text ol,.tf-text ul{margin:.2rem 0 .5rem;padding-left:1.3rem}.tf-text li{margin:.15rem 0}
+.tf-text code{background:var(--tief);padding:0 .25rem;font-size:.875em}
+.tf-text table{border-collapse:collapse;margin:.3rem 0 .6rem;font-size:.8125rem}.tf-text td,.tf-text th{border:1px solid var(--linie);padding:.25rem .45rem;text-align:left}
+.tf-kasten{border:1px solid var(--linie);padding:.5rem .7rem;margin:.6rem 0}
+.tf-kasten.sicherheit{border-color:var(--gelb);background:#3a2a0040}
+.tf-kasten.kosten{border-color:#5aa0ff;background:#0a1a3040}
+.tf-kasten > b{display:block;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:.2rem}
+.tf-bild{display:block;padding:0;border:1px solid var(--linie);background:none;cursor:zoom-in;margin:.6rem 0;max-width:100%}
+.tf-bild img{display:block;max-width:100%;max-height:12rem}
+#tf-zoom{cursor:zoom-out}#tf-zoom img{max-width:94vw;max-height:90vh;border:1px solid var(--linie)}
+.tf-begriff,.tf-auf{margin:.35rem 0;border:1px solid var(--linie);padding:.3rem .6rem}
+.tf-begriff summary,.tf-auf summary{cursor:pointer;font-size:.875rem}
+.tf-begriff summary::before{content:"ℹ ";color:var(--gedimmt)}
+.tf-kp{list-style:none;padding:0;margin:.6rem 0;font-size:.875rem}
+.tf-kp li.ok{color:var(--gruen)}.tf-kp li{color:var(--gedimmt)}
+.tf-frueh{border-left:3px solid var(--gelb);background:#ffffff0d;padding:.6rem .8rem;margin:.5rem 0}
+.tf-fertig{color:var(--gruen);font-weight:600;margin:.5rem 0}
+.tf-frage{margin:.6rem 0 1rem}
+.tf-frage > p{font-weight:600;margin-bottom:.35rem}
+.tf-frage label{display:flex;gap:.5rem;align-items:flex-start;margin:.2rem 0;cursor:pointer}
+.tf-frage label input{margin-top:.25rem}
+.tf-fuss{border-top:1px solid var(--linie);padding-top:.6rem;margin-top:.6rem}
+@media (max-width:1100px){.ei-spalten{grid-template-columns:minmax(0,1fr) minmax(19rem,24rem)}}
+#ei-lb-inhalt > .schritt{display:block;list-style:none}
+.tf-frage label{font-weight:400}

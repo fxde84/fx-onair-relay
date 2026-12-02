@@ -46,6 +46,8 @@ function frage(titel, inhalt, jaText) {
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (!$('#dialog').hidden) $('#dl-nein').click(); else if (!$('#versionen').hidden) versionenSchliessen();
+  else if (!$('#tf-zoom').hidden) $('#tf-zoom').hidden = true; else if (!$('#tf-popup').hidden) tfPopupZu();
+  else if (!$('#ei-lightbox').hidden) lbZu();
 });
 async function versuch(f, sel) { try { return await f(); } catch (e) { if (sel) meldung(sel, e.message, 'fehler'); else protokollZeile({ t: e.message, a: 'fehler', z: new Date().toTimeString().slice(0, 8) }); return undefined; } }
 function textMitLinks(text, mitFett) {   // sicher: nur Textknoten, Links und Fett
@@ -70,7 +72,8 @@ function zeigeSeite(s) {
   if (s === 'verlauf') verlaufLaden();
   if (s === 'einstellungen') einstellungenLaden();
   if (s === 'vorlagen') vorlagenLaden();
-  if (s === 'einrichtung') einrichtungFuellen(true);
+  if (s === 'einrichtung') { einrichtungFuellen(true); tfPopupVonSelbst(); }
+  $('.haupt').classList.toggle('haupt-ei', s === 'einrichtung');
 }
 $$('.nav-knopf').forEach(k => k.addEventListener('click', () => zeigeSeite(k.dataset.seite)));
 $('#protokoll-leiste').addEventListener('click', () => zeigeSeite('protokoll'));
@@ -84,7 +87,7 @@ const POST = { ok: ['gepostet', 'ok'], fehler: ['Fehler', 'fehler'], unklar: ['u
   ohne_facebook: ['braucht Facebook-Zugang', 'warn'], facebook_pause: ['Facebook pausiert', 'warn'] };
 async function zustandLaden() {
   const z = await versuch(() => api('zustand')); if (!z) return;
-  Z = z; uebersicht(); einrichtungFuellen(false);
+  Z = z; uebersicht(); einrichtungFuellen(false); tfZustandGeaendert();
 }
 function uebersicht() {
   const o = Z.obs || {};
@@ -137,7 +140,7 @@ function videosZeigen() {
   const v = Z.videos || {}, karte = $('#ue-videos'); karte.hidden = !v.an; if (!v.an) return;
   const t = $('#ue-videos-text'); t.textContent = v.text || '…'; t.className = 'zustand ' + (v.verbunden ? 'ok' : v.dauerhaft ? 'fehler' : 'warn');
   const offen = Object.values(Z.meldungen || {}).every(m => !Object.values(m).some(x => x.an));
-  leeren($('#ue-videos-liste'), offen ? el('p', { klasse: 'zustand warn klein' }, 'Noch keine Plattform für Videos, Shorts oder Premieren eingeschaltet – siehe Einrichtung → 9 · Einschalten.') : null,
+  leeren($('#ue-videos-liste'), offen ? el('p', { klasse: 'zustand warn klein' }, 'Noch keine Plattform für Videos, Shorts oder Premieren eingeschaltet – siehe Einrichtung → Karte „Einschalten“.') : null,
     (v.liste || []).length ? v.liste.map(x => {
       const posts = Object.entries(x.posts || {}).filter(([, s]) => s.s !== 'aus');
       const nochmal = posts.some(([, s]) => !['ok', 'unklar'].includes(s.s));
@@ -239,12 +242,14 @@ async function einrichtungFuellen(felder) {
   // Pflicht: eine Live-Erkennung (OBS – oder OBS aus und Twitch/YouTube/Kick an), mindestens eine getestete Plattform, Kanal.
   const einePlattform = Object.values(Z.plattformen).some(x => x.geprueft);
   const andereErkennung = E && !E.obs.an && [tw.angemeldet && tw.an && tw.erkennung, yt.angemeldet && yt.an && yt.erkennung, kk.geprueft && kk.an && kk.erkennung].some(Boolean);
-  const offen = [stand.obs[1] !== 'ok' && !andereErkennung && 'obs', !einePlattform && 'discord', stand.stream[1] !== 'ok' && 'stream'].filter(Boolean);
+  const sichtbar = k => !TS || TS.karten.includes(k);
+  const postKarte = ['discord', 'x', 'meta'].find(sichtbar) || 'discord';
+  const offen = [stand.obs[1] !== 'ok' && !andereErkennung && sichtbar('obs') && 'obs', !einePlattform && postKarte, stand.stream[1] !== 'ok' && 'stream'].filter(Boolean);
   $$('.schritt').forEach(s => s.classList.toggle('naechster', s.dataset.schritt === offen[0]));
   const zahl = $('#ei-offen'); zahl.hidden = !offen.length; zahl.textContent = offen.length;
   leeren($('#ei-schalter'), Object.entries(Z.plattformen).map(([p, x]) => plattformKarte(p, x)));
   $('#ei-youtube-videos').disabled = !yt.angemeldet;
-  discordZiele(); videoMatrix();
+  discordZiele(); videoMatrix(); kartenZeigen();
 }
 function discordZiele() {
   const ziele = Z.discord_ziele || [];
@@ -291,7 +296,7 @@ $$('[data-dz-art]').forEach(s => s.addEventListener('change', () => dzVersuch(as
 function videoMatrix() {
   const m = Z.meldungen || {}, v = Z.videos || {};
   leeren($('#ei-video-matrix'),
-    !v.an ? el('p', { klasse: 'gedimmt klein' }, 'Erst unter „6 · YouTube“ den Haken „Neue Videos, Shorts und Premieren melden“ setzen. Einschalten kannst du die Plattformen trotzdem schon.') : null,
+    !v.an ? el('p', { klasse: 'gedimmt klein' }, 'Erst in der Karte „YouTube“ den Haken „Neue Videos, Shorts und Premieren melden“ setzen. Einschalten kannst du die Plattformen trotzdem schon.') : null,
     el('table', { klasse: 'matrix' }, el('tr', {}, el('th', {}, 'Plattform'), el('th', { klasse: 'mitte' }, 'Neues Video'), el('th', { klasse: 'mitte' }, 'Neuer Short'), el('th', { klasse: 'mitte' }, 'Premiere')),
       Object.keys(Z.plattformen).map(p => el('tr', {}, el('td', {}, NAMEN[p]), ['video', 'short', 'premiere'].map(art => {
         const x = (m[art] || {})[p] || {};
@@ -352,8 +357,9 @@ $('#ei-meta-suchen').addEventListener('click', () => speichernMitFehler('faceboo
   const r = $('#ei-facebook-ergebnis'); r.textContent = 'Suche …'; r.className = 'ergebnis';
   const seiten = await api('meta_seiten_suchen', $('#ei-meta-token').value);
   $('#ei-meta-token').value = '';   // Token nicht im Fenster stehen lassen
-  r.textContent = seiten.length ? `${seiten.length} Seite(n) gefunden – bitte wählen.` : 'Keine Seite gefunden. Ist der Systemnutzer der Seite zugewiesen?';
-  r.className = 'ergebnis ' + (seiten.length ? 'ok' : 'fehler');
+  const ohneIg = seiten.length && !seiten.some(s => s.ig) && (!TS || !TS.start_fertig || (TS.antworten.posten || []).includes('instagram'));
+  r.textContent = seiten.length ? `${seiten.length} Seite(n) gefunden – bitte wählen.` + (ohneIg ? ' Instagram nicht mit der Seite verbunden oder nicht zugewiesen.' : '') : 'Keine Seite gefunden. Ist der Systemnutzer der Seite zugewiesen?';
+  r.className = 'ergebnis ' + (!seiten.length ? 'fehler' : ohneIg ? 'warn' : 'ok');
   leeren($('#ei-meta-liste'), seiten.length ? el('div', { klasse: 'meta-liste' },
     seiten.map((s, i) => el('label', {}, el('input', { type: 'radio', name: 'meta-seite', value: s.id, checked: i === 0 }), el('b', {}, s.name),
       el('span', { klasse: 'gedimmt klein' }, s.ig ? `Instagram: @${s.ig_name}` : 'kein Instagram-Konto verbunden'))),
@@ -463,6 +469,331 @@ $('#ei-stream-speichern').addEventListener('click', () => versuch(async () => {
   meldung('#ei-stream-meldung', 'Gespeichert', 'ok'); einrichtungFuellen(false);
 }, '#ei-stream-meldung'));
 
+
+// ---------- Einrichtungs-Tutorial (Texte aus app/tutorial/, Logik in livepost/tutorial.py) ----------
+let TI = null, TS = null, tfSig = '', tfOrt = '', tfFrueh = null, tfPopupSitzung = false, lbKarte = null, lbPlatz = null;
+const KP_NAME = { 'testen:obs': 'OBS-Test geklappt', 'testen:discord': 'Discord-Test geklappt', 'testen:x': 'X-Test geklappt',
+  'meta:seiten_suchen': 'Seiten gesucht', 'meta:seite_waehlen': 'Facebook-Seite übernommen', 'testen:facebook': 'Facebook-Test geklappt',
+  'testen:instagram': 'Instagram-Test geklappt', 'anmelden:twitch': 'Bei Twitch angemeldet', 'testen:twitch': 'Twitch-Test geklappt',
+  'anmelden:youtube': 'Bei YouTube angemeldet', 'testen:youtube': 'YouTube-Test geklappt', 'speichern:kick': 'Kick gespeichert', 'testen:kick': 'Kick-Test geklappt',
+  'datenschutz:ausfuellen': 'Datenschutz-Text erzeugt', 'datenschutz:ausfuellen-youtube': 'Datenschutz-Text (YouTube) erzeugt', 'datenschutz:pruefen': 'Datenschutz-Seite geprüft' };
+const B_STATUS = { fertig: ['fertig ✔', 'ok'], fast: ['fast fertig – Datenschutzerklärung offen', 'fast'], angefangen: ['', ''], offen: ['', ''] };
+
+// Markdown aus den Tutorial-Dateien, sicher als DOM (nur Absätze, Listen, Tabellen, **fett**, `code`)
+function mdZeile(text) {
+  const teile = []; const re = /(\*\*[^*]+\*\*)|(`[^`]+`)/g; let pos = 0, m;
+  while ((m = re.exec(text))) {
+    if (m.index > pos) teile.push(text.slice(pos, m.index));
+    teile.push(m[1] ? el('b', {}, m[1].slice(2, -2)) : el('code', {}, m[2].slice(1, -1)));
+    pos = m.index + m[0].length;
+  }
+  if (pos < text.length) teile.push(text.slice(pos));
+  return teile;
+}
+function md(text) {
+  const raus = [], zeilen = String(text || '').split('\n'); let i = 0;
+  const listeRe = /^(\s*)(\d+\.|[-*])\s+(.*)$/;
+  while (i < zeilen.length) {
+    const z = zeilen[i];
+    if (!z.trim()) { i++; continue; }
+    if (z.trim().startsWith('|')) {
+      const tab = el('table');
+      for (; i < zeilen.length && zeilen[i].trim().startsWith('|'); i++) {
+        const zellen = zeilen[i].trim().replace(/^\||\|$/g, '').split('|').map(x => x.trim());
+        if (zellen.every(x => /^:?-+:?$/.test(x))) continue;
+        tab.append(el('tr', {}, zellen.map(x => el(tab.rows.length ? 'td' : 'th', {}, mdZeile(x)))));
+      }
+      raus.push(tab); continue;
+    }
+    if (listeRe.test(z)) {
+      const wurzel = { tiefe: -1, liste: null, kinder: [] }; const stapel = [];
+      for (; i < zeilen.length; i++) {
+        const m = zeilen[i].match(listeRe);
+        if (!m) { if (zeilen[i].trim() && stapel.length && /^\s+/.test(zeilen[i])) { stapel[stapel.length - 1].li.append(' ', ...mdZeile(zeilen[i].trim())); continue; } break; }
+        const tiefe = m[1].length, art = /\d/.test(m[2]) ? 'ol' : 'ul';
+        while (stapel.length && stapel[stapel.length - 1].tiefe > tiefe) stapel.pop();
+        let oben = stapel[stapel.length - 1];
+        if (!oben || oben.tiefe < tiefe) {
+          const liste = el(art); if (oben) oben.li.append(liste); else raus.push(liste);
+          oben = { tiefe, liste, li: null }; stapel.push(oben);
+        }
+        const li = el('li', {}, mdZeile(m[3])); oben.liste.append(li); oben.li = li;
+      }
+      continue;
+    }
+    const absatz = [];
+    for (; i < zeilen.length && zeilen[i].trim() && !listeRe.test(zeilen[i]) && !zeilen[i].trim().startsWith('|'); i++) absatz.push(zeilen[i].trim());
+    raus.push(el('p', {}, mdZeile(absatz.join(' '))));
+  }
+  return el('div', { klasse: 'tf-text' }, raus);
+}
+
+const tfBaustein = id => TI && TI.bausteine.find(b => b.id === id);
+const tfSchritt = id => { for (const b of (TI ? TI.bausteine : [])) { const s = b.schritte.find(x => x.id === id); if (s) return s; } return null; };
+const tfPlan = id => TS && TS.plan.find(p => p.id === id);
+const tfFrage = id => TI && TI.fragen.find(f => f.id === id);
+
+async function tfLaden() {
+  if (!TI) return;
+  const s = await versuch(() => api('tutorial_stand')); if (!s) return;
+  TS = s; tfZeichnen(); kartenZeigen();
+}
+function tfZustandGeaendert() {   // Kontrollpunkte hängen am Zustand – bei Änderung den Tutorial-Stand neu holen
+  if (!Z || !TI) return;
+  const pl = Z.plattformen, sig = JSON.stringify([Object.values(pl).map(x => [x.zugang, !!x.geprueft]), !!Z.obs_geprueft, Z.obs_passwort,
+    ['twitch', 'youtube', 'kick'].map(q => Z[q] && [Z[q].angemeldet, !!Z[q].geprueft, Z[q].eingerichtet, Z[q].unvollstaendig, Z[q].client_id, Z[q].login])]);
+  if (sig !== tfSig) { tfSig = sig; tfLaden(); }
+}
+async function tfMerken(teil) { const s = await versuch(() => api('tutorial_merken', teil)); if (s) { TS = s; tfZeichnen(); kartenZeigen(); } return s; }
+
+// ----- Karten (links) -----
+function kartenZeigen() {
+  const tut = {};
+  if (TS) for (const p of TS.plan) tut[p.id] = p;
+  $$('#ei-schritte > .schritt, #ei-lb-inhalt > .schritt').forEach(li => {
+    const k = li.dataset.schritt;
+    if (k !== 'neu') li.hidden = !!TS && !TS.karten.includes(k);
+    const kopf = li.querySelector('.schritt-kopf'); let m = kopf.querySelector('.marke-tut');
+    const p = TI && tut[TI.karte_baustein[k]];
+    const text = !p || k === 'an' ? '' : p.status === 'fast' ? 'Tutorial: fast fertig' : p.status === 'angefangen' ? `Tutorial: ${p.erledigt} von ${p.gesamt}` : '';
+    if (!text) { if (m) m.remove(); return; }
+    if (!m) { m = el('span', { klasse: 'marke-tut' }); kopf.append(m); }
+    m.textContent = text; m.className = 'marke-tut' + (p.status === 'fast' ? ' fast' : '');
+  });
+}
+$$('#ei-schritte > .schritt').forEach(li => li.addEventListener('click', e => {
+  if (li.classList.contains('offen')) return;
+  e.preventDefault();
+  if (li.dataset.schritt === 'neu') tfPopupOeffnen(); else karteOeffnen(li.dataset.schritt);
+}));
+function lbOeffnen(inhalt) {
+  lbZu(); leeren($('#ei-lb-inhalt'), inhalt); $('#ei-lightbox').hidden = false; $('.ei-lightbox-innen').scrollTop = 0;
+}
+function lbZu() {
+  if (lbKarte) { lbKarte.classList.remove('offen'); $('#ei-schritte').insertBefore(lbKarte, lbPlatz); lbKarte = lbPlatz = null; }
+  leeren($('#ei-lb-inhalt')); $('#ei-lightbox').hidden = true;
+}
+$('#ei-lb-x').addEventListener('click', lbZu);
+function karteOeffnen(k) {
+  const li = $(`#ei-schritte > [data-schritt="${k}"]`); if (!li) return;
+  lbZu(); lbPlatz = li.nextSibling; lbKarte = li; li.classList.add('offen');
+  $('#ei-lb-inhalt').append(li); $('#ei-lightbox').hidden = false; $('.ei-lightbox-innen').scrollTop = 0;
+  tfZurKarte(k);
+}
+// Karte geöffnet → passender Baustein im Tutorial; ist der Nutzer dort noch vor dem Schritt mit der Prüfung, bleibt er stehen (Hinweis)
+function tfZurKarte(k) {
+  if (!TS || !TI || TS.aus) return;
+  const b = TI.karte_baustein[k], p = tfPlan(b); if (!p) return;
+  const ids = p.schritte.map(s => s.id), pos = ids.indexOf(p.stelle);
+  let ziel = -1;
+  if (TI.karte_schritt[k]) ziel = ids.indexOf(TI.karte_schritt[k]);
+  else {
+    const kps = TI.karte_kp[k] || [], passt = i => (tfSchritt(ids[i]).kontrollpunkte || []).some(x => kps.includes(x));
+    const alle = ids.map((_, i) => i).filter(passt);
+    if (!alle.length) { tfFrueh = null; tfMerken({ aktiv: b }); return; }
+    if (pos >= 0 && pos < alle[0]) { tfFrueh = { b, ziel: ids[alle[0]], karte: k }; tfMerken({ aktiv: b }); return; }
+    ziel = alle.includes(pos) ? pos : (alle.find(i => !p.schritte[i].erledigt) ?? alle[0]);
+  }
+  tfFrueh = null;
+  if (ziel < 0) { tfMerken({ aktiv: b }); return; }
+  tfMerken({ aktiv: b, stelle: { [b]: ids[ziel] } });
+}
+
+// ----- Pop-up mit den Start-Fragen -----
+function bedErfuellt(wert, a) {
+  if (!wert) return false;
+  return wert.split('|').some(teil => teil.split('&').every(t => {
+    const [f, w] = t.split('=').map(x => x.trim()); const x = a[f]; return Array.isArray(x) ? x.includes(w) : x === w;
+  }));
+}
+function startFragen(a) {   // wie sichtbare_fragen() + wann: start
+  const gezeigt = [], bekannt = {};
+  for (const f of TI.fragen) {
+    if (f.zeigen_wenn && !bedErfuellt(f.zeigen_wenn, bekannt)) continue;
+    gezeigt.push(f); if (a[f.id] !== undefined) bekannt[f.id] = a[f.id];
+  }
+  return gezeigt.filter(f => f.wann.includes('start'));
+}
+function frageFeld(f, wert, aendern) {
+  const name = 'tf-f-' + f.id + (aendern ? '' : '-b');
+  return el('div', { klasse: 'tf-frage', 'data-frage': f.id }, el('p', {}, f.text),
+    f.antworten.map(([id, text]) => el('label', {}, el('input', { type: f.art === 'mehrfach' ? 'checkbox' : 'radio', name, value: id,
+      checked: Array.isArray(wert) ? wert.includes(id) : wert === id, onchange: aendern || null }), el('span', {}, text))),
+    f.so ? el('details', { klasse: 'tf-auf' }, el('summary', {}, 'So siehst du es nach'), md(f.so)) : null);
+}
+function fragenWerte(behaelter) {
+  const a = {};
+  behaelter.querySelectorAll('[data-frage]').forEach(d => {
+    const f = tfFrage(d.dataset.frage), an = [...d.querySelectorAll('input:checked')].map(i => i.value);
+    a[f.id] = f.art === 'mehrfach' ? an : (an[0] || '');
+  });
+  return a;
+}
+function tfPopupOeffnen() {
+  if (!TI || !TS) return;
+  lbZu(); tfPopupSitzung = true;
+  let a = { ...(TS.start_fertig ? TS.antworten : TS.vorbelegung) };
+  leeren($('#tp-einleitung'), md(TI.einleitung));
+  const zeichnen = () => { a = { ...a, ...fragenWerte($('#tp-fragen')) }; leeren($('#tp-fragen'), startFragen(a).map(f => frageFeld(f, a[f.id], zeichnen))); };
+  leeren($('#tp-fragen'), startFragen(a).map(f => frageFeld(f, a[f.id], zeichnen)));
+  $('#tp-fehler').textContent = ''; $('#tf-popup').hidden = false; $('#tp-ok').focus({ preventScroll: true }); $('#tf-popup .dialog').scrollTop = 0;
+}
+async function tfPopupZu() {
+  $('#tf-popup').hidden = true;
+  if (TS && !TS.start_fertig && !TS.popup_weg) await tfMerken({ popup_weg: true });
+}
+function tfPopupVonSelbst() {
+  if (TS && TI && !TS.start_fertig && !TS.popup_weg && !tfPopupSitzung && $('#versionen').hidden) tfPopupOeffnen();
+}
+$('#tp-ok').addEventListener('click', async () => {
+  const a = fragenWerte($('#tp-fragen'));
+  for (const f of startFragen(a)) if (!a[f.id] || !a[f.id].length) {
+    $('#tp-fehler').textContent = f.art === 'mehrfach' ? `Bitte mindestens eine Antwort ankreuzen: ${f.text}` : `Bitte beantworten: ${f.text}`; return;
+  }
+  try { TS = await api('tutorial_antworten', a, 'start'); } catch (e) { $('#tp-fehler').textContent = e.message; return; }
+  $('#tf-popup').hidden = true; tfFrueh = null; tfZeichnen(); kartenZeigen(); einrichtungFuellen(false);
+});
+$('#tp-spaeter').addEventListener('click', tfPopupZu);
+$('#tp-x').addEventListener('click', tfPopupZu);
+$('#tf-fragen-neu').addEventListener('click', tfPopupOeffnen);
+$('#tf-einblenden').addEventListener('click', () => tfMerken({ aus: false }));
+$('#tf-zoom').addEventListener('click', () => { $('#tf-zoom').hidden = true; });
+
+// ----- Tutorial (rechts) -----
+function tfZeichnen() {
+  const aus = !TS || TS.aus;
+  $('#tf').hidden = aus; $('#ei-spalten').classList.toggle('ohne-tutorial', aus); $('#tf-einblenden').hidden = !TS || !aus;
+  if (aus) return;
+  const teile = [el('div', { klasse: 'tf-kopf' }, el('h2', {}, 'Tutorial'), el('button', { klasse: 'knopf-text', id: 'tf-ausblenden', onclick: () => tfMerken({ aus: true }) }, 'Tutorial ausblenden'))];
+  if (!TS.start_fertig) teile.push(el('div', { klasse: 'tf-hinweis', id: 'tf-ohne-antworten' }, el('p', {}, 'Beantworte die Fragen, dann zeige ich dir nur, was du brauchst.'),
+    el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-popup-oeffnen', onclick: tfPopupOeffnen }, 'Fragen beantworten')));
+  teile.push(el('ol', { klasse: 'tf-plan', id: 'tf-plan' }, TS.plan.map(p => {
+    const aktiv = p.id === TS.aktiv, [st, stk] = B_STATUS[p.status];
+    return el('li', { klasse: 'tf-b' + (aktiv ? ' aktiv' : ''), 'data-baustein': p.id },
+      el('button', { klasse: 'tf-b-kopf', 'aria-expanded': aktiv ? 'true' : 'false', onclick: () => { tfFrueh = null; tfMerken({ aktiv: p.id }); } },
+        el('span', {}, (aktiv ? '▾ ' : '▸ ') + p.titel), el('span', { klasse: 'tf-b-stand ' + stk }, st || `${p.erledigt} von ${p.gesamt}`)),
+      aktiv ? el('div', { klasse: 'tf-b-inhalt' }, tfBausteinInhalt(p)) : null);
+  })));
+  teile.push(el('div', { klasse: 'tf-fuss' }, el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-plattform', onclick: tfPopupOeffnen }, 'Plattform hinzufügen / Antworten ändern'),
+    el('p', { klasse: 'gedimmt klein' }, 'Die Fragen kannst du jederzeit neu beantworten. Das Tutorial ist freiwillig – wer sich auskennt, trägt links einfach ein.')));
+  const p = tfPlan(TS.aktiv), ort = TS.aktiv + '/' + (p ? p.stelle + '/' + p.fragen.length : '');
+  const alt = $('#tf').scrollTop; leeren($('#tf'), teile);
+  if (ort === tfOrt) $('#tf').scrollTop = alt;
+  else { tfOrt = ort; const b = $(`#tf [data-baustein="${TS.aktiv}"]`); $('#tf').scrollTop = b ? Math.max(0, b.offsetTop - 8) : 0; }
+}
+function tfBausteinInhalt(p) {
+  if (p.fragen.length) {   // Fragen zu Beginn des Bausteins (wann: <baustein>)
+    const box = el('div', { id: 'tf-bfragen' }, el('p', { klasse: 'gedimmt klein' }, 'Kurz vorab, damit du nur die nötigen Schritte siehst:'),
+      p.fragen.map(id => frageFeld(tfFrage(id), TS.antworten[id], null)));
+    const fehler = el('p', { klasse: 'ergebnis fehler' });
+    return [box, fehler, el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-bfragen-ok', onclick: async () => {
+      const a = fragenWerte(box);
+      for (const id of p.fragen) if (!a[id]) { fehler.textContent = 'Bitte beantworten: ' + tfFrage(id).text; return; }
+      try { TS = await api('tutorial_antworten', a, p.id); tfZeichnen(); kartenZeigen(); } catch (e) { fehler.textContent = e.message; }
+    } }, 'Weiter'))];
+  }
+  if (!p.schritte.length) return el('p', { klasse: 'gedimmt' }, 'Für deine Antworten gibt es hier keine Schritte.');
+  const ids = p.schritte.map(s => s.id), pos = Math.max(0, ids.indexOf(p.stelle)), s = tfSchritt(ids[pos]), st = p.schritte[pos];
+  const teile = [];
+  if (p.status === 'fertig') teile.push(el('p', { klasse: 'tf-fertig' }, p.auto ? 'Erledigt ✔ – der Test hat geklappt.' : 'Alle Schritte erledigt ✔'));
+  if (p.status === 'fast') teile.push(el('p', { klasse: 'tf-frueh' }, 'Fast fertig – die Datenschutzerklärung ist noch offen.'));
+  teile.push(el('details', { klasse: 'tf-auf', open: true }, el('summary', {}, `Alle Schritte (${p.erledigt} von ${p.gesamt} erledigt)`),
+    el('ol', { klasse: 'tf-liste', id: 'tf-liste' }, p.schritte.map((x, i) => el('li', {}, el('button', { klasse: (x.erledigt ? 'erledigt' : '') + (i === pos ? ' aktuell' : ''), 'data-zu': x.id,
+      onclick: () => { tfFrueh = null; tfMerken({ stelle: { [p.id]: x.id } }); } }, el('span', {}, x.erledigt ? '✔' : i === pos ? '→' : '○'), el('span', {}, `${i + 1}. ${tfSchritt(x.id).titel}`)))))));
+  if (tfFrueh && tfFrueh.b === p.id) {
+    const zi = ids.indexOf(tfFrueh.ziel);
+    if (zi > pos) fruehHinweis(teile, zi, pos, tfFrueh.ziel, p);
+  }
+  teile.push(tfSchrittAnsicht(p, s, st, pos));
+  return teile;
+}
+function fruehHinweis(teile, zi, pos, ziel, p) {
+  teile.push(el('div', { klasse: 'tf-frueh', id: 'tf-frueh' }, el('p', {}, `Für diese Karte brauchst du erst die Schritte bis „${tfSchritt(ziel).titel}“ (Schritt ${zi + 1}). Du bist bei Schritt ${pos + 1}.`),
+    el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-frueh-zu', onclick: () => { tfFrueh = null; tfMerken({ stelle: { [p.id]: ziel } }); } }, `Zum Schritt ${zi + 1}`)));
+}
+function tfSchrittAnsicht(p, s, st, pos) {
+  const b = tfBaustein(p.id), letzter = pos === p.schritte.length - 1;
+  const kps = s.kontrollpunkte || [];
+  const weiterGeht = !s.pflicht || st.kp_ok;
+  const weiter = async (alsErledigt) => {
+    const teil = {}; tfFrueh = null;
+    if (alsErledigt && !s.pflicht && !st.erledigt) teil.erledigt = { [s.id]: true };
+    if (!letzter) teil.stelle = { [p.id]: p.schritte[pos + 1].id };
+    else { const n = TS.plan.find(x => x.id !== p.id && x.status !== 'fertig' && TS.plan.indexOf(x) > TS.plan.indexOf(p)); if (n) teil.aktiv = n.id; }
+    await tfMerken(teil);
+  };
+  const knoepfe = [el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-zurueck', disabled: pos === 0, onclick: () => { tfFrueh = null; tfMerken({ stelle: { [p.id]: p.schritte[pos - 1].id } }); } }, 'Zurück')];
+  if (!s.pflicht && !st.erledigt) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-habich', onclick: () => weiter(true) }, 'Hab ich schon'));
+  const karte = kps.map(k => TI.kp_karte[k]).find(Boolean) || Object.keys(TI.karte_schritt).find(k => TI.karte_schritt[k] === s.id);
+  if (karte) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-karte', onclick: () => karteOeffnen(karte) }, 'Karte öffnen'));
+  const form = kps.find(k => TI.vorlagen[k]);
+  if (form) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-formular', onclick: () => formularOeffnen(form) }, 'Formular öffnen'));
+  if (kps.includes('datenschutz:pruefen')) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-seite', onclick: seiteOeffnen }, 'Seitenprüfung öffnen'));
+  knoepfe.push(el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-weiter', disabled: !weiterGeht, title: weiterGeht ? '' : 'Pflicht-Schritt: erst, wenn die Prüfung geklappt hat',
+    onclick: () => weiter(true) }, letzter ? 'Fertig' : 'Weiter'));
+  const WIE = { kontrollpunkt: 'erledigt ✔ (Prüfung geklappt)', manuell: 'erledigt ✔', auto: 'erledigt ✔ (Test geklappt)' };
+  return el('article', { klasse: 'tf-schritt', 'data-schritt': s.id },
+    el('p', { klasse: 'tf-ort' }, [b.titel, s.abschnitt].filter(Boolean).join(' › ') + ` · Schritt ${pos + 1} von ${p.gesamt}` + (st.erledigt ? ' · ' + WIE[st.wie] : '')),
+    el('h3', {}, s.titel),
+    s.pflicht ? el('p', { klasse: 'tf-frueh klein' }, 'Pflicht-Schritt: Weiter geht es hier erst, wenn die Prüfung geklappt hat. Andere Plattformen kannst du trotzdem einrichten.') : null,
+    el('h4', {}, 'Was machst du gerade?'), md(s.was),
+    el('h4', {}, 'Warum brauchst du das?'), md(s.warum),
+    el('div', { klasse: 'tf-kasten' + (s.hinweis ? ' ' + s.hinweis : '') }, s.hinweis ? el('b', {}, s.hinweis === 'kosten' ? 'Kosten' : 'Sicherheit') : null, el('h4', {}, "So geht's"), md(s.so)),
+    s.bild && TI.bilder[s.bild] && TI.bilder[s.bild].da ? tfBild(s.bild) : null,
+    s.links.length ? el('div', { klasse: 'knopfreihe' }, s.links.filter(l => TI.links[l]).map(l => el('button', { klasse: 'knopf-text', 'data-tf-link': l, onclick: () => versuch(() => api('link_oeffnen', l)) }, TI.links[l] + ' ↗'))) : null,
+    s.begriffe.filter(x => TI.begriffe[x]).map(x => el('details', { klasse: 'tf-begriff', 'data-begriff': x }, el('summary', {}, x.replace(/-/g, ' ')), md(TI.begriffe[x]))),
+    el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Woran erkenne ich, dass ich das schon habe?'), md(s.woran)),
+    el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Typische Fehler'), md(s.fehler)),
+    kps.length ? el('ul', { klasse: 'tf-kp' }, kps.map(k => el('li', { klasse: TS.kontrollpunkte[k] ? 'ok' : '' }, (TS.kontrollpunkte[k] ? '✔ ' : '○ ') + (KP_NAME[k] || k)))) : null,
+    st.wie === 'manuell' ? el('button', { klasse: 'knopf-text klein', id: 'tf-offen', onclick: () => tfMerken({ erledigt: { [s.id]: false } }) }, 'Doch nicht erledigt') : null,
+    el('div', { klasse: 'knopfreihe' }, knoepfe));
+}
+function tfBild(k) {
+  const knopf = el('button', { klasse: 'tf-bild', title: 'Vergrößern', 'data-bild': k, onclick: () => { $('#tf-zoom-bild').src = img.src; $('#tf-zoom-bild').alt = TI.bilder[k].text; $('#tf-zoom').hidden = false; } });
+  const img = el('img', { alt: TI.bilder[k].text }); knopf.append(img);
+  api('tutorial_bild', k).then(d => { if (d) img.src = d; else knopf.remove(); }).catch(() => knopf.remove());
+  return knopf;
+}
+
+// ----- Datenschutz: Formular und Seitenprüfung (Lightbox links) -----
+function formularOeffnen(kp) {
+  const v = TI.vorlagen[kp], werte = TS.formular || {};
+  const felder = v.felder.map(f => el('label', { klasse: 'feld' }, f.text + (f.pflicht ? '' : ''),
+    el('input', { type: f.art === 'email' ? 'email' : 'text', 'data-feld': f.id, maxlength: 300, value: werte[f.id] !== undefined ? werte[f.id] : f.vorschlag, autocomplete: 'off' })));
+  const erg = el('div', { id: 'df-ergebnis' });
+  const ok = TS.formular_ok[kp];
+  lbOeffnen([el('h2', {}, kp.endsWith('youtube') ? 'Datenschutzerklärung (YouTube)' : 'Datenschutzerklärung (Meta)'),
+    el('div', { id: 'df-felder' }, felder),
+    el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rot', id: 'df-erzeugen', onclick: async () => {
+      const w = {}; $$('#df-felder [data-feld]').forEach(i => { w[i.dataset.feld] = i.value; });
+      const r = await versuch(() => api('tutorial_formular', kp, w)); if (!r) return;
+      TS = r.stand; tfZeichnen(); kartenZeigen();
+      if (!r.ok) { leeren(erg, el('ul', { klasse: 'ergebnis fehler' }, r.probleme.map(x => el('li', {}, x)))); return; }
+      const ta = el('textarea', { klasse: 'lb-text', id: 'df-text', readonly: true }); ta.value = r.text;
+      const kopiert = el('span', { klasse: 'meldung' });
+      leeren(erg, el('p', { klasse: 'ergebnis ok' }, 'Text erzeugt ✔ – jetzt kopieren und veröffentlichen (siehe Tutorial).'), ta,
+        el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rand', id: 'df-kopieren', onclick: async () => {
+          try { await navigator.clipboard.writeText(ta.value); } catch (e) { ta.select(); document.execCommand('copy'); }
+          kopiert.textContent = 'Kopiert'; kopiert.className = 'meldung ok';
+        } }, 'Kopieren'), kopiert));
+    } }, 'Text erzeugen')),
+    ok ? el('p', { klasse: 'gedimmt klein' }, 'Schon einmal erzeugt. „Text erzeugen“ zeigt ihn wieder an.') : null, erg]);
+}
+function seiteOeffnen() {
+  const s = TS.seite || {};
+  const eingabe = el('input', { id: 'ds-url', type: 'url', maxlength: 500, value: s.url || '', placeholder: 'https://sites.google.com/view/…', autocomplete: 'off' });
+  const erg = el('div', { id: 'ds-ergebnis' }, s.geprueft ? el('p', { klasse: 'ergebnis ok' }, `Datenschutzerklärung geprüft ✔ (${s.geprueft})`) : null);
+  lbOeffnen([el('h2', {}, 'Datenschutz-Seite prüfen'),
+    el('p', { klasse: 'gedimmt klein' }, 'Die App ruft die Adresse einmal ab (ohne Anmeldung) und prüft den sichtbaren Text. Es wird nichts gesendet.'),
+    el('label', { klasse: 'feld' }, 'Adresse der veröffentlichten Datenschutzerklärung', eingabe),
+    el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rot', id: 'ds-pruefen', onclick: async () => {
+      leeren(erg, el('p', { klasse: 'ergebnis' }, 'Prüfe …'));
+      const r = await versuch(() => api('tutorial_seite_pruefen', eingabe.value)); if (!r) { leeren(erg); return; }
+      TS = r.stand; tfZeichnen(); kartenZeigen();
+      leeren(erg, r.ok ? el('p', { klasse: 'ergebnis ok' }, `Datenschutzerklärung geprüft ✔ (${TS.seite.geprueft})`) : el('ul', { klasse: 'ergebnis fehler' }, r.probleme.map(x => el('li', {}, x))));
+    } }, 'Prüfen')), erg]);
+}
+
 // ---------- Vorlagen ----------
 let voP = 'discord', voArt = 'live', voGespeichert = '', voTimer = null;
 async function vorlagenLaden() {
@@ -484,7 +815,7 @@ function vorlageZeigen(p) {
     $('#vo-rolle').value = c.rolle || ''; $('#vo-ping').checked = !!c.ping;
     $('#vo-ping-text').textContent = { live: 'Rolle beim Live-Start anpingen', video: 'Rolle bei neuen Videos anpingen', short: 'Rolle bei neuen Shorts anpingen', premiere: 'Rolle bei Premieren anpingen' }[voArt];
     const zid = video ? E.meldungen[voArt].discord_ziel : (E.plattformen.discord.ziel || '1'), z = ((Z && Z.discord_ziele) || []).find(x => x.id === zid);
-    $('#vo-discord-ziel').textContent = `Geht in den Kanal „${z ? z.name : 'Hauptkanal'}“ – ändern unter Einrichtung → 2 · Discord.`;
+    $('#vo-discord-ziel').textContent = `Geht in den Kanal „${z ? z.name : 'Hauptkanal'}“ – ändern unter Einrichtung → Karte „Discord“.`;
   }
   $('#vo-bild-hinweis').textContent = {
     x: 'PNG, JPEG, GIF oder WEBP, höchstens 5 MB. Mit Bild zeigt X keine Linkkarte – der Link bleibt im Text.',
@@ -677,7 +1008,9 @@ $('#versionen').addEventListener('click', e => { if (e.target.id === 'versionen'
 // ---------- Start ----------
 (async () => {
   await bereit; await zustandLaden(); await einrichtungFuellen(true); await protokollHolen();
+  TI = await versuch(() => api('tutorial_inhalt')); await tfLaden();
+  const v = await versuch(() => api('versionen')); const neuVersion = v && v.neu && v.neu.length;
+  if (neuVersion) { tfPopupSitzung = true; versionenOeffnen(v); }   // einmal nach einem Update (das Fragen-Pop-up kommt dann beim Klick auf „Einrichtung“)
   if (Z && Object.values(Z.plattformen).every(x => !x.zugang) && !Z.obs_geprueft) zeigeSeite('einrichtung');
   setInterval(zustandLaden, 2000); setInterval(protokollHolen, 1000);
-  const v = await versuch(() => api('versionen')); if (v && v.neu && v.neu.length) versionenOeffnen(v);   // einmal nach einem Update
 })();

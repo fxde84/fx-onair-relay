@@ -21,8 +21,9 @@ META_TOKEN = "EAA-systemnutzer-GEHEIM-0123456789"
 frisch()
 z = api("zustand")
 k = api("kontrollpunkte_stand")
-pruefe("Tutorial-Kontrollpunkte: alle 13 Kennungen der Schnittstelle, frisch alles offen", sorted(k) == sorted(["testen:obs", "testen:discord", "testen:x", "meta:seiten_suchen",
-       "meta:seite_waehlen", "testen:facebook", "testen:instagram", "anmelden:twitch", "testen:twitch", "anmelden:youtube", "testen:youtube", "speichern:kick", "testen:kick"])
+pruefe("Tutorial-Kontrollpunkte: alle 16 Kennungen der Schnittstelle, frisch alles offen", sorted(k) == sorted(["testen:obs", "testen:discord", "testen:x", "meta:seiten_suchen",
+       "meta:seite_waehlen", "testen:facebook", "testen:instagram", "anmelden:twitch", "testen:twitch", "anmelden:youtube", "testen:youtube", "speichern:kick", "testen:kick",
+       "datenschutz:ausfuellen", "datenschutz:ausfuellen-youtube", "datenschutz:pruefen"])
        and not any(v["erledigt"] for v in k.values()), k)
 pruefe("Facebook und Instagram erscheinen als Plattformen", "facebook" in z["plattformen"] and "instagram" in z["plattformen"])
 pruefe("Reihenfolge Discord, X, Facebook, Instagram", list(z["plattformen"]) == ["discord", "x", "facebook", "instagram"])
@@ -175,7 +176,8 @@ with sync_playwright() as pw:
     br = pw.chromium.launch(args=["--no-proxy-server"]); s = br.new_page(viewport={"width": 1280, "height": 900})
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
     s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1200)
-    pruefe("UI: Schritt 4 Facebook & Instagram mit Anleitung", "instagram_content_publish" in s.inner_text('[data-schritt="meta"]'))
+    karte(s, "meta")
+    pruefe("UI: Karte Facebook & Instagram mit Anleitung", "instagram_content_publish" in s.inner_text('#ei-lb-inhalt [data-schritt="meta"]'))
     s.fill("#ei-meta-token", META_TOKEN); s.click("#ei-meta-suchen"); s.wait_for_selector("#ei-meta-uebernehmen")
     pruefe("UI: Token-Feld nach der Suche leer", s.input_value("#ei-meta-token") == "")
     pruefe("UI: beide Seiten zur Auswahl, Instagram-Name angezeigt", "FXDE84 Testseite" in s.inner_text("#ei-meta-liste") and "@fxde84_ig" in s.inner_text("#ei-meta-liste"))
