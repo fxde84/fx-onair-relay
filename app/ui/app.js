@@ -223,7 +223,8 @@ async function einrichtungFuellen(felder) {
   stand.twitch = tw.angemeldet ? [tw.verbunden ? 'verbunden' : tw.an ? 'angemeldet' : 'angemeldet, aus', tw.dauerhaft ? 'fehler' : 'ok'] : ['nicht angemeldet', ''];
   $('#ei-twitch-an').disabled = !tw.angemeldet;
   const yt = Z.youtube || {}, kk = Z.kick || {};
-  stand.youtube = yt.angemeldet ? [yt.verbunden ? 'verbunden' : yt.an ? 'angemeldet' : 'angemeldet, aus', yt.dauerhaft ? 'fehler' : 'ok'] : ['nicht angemeldet', ''];
+  stand.youtube = yt.angemeldet ? [yt.verbunden ? 'verbunden' : yt.an ? 'angemeldet' : 'angemeldet, aus', yt.dauerhaft ? 'fehler' : 'ok']
+    : yt.unvollstaendig ? ['Anmeldung nicht abgeschlossen – „Testen“', 'fehler'] : ['nicht angemeldet', ''];
   stand.kick = kk.geprueft ? [kk.verbunden ? 'verbunden' : kk.an ? 'getestet ✔' : 'getestet, aus', kk.dauerhaft ? 'fehler' : 'ok'] : kk.eingerichtet ? ['gespeichert – bitte testen', 'warn'] : ['nicht eingerichtet', ''];
   $('#ei-youtube-an').disabled = !yt.angemeldet; $('#ei-kick-an').disabled = !kk.geprueft;
   const strOk = E && E.stream.kanal && Object.values(E.stream.links).some(Boolean);

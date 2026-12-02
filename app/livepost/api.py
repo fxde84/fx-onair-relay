@@ -27,8 +27,19 @@ def laeuft(): return bool(AUFGABE["name"]) and AUFGABE["ende"] is None
 LINKS = {"x-konsole": "https://console.x.com", "x-doku-preise": "https://docs.x.com/x-api/getting-started/pricing",
          "discord-webhooks": "https://support.discord.com/hc/de/articles/228383668", "obs-download": "https://obsproject.com/de/download",
          "twitch-konsole": "https://dev.twitch.tv/console/apps/create",
-         "google-konsole": "https://console.cloud.google.com/apis/credentials", "google-personal": "https://console.cloud.google.com/auth/overview/personal", "youtube-api": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
-         "kick-entwickler": "https://kick.com/settings/developer"}
+         "google-konsole": "https://console.cloud.google.com/apis/credentials", "youtube-api": "https://console.cloud.google.com/apis/library/youtube.googleapis.com",
+         "kick-entwickler": "https://kick.com/settings/developer",
+         # für das Einrichtungs-Tutorial (app/tutorial/links.md – test_api prüft, dass beide Listen übereinstimmen)
+         "fb-registrieren": "https://www.facebook.com/r.php", "fb-sicherheit": "https://accountscenter.facebook.com/password_and_security",
+         "fb-seite-erstellen": "https://www.facebook.com/pages/create", "ig-hilfe-professionell": "https://help.instagram.com/502981923235522",
+         "meta-hilfe-ig-verbinden": "https://www.facebook.com/business/help/connect-instgram-to-page", "meta-business": "https://business.facebook.com/",
+         "meta-business-einstellungen": "https://business.facebook.com/settings", "meta-entwickler": "https://developers.facebook.com/",
+         "meta-app-erstellen": "https://developers.facebook.com/apps/creation/", "meta-sharing-debugger": "https://developers.facebook.com/tools/debug/",
+         "google-projekt-neu": "https://console.cloud.google.com/projectcreate", "google-auth-platform": "https://console.cloud.google.com/auth/overview",
+         "google-zielgruppe": "https://console.cloud.google.com/auth/audience", "google-clients": "https://console.cloud.google.com/auth/clients",
+         "youtube-studio": "https://studio.youtube.com/", "google-sites": "https://sites.google.com/new",
+         "twitch-sicherheit": "https://www.twitch.tv/settings/security", "twitch-aktivieren": "https://www.twitch.tv/activate",
+         "kick-sicherheit": "https://kick.com/settings/security"}
 TWITCH_ANMELDUNG = {"status": "", "text": "", "code": "", "uri": "", "ende": 0}   # laufende Gerätecode-Anmeldung (ohne Tokens)
 YT_ANMELDUNG = {"status": "", "text": "", "uri": "", "laeuft": None}             # laufende Browser-Anmeldung bei Google (ohne Tokens)
 EIGENE_SCHRITTE = ("twitch", "youtube", "kick")   # Zugänge mit eigenem Einrichtungsschritt (nicht über zugang_speichern/-testen)
@@ -64,6 +75,7 @@ class Api:
                            "an": e["twitch"]["an"], "client_id": bool(e["twitch"]["client_id"]), "geprueft": e["twitch"]["geprueft"],
                            "erkennung": e["twitch"]["erkennung"], "titel_spiel": e["twitch"]["titel_spiel"]},
                 "youtube": {**(dict(K.youtube.zustand) if K.youtube else {}), "angemeldet": tresor.stand("youtube")["da"] and bool(e["youtube"]["kanal_id"]),
+                            "unvollstaendig": bool(tresor.stand("youtube")["felder"].get("refresh_token")) and not e["youtube"]["kanal_id"],
                             "secret": tresor.stand("youtube")["felder"].get("client_secret", False), "kanal": e["youtube"]["handle"] or e["youtube"]["kanal_name"],
                             "an": e["youtube"]["an"], "client_id": bool(e["youtube"]["client_id"]), "geprueft": e["youtube"]["geprueft"],
                             "erkennung": e["youtube"]["erkennung"], "titel": e["youtube"]["titel"], "intervall": e["youtube"]["intervall"]},
@@ -514,16 +526,12 @@ class Api:
             if not r.get("refresh_token"): raise RuntimeError("Google hat kein Refresh-Token geschickt – bitte unter myaccount.google.com → Sicherheit → Drittanbieter-Zugriff die App entfernen und neu anmelden.")
             tresor.speichern("youtube", {"access_token": r["access_token"], "refresh_token": r["refresh_token"]})
             youtube.ZUGANG.gesetzt(r.get("expires_in"))
-            k = youtube.kanal_info(); wer = k["handle"] or k["name"]
-            def setzen(d):
-                d["youtube"].update(kanal_id=k["id"], kanal_name=k["name"], handle=k["handle"], an=True,
-                                    geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": f"angemeldet als {wer}"})
-                if not d["stream"]["links"].get("youtube"): d["stream"]["links"]["youtube"] = youtube.kanal_link(k["handle"], k["id"])
-            einstellungen.aendern(setzen)
+            try: k = youtube.kanal_info()
+            except Exception as f:   # Wunsch 29: Anmeldung gespeichert, aber Kanal nicht lesbar → Grund nennen, mit „Testen“ abschließen
+                raise RuntimeError(f"Bei Google angemeldet, aber den Kanal konnte die App nicht lesen: {f} Danach in der App „Testen“ drücken – "
+                                   "eine neue Anmeldung ist nur nötig, wenn das falsche Konto oder der falsche Kanal gewählt war.")
+            wer = self._yt_kanal_uebernehmen(k)
             YT_ANMELDUNG.update(status="ok", text=f"Angemeldet als {wer}.", uri="", laeuft=None)
-            LOG.schreiben(f"✔ YouTube: angemeldet als {wer} (nur Lese-Recht).", "ok")
-            verlauf("test", f"YouTube: angemeldet als {wer}", plattform="youtube")
-            if K.youtube: K.youtube.neu_verbinden()
             return f"YouTube: angemeldet als {wer}."
         def fehler(text, abgelaufen=False):
             if YT_ANMELDUNG.get("laeuft") is not anm: return   # inzwischen neu gestartet
@@ -531,12 +539,26 @@ class Api:
             LOG.schreiben(f"YouTube-Anmeldung: {text}", "warn" if abgelaufen else "fehler")
         anm = youtube.BrowserAnmeldung(cid, sec, fertig, fehler)
         YT_ANMELDUNG.update(status="wartet", uri=anm.adresse, laeuft=anm,
-                            text="Im Browser bei Google anmelden und „Zulassen“ wählen … Zeigt Google einen Fehler wie „invalid_request“ oder "
-                                 "„redirect_uri_mismatch“, ist der Client nicht vom Typ „Desktopanwendung“.")
+                            text="Im Browser bei Google anmelden: Warnseite „Google hat diese App nicht überprüft“ → „Erweitert“ → „… öffnen (unsicher)“ "
+                                 "(bei deiner eigenen Google-App normal), dann Konto bzw. Kanal wählen und „Weiter“. Zeigt Google einen Fehler wie "
+                                 "„invalid_request“ oder „redirect_uri_mismatch“, ist der Client nicht vom Typ „Desktopanwendung“.")
         try: webbrowser.open(anm.adresse)
         except Exception: pass                         # Knopf „Anmeldeseite öffnen“ bleibt
         LOG.schreiben("YouTube-Anmeldung gestartet – die Google-Seite öffnet sich im Browser.")
         return self.youtube_anmelde_status()
+
+    def _yt_kanal_uebernehmen(self, k):
+        """Kanal nach erfolgreicher Anmeldung eintragen (Anmeldung oder „Testen“ nach unvollständiger Anmeldung)."""
+        wer = k["handle"] or k["name"]
+        def setzen(d):
+            d["youtube"].update(kanal_id=k["id"], kanal_name=k["name"], handle=k["handle"], an=True,
+                                geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": f"angemeldet als {wer}"})
+            if not d["stream"]["links"].get("youtube"): d["stream"]["links"]["youtube"] = youtube.kanal_link(k["handle"], k["id"])
+        einstellungen.aendern(setzen)
+        LOG.schreiben(f"✔ YouTube: angemeldet als {wer} (nur Lese-Recht).", "ok")
+        verlauf("test", f"YouTube: angemeldet als {wer}", plattform="youtube")
+        if K.youtube: K.youtube.neu_verbinden()
+        return wer
 
     def youtube_anmelde_status(self):
         return {k: YT_ANMELDUNG[k] for k in ("status", "text", "uri")}
@@ -549,7 +571,12 @@ class Api:
     def youtube_testen(self):
         def test():
             e = einstellungen.lesen()["youtube"]
-            if not e.get("kanal_id"): raise RuntimeError("YouTube: nicht angemeldet.")
+            if not e.get("kanal_id"):
+                try: hat_token = bool(tresor.lesen("youtube").get("refresh_token"))
+                except tresor.TresorFehler: hat_token = False
+                if not hat_token: raise RuntimeError("YouTube: nicht angemeldet.")
+                wer = self._yt_kanal_uebernehmen(youtube.kanal_info())   # Anmeldung war gespeichert, Kanal fehlte noch (Wunsch 29)
+                YT_ANMELDUNG.update(status="ok", text=f"Angemeldet als {wer}.", uri="", laeuft=None)
             k = youtube.kanal_info(); l = youtube.live()
             jetzt = "gerade LIVE: „" + l["titel"] + "“" + (" (privat – wird nicht gemeldet)" if l["privat"] else "") if l else "nicht live"
             info = f"{k['handle'] or k['name']}: {jetzt}"

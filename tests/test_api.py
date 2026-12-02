@@ -159,4 +159,13 @@ alles = json.dumps([api("zustand"), api("einstellungen"), api("protokoll", 0), a
 pruefe("„GEHEIM“ in keiner API-Antwort", "GEHEIM" not in alles)
 pruefe("„GEHEIM“ in keiner Datei der App-Daten", not geheim_suchen(), geheim_suchen())
 pruefe("kein Netzzugriff auf unbekannte Adressen", not any("GESPERRT" in l for l in netz()))
+# Link-Liste des Tutorials (app/tutorial/links.md) ist vollständig in LINKS übernommen
+import re as _re
+_lm = APP / "tutorial" / "links.md"
+if _lm.exists():
+    _soll = dict(_re.findall(r"^- ([a-z0-9-]+): (https://\S+)$", _lm.read_text(encoding="utf-8"), _re.M))
+    sys.path.insert(0, str(APP)); from livepost import api as _api_mod
+    pruefe("alle Links aus app/tutorial/links.md stehen mit gleicher Adresse in LINKS", _soll and all(_api_mod.LINKS.get(k) == v for k, v in _soll.items()),
+           {k: v for k, v in _soll.items() if _api_mod.LINKS.get(k) != v})
+    pruefe("alle Links nur https://", all(v.startswith("https://") for v in _api_mod.LINKS.values()))
 fertig()

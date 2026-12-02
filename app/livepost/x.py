@@ -27,7 +27,7 @@ def kopf(w, methode, url, query=None):
 def _fehler(s, a): return f"Fehler {s}{TIPPS.get(s, '')} – {a.get('detail') or a.get('title') or a}"
 
 def testen(w):
-    """Liest nur das eigene Konto (postet nichts; kostet laut X höchstens einen Bruchteil eines Cents)."""
+    """Liest nur das eigene Konto (postet nichts; laut X-Preisliste kostet „User: Read“ etwa 1 Cent je Test)."""
     s, a, _ = netz.anfrage(X_ICH, kopf=kopf(w, "GET", X_ICH))
     if s == 200 and a.get("data"): return "angemeldet als @" + a["data"].get("username", "?")
     raise RuntimeError("X: " + _fehler(s, a))

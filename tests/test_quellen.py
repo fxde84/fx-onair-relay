@@ -32,6 +32,8 @@ pruefe("YouTube am Anfang: nicht angemeldet, Erkennung aus", not yt()["angemelde
 pruefe("falsch geformte Client-ID abgelehnt", "googleusercontent" in (api_fehler("youtube_anmelden_start", "abc", YT_SECRET) or ""))
 pruefe("ohne Clientschlüssel abgelehnt", "Clientschlüssel" in (api_fehler("youtube_anmelden_start", YT_CID, "") or ""))
 s = api("youtube_anmelden_start", "999-zzzz.apps.googleusercontent.com", YT_SECRET); time.sleep(1.5)
+pruefe("Hinweis beim Warten: Warnseite „Erweitert“, Knopf „Weiter“, nicht „Zulassen“", "Erweitert" in api("youtube_anmelde_status")["text"]
+       and "„Weiter“" in api("youtube_anmelde_status")["text"] and "Zulassen" not in api("youtube_anmelde_status")["text"])
 pruefe("unbekannte Client-ID: App wartet, Hinweis auf den richtigen Client-Typ „Desktopanwendung“", api("youtube_anmelde_status")["status"] == "wartet"
        and "Desktopanwendung" in api("youtube_anmelde_status")["text"], api("youtube_anmelde_status"))
 pruefe("Zugänge von Twitch/YouTube/Kick nicht über den allgemeinen Weg speicherbar", "Unbekannt" in (api_fehler("zugang_speichern", "youtube", {"client_secret": "x" * 20}) or ""))
@@ -108,6 +110,17 @@ pruefe("Abmelden: bei Google widerrufen, Tokens weg, Clientschlüssel bleibt", n
        and "yt-refresh-GEHEIM" not in tresor() and YT_SECRET in tresor())
 pruefe("ohne laufende Anmeldung öffnet „Anmeldeseite“ nichts", api("youtube_seite_oeffnen")["ok"] is False)
 pruefe("YouTube einschalten ohne Anmeldung abgelehnt", "erst anmelden" in (api_fehler("einstellungen_speichern", {"youtube": {"an": True}}) or ""))
+# Wunsch 29: Anmeldung klappt, aber der Kanal lässt sich nicht lesen (API nicht aktiviert)
+api("youtube_abmelden"); schalter("yt-api-aus"); api("youtube_anmelden_start", YT_CID, "")
+pruefe("Anmeldung ok, API aus: Grund wird genannt (API aktivieren, dann „Testen“)", warten_bis(lambda: api("youtube_anmelde_status")["status"] == "fehler", 10)
+       and "nicht aktiviert" in api("youtube_anmelde_status")["text"] and "Testen" in api("youtube_anmelde_status")["text"], api("youtube_anmelde_status"))
+z = api("zustand")["youtube"]
+pruefe("… Zustand „unvollständig“, nicht „angemeldet“, Kontrollpunkt anmelden:youtube offen", z["unvollstaendig"] and not z["angemeldet"]
+       and not api("kontrollpunkte_stand")["anmelden:youtube"]["erledigt"], z)
+schalter("yt-api-aus", False); api("youtube_testen"); a = warten_aufgabe()
+pruefe("API aktiviert → „Testen“ schließt die Anmeldung ab, ohne neue Anmeldung im Browser", a and a["ok"] and yt()["angemeldet"] and not yt()["unvollstaendig"]
+       and api("kontrollpunkte_stand")["anmelden:youtube"]["erledigt"], (a, yt()))
+api("youtube_abmelden")
 schalter("yt-browser-still"); api("youtube_anmelden_start", YT_CID, ""); netz_leeren()
 pruefe("„Anmeldeseite nochmal öffnen“ öffnet dieselbe Google-Seite", api("youtube_seite_oeffnen")["ok"] and zaehle("BROWSER accounts.google.com") == 1)
 schalter("yt-browser-still", False)
@@ -189,8 +202,8 @@ with sync_playwright() as pw:
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
     s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1000)
     s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
-    pruefe("UI: YouTube-Schritt mit Anleitung (persönlicher Modus, Desktopanwendung)", "Desktopanwendung" in s.inner_text('[data-schritt="youtube"]')
-           and "persönlicher Modus" in s.inner_text('[data-schritt="youtube"]') and "Fernseher" not in s.inner_text('[data-schritt="youtube"]')
+    pruefe("UI: YouTube-Schritt mit Anleitung (Extern, In Produktion, Desktopanwendung, Warnseite)", all(w in s.inner_text('[data-schritt="youtube"]')
+           for w in ("Desktopanwendung", "In Produktion", "Extern", "Erweitert", "nicht überprüft")) and "Fernseher" not in s.inner_text('[data-schritt="youtube"]')
            and "nicht angemeldet" in s.inner_text("#ei-youtube-stand"))
     pruefe("UI: Kick-Schritt mit Anleitung", "Entwickler" in s.inner_text('[data-schritt="kick"]') and "nicht eingerichtet" in s.inner_text("#ei-kick-stand"))
     pruefe("UI: Nummerierung bis 9 · Einschalten", "9 · einschalten" in s.inner_text('[data-schritt="an"]').lower() and "8 · dein kanal" in s.inner_text('[data-schritt="stream"]').lower())

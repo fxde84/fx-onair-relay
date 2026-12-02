@@ -1,8 +1,9 @@
 """YouTube: Anmeldung im Browser bei Google, Live-Erkennung durch Nachfragen, Titel des laufenden Streams.
 
-- Jeder Nutzer legt ein eigenes Google-Projekt an (Weg a), am einfachsten im „persönlichen Modus“ von Google
-  (console.cloud.google.com/auth/overview/personal): nur das eigene Konto darf sich anmelden, kein 7-Tage-Ablauf, keine
-  Warnseite „nicht überprüft“. Client-Typ „Desktopanwendung“ → Client-ID + Clientschlüssel. Dazu YouTube Data API v3 aktivieren.
+- Jeder Nutzer legt ein eigenes Google-Projekt an (Weg a): YouTube Data API v3 aktivieren, Zielgruppe „Extern“ und
+  „In Produktion“, Client-Typ „Desktopanwendung“ → Client-ID + Clientschlüssel. Beim Anmelden zeigt Google die Warnseite
+  „nicht überprüft“ (normal bei der eigenen App). Der „persönliche Modus“ von Google scheitert bei Brand-Kanälen
+  (403 client_user_mismatch, am PC geprüft 02.12.2026) und wird darum nicht empfohlen.
 - Anmeldung (ab 0.7.0): OAuth 2.0 für Desktop-Apps – Browser öffnet die Google-Seite, Google schickt den Browser danach an
   http://127.0.0.1:<freier Port>/ zurück, dort wartet die App kurz (nur auf diesem PC erreichbar). PKCE (S256) und ein
   Zufallswert „state“ schützen die Anmeldung. Der frühere Gerätecode-Weg (Client-Typ „Fernseher“) ist entfernt; bestehende
@@ -10,7 +11,7 @@
 - Recht (Scope): nur youtube.readonly (lesen). Die App kann nichts an deinem Kanal ändern.
 - Abfrage: liveBroadcasts.list (broadcastStatus=active, broadcastType=all – „all“, damit auch „Jetzt streamen“ zählt).
   Kostet 1 Einheit, Tageskontingent 10.000 → jede Minute = 1.440 Einheiten am Tag.
-- Zielgruppe „Extern“ im Status „Testen“: Google lässt die Anmeldung nach 7 Tagen ablaufen (im persönlichen Modus nicht).
+- Zielgruppe „Extern“ im Status „Testen“: Google lässt die Anmeldung nach 7 Tagen ablaufen – darum „In Produktion“.
 - Private Streams werden absichtlich nicht gemeldet (sonst ginge ein privater Test-Link hinaus).
 Geprüft gegen developers.google.com / support.google.com am 24.11. und 01.12.2026.
 """
@@ -135,7 +136,7 @@ class Zugang:
                 self.gesetzt(a.get("expires_in")); return a["access_token"]
             if s in (400, 401) and _grund(a) in ("invalid_grant", "invalid_client", "unauthorized_client"):
                 raise AnmeldungNoetig("YouTube: Anmeldung abgelaufen oder widerrufen – bitte unter Einrichtung neu anmelden. "
-                                      "(Bei Zielgruppe „Extern“ im Status „Testen“ läuft sie nach 7 Tagen ab – der persönliche Modus hat das nicht.)")
+                                      "(Steht dein Google-Projekt noch auf „Testen“, läuft sie nach 7 Tagen ab – unter „Zielgruppe“ auf „In Produktion“ stellen.)")
             raise RuntimeError(f"YouTube: Erneuern der Anmeldung ging nicht ({s}) – {_text(a)}")
 
 ZUGANG = Zugang()

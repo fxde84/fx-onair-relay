@@ -217,11 +217,12 @@
         <div class="schritt-kopf"><h2>6 · YouTube (optional)</h2><span class="marke-stand" id="ei-youtube-stand"></span></div>
         <p class="gedimmt klein">Die App fragt regelmäßig bei YouTube nach, ob du live bist, und holt den Titel des Streams für {titel}. Sie bekommt nur das Recht „YouTube-Konto ansehen“ – ändern kann sie nichts. Einmalig brauchst du ein eigenes (kostenloses) Google-Projekt; das dauert etwa 10 Minuten.</p>
         <ol class="anleitung">
-          <li><b>„Google: persönlicher Modus ↗“</b> öffnen (mit dem Google-Konto, das deinen YouTube-Kanal verwaltet). Projekt <b>„Neues Projekt erstellen“</b>, Anwendungstyp <b>„Desktopanwendung“</b>, Nutzungsbedingungen bestätigen → <b>Weiter</b>. <b>Client-ID</b> und <b>Clientschlüssel</b> unten einfügen – den Schlüssel zeigt Google nur einmal.</li>
-          <li>Im neuen Projekt (oben ausgewählt) <b>„YouTube Data API v3“ ↗</b> öffnen und <b>„Aktivieren“</b>.</li>
-          <li><b>„Im Browser anmelden“</b> → die Google-Seite öffnet sich → Konto bzw. Kanal wählen → <b>„Zulassen“</b>. Danach steht im Browser „angemeldet“, das Fenster kannst du schließen.</li>
+          <li><b>„Google: neues Projekt ↗“</b> (mit dem Google-Konto, das deinen YouTube-Kanal verwaltet) → Name z. B. „Live-Posting“ → <b>Erstellen</b>. Oben in der Konsole dieses Projekt auswählen.</li>
+          <li><b>„YouTube Data API ↗“</b> → <b>Aktivieren</b>.</li>
+          <li><b>„Google Auth Platform ↗“</b> → <b>Jetzt starten</b>: App-Name, deine E-Mail, Zielgruppe <b>„Extern“</b>, Kontakt-E-Mail → <b>Erstellen</b>. Dann <b>„Zielgruppe ↗“</b> → <b>„App veröffentlichen“</b> → <b>„In Produktion“</b> (sonst läuft die Anmeldung nach 7 Tagen ab; Google prüft deine App dafür nicht).</li>
+          <li><b>„Clients ↗“</b> → <b>Client erstellen</b> → Typ <b>„Desktopanwendung“</b> → Client-ID und Clientschlüssel unten einfügen.</li>
+          <li><b>„Im Browser anmelden“</b> → Google warnt „Google hat diese App nicht überprüft“ → <b>„Erweitert“</b> → <b>„… öffnen (unsicher)“</b> (bei deiner eigenen Google-App normal) → Konto bzw. Kanal wählen → <b>„Weiter“</b>. Danach steht im Browser „angemeldet“, das Fenster kannst du schließen.</li>
         </ol>
-        <p class="gedimmt klein">Persönlicher Modus = nur dein eigenes Google-Konto darf sich anmelden, die Anmeldung läuft nicht ab, keine Warnseite. Geht er bei dir nicht (z. B. Firmenkonto): normales Projekt mit Zielgruppe „Extern“, unter „Zielgruppe“ auf „In Produktion“ stellen, Client-Typ ebenfalls „Desktopanwendung“.</p>
         <div class="felder2">
           <label class="feld">Client-ID <input id="ei-youtube-client" autocomplete="off" spellcheck="false" placeholder="…apps.googleusercontent.com"></label>
           <label class="feld">Clientschlüssel <input id="ei-youtube-secret" type="password" autocomplete="off" placeholder="leer lassen = gespeicherten behalten"></label>
@@ -230,8 +231,11 @@
           <button class="knopf knopf-rot" id="ei-youtube-anmelden">Im Browser anmelden</button>
           <button class="knopf knopf-rand" id="ei-youtube-testen">Testen</button>
           <button class="knopf-text" id="ei-youtube-abmelden">Abmelden</button>
-          <button class="knopf-text" data-link="google-personal">Google: persönlicher Modus ↗</button>
+          <button class="knopf-text" data-link="google-projekt-neu">Google: neues Projekt ↗</button>
           <button class="knopf-text" data-link="youtube-api">YouTube Data API ↗</button>
+          <button class="knopf-text" data-link="google-auth-platform">Google Auth Platform ↗</button>
+          <button class="knopf-text" data-link="google-zielgruppe">Zielgruppe ↗</button>
+          <button class="knopf-text" data-link="google-clients">Clients ↗</button>
         </div>
         <div class="twitch-code geraet-code" id="ei-youtube-warten" hidden>
           <p>Warte auf deine Bestätigung im Browser …</p>
