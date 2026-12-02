@@ -2,7 +2,7 @@
 Zugangsdaten gehen nur hinein (zugang_speichern), nie heraus – die Oberfläche sieht nur „vorhanden/fehlt“.
 """
 import os, re, threading, time, traceback, webbrowser
-from . import ablauf as ablauf_mod, abfrager, autostart, bilder, kick, meta, quellen, twitch, verknuepfung, discord, einstellungen, obs, pfade, protokoll, tresor, videos, vorlagen, x, youtube
+from . import ablauf as ablauf_mod, abfrager, autostart, bilder, kick, meta, quellen, twitch, verknuepfung, discord, einstellungen, obs, pfade, protokoll, tresor, updates, videos, vorlagen, x, youtube
 from .einstellungen import NAMEN, PLATTFORMEN
 from . import tray as tray_mod
 from .protokoll import LOG, verlauf
@@ -54,7 +54,7 @@ def _zahl(v, a, b, name):
 _GEFUNDEN = {}   # Ergebnis der letzten Seitensuche (mit Seiten-Tokens) – nur im Speicher, nie an die Oberfläche
 
 class _Teile:   # Verweise auf die laufenden Teile. Absichtlich NICHT als Attribute von Api: pywebview gibt alle Attribute an JavaScript weiter.
-    ablauf = waechter = tray = twitch = youtube = kick = videos = None
+    ablauf = waechter = tray = twitch = youtube = kick = videos = beenden = None
 K = _Teile()
 
 class Api:
@@ -70,6 +70,7 @@ class Api:
         return {"version": pfade.VERSION, "obs": dict(K.waechter.zustand) if K.waechter else {}, "obs_passwort": o["felder"].get("passwort", False),
                 "obs_geprueft": e["obs"]["geprueft"], "sitzung": K.ablauf.sitzung(), "plattformen": platt, "aufgabe": self.aufgabe_status(),
                 "autostart": autostart.stand(), "autostart_moeglich": autostart.moeglich(), "verknuepfung_moeglich": verknuepfung.moeglich(), "daten": str(pfade.DATEN), "portabel": pfade.PORTABEL,
+                "update": {"status": updates.STAND["status"], "neu": updates.STAND["neu"], "laden": updates.LADEN["status"]},
                 "tray": bool(K.tray and K.tray.da), "tresor_fehler": o.get("fehler"),
                 "twitch": {**(dict(K.twitch.zustand) if K.twitch else {}), "angemeldet": tresor.stand("twitch")["da"], "login": e["twitch"]["login"],
                            "an": e["twitch"]["an"], "client_id": bool(e["twitch"]["client_id"]), "geprueft": e["twitch"]["geprueft"],
@@ -178,6 +179,8 @@ class Api:
                 if t.get("an") and q == "kick" and not d["kick"]["geprueft"]: raise ValueError("Kick: erst eintragen und erfolgreich testen.")
                 neu_quelle.add(q); geaendert.append(NAMEN[q])
             if "fenster" in teil and "in_leiste" in (teil["fenster"] or {}): d["fenster"]["in_leiste"] = bool(teil["fenster"]["in_leiste"])
+            if "updates" in teil and "pruefen" in (teil["updates"] or {}):
+                d["updates"]["pruefen"] = bool(teil["updates"]["pruefen"]); geaendert.append("Update-Suche")
             for p, c in (teil.get("plattformen") or {}).items():
                 if p not in PLATTFORMEN: continue
                 if "text" in c:
@@ -664,7 +667,28 @@ class Api:
             except Exception as f: LOG.schreiben(f"YouTube: Kanalname nicht aufgefrischt – {f}", "warn")
         if dateien or eintraege or videos_n:
             LOG.schreiben(f"Aufgeräumt (älter als {protokoll.AUFBEWAHRUNG_TAGE} Tage): {dateien} Protokoll-Datei(en), {eintraege} Verlauf-Einträge, {videos_n} gemerkte Video-Einträge.")
-        return {"protokoll_dateien": dateien, "verlauf": eintraege, "videos": videos_n, "kanal": kanal}
+        installer = updates.aufraeumen()
+        update = updates.pruefen()["status"] if updates.an() else "aus"
+        return {"protokoll_dateien": dateien, "verlauf": eintraege, "videos": videos_n, "kanal": kanal, "update": update, "installer": installer}
+
+    # ---------- Versionen und Updates ----------
+    def versionen(self):
+        """Versionsverlauf (app/versionen.md), Stand der Update-Suche und – einmal nach einem Update – was neu ist."""
+        return {"version": pfade.VERSION, "eintraege": updates.verlauf_lesen(), "neu": updates.neu_seit_abholen(), "update": updates.status_fuer_ui()}
+    def update_status(self): return updates.status_fuer_ui()
+    def update_pruefen(self): return updates.pruefen()
+    def update_seite_oeffnen(self):
+        webbrowser.open(updates.STAND["seite"] or updates.SEITE); return {"ok": True}
+    def update_installieren(self):
+        if self._stream_laeuft():
+            raise ValueError("Gerade läuft ein Stream oder es wird gepostet – das Update bitte danach installieren.")
+        if not K.beenden: raise ValueError("Die App kann sich hier nicht selbst beenden.")
+        return updates.installieren(K.beenden)
+    def _stream_laeuft(self):
+        if laeuft() or (K.ablauf and K.ablauf.post_lock.locked()): return True
+        s = K.ablauf.sitzung() if K.ablauf else None
+        if s and s.get("ende") is None and s.get("status") in ("wartet", "postet", "gepostet", "teilweise", "fehler", "nichts", "zu_spaet", "abgebrochen"): return True
+        return any(w and w.zustand.get("live") for w in (K.waechter, K.twitch, K.youtube, K.kick))
 
     def verlauf_protokoll_loeschen(self):
         protokoll.alles_loeschen()

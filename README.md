@@ -2,7 +2,7 @@
 
 Windows-App für Streamer: Sie erkennt, wenn du **live gehst** und wenn auf deinem YouTube-Kanal ein **neues Video, ein Short oder eine Premiere** startet, und postet dann automatisch auf **Discord, X, Facebook und Instagram**.
 
-> **Stand:** Version 0.6.0, in Entwicklung. Es gibt noch kein fertiges Programm zum Herunterladen (.exe/Installer). Das kommt mit dem ersten Release.
+> **Stand:** Version 0.8.0, in Entwicklung. Es gibt noch kein fertiges Programm zum Herunterladen (.exe/Installer). Das kommt mit dem ersten Release.
 
 ## Was die App kann
 
@@ -14,13 +14,14 @@ Windows-App für Streamer: Sie erkennt, wenn du **live gehst** und wenn auf dein
 - **Nur einmal pro Stream:** kein zweiter Post nach einem Neustart von OBS oder der App.
 - **Läuft im Hintergrund:** Symbol neben der Uhr, auf Wunsch mit Windows starten.
 - **Oberfläche auf Deutsch**, Einrichtungs-Assistent mit Test für jeden Zugang.
+- **Updates:** Die App sucht einmal am Tag nach einer neuen Version (abschaltbar), zeigt den Versionsverlauf ([`app/versionen.md`](app/versionen.md)) und installiert ein Update auf Knopfdruck, nachdem sie die Prüfsumme des Installers geprüft hat.
 
 ## Sicherheit und Datenschutz
 
 - **Deine Zugänge bringst du selbst mit:** Discord-Webhook, X-App, Meta-App, Twitch, Google-Projekt, Kick-App. Es gibt **keinen Server** der App.
 - Zugangsdaten liegen nur in der **Windows-Anmeldeinformationsverwaltung**, nie in einer Datei. Die Oberfläche zeigt nur „vorhanden“ oder „fehlt“.
 - Eine Plattform postet nur, wenn ihr Zugang **erfolgreich getestet** ist, sie **ausdrücklich eingeschaltet** ist und **nicht pausiert** ist.
-- Daten gehen nur an die Plattformen, die du einrichtest und einschaltest. Die App sammelt nichts und sendet nichts an den Entwickler.
+- Daten gehen nur an die Plattformen, die du einrichtest und einschaltest. Die App sammelt nichts und sendet nichts an den Entwickler. Die Update-Suche fragt nur bei GitHub nach der neuesten Version (dabei sieht GitHub deine IP-Adresse und die Versionsnummer).
 
 ## Für Entwickler
 

@@ -75,6 +75,8 @@ def urlopen(req, *a, **k):
         return _google(url, u, methode, daten, req)
     if u.netloc in ("id.kick.com", "api.kick.com"):
         return _kick(url, u, methode, daten, req)
+    if u.netloc in ("api.github.com", "github.com"):
+        return _github(url, u, methode)
     log(f"GESPERRT {methode} {u.netloc}{u.path}")
     raise urllib.error.URLError("Attrappe: im Test gehen keine echten Anfragen hinaus")
 # ---------- Meta (Facebook-Seite 5550, Instagram-Konto 1784) ----------
@@ -290,6 +292,25 @@ def _kick(url, u, methode, daten, req):
                                                         "key": "", "url": "", "language": "de", "is_mature": False, "custom_tags": []}}], "message": "OK"}).encode())
     log(f"GESPERRT KICK {methode} {u.netloc}{u.path}")
     raise fehler_(url, 404, {"message": "Attrappe kennt diesen Aufruf nicht"})
+
+# ---------- GitHub Releases (Update-Suche) ----------
+# Ohne $LP_AUS/gh-release.json antwortet releases/latest mit 404 (wie ein privates Repo ohne Release).
+# gh-release.json = Antwort von releases/latest; Dateien zum Herunterladen liegen in $LP_AUS/gh-dateien/<name>.
+# Schalter: gh-500 (Server-Fehler bei der Suche), gh-dl-404 (Download nicht gefunden)
+def _github(url, u, methode):
+    log(f"GITHUB {methode} {u.netloc}{u.path}")
+    if u.netloc == "api.github.com" and u.path == "/repos/fxde84/fxde84-live-posting/releases/latest" and methode == "GET":
+        if schalter("gh-500"): raise fehler(url, 500, b'{"message": "Server Error"}')
+        f = AUS / "gh-release.json"
+        if not f.is_file(): raise fehler(url, 404, b'{"message": "Not Found", "status": "404"}')
+        return Antwort(f.read_bytes())
+    if u.netloc == "github.com" and u.path.startswith("/fxde84/fxde84-live-posting/releases/download/") and methode == "GET":
+        d = AUS / "gh-dateien" / u.path.rsplit("/", 1)[1]
+        if schalter("gh-dl-404") or not d.is_file(): raise fehler(url, 404, b"Not Found")
+        a = Antwort(d.read_bytes(), typ="application/octet-stream"); a.headers["Content-Length"] = str(d.stat().st_size)
+        return a
+    log(f"GESPERRT GITHUB {methode} {u.netloc}{u.path}")
+    raise urllib.error.URLError("Attrappe: unbekannte GitHub-Adresse")
 
 urllib.request.urlopen = urlopen
 

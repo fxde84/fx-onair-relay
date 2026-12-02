@@ -18,6 +18,7 @@
     <button class="nav-knopf" data-seite="verlauf">Verlauf</button>
     <button class="nav-knopf" data-seite="einstellungen">Einstellungen</button>
   </nav>
+  <button class="version-knopf" id="kopf-version" title="Versionen und Updates"><span id="kopf-version-text">v…</span><span class="version-neu" id="kopf-update" hidden>Update</span></button>
   <div class="live-marke" id="live-marke" title="Zustand der Live-Erkennung">nicht live</div>
 </header>
 
@@ -386,7 +387,9 @@
         <label class="haken"><input type="checkbox" id="es-obs-an"> Live-Erkennung über OBS eingeschaltet</label>
         <label class="haken"><input type="checkbox" id="es-leiste"> Fenster schließen = im Hintergrund weiterlaufen (Symbol neben der Uhr)</label>
         <label class="haken"><input type="checkbox" id="es-autostart"> Mit Windows starten (unsichtbar, nur Symbol)</label>
+        <label class="haken"><input type="checkbox" id="es-updates"> Einmal täglich nach Updates suchen (fragt bei GitHub nach der neuesten Version)</label>
         <p class="gedimmt klein" id="es-info"></p>
+        <div class="knopfreihe"><button class="knopf knopf-rand klein" id="es-versionen">Versionen und Updates</button></div>
         <div class="knopfreihe"><button class="knopf knopf-rand klein" id="es-verknuepfung">Desktop-Verknüpfung erstellen</button><span class="meldung" id="es-vk-meldung"></span></div>
         <div class="knopfreihe"><button class="knopf-text" id="es-ordner">Daten-Ordner öffnen</button></div>
       </div>
@@ -401,6 +404,16 @@
 </main>
 
 <footer class="fuss"><button class="protokoll-leiste" id="protokoll-leiste" title="Protokoll öffnen"></button></footer>
+
+<div class="dialog-hinter dialog-unten" id="versionen" hidden>
+  <div class="dialog dialog-breit" role="dialog" aria-modal="true" aria-labelledby="vs-titel">
+    <div class="dialog-kopf"><h2 id="vs-titel">Versionen</h2><button class="knopf-text" id="vs-x" title="Schließen (Esc)" aria-label="Schließen">✕</button></div>
+    <div class="vs-update" id="vs-update"></div>
+    <p class="ergebnis ok" id="vs-neu-hinweis" hidden></p>
+    <div class="vs-liste" id="vs-liste"></div>
+    <div class="knopfreihe"><button class="knopf knopf-rand" id="vs-schliessen">Schließen</button></div>
+  </div>
+</div>
 
 <div class="dialog-hinter" id="dialog" hidden>
   <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dl-titel">

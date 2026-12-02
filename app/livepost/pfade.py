@@ -10,7 +10,7 @@ Zugangsdaten liegen NICHT hier, sondern in der Windows-Anmeldeinformationsverwal
 import os, pathlib, sys
 
 NAME = "FXDE84 Live-Posting"
-VERSION = "0.7.2"
+VERSION = "0.8.0"
 GEFROREN = bool(getattr(sys, "frozen", False))            # als .exe gebaut (PyInstaller/Nuitka)
 PROGRAMM = pathlib.Path(sys.executable).resolve().parent if GEFROREN else pathlib.Path(__file__).resolve().parent.parent
 RESSOURCEN = pathlib.Path(getattr(sys, "_MEIPASS", PROGRAMM))

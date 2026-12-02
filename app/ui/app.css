@@ -153,3 +153,21 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .video-zeile .posts{display:flex;flex-wrap:wrap;gap:.3rem .8rem;margin:.2rem 0 0;padding:0;list-style:none}
 .vorschaubild-platz{display:grid;place-items:center;aspect-ratio:16/9;background:#8882;border-radius:.4rem;margin:.3rem 0;font-size:.85rem}
 #trocken-art{padding:.35rem .5rem;border-radius:.4rem}
+
+/* Versionen und Updates */
+.version-knopf{background:none;border:0;color:var(--leise);font:600 .8125rem/1 var(--font-text);cursor:pointer;padding:.45rem .35rem;white-space:nowrap}
+.version-knopf:hover{color:#fff}
+.version-neu{display:inline-block;margin-left:.4rem;background:var(--gelb);color:#111;padding:.2rem .45rem;border-radius:.6rem;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.dialog-unten{z-index:9}
+.dialog-breit{max-width:46rem;max-height:calc(100vh - 3rem);overflow:auto}
+.dialog-kopf{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem}
+.dialog-kopf .knopf-text{text-decoration:none;font-size:1.1rem;line-height:1}
+.vs-update{border:1px solid var(--linie);padding:.75rem 1rem;margin:0 0 1rem}
+.vs-update p{margin:0 0 .4rem}
+.vs-notizen{white-space:pre-wrap;font:.8125rem/1.45 var(--font-text);background:var(--tief);border:1px solid var(--linie);padding:.6rem .75rem;max-height:14rem;overflow:auto;margin:.4rem 0}
+.vs-liste details{border-bottom:1px solid var(--linie);padding:.4rem 0}
+.vs-liste summary{cursor:pointer;font-weight:600}
+.vs-liste summary .gedimmt{font-weight:400;margin-left:.5rem}
+.vs-liste details.neu summary::after{content:"neu";margin-left:.5rem;background:var(--gelb);color:#111;padding:.05rem .4rem;border-radius:.6rem;font-size:.7rem;text-transform:uppercase}
+.vs-liste ul{margin:.4rem 0 .2rem;padding-left:1.25rem}
+.vs-liste li{margin:.15rem 0}

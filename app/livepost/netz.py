@@ -1,5 +1,5 @@
 """Gemeinsame HTTP-Hilfe (nur Python-Bordmittel)."""
-import json, socket, urllib.error, urllib.request, uuid
+import hashlib, json, os, pathlib, socket, urllib.error, urllib.request, uuid
 from . import pfade
 
 UA = f"FXDE84-Live-Posting/{pfade.VERSION}"
@@ -34,6 +34,33 @@ def herunterladen(url, max_bytes=8 * 1024 * 1024, timeout=30):
     except urllib.error.HTTPError as f: return f.code, b""
     except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError, OSError) as f:
         raise Unklar(f"Netzwerkfehler: {getattr(f, 'reason', f)}")
+
+def datei_laden(url, ziel, max_bytes, fortschritt=None, timeout=60):
+    """Große Datei in Stücken nach ziel laden (erst „.teil“, am Ende umbenennen). Rückgabe: SHA-256 (hex).
+    fortschritt(geladen, gesamt) – gesamt 0, wenn der Server keine Länge nennt. HTTP-Fehler/zu groß -> RuntimeError, Netz -> Unklar."""
+    ziel = pathlib.Path(ziel); ziel.parent.mkdir(parents=True, exist_ok=True); teil = ziel.with_name(ziel.name + ".teil")
+    req = urllib.request.Request(url, headers={"User-Agent": UA}); h = hashlib.sha256(); n = 0
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            gesamt = int((r.headers or {}).get("Content-Length") or 0)
+            if gesamt > max_bytes: raise RuntimeError("Datei zu groß.")
+            with open(teil, "wb") as f:
+                while True:
+                    stueck = r.read(256 * 1024)
+                    if not stueck: break
+                    n += len(stueck)
+                    if n > max_bytes: raise RuntimeError("Datei zu groß.")
+                    h.update(stueck); f.write(stueck)
+                    if fortschritt: fortschritt(n, gesamt)
+        if gesamt and n != gesamt: raise RuntimeError("Download unvollständig.")
+        os.replace(teil, ziel)
+    except urllib.error.HTTPError as f:
+        teil.unlink(missing_ok=True); raise RuntimeError(f"Download ging nicht (Status {f.code}).")
+    except (urllib.error.URLError, socket.timeout, TimeoutError, ConnectionError) as f:
+        teil.unlink(missing_ok=True); raise Unklar(f"Netzwerkfehler: {getattr(f, 'reason', f)}")
+    except BaseException:
+        teil.unlink(missing_ok=True); raise
+    return h.hexdigest()
 
 def mehrteilig(felder, dateien, json_felder=("payload_json",)):
     """multipart/form-data. felder: {name: text}, dateien: [(feldname, dateiname, bytes, typ)]. Rückgabe (daten, content-type).

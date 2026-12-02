@@ -5,7 +5,7 @@ Optionen: --versteckt   ohne Fenster starten (Autostart; nur Symbol neben der Uh
 Es läuft immer nur EINE Instanz (sonst würde doppelt gepostet). Ein zweiter Start holt die laufende nach vorn.
 """
 import http.server, io, json, os, secrets, socket, sys, threading, time, webbrowser
-from . import ablauf, api as api_mod, einstellungen, kick, obs, pfade, protokoll, quellen, tray as tray_mod, twitch, videos, youtube
+from . import ablauf, api as api_mod, einstellungen, kick, obs, pfade, protokoll, quellen, tray as tray_mod, twitch, updates, videos, youtube
 from .protokoll import LOG
 
 ARG = sys.argv[1:]
@@ -108,6 +108,8 @@ def main():
         LOG.schreiben(text, "fehler" if text.startswith("Fehler") else "ok"); print(text, file=sys.__stdout__ or sys.stdout); return
     if not einzelinstanz(): return
     protokoll.aufraeumen()
+    try: updates.start_merken()
+    except Exception as f: LOG.schreiben(f"Version merken: {f}", "warn")
     webview = None
     if "--browser" not in ARG:
         try: import webview
@@ -129,11 +131,12 @@ def main():
         else: os._exit(0)
     tray = tray_mod.Tray(oeffnen, beenden, lambda: waechter.zustand.get("live") or any(w.zustand.get("live") for w in stream_quellen.values()))
     api_mod.K.ablauf, api_mod.K.waechter, api_mod.K.tray, api_mod.K.twitch = lauf, waechter, tray, tw
+    api_mod.K.beenden = beenden
     vid = videos.Videos(); vid.stream_ids = lambda: set(yt.ids)
     api_mod.K.youtube, api_mod.K.kick, api_mod.K.videos = yt, kk, vid
     API = api_mod.Api()
     waechter.start(); tw.start(); yt.start(); kk.start(); vid.start(); tray.starten()
-    def pflege():   # beim Start und dann alle 24 Stunden: alte Daten löschen, YouTube-Kanalname auffrischen
+    def pflege():   # beim Start und dann alle 24 Stunden: alte Daten löschen, YouTube-Kanalname auffrischen, nach Updates suchen
         time.sleep(30)
         while True:
             try: API.taeglich_pflegen()

@@ -65,6 +65,8 @@ STANDARD = {
                                "instagram": "🎞️ Premiere läuft jetzt auf YouTube!\n{titel}\n\nLink in der Bio 🔗"}},
     },
     "fenster": {"in_leiste": True},   # Fenster schließen = weiter im Hintergrund (Symbol neben der Uhr)
+    "updates": {"pruefen": True},     # einmal täglich bei GitHub nach einer neuen Version fragen (updates.py)
+    "version_gesehen": "",            # Version beim letzten Start – für „Neu in dieser Version“
 }
 STREAM_PLATTFORMEN = {"twitch": "Twitch", "youtube": "YouTube", "kick": "Kick"}
 ARTEN = {"live": "Live-Start", "video": "Neues Video", "short": "Neuer Short", "premiere": "Premiere"}   # Meldungsarten

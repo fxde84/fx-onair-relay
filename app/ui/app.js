@@ -43,7 +43,10 @@ function frage(titel, inhalt, jaText) {
     $('#dl-ja').onclick = () => zu(true); $('#dl-nein').onclick = () => zu(false);
   });
 }
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#dialog').hidden) $('#dl-nein').click(); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (!$('#dialog').hidden) $('#dl-nein').click(); else if (!$('#versionen').hidden) versionenSchliessen();
+});
 async function versuch(f, sel) { try { return await f(); } catch (e) { if (sel) meldung(sel, e.message, 'fehler'); else protokollZeile({ t: e.message, a: 'fehler', z: new Date().toTimeString().slice(0, 8) }); return undefined; } }
 function textMitLinks(text, mitFett) {   // sicher: nur Textknoten, Links und Fett
   const teile = []; const re = /(https?:\/\/\S+)|(\*\*[^*\n]+\*\*)/g; let pos = 0, m;
@@ -101,6 +104,9 @@ function uebersicht() {
   $('#ns-hinweis').textContent = liefern.length
     ? `Titel und Kategorie kommen beim Posten von ${liefern.join(' / ')}. Die Felder hier gelten nur, wenn dort nichts geliefert wird.` : 'Füllt die Platzhalter {titel} und {spiel}.';
   const s = Z.sitzung, live = s && s.ende == null && ['wartet', 'postet', 'gepostet', 'teilweise', 'fehler', 'nichts', 'zu_spaet', 'abgebrochen'].includes(s.status);
+  $('#kopf-version-text').textContent = 'v' + Z.version;
+  $('#kopf-update').hidden = !(Z.update && Z.update.status === 'neu');
+  $('#kopf-version').title = Z.update && Z.update.status === 'neu' ? `Neue Version ${Z.update.neu} verfügbar – Klick für Details` : 'Versionen und Updates';
   const lm = $('#live-marke');
   lm.className = 'live-marke' + (live ? (s.status === 'wartet' ? ' wartet' : ' live') : '');
   const erkennt = o.verbunden || [tw, yt, kk].some(x => x.verbunden);
@@ -581,14 +587,14 @@ async function verlaufLaden() {
 async function einstellungenLaden() {
   E = await versuch(() => api('einstellungen')); if (!E || !Z) return;
   $('#es-wartezeit').value = E.wartezeit; $('#es-neustart').value = E.neustart_fenster; $('#es-spaet').value = E.spaet_max;
-  $('#es-obs-an').checked = E.obs.an; $('#es-leiste').checked = E.fenster.in_leiste;
+  $('#es-obs-an').checked = E.obs.an; $('#es-leiste').checked = E.fenster.in_leiste; $('#es-updates').checked = E.updates.pruefen;
   $('#es-autostart').checked = Z.autostart; $('#es-autostart').disabled = !Z.autostart_moeglich;
   $('#es-verknuepfung').disabled = !Z.verknuepfung_moeglich;
   $('#es-info').textContent = `Version ${Z.version} · Daten: ${Z.daten}${Z.portabel ? ' (portable Version)' : ''}` + (Z.tray ? '' : ' · Symbol neben der Uhr nicht verfügbar (pystray fehlt)');
 }
 $('#es-speichern').addEventListener('click', () => versuch(async () => {
   E = await api('einstellungen_speichern', { wartezeit: $('#es-wartezeit').value, neustart_fenster: $('#es-neustart').value, spaet_max: $('#es-spaet').value,
-    obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked } });
+    obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked }, updates: { pruefen: $('#es-updates').checked } });
   if (Z.autostart_moeglich && $('#es-autostart').checked !== Z.autostart) await api('autostart_setzen', $('#es-autostart').checked);
   meldung('#es-meldung', 'Gespeichert', 'ok'); zustandLaden();
 }, '#es-meldung'));
@@ -601,9 +607,77 @@ $('#es-daten-loeschen').addEventListener('click', async () => {
   await versuch(async () => { await api('verlauf_protokoll_loeschen'); leeren($('#pr-inhalt')); $('#es-daten-meldung').textContent = 'Gelöscht.'; });
 });
 
+// ---------- Versionen und Updates ----------
+let vsTimer = null;
+const UPDATE_ART = { installiert: 'installierte Version', portabel: 'portable Version', quelle: 'Python-Fassung' };
+async function versionenOeffnen(daten) {
+  const v = daten || await versuch(() => api('versionen')); if (!v) return;
+  const neu = new Set(v.neu || []);
+  $('#vs-neu-hinweis').hidden = !neu.size;
+  $('#vs-neu-hinweis').textContent = neu.size ? `Die App wurde auf Version ${v.version} aktualisiert. Das ist neu:` : '';
+  leeren($('#vs-liste'), v.eintraege.length ? v.eintraege.map((e, i) => {
+    const d = el('details', { klasse: neu.has(e.version) ? 'neu' : '' }, el('summary', {}, 'Version ' + e.version, el('span', { klasse: 'gedimmt', text: e.datum })),
+      el('ul', {}, e.punkte.map(x => el('li', {}, x))));
+    d.open = neu.size ? neu.has(e.version) : i === 0; return d;
+  }) : el('p', { klasse: 'gedimmt', text: 'Kein Versionsverlauf gefunden.' }));
+  updateZeichnen(v.update);
+  $('#versionen').hidden = false; $('#vs-schliessen').focus();
+}
+function versionenSchliessen() { $('#versionen').hidden = true; clearInterval(vsTimer); vsTimer = null; }
+function updateZeichnen(u) {
+  if (!u) return;
+  const teile = [el('p', {}, el('b', {}, `Installiert: Version ${u.version}`), ` (${UPDATE_ART[u.art] || u.art})`)];
+  const zeit = u.zeit ? ` Zuletzt gesucht: ${u.zeit}.` : '';
+  const knoepfe = [el('button', { klasse: 'knopf knopf-rand klein', id: 'vs-pruefen', onclick: updatePruefen }, 'Jetzt suchen')];
+  if (u.status === 'neu') {
+    teile.push(el('p', { klasse: 'ergebnis warn' }, `Neue Version ${u.neu} verfügbar.`));
+    if (u.notizen) teile.push(el('div', { klasse: 'vs-notizen', text: u.notizen }));
+    if (u.installieren) knoepfe.unshift(el('button', { klasse: 'knopf knopf-rot klein', id: 'vs-installieren', onclick: updateInstallieren }, 'Herunterladen und installieren'));
+    knoepfe.push(el('button', { klasse: u.installieren ? 'knopf-text' : 'knopf knopf-rot klein', id: 'vs-seite', onclick: () => versuch(() => api('update_seite_oeffnen')) }, 'Zur Download-Seite'));
+    if (!u.installieren) teile.push(el('p', { klasse: 'gedimmt klein', text: u.art === 'portabel'
+      ? 'Portable Version: ZIP von der Download-Seite laden und über den alten Ordner entpacken – der Ordner „daten“ bleibt.'
+      : u.art === 'quelle' ? 'Python-Fassung: neue Dateien von der Download-Seite bzw. aus GitHub holen.' : 'Für diese Version liegt kein Installer bereit – bitte die Download-Seite öffnen.' }));
+  } else if (u.status === 'aktuell') standZeile(teile, 'Das ist die neueste Version.' + zeit, 'ok');
+  else if (u.status === 'keine') standZeile(teile, 'Auf GitHub ist noch keine Version veröffentlicht.' + zeit, '');
+  else if (u.status === 'fehler') standZeile(teile, `Suche ging nicht: ${u.fehler}` + zeit, 'fehler');
+  else standZeile(teile, u.an ? 'Noch nicht gesucht – das passiert kurz nach dem Start und dann einmal täglich.' : 'Noch nicht gesucht.', '');
+  if (!u.an) teile.push(el('p', { klasse: 'gedimmt klein', text: 'Die tägliche Suche ist aus (Einstellungen → Programm).' }));
+  const l = u.laden || {};
+  if (l.status) teile.push(el('p', { klasse: 'ergebnis ' + (l.status === 'fehler' ? 'fehler' : l.status === 'startet' ? 'ok' : ''), id: 'vs-laden' },
+    l.text + (l.status === 'laedt' && l.prozent != null ? ` (${l.prozent} %)` : '')));
+  const laeuft = l.status === 'laedt' || l.status === 'startet';
+  for (const k of knoepfe) if (k.tagName === 'BUTTON' && k.id !== 'vs-seite') k.disabled = laeuft;
+  teile.push(el('div', { klasse: 'knopfreihe' }, knoepfe));
+  leeren($('#vs-update'), teile);
+  if (laeuft && !vsTimer) vsTimer = setInterval(async () => {
+    const s = await versuch(() => api('update_status')); if (!s) return;
+    updateZeichnen(s); if (!(s.laden.status === 'laedt' || s.laden.status === 'startet')) { clearInterval(vsTimer); vsTimer = null; }
+  }, 500);
+}
+function standZeile(teile, text, art) { teile.push(el('p', { klasse: 'ergebnis ' + art, id: 'vs-stand', text })); }
+async function updatePruefen() {
+  const b = $('#vs-pruefen'); if (b) { b.disabled = true; b.textContent = 'Suche …'; }
+  const u = await versuch(() => api('update_pruefen')); if (u) { updateZeichnen(u); zustandLaden(); } else if (b) { b.disabled = false; b.textContent = 'Jetzt suchen'; }
+}
+async function updateInstallieren() {
+  if (!await frage('Update installieren?', [el('p', {}, 'Die App lädt den Installer von GitHub, prüft seine Prüfsumme, startet ihn und beendet sich. Der Installer startet die App am Ende wieder.'),
+    el('p', { klasse: 'gedimmt klein' }, 'Windows fragt eventuell nach Administratorrechten oder warnt, weil das Programm noch nicht signiert ist. Während eines Streams geht das Update nicht.')], 'Installieren')) return;
+  try { updateZeichnen(await api('update_installieren')); }
+  catch (e) {
+    const s = await versuch(() => api('update_status')); if (s) updateZeichnen(s);
+    $('#vs-update').insertBefore(el('p', { klasse: 'ergebnis fehler', id: 'vs-fehler', text: e.message }), $('#vs-update .knopfreihe'));
+  }
+}
+$('#kopf-version').addEventListener('click', () => versionenOeffnen());
+$('#es-versionen').addEventListener('click', () => versionenOeffnen());
+$('#vs-x').addEventListener('click', versionenSchliessen);
+$('#vs-schliessen').addEventListener('click', versionenSchliessen);
+$('#versionen').addEventListener('click', e => { if (e.target.id === 'versionen') versionenSchliessen(); });
+
 // ---------- Start ----------
 (async () => {
   await bereit; await zustandLaden(); await einrichtungFuellen(true); await protokollHolen();
   if (Z && Object.values(Z.plattformen).every(x => !x.zugang) && !Z.obs_geprueft) zeigeSeite('einrichtung');
   setInterval(zustandLaden, 2000); setInterval(protokollHolen, 1000);
+  const v = await versuch(() => api('versionen')); if (v && v.neu && v.neu.length) versionenOeffnen(v);   // einmal nach einem Update
 })();

@@ -97,6 +97,15 @@ Schritt für Schritt für Twitch, YouTube und Kick: `doku/pruefliste-twitch-yout
 
 Einstellungen → **Mit Windows starten**. Die App startet dann unsichtbar, nur mit dem Symbol neben der Uhr.
 
+## 8b. Version und Updates
+
+- **Version:** Rechts oben steht die Version, z. B. `v0.8.0`. Ein Klick darauf öffnet **„Versionen“**: Was in jeder Version neu ist, und ob es eine neuere gibt.
+- **Suche:** Die App fragt einmal am Tag bei GitHub nach der neuesten Version. Abschalten: Einstellungen → Programm → **„Einmal täglich nach Updates suchen“**. Von Hand: im Fenster „Versionen“ → **„Jetzt suchen“**. Dabei sieht GitHub nur deine IP-Adresse und den Programmnamen mit Version, keine Zugangsdaten und keine Daten aus der App.
+- **Neue Version:** Neben der Versionsnummer erscheint **„Update“**.
+  - Installierte Version: **„Herunterladen und installieren“**. Die App lädt den Installer, prüft seine Prüfsumme, startet ihn und beendet sich. Der Installer startet sie danach wieder. Während eines Streams geht das nicht.
+  - Portable Version: **„Zur Download-Seite“**, ZIP laden und über den alten Ordner entpacken (der Ordner `daten\` bleibt).
+- **Nach einem Update:** Die App zeigt einmal von selbst, was neu ist.
+
 ## 9. Wo liegt was
 
 - Programm: `Live-Posting\app\`
