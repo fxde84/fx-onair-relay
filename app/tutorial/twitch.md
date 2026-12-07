@@ -50,17 +50,17 @@ Twitch will wissen, welches Programm nach deinen Kanaldaten fragt. Mit der Anwen
 ### So geht's
 1. **dev.twitch.tv/console** öffnen (Knopf unten) und mit deinem Twitch-Konto anmelden.
 2. **„Anwendungen“** → **„Ihre Anwendung registrieren“** („Register Your Application“).
-3. **Name:** z. B. „Live-Posting deinname“ (muss bei Twitch einmalig sein).
+3. **Name:** z. B. „FX OnAir Relay deinname“ (muss bei Twitch einmalig sein).
 4. **OAuth-Umleitungs-URL:** `http://localhost` → „Hinzufügen“. Die App benutzt die Adresse nicht, aber das Feld ist Pflicht.
 5. **Kategorie:** „Application Integration“.
-6. **Client-Typ:** **„Öffentlich“** („Public“) – wichtig! Live-Posting meldet sich per Code an und braucht dafür kein Client-Secret; ein „öffentlicher“ Client passt genau dazu.
+6. **Client-Typ:** **„Öffentlich“** („Public“) – wichtig! FX OnAir Relay meldet sich per Code an und braucht dafür kein Client-Secret; ein „öffentlicher“ Client passt genau dazu.
 7. **„Erstellen“**. Danach bei deiner Anwendung auf **„Verwalten“** und die **Client-ID** kopieren.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Unter „Anwendungen“ steht deine Anwendung; bei „Verwalten“ siehst du die Client-ID und den Client-Typ „Öffentlich“.
 
 ### Typische Fehler
-- **Client-Typ „Vertraulich“ gewählt:** Dann verlangt Twitch bei der Anmeldung zusätzlich ein Client-Secret. Die Live-Posting-App schickt keins – die Anmeldung scheitert. Den Typ kann man nachträglich nicht ändern – neue Anwendung mit „Öffentlich“ anlegen.
+- **Client-Typ „Vertraulich“ gewählt:** Dann verlangt Twitch bei der Anmeldung zusätzlich ein Client-Secret. FX OnAir Relay schickt keins – die Anmeldung scheitert. Den Typ kann man nachträglich nicht ändern – neue Anwendung mit „Öffentlich“ anlegen.
 - **„Name bereits vergeben“:** Etwas Eigenes anhängen.
 - **Client Secret erzeugt:** Brauchst du nicht. Die Client-ID ist nicht geheim, ein Secret gibt es bei „Öffentlich“ nicht.
 - **Sieht bei dir anders aus?** Die Konsole ist oft auf Englisch: „Applications“ = Anwendungen, „Manage“ = Verwalten, „Client Type: Public“ = Öffentlich.
@@ -76,7 +76,7 @@ link: twitch-aktivieren
 Du trägst die Client-ID ein und meldest dich per Code bei Twitch an.
 
 ### Warum brauchst du das?
-Mit der Anmeldung erlaubst du deiner eigenen Twitch-Anwendung, über deinen Kanal Bescheid zu sagen, wenn du live gehst. Dein Twitch-Passwort tippst du dabei nie in die Live-Posting-App – du bestätigst nur einen Code auf der Twitch-Seite.
+Mit der Anmeldung erlaubst du deiner eigenen Twitch-Anwendung, über deinen Kanal Bescheid zu sagen, wenn du live gehst. Dein Twitch-Passwort tippst du dabei nie in FX OnAir Relay – du bestätigst nur einen Code auf der Twitch-Seite.
 
 ### So geht's
 1. **Client-ID** in das Feld einfügen.

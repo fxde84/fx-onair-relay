@@ -39,7 +39,7 @@ pflicht: ja
 text: Name deiner Meta-App (so, wie du sie bei Meta angelegt hast)
 art: text
 pflicht: ja
-vorschlag: Live-Posting
+vorschlag: FX OnAir Relay
 
 ## Feld: anbieter
 text: Wo veröffentlichst du diese Datenschutzerklärung?
@@ -54,7 +54,7 @@ Datenschutzerklärung
 Stand: {{datum}}
 
 1. Worum es geht
-Diese Datenschutzerklärung gilt für meine Meta-App „{{app_name}}“. Ich nutze sie ausschließlich selbst, zusammen mit dem Programm „FXDE84 Live-Posting“ auf meinem eigenen PC. Die App veröffentlicht automatisch eine Meldung auf meiner Facebook-Seite „{{kanal}}“ und – falls eingerichtet – auf meinem Instagram-Konto, wenn ich einen Livestream starte oder ein neues Video veröffentliche.
+Diese Datenschutzerklärung gilt für meine Meta-App „{{app_name}}“. Ich nutze sie ausschließlich selbst, zusammen mit dem Programm „FX OnAir Relay“ auf meinem eigenen PC. Die App veröffentlicht automatisch eine Meldung auf meiner Facebook-Seite „{{kanal}}“ und – falls eingerichtet – auf meinem Instagram-Konto, wenn ich einen Livestream starte oder ein neues Video veröffentliche.
 
 2. Verantwortlich
 {{name}}
@@ -78,7 +78,7 @@ Es gibt keinen Server und keine Datenbank. Alles bleibt auf meinem PC:
 - ein Verlauf der Beiträge (Zeitpunkt, Plattform und der veröffentlichte Text), der in einer Datei im Datenordner des Programms liegt; Einträge werden nach 30 Tagen automatisch gelöscht,
 - ein Protokoll der Abläufe (ohne Zugangsschlüssel), das nach 30 Tagen automatisch gelöscht wird.
 Verlauf und Protokoll kann ich in der App jederzeit sofort löschen („Verlauf und Protokoll jetzt löschen“).
-Der Entwickler des Programms „FXDE84 Live-Posting“ erhält keine dieser Daten.
+Der Entwickler des Programms „FX OnAir Relay“ erhält keine dieser Daten.
 
 6. Weitergabe
 Die Beiträge werden an Meta Platforms Ireland Ltd. übermittelt, damit sie auf Facebook und Instagram erscheinen. Dort gelten zusätzlich die Datenschutzrichtlinien von Meta. Eine weitere Weitergabe findet nicht statt. Unabhängig davon fragt das Programm einmal täglich bei GitHub nach einer neuen Version; dabei sieht GitHub nur meine IP-Adresse und die Programmversion, keine der oben genannten Daten. Das lässt sich in den Einstellungen des Programms abschalten.

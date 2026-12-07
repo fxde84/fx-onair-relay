@@ -9,6 +9,7 @@ Bauplan: `doku/tutorial-design.md` · Arbeitsteilung: `doku/tutorial-schnittstel
 | Datei | Inhalt |
 |---|---|
 | `einstieg.md` | Die Fragen am Anfang. Aus den Antworten ergibt sich, welche Bausteine und Schritte gezeigt werden. |
+| `willkommen.md` | Texte des Willkommens beim ersten Start, der Satz auf „Dein Setup“ und der Hinweis für Nutzer, bei denen die App schon postet. Kein Baustein (kein `---`-Kopf). |
 | `begriffe.md` | Erklärungen für Fachbegriffe (für Erklär-Kästchen). |
 | `meta.md`, `youtube.md`, `x.md`, `discord.md`, `twitch.md`, `kick.md`, `obs.md`, `kanal.md` | Die Bausteine, je Plattform einer. |
 | `bilder.md` | Liste aller Screenshots: Kennung + was darauf zu sehen sein soll. Die Bilder selbst liegen in `bilder/`. |
@@ -92,14 +93,24 @@ zeigen_wenn: posten=instagram
 - professionell: Professionell (Creator oder Unternehmen)
 - weiss-nicht: Weiß ich nicht
 
-### So siehst du es nach
-…
+### Hilfe
+**Wofür?** …
+
+**Woran erkennst du es?** …
 ```
 
-Erlaubte Felder einer Frage: `text`, `art`, `zeigen_wenn`, `wann` – jedes nur einmal.
+Erlaubte Felder einer Frage: `text`, `erklaerung`, `art`, `zeigen_wenn`, `wann` – jedes nur einmal.
+
+Erlaubte Abschnitte einer Frage (seit 07.12.2026, Assistent mit Karten):
+- `### Antworten` – `- kennung: Name` (Pflicht).
+- `### Karten` – `- kennung | symbol | Unterzeile`, je Antwort höchstens eine Zeile. Bei `wann: start` Pflicht für **jede** Antwort, dazu das Feld `erklaerung` (Satz unter der Frage). Symbolnamen: `obs twitch youtube kick discord x facebook instagram monitor browser gamepad smartphone dots help` (die App bildet sie auf Tabler-Symbole ab).
+- `### Hinweise` – `- wenn kennung: Satz`; die App zeigt den Satz unter den Karten, solange diese Antwort gewählt ist.
+- `### Hilfe` – Text hinter dem ?-Knopf, gegliedert in „**Wofür?**“ und „**Woran erkennst du es?**“. Der alte Name `### So siehst du es nach` gilt als Fehler.
+
+`willkommen.md`: Felder `titel`, `unterzeile`, `text`, `hinweis`, `plan`, `hinweis_eingerichtet` (je eine Zeile `name: wert`, alle Pflicht) und `### Kacheln` mit `- symbol | Titel | Satz`. Referenz-Leser für die App: `pruefen.einstieg_lesen(ordner)`.
 
 `wann` sagt, **wann** die App die Frage stellt (seit 02.12.2026, Einbau in die Einrichtung):
-- `wann: start` – im Pop-up beim ersten Öffnen der Einrichtung (heute: `programm`, `streamen`, `posten`). Fehlt `wann`, gilt `start`.
+- `wann: start` – im Einstiegs-Assistenten, eine Seite je Frage (heute: `programm`, `streamen`, `posten`). Fehlt `wann`, gilt `start`.
 - `wann: meta` (bzw. `youtube`, `x`, `discord` …) – rechts im Tutorial zu Beginn dieses Bausteins. Mehrere Bausteine mit Komma (`wann: meta, youtube`): Die Frage kommt beim ersten der beiden und wird nicht wiederholt.
 - Regeln (prüft `pruefen.py`): Start-Fragen hängen nur von Start-Fragen ab; eine Baustein-Frage nur von Start-Fragen oder Fragen desselben Bausteins; der Kopf eines Bausteins (`zeigen_wenn`) nur von Start-Fragen; die Schritte eines Bausteins nur von Start-Fragen und Fragen dieses Bausteins.
 - Referenz für die App: `pruefen.fragen_fuer(ordner, antworten, wann)` liefert die sichtbaren Fragen für das Pop-up (`"start"`) bzw. einen Baustein.

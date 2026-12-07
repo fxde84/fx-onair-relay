@@ -171,7 +171,11 @@ class Api:
         z = self.zustand()
         kp = {k: v["erledigt"] for k, v in self.kontrollpunkte_stand().items()}
         ein = self._eingerichtet(z)
-        s = tutorial.stand(einstellungen.lesen()["tutorial"], kp, ein)
+        tut = einstellungen.lesen()["tutorial"]
+        s = tutorial.stand(tut, kp, ein)
+        s.pop("popup_weg", None)
+        s.update(willkommen_gesehen=bool(tut.get("willkommen_gesehen")), uebersprungen=bool(tut.get("uebersprungen")),
+                 eingerichtet=sorted(ein))   # eingerichtet: für den Hinweis „Postet die App bei dir schon?“ oben im Tutorial
         if not s["start_fertig"]:
             # 0.13.0: Fragen noch offen (z. B. „Später“) → nur Karten schon eingerichteter Plattformen (dann auch Kanal und Einschalten),
             # sonst nur „Plattform hinzufügen“; Tutorial ohne Schritt-Plan (nur der Hinweis). tutorial.py bleibt unverändert (Tutorial-Chat).
@@ -179,6 +183,23 @@ class Api:
             if k: k |= {"stream", "an"}
             s["karten"] = [x for x in tutorial.KARTEN if x in k]; s["plan"] = []
         return s
+    def start_ziel(self):
+        """Wohin die Oberfläche beim Start geht (Wunsch 36). Den Update-Start (Fenster „Versionen“) erkennt die Oberfläche selbst
+        und fragt dann gar nicht. → {"ziel": "uebersicht" | "willkommen" | "assistent" | "einrichtung", "baustein": aktiver Baustein}"""
+        s = self.tutorial_stand()
+        if s["aus"]: ziel = "uebersicht"
+        elif not s["willkommen_gesehen"]: ziel = "willkommen"
+        elif s["start_fertig"] and s["plan"]:
+            ziel = "uebersicht" if all(p["status"] == "fertig" for p in s["plan"]) else "einrichtung"
+        elif s["uebersprungen"] and not s["start_fertig"]: ziel = "assistent"
+        else: ziel = "uebersicht"
+        return {"ziel": ziel, "baustein": s["aktiv"] if ziel == "einrichtung" else ""}
+    def tutorial_plan(self, antworten):
+        """„Dein Setup“ im Assistenten: Bausteine mit Schrittzahl für diese Start-Antworten (zusammen mit den gespeicherten
+        späteren Antworten), gezählt wie sichtbare_schritte(). Speichert nichts."""
+        alt = einstellungen.lesen()["tutorial"]["antworten"]
+        neu = tutorial.antworten_pruefen(antworten, alt, "start")
+        return [{"id": b["id"], "titel": b["titel"], "schritte": len(l)} for b, l in tutorial.sichtbare_bausteine(neu) if l]
     def tutorial_antworten(self, antworten, wann="start"):
         if wann != "start" and wann not in {b["id"] for b in tutorial.inhalt()["bausteine"]}: raise ValueError("Unbekannter Baustein.")
         alt = einstellungen.lesen()["tutorial"]["antworten"]
@@ -186,11 +207,12 @@ class Api:
         einstellungen.aendern(lambda d: d["tutorial"].update(antworten=neu))
         return self.tutorial_stand()
     def tutorial_merken(self, teil):
-        """Tutorial-Zustand merken: aus (ausgeblendet), popup_weg, aktiv (Baustein), stelle {baustein: schritt}, erledigt {schritt: ja/nein}."""
+        """Tutorial-Zustand merken: aus (ausgeblendet = Schalter „Einrichtungs-Tutorial“ aus), willkommen_gesehen, uebersprungen,
+        aktiv (Baustein), stelle {baustein: schritt}, erledigt {schritt: ja/nein}."""
         teil = teil or {}; bs = {b["id"]: {s["id"] for s in b["schritte"]} for b in tutorial.inhalt()["bausteine"]}
         def f(d):
             t = d["tutorial"]
-            for k in ("aus", "popup_weg"):
+            for k in ("aus", "willkommen_gesehen", "uebersprungen"):
                 if k in teil: t[k] = bool(teil[k])
             if "aktiv" in teil:
                 if teil["aktiv"] not in bs: raise ValueError("Unbekannter Baustein.")

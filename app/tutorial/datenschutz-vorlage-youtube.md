@@ -48,7 +48,7 @@ pflicht: ja
 text: Name deiner App bei Google (so, wie du sie in der Google Cloud Console angelegt hast)
 art: text
 pflicht: ja
-vorschlag: Live-Posting
+vorschlag: FX OnAir Relay
 
 ## Feld: anbieter
 text: Wo veröffentlichst du diese Datenschutzerklärung?
@@ -63,7 +63,7 @@ Datenschutzerklärung – YouTube-Anbindung
 Stand: {{datum}}
 
 1. Worum es geht
-Diese Datenschutzerklärung gilt für meine Google-App „{{google_app_name}}“. Ich nutze sie ausschließlich selbst, zusammen mit dem Programm „FXDE84 Live-Posting“ auf meinem eigenen PC. Die App fragt bei YouTube nach, ob mein YouTube-Kanal „{{youtube_kanal}}“ gerade live ist, und holt den Titel des Livestreams, damit ich ihn auf meinen eigenen Konten ankündigen kann.
+Diese Datenschutzerklärung gilt für meine Google-App „{{google_app_name}}“. Ich nutze sie ausschließlich selbst, zusammen mit dem Programm „FX OnAir Relay“ auf meinem eigenen PC. Die App fragt bei YouTube nach, ob mein YouTube-Kanal „{{youtube_kanal}}“ gerade live ist, und holt den Titel des Livestreams, damit ich ihn auf meinen eigenen Konten ankündigen kann.
 Diese App nutzt die YouTube-API-Dienste. Mit der Nutzung gelten die Nutzungsbedingungen von YouTube (https://www.youtube.com/t/terms) und die Datenschutzerklärung von Google (https://policies.google.com/privacy).
 
 2. Verantwortlich
@@ -91,7 +91,7 @@ Es gibt keinen Server und keine Datenbank. Alles bleibt auf meinem PC:
 - ein Verlauf der Ankündigungen (Zeitpunkt, Plattform und der veröffentlichte Text – darin kann der Titel meines Streams stehen), der in einer Datei im Datenordner des Programms liegt; Einträge werden nach 30 Tagen automatisch gelöscht,
 - ein Protokoll der Abläufe (ohne Zugangsschlüssel), das nach 30 Tagen automatisch gelöscht wird.
 Verlauf und Protokoll kann ich in der App jederzeit sofort löschen („Verlauf und Protokoll jetzt löschen“).
-Der Entwickler des Programms „FXDE84 Live-Posting“ erhält keine dieser Daten.
+Der Entwickler des Programms „FX OnAir Relay“ erhält keine dieser Daten.
 
 6. Weitergabe
 Die Anfragen der App gehen an Google bzw. YouTube; dort gilt die Datenschutzerklärung von Google (https://policies.google.com/privacy). Sonst gebe ich die Daten nicht weiter. Unabhängig davon fragt das Programm einmal täglich bei GitHub nach einer neuen Version; dabei sieht GitHub nur meine IP-Adresse und die Programmversion, keine der oben genannten Daten. Das lässt sich in den Einstellungen des Programms abschalten. Der Titel und der Link meines Streams können in den Ankündigungen stehen, die ich selbst auf meinen eigenen Konten bei anderen Diensten veröffentliche (zum Beispiel Discord, X, Facebook oder Instagram); sie gehen dann an den jeweiligen Dienst.

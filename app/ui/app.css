@@ -512,3 +512,53 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .vorschau .vk-knoepfe{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.5rem}
 .vorschau .vk-knopf{display:inline-flex;align-items:center;gap:.35rem;background:#4e5058;color:#fff;font-size:.875rem;font-weight:500;padding:.35rem .8rem;border-radius:4px}
 .vorschau .vk-knopf svg{width:14px;height:14px}
+.as-hinter{z-index:12;padding:1rem}
+.as-fenster{background:var(--flaeche);border:1px solid var(--linie);border-radius:var(--r-karte);box-shadow:0 18px 50px var(--schleier);padding:1.5rem 1.75rem 1.1rem;width:min(52rem,100%);max-height:calc(100vh - 2rem);overflow:hidden;display:flex;flex-direction:column;gap:.6rem}
+#as-inhalt{flex:1 1 auto;min-height:0;overflow:auto;padding:2px 4px;margin:0 -4px}
+.as-punkte{display:flex;gap:.45rem;justify-content:center;margin-bottom:.2rem}
+.as-punkte span{width:.55rem;height:.55rem;border-radius:50%;background:var(--linie)}
+.as-punkte span.fertig{background:var(--akzent-hauch);box-shadow:inset 0 0 0 1px var(--akzent)}
+.as-punkte span.aktiv{background:var(--akzent);width:1.4rem;border-radius:var(--r-pille)}
+.as-fenster h2{margin:0;font-size:1.5rem;line-height:1.25}
+.as-willkommen{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.5rem}
+.as-logo{height:3rem;width:auto;margin:.25rem 0 .5rem}
+.as-unterzeile{margin:0;color:var(--akzent);font-weight:600;font-size:1.0625rem}
+.as-text{max-width:38rem}
+.as-kacheln{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;width:100%;margin:.6rem 0;text-align:left}
+.as-kachel{background:var(--bg);border:1px solid var(--linie);border-radius:var(--r-flaeche);padding:.85rem .9rem;display:flex;flex-direction:column;gap:.35rem}
+.as-kachel-symbol{color:var(--akzent);display:inline-flex}
+.as-kachel-symbol svg{width:26px;height:26px}
+.as-hinweis-klein{max-width:38rem}
+.as-kopf{display:flex;align-items:center;gap:.5rem}
+.as-hilfe-knopf{display:inline-flex;align-items:center;justify-content:center;width:2rem;height:2rem;flex:none;border:1px solid var(--linie);border-radius:50%;background:transparent;color:var(--gedimmt);cursor:pointer;padding:0}
+.as-hilfe-knopf:hover,.as-hilfe-knopf[aria-expanded="true"]{color:var(--akzent);border-color:var(--akzent)}
+.as-hilfe-knopf:focus-visible{outline:2px solid var(--akzent);outline-offset:2px}
+.as-hilfe{background:var(--bg);border:1px solid var(--linie);border-radius:var(--r-feld);padding:.6rem .85rem;margin:.2rem 0}
+.as-erklaerung{margin:0}
+.as-karten{display:grid;grid-template-columns:repeat(auto-fill,minmax(13.5rem,1fr));gap:.6rem;margin:.4rem 0}
+.as-karte{position:relative;display:flex;align-items:center;gap:.7rem;padding:.8rem .9rem;background:var(--bg);border:1px solid var(--linie);border-radius:var(--r-flaeche);cursor:pointer;min-height:4rem}
+.as-karte:hover{border-color:var(--feld-rand);background:var(--flaeche-hoch)}
+.as-karte.gewaehlt{border-color:var(--akzent);background:var(--auswahl);box-shadow:0 0 0 1px var(--akzent)}
+.as-karte-feld{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
+.as-karte:focus-within{outline:2px solid var(--akzent);outline-offset:2px}
+.as-karte-symbol{display:inline-flex;color:var(--akzent);flex:none}
+.as-karte-symbol svg{width:28px;height:28px}
+.as-karte-text{display:flex;flex-direction:column;gap:.15rem;min-width:0}
+.as-karte-name{font-weight:600}
+.as-karte-unter{font-size:.8125rem;color:var(--gedimmt)}
+.as-karte.gewaehlt .as-karte-unter{color:var(--auf-auswahl)}
+.as-karte-marke{margin-left:auto;display:inline-flex;color:var(--akzent);visibility:hidden}
+.as-karte.gewaehlt .as-karte-marke{visibility:visible}
+.as-hinweise .as-hinweis{margin:.3rem 0}
+.as-fehlt{margin:0;min-height:1.2em;text-align:right}
+.as-knoepfe{justify-content:flex-end;align-items:center}
+.as-knoepfe #as-ueberspringen{order:-1;margin-right:auto}
+.as-unten{margin:0;text-align:center;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap}
+.as-setup p{margin:.3rem 0}
+.as-bausteine{list-style:none;padding:0;margin:.6rem 0;display:grid;grid-template-columns:repeat(auto-fill,minmax(14rem,1fr));gap:.5rem}
+.as-bausteine li{display:flex;align-items:center;gap:.6rem;background:var(--bg);border:1px solid var(--linie);border-radius:var(--r-feld);padding:.55rem .75rem}
+.as-b-symbol{display:inline-flex;color:var(--akzent)}
+.as-zahl{margin-left:auto;color:var(--gedimmt);font-size:.8125rem;white-space:nowrap}
+.tf-frage .as-kopf p{margin:0}
+@media (max-width:820px){.as-kacheln{grid-template-columns:repeat(2,1fr)}.as-fenster{padding:1.1rem 1rem .9rem}}
+@media (max-width:520px){.as-kacheln{grid-template-columns:1fr}.as-karten{grid-template-columns:1fr}}

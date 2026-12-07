@@ -25,7 +25,12 @@ pruefe("Mehrere Kontrollpunkte je Schritt (Wunsch 2): meta-in-app", T.schritt_ba
 pruefe("Wunsch 35: jeder Begriff mit Titel, die Zeile „titel:“ steht nicht im Text", all(b["titel"] and b["text"] and not b["text"].startswith("titel:") for b in I["begriffe"].values())
        and I["begriffe"]["business-portfolio"]["titel"] == "Business-Portfolio")
 pruefe("Begriffe und Bilder gelesen (Erklär-Kästchen, Screenshots)", "api" in I["begriffe"] and I["bilder"]["yt-client-typ"]["da"] and not I["bilder"]["ig-kontotyp"]["da"])
-pruefe("Einleitung aus einstieg.md (ohne Überschrift)", I["einleitung"].startswith("Ein paar kurze Fragen vorab") and "# " not in I["einleitung"][:3])
+R = P.einstieg_lesen(O)
+pruefe("Wunsch 36: Leser wie pruefen.einstieg_lesen (Willkommen, Plan-Satz, Hinweis, Fragen mit Erklärung, Karten, Hinweisen, Hilfe)",
+       {k: I[k] for k in ("willkommen", "plan", "hinweis_eingerichtet")} == {k: R[k] for k in ("willkommen", "plan", "hinweis_eingerichtet")}
+       and [{k: (sorted(f[k]) if k == "wann" else f[k]) for k in R["fragen"][0]} for f in I["fragen"]] == R["fragen"])
+pruefe("Wunsch 36: Willkommen mit vier Kacheln, Startfragen mit Karte je Antwort", len(I["willkommen"]["kacheln"]) == 4
+       and all(set(f["karten"]) == {a for a, _ in f["antworten"]} for f in I["fragen"] if "start" in f["wann"]))
 pruefe("Datenschutz-Vorlagen: Felder Meta und YouTube", [f["id"] for f in I["vorlagen"]["datenschutz:ausfuellen"]["felder"]] == ["name", "anschrift", "email", "kanal", "app_name", "anbieter"]
        and "youtube_kanal" in [f["id"] for f in I["vorlagen"]["datenschutz:ausfuellen-youtube"]["felder"]])
 
@@ -55,8 +60,8 @@ pruefe("1500 zufällige Antworten: sichtbare_fragen, sichtbare_schritte, fragen_
 pruefe("Pop-up-Fragen: programm, streamen, posten", T.fragen_fuer({}, "start") == ["programm", "streamen", "posten"])
 pruefe("Antworten auf nicht mehr gestellte Fragen zählen nicht (Wunsch 16)", "ig_konto" not in T.bereinigt({"posten": ["discord"], "ig_konto": "privat"}))
 
-W = {"name": "Erika Beispiel", "email": "erika@example.org", "kanal": "ErikaLive", "app_name": "Live-Posting", "anbieter": "Google Sites"}
-WY = {"name": "Erika Beispiel", "email": "erika@example.org", "youtube_kanal": "ErikaLive", "google_app_name": "Live-Posting", "anbieter": "Google Sites", "anschrift": "Weg 1, 12345 Ort"}
+W = {"name": "Erika Beispiel", "email": "erika@example.org", "kanal": "ErikaLive", "app_name": "FX OnAir Relay", "anbieter": "Google Sites"}
+WY = {"name": "Erika Beispiel", "email": "erika@example.org", "youtube_kanal": "ErikaLive", "google_app_name": "FX OnAir Relay", "anbieter": "Google Sites", "anschrift": "Weg 1, 12345 Ort"}
 pruefe("Formular Meta: gleicher Text wie die Referenz", T.vorlage_fuellen("datenschutz:ausfuellen", W, "02.12.2026") == P.vorlage_fuellen(O, W, "02.12.2026"))
 pruefe("Formular YouTube: gleicher Text wie die Referenz", T.vorlage_fuellen("datenschutz:ausfuellen-youtube", WY, "02.12.2026")
        == P.vorlage_fuellen(O, WY, "02.12.2026", datei="datenschutz-vorlage-youtube.md"))
@@ -88,12 +93,13 @@ pruefe("Screenshot als data:-Adresse, nur bekannte Kennungen", (T.bild_daten("yt
 frisch()
 s = api("tutorial_stand")
 pruefe("0.13 frisch: keine Antworten → keine Karten (nur „Plattform hinzufügen“), kein Plan", not s["start_fertig"] and s["karten"] == []
-       and s["plan"] == [] and not s["popup_weg"] and not s["aus"], s)
+       and s["plan"] == [] and not s["willkommen_gesehen"] and not s["uebersprungen"] and not s["aus"], s)
 pruefe("frisch: Vorbelegung leer (nichts eingerichtet)", s["vorbelegung"] == {"programm": "", "streamen": [], "posten": []}, s["vorbelegung"])
 pruefe("Wunsch 15: „posten“ ohne Antwort abgelehnt", "mindestens eine" in (api_fehler("tutorial_antworten", {"programm": "obs", "streamen": ["twitch"], "posten": []}, "start") or ""))
 pruefe("unbekannte Antwort abgelehnt", "Unbekannte" in (api_fehler("tutorial_antworten", {"programm": "vlc", "streamen": ["twitch"], "posten": ["x"]}, "start") or ""))
 pruefe("unbekannter Baustein abgelehnt", "Unbekannter" in (api_fehler("tutorial_antworten", {}, "tiktok") or ""))
-pruefe("„Später“ merkt sich: Pop-up nicht mehr von selbst", api("tutorial_merken", {"popup_weg": True})["popup_weg"])
+s = api("tutorial_merken", {"willkommen_gesehen": True, "uebersprungen": True})
+pruefe("Wunsch 36: „Überspringen“ merkt sich Willkommen gesehen und übersprungen", s["willkommen_gesehen"] and s["uebersprungen"] and "popup_weg" not in s, s)
 
 # Prüffall 1: neu, alles von vorn
 s = api("tutorial_antworten", {"programm": "obs", "streamen": ["twitch"], "posten": ["instagram"]}, "start")
@@ -195,7 +201,8 @@ api("tutorial_merken", {"aus": False})
 e = json.loads((DATEN / "einstellungen.json").read_text(encoding="utf-8")); e["tutorial"] = {}
 (DATEN / "einstellungen.json").write_text(json.dumps(e), encoding="utf-8"); app_stoppen(); app_starten()
 s = api("tutorial_stand")
-pruefe("Prüffall 8: bestehender Nutzer – Pop-up noch nicht beantwortet, Vorbelegung aus den Zugängen", not s["start_fertig"] and not s["popup_weg"]
+pruefe("Prüffall 8 / Wunsch 36 Prüffall 9: bestehender Nutzer – Willkommen gilt als gesehen, nicht übersprungen, Start auf der Übersicht, Vorbelegung aus den Zugängen",
+       not s["start_fertig"] and s["willkommen_gesehen"] and not s["uebersprungen"] and api("start_ziel")["ziel"] == "uebersicht"
        and s["vorbelegung"]["posten"] == ["discord", "facebook", "instagram"], s["vorbelegung"])
 s = api("tutorial_antworten", {"programm": "obs", "streamen": ["twitch"], "posten": ["discord", "facebook", "instagram"]}, "start")
 dc = next(p for p in s["plan"] if p["id"] == "discord")
@@ -212,13 +219,15 @@ def sichtbar(s, k): return s.is_visible(f'#ei-schritte > [data-schritt="{k}"]')
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=["--no-proxy-server"]); s = b.new_page(viewport={"width": 1280, "height": 900})
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
-    s.goto(URL); s.wait_for_selector("#tf-popup:not([hidden])", timeout=8000)
-    pruefe("UI Prüffall 1: Pop-up mit Einleitung und drei Fragen", "Ein paar kurze Fragen vorab" in s.inner_text("#tp-einleitung")
-           and s.eval_on_selector_all("#tp-fragen [data-frage]", "l => l.map(x => x.dataset.frage)") == ["programm", "streamen", "posten"])
-    s.check('#tp-fragen [data-frage="programm"] input[value="obs"]'); s.check('#tp-fragen [data-frage="streamen"] input[value="twitch"]')
-    s.click("#tp-ok"); s.wait_for_timeout(300)
-    pruefe("UI Wunsch 15: ohne „posten“ kein Übernehmen, Meldung", s.is_visible("#tf-popup") and "mindestens eine" in s.inner_text("#tp-fehler"))
-    s.check('#tp-fragen [data-frage="posten"] input[value="instagram"]'); s.click("#tp-ok"); s.wait_for_selector("#tf-popup", state="hidden")
+    s.goto(URL); s.wait_for_selector("#assistent:not([hidden])", timeout=8000)
+    s.click("#as-start"); seiten = []
+    for frage, antwort in (("programm", "obs"), ("streamen", "twitch")):
+        seiten.append(s.get_attribute("#assistent", "data-seite")); s.click(f'#assistent label[data-antwort="{antwort}"]'); s.click("#as-weiter")
+    seiten.append(s.get_attribute("#assistent", "data-seite"))
+    pruefe("UI Prüffall 1 (0.15.0): Assistent mit den drei Start-Fragen nacheinander", seiten == ["frage-programm", "frage-streamen", "frage-posten"], seiten)
+    pruefe("UI Wunsch 15: ohne „posten“ kein Weiter, Hinweis", s.is_disabled("#as-weiter") and "mindestens eine" in s.inner_text("#as-fehlt"))
+    s.click('#assistent label[data-antwort="instagram"]'); s.click("#as-weiter"); s.wait_for_selector("#as-bausteine li[data-baustein]")
+    s.click("#as-los"); s.wait_for_selector("#assistent", state="hidden"); s.wait_for_timeout(400)
     pruefe("UI: Karten OBS, Facebook & Instagram, Twitch, Dein Kanal, Einschalten, Plattform hinzufügen – sonst keine",
            all(sichtbar(s, k) for k in ("obs", "meta", "twitch", "stream", "an", "neu")) and not any(sichtbar(s, k) for k in ("discord", "x", "youtube", "kick")))
     pruefe("UI: Plan rechts OBS, Twitch, Meta, Kanal", s.eval_on_selector_all("#tf-plan > li", "l => l.map(x => x.dataset.baustein)") == ["obs", "twitch", "meta", "kanal"])
@@ -254,7 +263,7 @@ with sync_playwright() as pw:
     s.click('#tf-liste [data-zu="meta-datenschutz-text"]'); s.wait_for_selector('.tf-schritt[data-schritt="meta-datenschutz-text"]')
     pruefe("UI Pflicht: kein „Hab ich schon“, Weiter gesperrt, Knopf „Formular öffnen“", s.locator("#tf-habich").count() == 0 and s.is_disabled("#tf-weiter") and s.is_visible("#tf-formular"))
     s.click("#tf-formular"); s.wait_for_selector("#df-felder")
-    pruefe("UI: Formular in der Lightbox, Vorschlag „Live-Posting“ vorbelegt", s.input_value('[data-feld="app_name"]') == "Live-Posting" and s.is_visible("#tf"))
+    pruefe("UI: Formular in der Lightbox, Vorschlag „FX OnAir Relay“ vorbelegt", s.input_value('[data-feld="app_name"]') == "FX OnAir Relay" and s.is_visible("#tf"))
     s.click("#df-erzeugen"); s.wait_for_selector("#df-ergebnis .fehler")
     pruefe("UI: leeres Formular → Liste der Probleme", "bitte ausfüllen" in s.inner_text("#df-ergebnis"))
     for k, v in {"name": "Erika Beispiel", "email": "erika@example.org", "kanal": "ErikaLive"}.items(): s.fill(f'[data-feld="{k}"]', v)
@@ -269,15 +278,17 @@ with sync_playwright() as pw:
     pruefe("UI: Tutorial ausgeblendet, Karten breit, Knopf „Tutorial einblenden“", s.is_hidden("#tf") and s.is_visible("#tf-einblenden") and "ohne-tutorial" in s.get_attribute("#ei-spalten", "class"))
     s.reload(); s.wait_for_timeout(1500)
     if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
-    pruefe("UI: nach dem Neuladen weiter ausgeblendet, kein Pop-up", s.is_hidden("#tf") and s.is_hidden("#tf-popup"))
+    pruefe("UI: nach dem Neuladen weiter ausgeblendet, kein Assistent", s.is_hidden("#tf") and s.is_hidden("#assistent"))
     s.click("#tf-einblenden"); s.wait_for_timeout(400)
     pruefe("UI: wieder eingeblendet, Meta an der gemerkten Stelle", s.is_visible("#tf") and s.locator('.tf-schritt[data-schritt="meta-datenschutz-text"]').count() == 1)
 
     # Prüffall 4: Plattform hinzufügen über die Kachel, Pop-up vorbelegt
-    s.click('#ei-schritte > [data-schritt="neu"] .schritt-kopf'); s.wait_for_selector("#tf-popup:not([hidden])")
-    pruefe("UI Prüffall 4: Pop-up mit den bisherigen Antworten vorbelegt", s.is_checked('#tp-fragen [data-frage="programm"] input[value="obs"]')
-           and s.is_checked('#tp-fragen [data-frage="streamen"] input[value="twitch"]') and s.is_checked('#tp-fragen [data-frage="posten"] input[value="instagram"]'))
-    s.check('#tp-fragen [data-frage="streamen"] input[value="youtube"]'); s.click("#tp-ok"); s.wait_for_selector("#tf-popup", state="hidden")
+    s.click('#ei-schritte > [data-schritt="neu"] .schritt-kopf'); s.wait_for_selector("#assistent:not([hidden])")
+    v1 = s.is_checked('#assistent label[data-antwort="obs"] input'); s.click("#as-weiter")
+    v2 = s.is_checked('#assistent label[data-antwort="twitch"] input'); s.click('#assistent label[data-antwort="youtube"]'); s.click("#as-weiter")
+    v3 = s.is_checked('#assistent label[data-antwort="instagram"] input')
+    pruefe("UI Prüffall 4: Assistent mit den bisherigen Antworten vorbelegt", v1 and v2 and v3, (v1, v2, v3))
+    s.click("#as-weiter"); s.wait_for_selector("#as-bausteine li[data-baustein]"); s.click("#as-los"); s.wait_for_selector("#assistent", state="hidden"); s.wait_for_timeout(400)
     pruefe("UI: YouTube-Karte und YouTube im Plan, ohne erneute Datenschutz-Frage", sichtbar(s, "youtube") and s.locator('#tf-plan [data-baustein="youtube"]').count() == 1)
     s.click('[data-baustein="youtube"] .tf-b-kopf'); s.wait_for_timeout(400)
     pruefe("UI: YouTube startet direkt mit dem ersten Schritt", s.locator("#tf-bfragen").count() == 0 and s.locator('.tf-schritt[data-schritt="yt-ueberblick"]').count() == 1)

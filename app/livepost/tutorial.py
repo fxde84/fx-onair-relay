@@ -14,7 +14,7 @@ from . import netz, pfade
 
 ORDNER = pfade.RESSOURCEN / "tutorial"
 REIHENFOLGE = ["obs", "twitch", "youtube", "kick", "discord", "x", "meta", "kanal"]
-KEINE_BAUSTEINE = {"lies-mich.md", "einstieg.md", "begriffe.md", "links.md", "bilder.md",
+KEINE_BAUSTEINE = {"lies-mich.md", "einstieg.md", "willkommen.md", "begriffe.md", "links.md", "bilder.md",
                    "datenschutz-vorlage.md", "datenschutz-vorlage-youtube.md"}
 UEBERSCHRIFTEN = {"Was machst du gerade?": "was", "Warum brauchst du das?": "warum", "So geht's": "so",
                   "Woran erkenne ich, dass ich das schon habe?": "woran", "Typische Fehler": "fehler"}
@@ -131,21 +131,57 @@ def _stempel():
     try: return tuple(sorted((p.name, p.stat().st_mtime_ns) for p in ORDNER.glob("*.md")))
     except OSError: return ()
 
+def _karten(text, ids):
+    """'### Karten': '- kennung | symbol | Unterzeile' → {kennung: [symbol, unterzeile]} (unbekannte Kennungen und Formfehler fallen weg)."""
+    karten = {}
+    for z in (z.strip() for z in text.split("\n")):
+        teile = [x.strip() for x in z[2:].split("|")] if z.startswith("- ") else []
+        if len(teile) == 3 and all(teile) and KENNUNG.match(teile[1]) and teile[0] in ids and teile[0] not in karten:
+            karten[teile[0]] = [teile[1], teile[2]]
+    return karten
+
+def _hinweise(text, ids):
+    """'### Hinweise': '- wenn kennung: Satz' → {kennung: satz}."""
+    aus = {}
+    for z in (z.strip() for z in text.split("\n")):
+        m = re.match(r"^- wenn ([a-z0-9_-]+):\s*(\S.*)$", z)
+        if m and m.group(1) in ids: aus[m.group(1)] = m.group(2).strip()
+    return aus
+
+WILLKOMMEN_FELDER = ("titel", "unterzeile", "text", "hinweis", "plan", "hinweis_eingerichtet")
+def _willkommen():
+    """willkommen.md (ohne Kopf): Felder 'name: wert' und '### Kacheln' mit '- symbol | Titel | Satz'."""
+    felder, kacheln, abschnitt = {}, [], None
+    p = ORDNER / "willkommen.md"
+    for z in (_lesen(p).split("\n") if p.is_file() else []):
+        s = z.strip()
+        if not s or s.startswith("# "): continue
+        if s.startswith("### "): abschnitt = s[4:].strip()
+        elif abschnitt == "Kacheln":
+            teile = [x.strip() for x in s[2:].split("|")] if s.startswith("- ") else []
+            if len(teile) == 3 and all(teile) and KENNUNG.match(teile[0]): kacheln.append(teile)
+        elif abschnitt is None and ":" in s:
+            k, v = [x.strip() for x in s.split(":", 1)]
+            if k in WILLKOMMEN_FELDER and k not in felder: felder[k] = v
+    return {**{k: felder.get(k, "") for k in WILLKOMMEN_FELDER}, "kacheln": kacheln}
+
 def inhalt():
     """Alle Tutorial-Texte als Daten (für die Oberfläche und die Logik). Wird neu gelesen, wenn sich eine Datei ändert."""
     st = _stempel()
     with _cache_lock:
         if _CACHE["stempel"] == st and _CACHE["inhalt"] is not None: return _CACHE["inhalt"]
-    fragen, einleitung = [], ""
+    fragen = []
     p = ORDNER / "einstieg.md"
     if p.is_file():
-        t = _lesen(p)
-        einleitung = re.sub(r"^# .*\n", "", t.split("\n## Frage:", 1)[0]).strip()
-        for fid, f, ab in _bloecke(t, "Frage"):
+        for fid, f, ab in _bloecke(_lesen(p), "Frage"):
             antworten = re.findall(r"^- ([a-z0-9_-]+):\s*(.*)$", ab.get("Antworten", ""), flags=re.M)
-            fragen.append({"id": fid, "text": f.get("text", ""), "art": f.get("art", "einfach"), "zeigen_wenn": f.get("zeigen_wenn") or "",
+            ids = {a for a, _ in antworten}
+            fragen.append({"id": fid, "text": f.get("text", ""), "erklaerung": f.get("erklaerung", ""), "art": f.get("art", "einfach"),
+                           "zeigen_wenn": f.get("zeigen_wenn") or "",
                            "wann": [w.strip() for w in f.get("wann", "start").split(",") if w.strip()] or ["start"],
-                           "antworten": [[a, b.strip()] for a, b in antworten], "so": ab.get("So siehst du es nach", "")})
+                           "antworten": [[a, b.strip()] for a, b in antworten], "karten": _karten(ab.get("Karten", ""), ids),
+                           "hinweise": _hinweise(ab.get("Hinweise", ""), ids),
+                           "hilfe": ab.get("Hilfe", "") or ab.get("So siehst du es nach", "")})   # alter Name übergangsweise
     namen = sorted(n.name for n in ORDNER.glob("*.md") if n.name.lower() not in KEINE_BAUSTEINE) if ORDNER.is_dir() else []
     namen = [f"{b}.md" for b in REIHENFOLGE if f"{b}.md" in namen] + [n for n in namen if n[:-3] not in REIHENFOLGE]
     bausteine = []
@@ -169,7 +205,9 @@ def inhalt():
         titel = zeilen[0].split(":", 1)[1].strip() if zeilen and zeilen[0].startswith("titel:") else ""
         begriffe[k] = {"titel": titel or k.replace("-", " "), "text": "\n".join(zeilen[1:]).strip() if titel else v}
     bilder = {k: {"text": v, "da": (ORDNER / "bilder" / f"{k}.png").is_file()} for k, v in _register("bilder.md", "Bild").items() if KENNUNG.match(k)}
-    neu = {"einleitung": einleitung, "fragen": fragen, "bausteine": bausteine, "begriffe": begriffe,
+    w = _willkommen()
+    neu = {"willkommen": {k: w[k] for k in ("titel", "unterzeile", "text", "hinweis", "kacheln")}, "plan": w["plan"],
+           "hinweis_eingerichtet": w["hinweis_eingerichtet"], "fragen": fragen, "bausteine": bausteine, "begriffe": begriffe,
            "bilder": bilder, "vorlagen": {kp: _vorlage(d) for kp, d in FORMULARE.items()}}
     with _cache_lock: _CACHE.update(stempel=st, inhalt=neu)
     return neu

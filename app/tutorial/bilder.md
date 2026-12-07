@@ -36,10 +36,10 @@ Zwei Teile. Oben: App-Dashboard → Use cases → „Manage everything on your P
 App-Dashboard: oben der Schalter „App Mode: Development / Live“ bzw. der Bereich „Publish“; dazu „App settings → Basic“ mit dem Feld „Privacy Policy URL“.
 
 ## Bild: meta-systemnutzer-anlegen
-Business-Einstellungen → Nutzer → Systemnutzer → „+ Hinzufügen“: Name „Live-Posting“, Rolle „Mitarbeiter“.
+Business-Einstellungen → Nutzer → Systemnutzer → „+ Hinzufügen“: Name „FX OnAir Relay“, Rolle „Mitarbeiter“.
 
 ## Bild: meta-systemnutzer-assets
-Systemnutzer „Live-Posting“ geöffnet: Liste der zugewiesenen Assets (App mit „Vollständige Kontrolle“, Seite mit „Inhalte“). Die Zeile mit dem Instagram-Konto beschriftet mit „nur für Instagram“.
+Systemnutzer „FX OnAir Relay“ geöffnet: Liste der zugewiesenen Assets (App mit „Vollständige Kontrolle“, Seite mit „Inhalte“). Die Zeile mit dem Instagram-Konto beschriftet mit „nur für Instagram“.
 
 ## Bild: meta-token-erzeugen
 Dialog „Token generieren“: App gewählt, Ablauf „Nie“, die drei Seitenrechte angehakt; instagram_basic und instagram_content_publish angehakt und beschriftet mit „nur für Instagram“. Den erzeugten Token NICHT zeigen.
@@ -50,7 +50,7 @@ Google Sites im Editor: Titel „Datenschutzerklärung“, darunter das Textfeld
 ## YouTube
 
 ## Bild: yt-projekt-neu
-Google Cloud Console „Neues Projekt“: Feld Projektname „Live-Posting“, Knopf „Erstellen“.
+Google Cloud Console „Neues Projekt“: Feld Projektname (z. B. „FX OnAir Relay“), Knopf „Erstellen“. Im fertigen Bild steht noch der frühere Name „Live-Posting“ – das passt, der Name ist frei wählbar.
 
 ## Bild: yt-api-aktivieren
 Seite „YouTube Data API v3“ mit Knopf „Aktivieren“, oben das gewählte Projekt sichtbar.
@@ -62,7 +62,7 @@ Google Auth Platform → Zielgruppe: Veröffentlichungsstatus „Test“ mit Kno
 Google Auth Platform → Clients → Client erstellen: Anwendungstyp „Desktopanwendung“ ausgewählt. Client-ID und Schlüssel NICHT zeigen.
 
 ## Bild: yt-nicht-ueberprueft
-Warnung „Google hat diese App nicht überprüft“ mit aufgeklapptem „Erweitert“ und dem Link „Live-Posting öffnen (unsicher)“. E-Mail-Adresse schwärzen.
+Warnung „Google hat diese App nicht überprüft“ mit aufgeklapptem „Erweitert“ und dem Link „<Name deiner App> öffnen (unsicher)“. E-Mail-Adresse schwärzen. Im fertigen Bild steht noch der frühere Name „Live-Posting“ – das passt, der Name ist frei wählbar.
 
 ## X
 

@@ -20,7 +20,7 @@ Das „Passwort“ zu einem Schlüssel (z. B. „API Key Secret“). Genauso geh
 ## Begriff: entwickler-app
 titel: Entwickler-App
 
-Ein „Ausweis“ für die Live-Posting-App bei einer Plattform (Meta, X, Twitch, Google, Kick). Du legst ihn selbst an. Er gehört dir, und nur du kannst ihn benutzen. Es entstehen dabei keine Kosten (außer bei X fürs Posten).
+Ein „Ausweis“ für FX OnAir Relay bei einer Plattform (Meta, X, Twitch, Google, Kick). Du legst ihn selbst an. Er gehört dir, und nur du kannst ihn benutzen. Es entstehen dabei keine Kosten (außer bei X fürs Posten).
 
 ## Begriff: professionelles-konto
 titel: Professionelles Instagram-Konto
@@ -75,7 +75,7 @@ Die Google-Seite, auf der du bestätigst: „Ja, diese App darf auf mein Konto z
 ## Begriff: windows-tresor
 titel: Windows-Tresor
 
-Die „Anmeldeinformationsverwaltung“ von Windows – ein sicherer Speicher, den auch Browser und andere Programme nutzen. Die App legt deine Schlüssel dort ab. Du findest sie unter Systemsteuerung → Anmeldeinformationsverwaltung → Windows-Anmeldeinformationen, Einträge „FXDE84 Live-Posting“.
+Die „Anmeldeinformationsverwaltung“ von Windows – ein sicherer Speicher, den auch Browser und andere Programme nutzen. Die App legt deine Schlüssel dort ab. Du findest sie unter Systemsteuerung → Anmeldeinformationsverwaltung → Windows-Anmeldeinformationen, Einträge „FX OnAir Relay“.
 
 ## Begriff: test-knopf
 titel: Test-Knopf

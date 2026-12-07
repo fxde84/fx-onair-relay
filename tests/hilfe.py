@@ -110,20 +110,20 @@ def frisch(*extra):
 # ---------- Oberfläche: Einrichtung mit Karten (Lightbox) und Tutorial (0.9.0) ----------
 ALLE_ANTWORTEN = {"programm": "obs", "streamen": ["twitch", "youtube", "kick"], "posten": ["discord", "x", "facebook", "instagram"]}
 def popup_zu(s):
-    """Fragen-Pop-up der Einrichtung mit „Später“ schließen, falls es offen ist."""
-    if s.is_visible("#tf-popup"):
-        s.click("#tp-spaeter"); s.wait_for_selector("#tf-popup", state="hidden")
+    """Willkommen/Einstiegs-Assistent (seit 0.15.0, ersetzt das Fragen-Pop-up) mit „Überspringen“ schließen, falls er offen ist."""
+    if s.is_visible("#assistent"):
+        s.click("#as-ueberspringen"); s.wait_for_selector("#assistent", state="hidden"); s.wait_for_timeout(200)
 def karte(s, name):
     """Karte der Einrichtung öffnen (Lightbox links). Wechselt auf „Einrichtung“, schließt Pop-up und andere Karte."""
+    popup_zu(s)
     if not s.is_visible("#s-einrichtung"):
         s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(300)
-    popup_zu(s)
     if s.is_visible(f'#ei-lb-inhalt > [data-schritt="{name}"]'): return
     if not s.is_visible(f'#ei-schritte > [data-schritt="{name}"]') and not api("tutorial_stand")["start_fertig"]:
         # 0.13.0: ohne beantwortete Einstiegsfragen zeigt die Einrichtung nur Eingerichtetes → für Tests alle Plattformen wählen
         api("tutorial_antworten", ALLE_ANTWORTEN, "start"); s.reload(); s.wait_for_timeout(1500)
-        if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(300)
         popup_zu(s)
+        if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(300)
     if s.is_visible("#ei-lightbox"): s.click("#ei-lb-x")
     s.click(f'#ei-schritte > [data-schritt="{name}"] .schritt-kopf')
     s.wait_for_selector(f'#ei-lb-inhalt > [data-schritt="{name}"]')

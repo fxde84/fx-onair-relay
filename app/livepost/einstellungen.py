@@ -80,7 +80,8 @@ STANDARD = {
     "emoji": {"zuletzt": [], "hautfarbe": 0},   # Emoji-Auswahl der Vorlagen: zuletzt benutzt (höchstens 24), Hautfarbe 0–5
     "version_gesehen": "",            # Version beim letzten Start – für „Neu in dieser Version“
     # Einrichtungs-Tutorial (tutorial.py) – keine Geheimnisse; Formularwerte sind persönliche Angaben, nie ins Protokoll
-    "tutorial": {"antworten": {}, "popup_weg": False, "aus": False, "aktiv": "", "stelle": {}, "erledigt": {},
+    # willkommen_gesehen/uebersprungen: Startlogik des Einstiegs-Assistenten (0.15.0); aus = Schalter „Einrichtungs-Tutorial“ (umgekehrt)
+    "tutorial": {"antworten": {}, "willkommen_gesehen": False, "uebersprungen": False, "aus": False, "aktiv": "", "stelle": {}, "erledigt": {},
                  "formular": {}, "formular_ok": {}, "seite": {"url": "", "geprueft": ""}},
 }
 STREAM_PLATTFORMEN = {"twitch": "Twitch", "youtube": "YouTube", "kick": "Kick"}
@@ -110,7 +111,14 @@ def lesen():
     with _lock:
         try: roh = json.loads(pfade.EINST.read_text(encoding="utf-8-sig"))
         except (OSError, ValueError): roh = {}
-        return _mischen(STANDARD, roh)
+        if isinstance(roh, dict) and roh:
+            # 0.15.0: Datei aus einer älteren Version (ohne den Wert) = bestehender Nutzer → kein Willkommen.
+            # Neue Dateien enthalten den Wert immer, weil schreiben() alles schreibt. popup_weg wird nicht zu „übersprungen“.
+            tut = roh.get("tutorial") if isinstance(roh.get("tutorial"), dict) else {}
+            if "willkommen_gesehen" not in tut: roh = {**roh, "tutorial": {**tut, "willkommen_gesehen": True}}
+        d = _mischen(STANDARD, roh)
+        d["tutorial"].pop("popup_weg", None)   # bis 0.14.0: „Später“ im alten Fragen-Pop-up
+        return d
 
 def schreiben(d):
     with _lock:

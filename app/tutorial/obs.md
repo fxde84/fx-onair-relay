@@ -9,7 +9,7 @@ quellen:
 ## Schritt: obs-websocket
 titel: In OBS den WebSocket-Server einschalten
 abschnitt: Live-Erkennung über OBS
-ueberspringen_wenn: programm=anderes
+ueberspringen_wenn: programm=streamlabs | programm=meld | programm=xsplit | programm=prism | programm=browser | programm=konsole | programm=handy | programm=anderes
 kontrollpunkt: –
 begriffe: obs-websocket
 hinweis: sicherheit
@@ -19,7 +19,7 @@ bild: obs-websocket
 Du schaltest in OBS Studio den eingebauten **WebSocket-Server** ein und kopierst sein Passwort.
 
 ### Warum brauchst du das?
-Über den WebSocket-Server sagt OBS anderen Programmen Bescheid, was gerade passiert – zum Beispiel „Stream gestartet“. So merkt die Live-Posting-App **sofort**, dass du live gehst – egal ob auf Twitch, YouTube oder Kick, und auch beim Multistreaming.
+Über den WebSocket-Server sagt OBS anderen Programmen Bescheid, was gerade passiert – zum Beispiel „Stream gestartet“. So merkt FX OnAir Relay **sofort**, dass du live gehst – egal ob auf Twitch, YouTube oder Kick, und auch beim Multistreaming.
 
 Das Passwort verhindert, dass fremde Programme OBS fernsteuern. Lass es eingeschaltet.
 
@@ -42,7 +42,7 @@ In den WebSocket-Servereinstellungen ist „WebSocket-Server aktivieren“ angeh
 ## Schritt: obs-in-app
 titel: OBS in der App verbinden und testen
 abschnitt: Live-Erkennung über OBS
-ueberspringen_wenn: programm=anderes
+ueberspringen_wenn: programm=streamlabs | programm=meld | programm=xsplit | programm=prism | programm=browser | programm=konsole | programm=handy | programm=anderes
 kontrollpunkt: testen:obs
 begriffe: test-knopf
 
@@ -50,7 +50,7 @@ begriffe: test-knopf
 Du trägst das OBS-Passwort in die App ein und prüfst die Verbindung.
 
 ### Warum brauchst du das?
-Erst mit dem Passwort darf die Live-Posting-App mit OBS sprechen. Sie hört dabei nur zu („Stream gestartet“, „Stream beendet“) und verändert in OBS nichts.
+Erst mit dem Passwort darf FX OnAir Relay mit OBS sprechen. Sie hört dabei nur zu („Stream gestartet“, „Stream beendet“) und verändert in OBS nichts.
 
 ### So geht's
 1. **Adresse** `127.0.0.1` und **Port** `4455` so lassen, wenn OBS auf demselben PC läuft.
@@ -68,7 +68,7 @@ Der Test meldet eine Verbindung, und oben in der App steht bei der Live-Erkennun
 ## Schritt: obs-anderes
 titel: Du streamst ohne OBS – so erkennt die App deinen Stream
 abschnitt: Live-Erkennung ohne OBS
-zeigen_wenn: programm=anderes | programm=weiss-nicht
+ueberspringen_wenn: programm=obs
 kontrollpunkt: –
 
 ### Was machst du gerade?

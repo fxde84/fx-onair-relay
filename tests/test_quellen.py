@@ -211,7 +211,7 @@ basis, schl = adresse(); fehler = []
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=["--no-proxy-server"]); s = br.new_page(viewport={"width": 1280, "height": 900})
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
-    s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1000)
+    s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1000); popup_zu(s)   # 0.15.0: Willkommen/Assistent
     karte(s, "kick")
     pruefe("UI: Kick-Karte mit Anleitung", "Entwickler" in s.text_content('#ei-lb-inhalt [data-schritt="kick"]') and "nicht eingerichtet" in s.inner_text("#ei-kick-stand"))
     karte(s, "an")

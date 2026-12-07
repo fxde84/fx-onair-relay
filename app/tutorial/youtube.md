@@ -93,12 +93,12 @@ Du füllst ein kurzes Formular aus. Die App macht daraus **deine eigene Datensch
 ### Warum brauchst du das?
 Google verlangt für jede App, die auf „In Produktion“ geht, einen Link zu einer Datenschutzerklärung. Bei Apps, die YouTube nutzen, muss darin außerdem stehen, dass die **YouTube-API-Dienste** genutzt werden, welche Daten abgerufen, gespeichert und weitergegeben werden, und wie man den Zugriff **widerrufen** kann. Dazu gehören Links zu den YouTube-Nutzungsbedingungen und zur Datenschutzerklärung von Google.
 
-Weil die App bei allen Live-Posting-Nutzern gleich arbeitet, ist der Text schon fertig und beschreibt genau, was sie mit deinem YouTube-Kanal macht. Nur deine persönlichen Angaben fehlen. Ein Muster mit Lücken darf nie veröffentlicht werden.
+Weil die App bei allen Nutzern von FX OnAir Relay gleich arbeitet, ist der Text schon fertig und beschreibt genau, was sie mit deinem YouTube-Kanal macht. Nur deine persönlichen Angaben fehlen. Ein Muster mit Lücken darf nie veröffentlicht werden.
 
 **Hast du den Meta-Teil schon gemacht?** Dann stehen Name, E-Mail-Adresse und Veröffentlichungsort schon im Formular. Prüfe sie und trage nur noch den Namen deines YouTube-Kanals und den Namen deiner Google-App ein.
 
 ### So geht's
-1. Alle Pflichtfelder ausfüllen: **Name**, **E-Mail-Adresse**, **Name deines YouTube-Kanals**, **Name deiner Google-App** (meist „Live-Posting“, so nennst du sie später in der Google Cloud Console) und **wo du die Seite veröffentlichst** (vorausgefüllt: Google Sites).
+1. Alle Pflichtfelder ausfüllen: **Name**, **E-Mail-Adresse**, **Name deines YouTube-Kanals**, **Name deiner Google-App** (meist „FX OnAir Relay“, so nennst du sie später in der Google Cloud Console) und **wo du die Seite veröffentlichst** (vorausgefüllt: Google Sites).
 2. **Anschrift** ist freiwillig. Ob du sie angeben musst, ist eine Rechtsfrage, die das Tutorial nicht für dich entscheiden kann – im Zweifel bei einer Beratungsstelle oder einem Anwalt nachfragen.
 3. **„Text erzeugen“**. Die App prüft deine Angaben. Erst wenn alles stimmt, zeigt sie den fertigen Text.
 4. Den Text durchlesen. Ändere nichts am Text selbst, sondern lieber die Angaben im Formular und erzeuge ihn neu.
@@ -162,20 +162,20 @@ bild: yt-projekt-neu
 link: google-projekt-neu
 
 ### Was machst du gerade?
-Du legst in der **Google Cloud Console** ein Projekt an. Ein Projekt ist wie ein Ordner bei Google, in dem alles für die Live-Posting-App zusammenliegt.
+Du legst in der **Google Cloud Console** ein Projekt an. Ein Projekt ist wie ein Ordner bei Google, in dem alles für FX OnAir Relay zusammenliegt.
 
 ### Warum brauchst du das?
-Google zählt, wie oft ein Programm bei YouTube nachfragt, und gibt jedem Projekt ein kostenloses Tagesbudget. Dafür muss es wissen, zu welchem Projekt die Fragen gehören. Ein eigenes Projekt nur für Live-Posting hält das sauber getrennt.
+Google zählt, wie oft ein Programm bei YouTube nachfragt, und gibt jedem Projekt ein kostenloses Tagesbudget. Dafür muss es wissen, zu welchem Projekt die Fragen gehören. Ein eigenes Projekt nur für FX OnAir Relay hält das sauber getrennt.
 
 ### So geht's
-1. **console.cloud.google.com/projectcreate** öffnen (Knopf unten). Hast du schon Projekte, leg trotzdem ein eigenes für Live-Posting an – dann kommst du dir mit anderen Programmen nicht in die Quere.
+1. **console.cloud.google.com/projectcreate** öffnen (Knopf unten). Hast du schon Projekte, leg trotzdem ein eigenes für FX OnAir Relay an – dann kommst du dir mit anderen Programmen nicht in die Quere.
 2. Beim ersten Besuch: Land wählen und den **Nutzungsbedingungen zustimmen**.
-3. **Projektname:** z. B. „Live-Posting“. „Organisation“/„Speicherort“ kannst du so lassen („Keine Organisation“).
+3. **Projektname:** z. B. „FX OnAir Relay“. „Organisation“/„Speicherort“ kannst du so lassen („Keine Organisation“).
 4. **„Erstellen“**.
-5. Oben links neben „Google Cloud“ prüfen, dass jetzt **„Live-Posting“** ausgewählt ist.
+5. Oben links neben „Google Cloud“ prüfen, dass jetzt **„FX OnAir Relay“** ausgewählt ist.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Oben links neben „Google Cloud“ steht der Name eines Projekts, das **nur für Live-Posting** da ist und das du **bearbeiten** darfst. Ein Projekt für etwas anderes oder eins, das jemand anderem gehört, zählt nicht – leg dann ein eigenes an.
+Oben links neben „Google Cloud“ steht der Name eines Projekts, das **nur für FX OnAir Relay** da ist und das du **bearbeiten** darfst. Ein Projekt für etwas anderes oder eins, das jemand anderem gehört, zählt nicht – leg dann ein eigenes an.
 
 **Wichtig:** Ein Projekt, das du im „persönlichen Modus“ angelegt hast (Name oft „personal-mode-app“), kannst du dafür **nicht** verwenden. Es lässt sich nicht umstellen und scheitert bei Brand-Kanälen. Leg ein neues Projekt an.
 
@@ -198,7 +198,7 @@ Ein neues Projekt darf erst einmal mit keinem Google-Dienst reden. Du erlaubst i
 
 ### So geht's
 1. Den Knopf unten öffnen – oder in der Google Cloud Console oben in die Suche **„YouTube Data API v3“** tippen.
-2. Prüfen, dass oben dein Projekt „Live-Posting“ ausgewählt ist. Falls nicht: oben auf den Projektnamen klicken und es wählen.
+2. Prüfen, dass oben dein Projekt „FX OnAir Relay“ ausgewählt ist. Falls nicht: oben auf den Projektnamen klicken und es wählen.
 3. **„Aktivieren“** klicken.
 
 ### Woran erkenne ich, dass ich das schon habe?
@@ -218,14 +218,14 @@ begriffe: oauth-zustimmung
 link: google-auth-platform
 
 ### Was machst du gerade?
-Du richtest den **Zustimmungsbildschirm** ein. Das ist das Fenster, das du später beim Anmelden siehst: „Live-Posting möchte auf dein YouTube-Konto zugreifen – zulassen?“ Dabei trägst du auch die Adresse deiner Seite aus dem Schritt „Eine öffentliche Seite für Datenschutz und Startseite“ ein.
+Du richtest den **Zustimmungsbildschirm** ein. Das ist das Fenster, das du später beim Anmelden siehst: „FX OnAir Relay möchte auf dein YouTube-Konto zugreifen – zulassen?“ Dabei trägst du auch die Adresse deiner Seite aus dem Schritt „Eine öffentliche Seite für Datenschutz und Startseite“ ein.
 
 ### Warum brauchst du das?
 Google zeigt bei jeder Anmeldung, **welche** App **was** möchte. Ohne diese Angaben lässt Google keine Anmeldung zu. Trag nur eine E-Mail-Adresse ein, die auch andere sehen dürfen: Sie steht auf der Zustimmungsseite.
 
 ### So geht's
-1. Den Knopf unten öffnen (**„Google Auth Platform“**). Oben links muss dein Projekt „Live-Posting“ stehen. Dann **„Jetzt starten“**.
-2. Die Einrichtung hat vier Schritte. **App-Information:** Anwendungsname „Live-Posting“, bei **Nutzersupport-E-Mail** deine E-Mail wählen → „Weiter“.
+1. Den Knopf unten öffnen (**„Google Auth Platform“**). Oben links muss dein Projekt „FX OnAir Relay“ stehen. Dann **„Jetzt starten“**.
+2. Die Einrichtung hat vier Schritte. **App-Information:** Anwendungsname „FX OnAir Relay“, bei **Nutzersupport-E-Mail** deine E-Mail wählen → „Weiter“.
 3. **Zielgruppe:** **„Extern“** wählen → „Weiter“. („Intern“ gibt es nur für Firmen-Konten.)
 4. **Kontaktdaten:** deine E-Mail → „Weiter“.
 5. **Fertig:** der Richtlinie für Nutzerdaten zustimmen (Kästchen) → **„Erstellen“**. Unten erscheint „OAuth-Konfiguration erstellt“.
@@ -236,7 +236,7 @@ Google zeigt bei jeder Anmeldung, **welche** App **was** möchte. Ohne diese Ang
 10. Unten **„Speichern“**. Unten erscheint „Branding-Änderungen gespeichert“.
 
 ### Woran erkenne ich, dass ich das schon habe?
-In der Google Auth Platform siehst du links die Punkte „Branding“, „Zielgruppe“ und „Clients“. Unter „Branding“ stehen dein Anwendungsname „Live-Posting“, die beiden Adressen und die autorisierte Domain.
+In der Google Auth Platform siehst du links die Punkte „Branding“, „Zielgruppe“ und „Clients“. Unter „Branding“ stehen dein Anwendungsname „FX OnAir Relay“, die beiden Adressen und die autorisierte Domain.
 
 ### Typische Fehler
 - **„Domain fehlt: …“ in Rot unter „Autorisierte Domains“:** Trag die Domain deiner Adresse dort ein. Für eine Seite auf `sites.google.com` ist das `google.com`. `sites.google.com` allein nimmt Google nicht an („Ungültige Domain: muss eine private Top-Level-Domain sein“). „Speichern“ bleibt ausgegraut, bis die Meldung weg ist.
@@ -267,7 +267,7 @@ Unter „Zielgruppe“ steht beim Veröffentlichungsstatus **„In Produktion“
 
 ### Typische Fehler
 - **„App veröffentlichen“ ist ausgegraut:** Darunter steht, dass erst die Konfiguration auf der Seite „Branding“ abgeschlossen sein muss. Meist fehlen **Startseite** und **Link zur Datenschutzerklärung** oder die **autorisierte Domain**. Im vorigen Schritt nachtragen, „Speichern“, dann diese Seite neu laden (F5).
-- **Google verlangt eine Überprüfung („Verification“):** Für deine eigene App mit nur einem Nutzer musst du sie nicht beantragen. Die Live-Posting-App fragt nur das Recht „YouTube-Konto abrufen“ an. Du bekommst beim Anmelden nur einen Warnhinweis (siehe Schritt „In der App mit YouTube anmelden“).
+- **Google verlangt eine Überprüfung („Verification“):** Für deine eigene App mit nur einem Nutzer musst du sie nicht beantragen. FX OnAir Relay fragt nur das Recht „YouTube-Konto abrufen“ an. Du bekommst beim Anmelden nur einen Warnhinweis (siehe Schritt „In der App mit YouTube anmelden“).
 - **Status „Test“ gelassen:** Merkst du erst nach einer Woche, wenn die App „Anmeldung abgelaufen“ meldet. Dann hierher zurück, veröffentlichen und neu anmelden.
 
 ## Schritt: yt-client
@@ -280,16 +280,16 @@ bild: yt-client-typ
 link: google-clients
 
 ### Was machst du gerade?
-Du erzeugst einen **Client** – den Zugang, mit dem sich die Live-Posting-App bei Google meldet. Er besteht aus einer **Client-ID** und einem **Clientschlüssel**.
+Du erzeugst einen **Client** – den Zugang, mit dem sich FX OnAir Relay bei Google meldet. Er besteht aus einer **Client-ID** und einem **Clientschlüssel**.
 
 ### Warum brauchst du das?
-Die Client-ID sagt Google: „Diese Anfrage kommt von der App ‚Live-Posting‘ aus deinem Projekt.“ Als Typ wählst du **„Desktopanwendung“**: Das ist der Typ für Programme auf dem PC. Die App öffnet damit zum Anmelden deinen Browser, du gibst dein Google-Passwort nie in die App ein.
+Die Client-ID sagt Google: „Diese Anfrage kommt von der App ‚FX OnAir Relay‘ aus deinem Projekt.“ Als Typ wählst du **„Desktopanwendung“**: Das ist der Typ für Programme auf dem PC. Die App öffnet damit zum Anmelden deinen Browser, du gibst dein Google-Passwort nie in die App ein.
 
 ### So geht's
 1. In der Google Auth Platform links auf **„Clients“** → **„Client erstellen“** („OAuth-Client erstellen“).
 2. **Anwendungstyp:** **„Desktopanwendung“**. Nicht „Fernseher und Geräte mit begrenzter Eingabe“, das war der alte Weg.
-3. **Name:** z. B. „Live-Posting PC“. Das Kästchen **„Diesen Client für einen KI-basierten Agenten verwenden“** bleibt **leer**. Dann **„Erstellen“**.
-4. Es erscheint ein Fenster mit **Client-ID** und **Clientschlüssel**. Kopiere beide Werte und füge sie in der Live-Posting-App bei YouTube ein. **Schließ das Fenster erst, wenn beide in der App stehen:** Google warnt dort, dass du den Schlüssel danach nicht mehr ansehen oder herunterladen kannst. Schreib die Werte nicht in einen Chat und zeig sie nicht auf einem Stream. Danach „Ok“.
+3. **Name:** z. B. „FX OnAir Relay PC“. Das Kästchen **„Diesen Client für einen KI-basierten Agenten verwenden“** bleibt **leer**. Dann **„Erstellen“**.
+4. Es erscheint ein Fenster mit **Client-ID** und **Clientschlüssel**. Kopiere beide Werte und füge sie in FX OnAir Relay bei YouTube ein. **Schließ das Fenster erst, wenn beide in der App stehen:** Google warnt dort, dass du den Schlüssel danach nicht mehr ansehen oder herunterladen kannst. Schreib die Werte nicht in einen Chat und zeig sie nicht auf einem Stream. Danach „Ok“.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Unter „Clients“ steht ein Eintrag vom Typ „Desktopanwendung“. Ist der Clientschlüssel nicht mehr zu sehen, schau unter „Clients“ beim Client, ob du einen neuen Schlüssel hinzufügen kannst. Sonst legst du einen neuen Client mit denselben Schritten an.
@@ -308,22 +308,22 @@ begriffe: oauth-zustimmung, test-knopf
 bild: yt-nicht-ueberprueft
 
 ### Was machst du gerade?
-Du gibst der Live-Posting-App Client-ID und Clientschlüssel und meldest dich dann **im Browser** bei YouTube an.
+Du gibst FX OnAir Relay Client-ID und Clientschlüssel und meldest dich dann **im Browser** bei YouTube an.
 
 ### Warum brauchst du das?
-Mit der Anmeldung erlaubst du deiner eigenen Google-App, deinen YouTube-Kanal **anzusehen** – und nur das. Danach kann die Live-Posting-App selbst nachsehen, ob du live bist, und den Titel deines Streams holen. Die Anmeldung bleibt bestehen; du musst sie nicht wiederholen.
+Mit der Anmeldung erlaubst du deiner eigenen Google-App, deinen YouTube-Kanal **anzusehen** – und nur das. Danach kann FX OnAir Relay selbst nachsehen, ob du live bist, und den Titel deines Streams holen. Die Anmeldung bleibt bestehen; du musst sie nicht wiederholen.
 
-Dein Google-Passwort gibst du nur auf der Google-Seite im Browser ein, nie in der Live-Posting-App.
+Dein Google-Passwort gibst du nur auf der Google-Seite im Browser ein, nie in FX OnAir Relay.
 
 ### So geht's
-1. In der Live-Posting-App bei YouTube **Client-ID** und **Clientschlüssel** einfügen.
+1. In FX OnAir Relay bei YouTube **Client-ID** und **Clientschlüssel** einfügen.
 2. **Bevor du klickst:** Gleich öffnet sich dein Browser mit deinem Google-Konto (Name, E-Mail). Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören.
 3. **„Im Browser anmelden“** klicken. Die Google-Seite öffnet sich. Passiert nichts, auf **„Google-Anmeldeseite nochmal öffnen“** klicken.
-4. Prüfe, dass die Seite von Google kommt, und bestätige nur eine Anmeldung, die du gerade selbst in der Live-Posting-App gestartet hast.
+4. Prüfe, dass die Seite von Google kommt, und bestätige nur eine Anmeldung, die du gerade selbst in FX OnAir Relay gestartet hast.
 5. Google zeigt **„Konto oder Brand-Konto auswählen“**: oben dein persönliches Google-Konto (Name und E-Mail), darunter ein Eintrag mit dem Namen deines Kanals und dem Zusatz „YouTube“ (das Brand-Konto), außerdem „Anderes Konto verwenden“. **Wähle den Eintrag, zu dem dein YouTube-Kanal gehört:** hängt dein Kanal am Brand-Konto, das Brand-Konto; sonst dein persönliches Konto. Das Konto, mit dem du das Projekt angelegt hast, muss den Kanal verwalten.
-6. Google zeigt die Warnseite **„Google hat diese App nicht überprüft“**. Das ist bei deiner eigenen App normal. Klick auf **„Erweitert“** und dann auf **„Live-Posting öffnen (unsicher)“**. Prüfe vorher, dass dort dein App-Name und deine eigene E-Mail-Adresse stehen und dass du die Anmeldung gerade selbst gestartet hast.
-7. Die Zustimmungsseite zeigt „Live-Posting möchte auf Ihr Google-Konto zugreifen“ mit **„YouTube-Konto abrufen“**. Ein oranger Kasten wiederholt die Warnung („nicht von Google überprüft“), ein blauer erklärt Links zur Datenschutzerklärung. Bestätige mit **„Weiter“** (nicht „Abbrechen“). Danach zeigt der Browser „FXDE84 Live-Posting“ mit „✔ YouTube: angemeldet als @…“. Das Fenster kannst du schließen. Die App zeigt „Angemeldet als …“.
-8. In der Live-Posting-App auf **„Testen“**. Der Test zeigt meist den **@Namen** deines Kanals (nur wenn es keinen gibt, den Kanalnamen). Vergleiche ihn **genau** mit dem, was du dir in YouTube Studio notiert hast.
+6. Google zeigt die Warnseite **„Google hat diese App nicht überprüft“**. Das ist bei deiner eigenen App normal. Klick auf **„Erweitert“** und dann auf **„FX OnAir Relay öffnen (unsicher)“**. Prüfe vorher, dass dort dein App-Name und deine eigene E-Mail-Adresse stehen und dass du die Anmeldung gerade selbst gestartet hast.
+7. Die Zustimmungsseite zeigt „FX OnAir Relay möchte auf Ihr Google-Konto zugreifen“ mit **„YouTube-Konto abrufen“**. Ein oranger Kasten wiederholt die Warnung („nicht von Google überprüft“), ein blauer erklärt Links zur Datenschutzerklärung. Bestätige mit **„Weiter“** (nicht „Abbrechen“). Danach zeigt der Browser „FX OnAir Relay“ mit „✔ YouTube: angemeldet als @…“. Das Fenster kannst du schließen. Die App zeigt „Angemeldet als …“.
+8. In FX OnAir Relay auf **„Testen“**. Der Test zeigt meist den **@Namen** deines Kanals (nur wenn es keinen gibt, den Kanalnamen). Vergleiche ihn **genau** mit dem, was du dir in YouTube Studio notiert hast.
 
 Optional: Die App kann auch **neue Videos, Shorts und Premieren** melden. Das schaltest du in der Einrichtung bei YouTube ein; wohin gemeldet wird, legst du unter „Einschalten“ fest.
 

@@ -11,6 +11,7 @@
 <script src="emoji.js" defer></script>
 <script src="editor.js" defer></script>
 <script src="embed.js" defer></script>
+<script src="assistent.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
@@ -470,6 +471,7 @@
         <label class="haken"><input type="checkbox" id="es-obs-an"> Live-Erkennung über OBS eingeschaltet</label>
         <label class="haken"><input type="checkbox" id="es-leiste"> Fenster schließen = im Hintergrund weiterlaufen (Symbol neben der Uhr)</label>
         <label class="haken"><input type="checkbox" id="es-autostart"> Mit Windows starten (unsichtbar, nur Symbol)</label>
+        <label class="haken"><input type="checkbox" id="es-tutorial"> Einrichtungs-Tutorial (Hilfe Schritt für Schritt in der Einrichtung, wirkt sofort)</label>
         <label class="haken"><input type="checkbox" id="es-updates"> Einmal täglich nach Updates suchen (fragt bei GitHub nach der neuesten Version)</label>
         <label class="feld">Erscheinungsbild <select id="es-thema"><option value="system">wie Windows</option><option value="hell">hell</option><option value="dunkel">dunkel</option></select></label>
         <label class="feld">Navigation <select id="es-navigation"><option value="oben">oben (Leiste im Kopf)</option><option value="seite">seitlich (einklappbar auf Symbole)</option></select></label>
@@ -493,13 +495,21 @@
 
 <footer class="fuss"><button class="protokoll-leiste" id="protokoll-leiste" title="Protokoll öffnen"></button></footer>
 
-<div class="dialog-hinter dialog-unten" id="tf-popup" hidden>
-  <div class="dialog dialog-breit" role="dialog" aria-modal="true" aria-labelledby="tp-titel">
-    <div class="dialog-kopf"><h2 id="tp-titel">Ein paar Fragen vorab</h2><button class="knopf-text" id="tp-x" title="Später (Esc)" aria-label="Schließen">✕</button></div>
-    <div class="tf-text" id="tp-einleitung"></div>
-    <div id="tp-fragen"></div>
-    <p class="ergebnis fehler" id="tp-fehler"></p>
-    <div class="knopfreihe"><button class="knopf knopf-rot" id="tp-ok">Übernehmen</button><button class="knopf knopf-rand" id="tp-spaeter">Später</button></div>
+<!-- 0.15.0: Willkommen und Einstiegs-Assistent (assistent.js) – ersetzt das Pop-up „Ein paar Fragen vorab“ -->
+<div class="dialog-hinter dialog-unten as-hinter" id="assistent" hidden>
+  <div class="as-fenster" role="dialog" aria-modal="true" aria-labelledby="as-titel">
+    <div class="as-punkte" id="as-punkte" role="img"></div>
+    <div id="as-inhalt"></div>
+    <p class="as-fehlt gedimmt klein" id="as-fehlt" aria-live="polite"></p>
+    <div class="knopfreihe as-knoepfe">
+      <button class="knopf knopf-rand" id="as-zurueck">Zurück</button>
+      <button class="knopf knopf-rot" id="as-weiter">Weiter</button>
+      <button class="knopf knopf-rot" id="as-los" hidden>Los geht's</button>
+      <button class="knopf knopf-rot" id="as-start" hidden>Einrichtung starten</button>
+      <button class="knopf-text" id="as-ueberspringen">Überspringen</button>
+    </div>
+    <p class="gedimmt klein as-unten"><span id="as-spaeter-text">Du findest alles später unter „Einrichtung“.</span>
+      <button class="knopf-text klein" id="as-nie" hidden>Nicht mehr anzeigen</button></p>
   </div>
 </div>
 

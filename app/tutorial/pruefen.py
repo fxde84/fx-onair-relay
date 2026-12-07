@@ -27,12 +27,12 @@ APP_LINKS = {"x-konsole", "x-doku-preise", "discord-webhooks", "obs-download", "
 UEBERSCHRIFTEN = ["Was machst du gerade?", "Warum brauchst du das?", "So geht's",
                   "Woran erkenne ich, dass ich das schon habe?", "Typische Fehler"]
 FELDER = {"titel", "abschnitt", "ueberspringen_wenn", "zeigen_wenn", "kontrollpunkt", "bild", "link", "hinweis", "begriffe", "pflicht"}
-FRAGE_FELDER = {"text", "art", "zeigen_wenn", "wann"}   # wann: start (Pop-up) oder Baustein-Namen (Komma-Liste)
+FRAGE_FELDER = {"text", "erklaerung", "art", "zeigen_wenn", "wann"}   # erklaerung: Satz unter der Frage im Assistenten   # wann: start (Pop-up) oder Baustein-Namen (Komma-Liste)
 REGISTER = ["bilder.md", "begriffe.md", "links.md"]   # Pflicht bei der Vollständigkeitsprüfung
 DATUM = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 KOPF = {"baustein", "titel", "geprueft", "quellen", "zeigen_wenn"}
 REIHENFOLGE = ["obs", "twitch", "youtube", "kick", "discord", "x", "meta", "kanal"]   # erwartete Bausteine
-KEINE_BAUSTEINE = {"lies-mich.md", "einstieg.md", "begriffe.md", "links.md", "bilder.md",
+KEINE_BAUSTEINE = {"lies-mich.md", "einstieg.md", "willkommen.md", "begriffe.md", "links.md", "bilder.md",
                    "datenschutz-vorlage.md", "datenschutz-vorlage-youtube.md"}
 VORLAGE = "datenschutz-vorlage.md"   # Meta (Standard)
 # Kontrollpunkt → Vorlagen-Datei. Jede Datei hier wird geprüft, wenn sie existiert.
@@ -53,6 +53,9 @@ GEHEIM = [("Meta-Token", re.compile(r"EAA[A-Za-z0-9]{20,}")),
           ("Discord-Webhook", re.compile(r"discord(?:app)?\.com/api/webhooks/\d+/[\w-]{20,}")),
           ("lange Zeichenkette", re.compile(r"(?<![\w/.-])[A-Za-z0-9_\-]{40,}(?![\w/.-])"))]
 KENNUNG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
+FRAGE_ABSCHNITTE = {"Antworten", "Karten", "Hinweise", "Hilfe"}
+WILLKOMMEN = "willkommen.md"
+WILLKOMMEN_FELDER = ["titel", "unterzeile", "text", "hinweis", "plan", "hinweis_eingerichtet"]   # alle Pflicht
 
 
 def _lesen(pfad):
@@ -146,7 +149,7 @@ def erfuellt(wert, antworten):
     return False
 
 
-def _einstieg(pfad, fehler):
+def _einstieg(pfad, fehler, extra=None):
     """→ {frage: (art, {antworten}, zeigen_wenn, wann)} in der Reihenfolge der Datei. zeigen_wenn: None = Feld fehlt, "" = leer.
     wann: Menge aus "start" (Pop-up beim Öffnen der Einrichtung) bzw. Baustein-Namen (zu Beginn dieses Bausteins); fehlt = {"start"}."""
     fragen = {}
@@ -179,7 +182,111 @@ def _einstieg(pfad, fehler):
             fehler.append(f"einstieg.md: Frage {fid} doppelt")
         wann = {w.strip() for w in felder.get("wann", "start").split(",") if w.strip()} or {"start"}
         fragen[fid] = (art, set(liste), zw, wann)
+        wo = f"einstieg.md, Frage {fid}"
+        if "So siehst du es nach" in abschnitte:
+            fehler.append(f"{wo}: '### So siehst du es nach' heißt jetzt '### Hilfe'")
+        for u in sorted(set(abschnitte) - FRAGE_ABSCHNITTE - {"So siehst du es nach"}):
+            fehler.append(f"{wo}: unbekannter Abschnitt '### {u}' (erlaubt: {', '.join(sorted(FRAGE_ABSCHNITTE))})")
+        karten = _karten(abschnitte.get("Karten", ""), set(liste), wo, fehler)
+        hinweise = _hinweise(abschnitte.get("Hinweise", ""), set(liste), wo, fehler)
+        if extra is not None:
+            extra[fid] = {"erklaerung": felder.get("erklaerung", ""), "karten": karten, "hinweise": hinweise,
+                          "hilfe": abschnitte.get("Hilfe", ""), "liste": liste}
     return fragen
+
+
+def _karten(text, antworten, wo, fehler):
+    """'### Karten': '- kennung | symbol | Unterzeile' → {kennung: [symbol, unterzeile]}."""
+    karten = {}
+    for z in [z.strip() for z in text.split("\n") if z.strip()]:
+        teile = [x.strip() for x in z[2:].split("|")] if z.startswith("- ") else []
+        if len(teile) != 3 or not all(teile) or not KENNUNG.match(teile[1]):
+            fehler.append(f"{wo}: Zeile in '### Karten' hat nicht die Form '- kennung | symbol | Unterzeile': {z}")
+            continue
+        k, symbol, info = teile
+        if k not in antworten:
+            fehler.append(f"{wo}: '### Karten' nennt '{k}' – diese Antwort gibt es nicht")
+        elif k in karten:
+            fehler.append(f"{wo}: '### Karten' nennt '{k}' doppelt")
+        else:
+            karten[k] = [symbol, info]
+    return karten
+
+
+def _hinweise(text, antworten, wo, fehler):
+    """'### Hinweise': '- wenn kennung: Satz' → {kennung: satz}. Die App zeigt den Satz, solange die Antwort gewählt ist."""
+    hinweise = {}
+    for z in [z.strip() for z in text.split("\n") if z.strip()]:
+        m = re.match(r"^- wenn ([a-z0-9_-]+):\s*(\S.*)$", z)
+        if not m:
+            fehler.append(f"{wo}: Zeile in '### Hinweise' hat nicht die Form '- wenn kennung: Satz': {z}")
+        elif m.group(1) not in antworten:
+            fehler.append(f"{wo}: '### Hinweise' nennt '{m.group(1)}' – diese Antwort gibt es nicht")
+        else:
+            hinweise[m.group(1)] = m.group(2).strip()
+    return hinweise
+
+
+def _willkommen(ordner, fehler, vollstaendig=False):
+    """willkommen.md (kein Baustein, ohne Kopf): Felder 'name: wert' und '### Kacheln' mit '- symbol | Titel | Satz'."""
+    pfad = os.path.join(ordner, WILLKOMMEN)
+    if not os.path.exists(pfad):
+        if vollstaendig:
+            fehler.append(f"{WILLKOMMEN} fehlt")
+        return None
+    felder, kacheln, abschnitt = {}, [], None
+    for z in _lesen(pfad).split("\n"):
+        s = z.strip()
+        if not s or s.startswith("# "):
+            continue
+        if s.startswith("### "):
+            abschnitt = s[4:].strip()
+            if abschnitt != "Kacheln":
+                fehler.append(f"{WILLKOMMEN}: unbekannter Abschnitt '### {abschnitt}'")
+        elif abschnitt == "Kacheln":
+            teile = [x.strip() for x in s[2:].split("|")] if s.startswith("- ") else []
+            if len(teile) != 3 or not all(teile) or not KENNUNG.match(teile[0]):
+                fehler.append(f"{WILLKOMMEN}: Kachel hat nicht die Form '- symbol | Titel | Satz': {s}")
+            else:
+                kacheln.append(teile)
+        elif abschnitt is None and ":" in s:
+            k, v = [x.strip() for x in s.split(":", 1)]
+            if k not in WILLKOMMEN_FELDER:
+                fehler.append(f"{WILLKOMMEN}: unbekanntes Feld '{k}'")
+            elif k in felder:
+                fehler.append(f"{WILLKOMMEN}: Feld '{k}' ist mehrfach gesetzt")
+            else:
+                felder[k] = v
+        else:
+            fehler.append(f"{WILLKOMMEN}: Zeile nicht verstanden: {s}")
+    for k in WILLKOMMEN_FELDER:
+        if not felder.get(k):
+            fehler.append(f"{WILLKOMMEN}: Feld '{k}' fehlt oder ist leer")
+    if not kacheln:
+        fehler.append(f"{WILLKOMMEN}: keine Kachel unter '### Kacheln'")
+    return {**{k: felder.get(k, "") for k in WILLKOMMEN_FELDER}, "kacheln": kacheln}
+
+
+def einstieg_lesen(ordner):
+    """Referenz für den Einbau (Wunsch 36): alle Inhalte für Willkommen und Assistent als Daten.
+    {"willkommen": {titel, unterzeile, text, hinweis, kacheln: [[symbol, titel, satz]]}, "plan": str,
+     "hinweis_eingerichtet": str, "fragen": [{id, text, erklaerung, art, wann, zeigen_wenn, antworten: [[id, name]],
+     karten: {id: [symbol, unterzeile]}, hinweise: {id: satz}, hilfe}]} – Fragen in der Reihenfolge der Datei."""
+    extra, fehler = {}, []
+    pfad = os.path.join(ordner, "einstieg.md")
+    fragen = _einstieg(pfad, fehler, extra)
+    namen = {}
+    if os.path.exists(pfad):
+        for fid, _, abschnitte, _ in _bloecke(_lesen(pfad), "Frage"):
+            namen[fid] = [[a, b.strip()] for a, b in re.findall(r"^- ([a-z0-9_-]+):\s*(.*)$", abschnitte.get("Antworten", ""), flags=re.M)]
+    texte = {fid: f for fid, f, _, _ in _bloecke(_lesen(pfad), "Frage")} if os.path.exists(pfad) else {}
+    w = _willkommen(ordner, []) or {k: "" for k in WILLKOMMEN_FELDER} | {"kacheln": []}
+    return {"willkommen": {k: w[k] for k in ("titel", "unterzeile", "text", "hinweis", "kacheln")},
+            "plan": w["plan"], "hinweis_eingerichtet": w["hinweis_eingerichtet"],
+            "fragen": [{"id": fid, "text": texte[fid].get("text", ""), "erklaerung": extra[fid]["erklaerung"], "art": art,
+                        "wann": sorted(wann), "zeigen_wenn": zw or "", "antworten": namen.get(fid, []),
+                        "karten": extra[fid]["karten"], "hinweise": extra[fid]["hinweise"], "hilfe": extra[fid]["hilfe"]}
+                       for fid, (art, _, zw, wann) in fragen.items()]}
 
 
 def _geheim(text, wo, fehler):
@@ -396,7 +503,18 @@ def seite_pruefen(seitentext, werte=None):
 
 def pruefen(ordner, vollstaendig=False, bilder_pruefen=False):
     fehler = []
-    fragen = _einstieg(os.path.join(ordner, "einstieg.md"), fehler)
+    extra = {}
+    fragen = _einstieg(os.path.join(ordner, "einstieg.md"), fehler, extra)
+    _willkommen(ordner, fehler, vollstaendig)
+    if vollstaendig:   # Start-Fragen erscheinen im Assistenten: Erklärsatz und eine Karte je Antwort
+        for fid, (_, _, _, wann) in fragen.items():
+            if "start" not in wann:
+                continue
+            if not extra[fid]["erklaerung"]:
+                fehler.append(f"einstieg.md, Frage {fid}: 'erklaerung' fehlt (Pflicht bei wann: start)")
+            for a in extra[fid]["liste"]:
+                if a not in extra[fid]["karten"]:
+                    fehler.append(f"einstieg.md, Frage {fid}: Antwort '{a}' hat keine Karte unter '### Karten'")
     reihe = list(fragen)
     for fid, (_, _, zw, _) in fragen.items():
         if zw is None:

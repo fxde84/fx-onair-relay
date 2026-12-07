@@ -43,16 +43,18 @@ Die App heißt jetzt **FX OnAir Relay**. Beim ersten Start von 0.14.0 zieht sie 
 
 ## 3. Einrichtung (Seite „Einrichtung“)
 
-> Ab 0.13.0: Solange die Einstiegsfragen nicht beantwortet sind (z. B. „Später“ geklickt), zeigt die Einrichtung nur die Karte **„Plattform hinzufügen“**. Schon eingerichtete Plattformen bleiben sichtbar. Das Tutorial zeigt dann nur den Hinweis mit **„Fragen beantworten“**. Die Übersicht zeigt nur Eingerichtetes, sonst „Noch keine Plattform gewählt – Einrichtung öffnen“.
+> Ab 0.15.0: Beim **ersten Start** kommt ein **Willkommen** und danach ein **Assistent** mit einer Frage pro Seite (Womit gehst du live? Wo streamst du? Wo sollen deine Posts hin?). Du wählst Karten mit Maus oder Tastatur, der **?-Knopf** zeigt die Hilfe. „Dein Setup“ zeigt am Ende, was du einrichtest und wie viele Schritte es sind; **„Los geht's“** öffnet die Einrichtung. **„Überspringen“** führt zur Übersicht – beim nächsten Start kommt der Assistent noch einmal, dann mit **„Nicht mehr anzeigen“**. Später öffnet die App die Einrichtung an der Stelle, an der du warst; ist alles fertig, die Übersicht. Ein- und ausschalten: Einstellungen → Programm → **„Einrichtungs-Tutorial“** (gleich wie „Tutorial ausblenden“). Wer die App schon benutzt hat, sieht kein Willkommen.
+>
+> Ab 0.13.0: Solange die Einstiegsfragen nicht beantwortet sind (z. B. „Überspringen“ geklickt), zeigt die Einrichtung nur die Karte **„Plattform hinzufügen“**. Schon eingerichtete Plattformen bleiben sichtbar. Das Tutorial zeigt dann nur den Hinweis mit **„Fragen beantworten“**. Die Übersicht zeigt nur Eingerichtetes, sonst „Noch keine Plattform gewählt – Einrichtung öffnen“.
 
 **Aufbau (ab 0.9.0):**
-- **Erstes Öffnen:** Ein Fenster stellt drei Fragen: womit und wo du streamst und wo gepostet werden soll. Danach zeigt die Einrichtung nur die passenden **Karten**. „Später“ schließt das Fenster, dann siehst du alle Karten.
+- **Erster Start (ab 0.15.0):** Der Assistent stellt drei Fragen: womit und wo du streamst und wo gepostet werden soll. Danach zeigt die Einrichtung nur die passenden **Karten**.
 - **Links stehen die Karten** (ab 0.9.3 auf 40 % der Breite, drei pro Reihe, alle gleich groß), eine je Plattform, dazu „Dein Kanal“, „Einschalten“ und „Plattform hinzufügen“. Jede Karte zeigt ein Symbol, einen **Stand-Punkt** (grün = eingerichtet, gelb = angefangen, grau = offen) und kurze Infos, z. B. den Webhook-Namen oder deinen Kanal. Ein Klick auf eine Karte öffnet ihre Felder und Knöpfe; die Anleitung steht darin als zugeklappte **Kurzfassung** (aufgeklappt, wenn das Tutorial ausgeblendet ist). Schließen mit ✕ oder Esc. Die violett umrandete Karte ist die nächste Pflicht.
 - **Rechts steht das Tutorial** (60 % der Breite), freiwillig. Screenshots stehen neben dem Text, im schmalen Fenster darunter. Es erklärt Schritt für Schritt, was du tust und warum, mit Knöpfen „Zurück“, „Hab ich schon“, „Weiter“ und „Karte öffnen“.
   - **Fragen zu einer Plattform** stellt es erst, wenn du mit ihr anfängst (z. B. zu Instagram und Facebook).
   - **Test geklappt:** Klappt der Test einer Karte, gilt die ganze Plattform im Tutorial als erledigt.
   - **Ausblenden:** „Tutorial ausblenden“ schaltet es ab, die App merkt sich das.
-- **Weitere Plattform:** „Plattform hinzufügen“ oder „Fragen neu beantworten“ öffnet die Fragen mit deinen bisherigen Antworten. Abwählen löscht keinen Zugang. Eingerichtete Plattformen behalten ihre Karte.
+- **Weitere Plattform:** „Plattform hinzufügen“ oder „Fragen neu beantworten“ öffnet den Assistenten mit deinen bisherigen Antworten („Abbrechen“ ändert nichts). Fragen zu einer Plattform haben einen **?-Knopf** für die Hilfe. Ist schon etwas eingerichtet, steht oben im Tutorial ein Hinweis, worauf du bei neuen Schlüsseln achten musst. Abwählen löscht keinen Zugang. Eingerichtete Plattformen behalten ihre Karte.
 - **Datenschutzerklärung (Meta, YouTube):** Das Tutorial bietet ein **Formular**. Daraus entsteht dein Text zum Kopieren. Danach prüft „Seitenprüfung öffnen“ die veröffentlichte Seite. Dabei ruft die App die Adresse einmal lesend ab. Name und E-Mail aus dem Formular bleiben auf diesem PC, in den Einstellungen.
 
 Die Karten im Einzelnen:

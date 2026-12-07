@@ -95,7 +95,7 @@ link: discord-webhooks
 Du legst für deinen Kanal einen **Webhook** an und kopierst seine Adresse.
 
 ### Warum brauchst du das?
-Ein Webhook ist eine geheime Adresse: Wer eine Nachricht an diese Adresse schickt, lässt sie in deinem Kanal erscheinen. Die Live-Posting-App braucht keinen Bot, kein Konto und kein Passwort – nur diese Adresse. Das ist der einfachste Zugang von allen.
+Ein Webhook ist eine geheime Adresse: Wer eine Nachricht an diese Adresse schickt, lässt sie in deinem Kanal erscheinen. FX OnAir Relay braucht keinen Bot, kein Konto und kein Passwort – nur diese Adresse. Das ist der einfachste Zugang von allen.
 
 Halte die Adresse trotzdem geheim: Wer sie kennt, kann in diesem einen Kanal Nachrichten erscheinen lassen.
 
@@ -144,7 +144,7 @@ kontrollpunkt: testen:discord
 begriffe: windows-tresor, test-knopf
 
 ### Was machst du gerade?
-Du gibst der Live-Posting-App die Webhook-Adresse und lässt sie prüfen.
+Du gibst FX OnAir Relay die Webhook-Adresse und lässt sie prüfen.
 
 ### Warum brauchst du das?
 Die App legt die Adresse im **Windows-Tresor** ab und zeigt sie nie wieder an. Der Test fragt nur Name und Kanal des Webhooks ab – er **postet nichts**.

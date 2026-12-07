@@ -104,7 +104,7 @@ with sync_playwright() as pw:
     pruefe("Kopfzeile bleibt einzeilig bei 1280 px", s.evaluate("document.querySelector('.kopf').getBoundingClientRect().height") < 80)
     UMGEBUNG.pop("LP_TESTPROFIL"); frisch(); basis, schl = adresse()
     s = b.new_page(viewport={"width": 1280, "height": 900})   # neue Seite: goto mit nur anderem #-Teil lädt nicht neu
-    s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1500)
+    s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1500); popup_zu(s)   # 0.15.0: Willkommen/Assistent
     pruefe("normal: keine Testprofil-Marke", not s.is_visible("#kopf-testprofil"))
     pruefe("normal: Titel ohne Testprofil", "Testprofil" not in s.title())
     b.close()

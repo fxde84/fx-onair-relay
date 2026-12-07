@@ -1,6 +1,6 @@
 """Tests für pruefen.py. Aufruf im Ordner app/tutorial:  python3 -m unittest test_pruefen -v"""
 import os, tempfile, unittest
-from pruefen import pruefen, sichtbare_fragen, sichtbare_schritte, vorlage_fuellen, seite_pruefen, fragen_fuer
+from pruefen import pruefen, sichtbare_fragen, sichtbare_schritte, vorlage_fuellen, seite_pruefen, fragen_fuer, einstieg_lesen
 
 HIER = os.path.dirname(os.path.abspath(__file__))
 
@@ -314,13 +314,13 @@ class Pruefen(unittest.TestCase):
 
     def test_echte_vorlage_laesst_sich_fuellen(self):
         t = vorlage_fuellen(HIER, {"name": "Erika Beispiel", "email": "erika@example.org", "kanal": "ErikaLive",
-                                   "app_name": "Live-Posting", "anbieter": "Google Sites"}, datum="27.11.2026")
+                                   "app_name": "FX OnAir Relay", "anbieter": "Google Sites"}, datum="27.11.2026")
         self.assertNotIn("{{", t)
         self.assertEqual(seite_pruefen(t, {"name": "Erika Beispiel", "email": "erika@example.org"}), [])
 
     def test_youtube_vorlage_fuellen_und_pflichttexte(self):
         w = {"name": "Erika Beispiel", "email": "erika@example.org", "youtube_kanal": "ErikaLive",
-             "google_app_name": "Live-Posting", "anbieter": "Google Sites"}
+             "google_app_name": "FX OnAir Relay", "anbieter": "Google Sites"}
         t = vorlage_fuellen(HIER, w, datum="02.12.2026", datei="datenschutz-vorlage-youtube.md")
         self.assertNotIn("{{", t)
         self.assertEqual(seite_pruefen(t, {"name": "Erika Beispiel", "email": "erika@example.org"}), [])
@@ -468,6 +468,26 @@ class Pfade(unittest.TestCase):
         s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="facebook", datenschutz_seite="eigene"))
         self.assertEqual([n for n in s if "datenschutz" in n], ["meta-datenschutz-pruefen"])
 
+    # --- Programmwahl im Assistenten (Design 07.12.2026): jede Kennung genau ein Weg ---
+    OBS = {"obs-websocket", "obs-in-app"}
+
+    def obs_schritte(self, programm):
+        return {s for s in sichtbare_schritte(HIER, self.antw(programm=programm, streamen="twitch", posten="discord")) if s.startswith("obs-")}
+
+    def test_programm_jede_kennung_genau_ein_weg(self):
+        kennungen = [a for a, _ in next(f for f in einstieg_lesen(HIER)["fragen"] if f["id"] == "programm")["antworten"]]
+        self.assertIn("anderes", kennungen)   # alte gespeicherte Antwort bleibt gültig
+        for k in kennungen:
+            if k in ("obs", "weiss-nicht"):
+                continue
+            self.assertEqual(self.obs_schritte(k), {"obs-anderes"}, k)
+
+    def test_programm_obs(self):
+        self.assertEqual(self.obs_schritte("obs"), self.OBS)
+
+    def test_programm_weiss_nicht_beide_wege(self):
+        self.assertEqual(self.obs_schritte("weiss-nicht"), self.OBS | {"obs-anderes"})
+
     def test_nur_facebook_keine_instagram_kontrolle(self):
         s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="facebook"))
         self.assertFalse([n for n in s if "-ig-" in n or n.endswith("instagram")], s)
@@ -541,6 +561,94 @@ zeigen_wenn: seite=ja
         self.assertEqual(fragen_fuer(HIER, a, "x"), ["x_konsole"])
         self.assertEqual(fragen_fuer(HIER, a, "discord"), ["discord_server"])
         self.assertEqual(fragen_fuer(HIER, a, "twitch"), [])
+
+
+WILLKOMMEN = """# Willkommen
+
+titel: Willkommen
+unterzeile: Kurz gesagt
+text: Ein Text.
+hinweis: Ein Hinweis.
+plan: Ein Satz zum Plan.
+hinweis_eingerichtet: Schon eingerichtet?
+
+### Kacheln
+- live | Erkennt | Ein Satz.
+"""
+
+
+class Onboarding(unittest.TestCase):
+    """Neues Format für Willkommen und Assistent (Wunsch 36, Design 07.12.2026)."""
+    def ordner(self, dateien, **optionen):
+        return Pruefen.ordner(self, {"test.md": baustein(schritt()), **dateien}, **optionen)
+
+    def hat(self, fehler, *teile):
+        Pruefen.hat(self, fehler, *teile)
+
+    def test_erklaerung_ist_bekanntes_feld(self):
+        e = EINSTIEG.replace("text: Womit streamst du?\n", "text: Womit streamst du?\nerklaerung: Ein Satz.\n")
+        self.assertEqual(self.ordner({"einstieg.md": e}), [])
+
+    def test_karten_ok(self):
+        e = EINSTIEG.replace("- weiss-nicht: Weiß nicht\n", "- weiss-nicht: Weiß nicht\n\n### Karten\n- obs | obs | Direkt\n- weiss-nicht | help | Beide Wege\n")
+        self.assertEqual(self.ordner({"einstieg.md": e}), [])
+
+    def test_karten_unbekannte_kennung(self):
+        e = EINSTIEG.replace("- weiss-nicht: Weiß nicht\n", "- weiss-nicht: Weiß nicht\n\n### Karten\n- xyz | obs | Direkt\n")
+        self.hat(self.ordner({"einstieg.md": e}), "programm", "Karten", "xyz")
+
+    def test_karten_falsches_format(self):
+        e = EINSTIEG.replace("- weiss-nicht: Weiß nicht\n", "- weiss-nicht: Weiß nicht\n\n### Karten\n- obs | obs\n")
+        self.hat(self.ordner({"einstieg.md": e}), "programm", "Karten", "Form")
+
+    def test_hinweise_unbekannte_kennung(self):
+        e = EINSTIEG + "\n### Hinweise\n- wenn xyz: Ein Satz.\n"
+        self.hat(self.ordner({"einstieg.md": e}), "posten", "Hinweise", "xyz")
+
+    def test_hinweise_falsches_format(self):
+        e = EINSTIEG + "\n### Hinweise\n- instagram: Ein Satz.\n"
+        self.hat(self.ordner({"einstieg.md": e}), "posten", "Hinweise", "Form")
+
+    def test_so_siehst_du_veraltet(self):
+        e = EINSTIEG + "\n### So siehst du es nach\nText.\n"
+        self.hat(self.ordner({"einstieg.md": e}), "posten", "### Hilfe")
+
+    def test_unbekannter_abschnitt(self):
+        e = EINSTIEG + "\n### Sonstiges\nText.\n"
+        self.hat(self.ordner({"einstieg.md": e}), "posten", "Sonstiges")
+
+    def test_start_frage_braucht_erklaerung_und_karten(self):
+        f = self.ordner({"willkommen.md": WILLKOMMEN}, vollstaendig=True)
+        self.hat(f, "programm", "erklaerung")
+        self.hat(f, "programm", "Karte", "obs")
+
+    def test_willkommen_pflichtfelder(self):
+        self.hat(self.ordner({"willkommen.md": WILLKOMMEN.replace("titel: Willkommen\n", "")}), "willkommen.md", "titel")
+        self.hat(self.ordner({"willkommen.md": WILLKOMMEN.split("### Kacheln")[0]}), "willkommen.md", "Kachel")
+        self.hat(self.ordner({"willkommen.md": WILLKOMMEN.replace("- live | Erkennt | Ein Satz.", "- live | Erkennt")}), "willkommen.md", "Form")
+        self.hat(self.ordner({"willkommen.md": WILLKOMMEN + "farbe: rot\n"}), "willkommen.md", "farbe")
+
+    def test_willkommen_fehlt_nur_bei_vollstaendigkeit(self):
+        self.assertFalse([f for f in self.ordner({}) if "willkommen.md" in f])
+        self.hat(self.ordner({}, vollstaendig=True), "willkommen.md", "fehlt")
+
+    def test_willkommen_kein_baustein(self):
+        self.assertEqual(self.ordner({"willkommen.md": WILLKOMMEN}), [])
+
+    def test_einstieg_lesen_echt(self):
+        d = einstieg_lesen(HIER)
+        start = [f for f in d["fragen"] if "start" in f["wann"]]
+        self.assertEqual([f["id"] for f in start], ["programm", "streamen", "posten"])
+        prog = start[0]
+        self.assertEqual(prog["karten"]["obs"], ["obs", "Start wird direkt erkannt"])
+        self.assertTrue(prog["erklaerung"] and prog["hilfe"])
+        self.assertEqual(len(prog["antworten"]), 10)
+        self.assertIn("x", start[2]["hinweise"])
+        self.assertIn("instagram", start[2]["hinweise"])
+        self.assertEqual(d["willkommen"]["titel"], "Willkommen bei FX OnAir Relay")
+        self.assertEqual(len(d["willkommen"]["kacheln"]), 4)
+        self.assertTrue(d["plan"] and d["hinweis_eingerichtet"])
+        self.assertTrue(all(f["hilfe"] for f in d["fragen"]))
 
 
 if __name__ == "__main__":

@@ -48,14 +48,14 @@ link: kick-entwickler
 Du legst in deinen Kick-Einstellungen unter **„Developer“** eine eigene App an und bekommst **Client-ID** und **Client-Secret**.
 
 ### Warum brauchst du das?
-Kick kann zwar Nachrichten schicken, wenn du live gehst – aber nur an einen Server im Internet. Live-Posting läuft auf deinem PC ohne eigenen Server. Die App fragt deshalb regelmäßig nach („Ist der Kanal live?“) und holt Titel und Kategorie. Für diese Fragen braucht sie einen eigenen Zugang. Sie meldet sich dabei **nicht** mit deinem Kick-Konto an und liest nur öffentliche Daten.
+Kick kann zwar Nachrichten schicken, wenn du live gehst – aber nur an einen Server im Internet. FX OnAir Relay läuft auf deinem PC ohne eigenen Server. Die App fragt deshalb regelmäßig nach („Ist der Kanal live?“) und holt Titel und Kategorie. Für diese Fragen braucht sie einen eigenen Zugang. Sie meldet sich dabei **nicht** mit deinem Kick-Konto an und liest nur öffentliche Daten.
 
 Das **Client-Secret** ist geheim – nicht weitergeben, nicht auf dem Stream zeigen.
 
 ### So geht's
 1. **kick.com/settings/developer** öffnen (Knopf unten).
 2. **App erstellen** („Create App“).
-3. **Name:** z. B. „Live-Posting“. **Redirect URL:** `http://localhost` (Pflichtfeld, wird nicht benutzt).
+3. **Name:** z. B. „FX OnAir Relay“. **Redirect URL:** `http://localhost` (Pflichtfeld, wird nicht benutzt).
 4. **Keine Rechte (Scopes) ankreuzen** – die App braucht keine.
 5. Erstellen und **Client-ID** und **Client-Secret** kopieren.
 

@@ -27,7 +27,7 @@ Du verschaffst dir einen Überblick. Facebook und Instagram gehören beide zur F
 3. Eine Facebook-Seite für deinen Kanal
 4. Instagram mit der Seite verbinden (nur bei Instagram)
 5. Ein „Business-Portfolio“ – deine Verwaltung bei Meta
-6. Eine eigene „Meta-App“ – der Ausweis für Live-Posting
+6. Eine eigene „Meta-App“ – der Ausweis für FX OnAir Relay
 7. Eine eigene Datenschutzerklärung (verlangt Meta – das Tutorial liefert ein Muster)
 8. Ein „Roboter-Mitarbeiter“ (Systemnutzer), der den Schlüssel für die App bekommt
 
@@ -386,14 +386,14 @@ bild: meta-app-anwendungsfaelle
 link: meta-app-erstellen
 
 ### Was machst du gerade?
-Du legst deine eigene **Meta-App** an. Das ist kein Programm, das du installierst, sondern ein **Eintrag bei Meta**: eine Art Ausweis, unter dem die Live-Posting-App bei Facebook und Instagram anklopft.
+Du legst deine eigene **Meta-App** an. Das ist kein Programm, das du installierst, sondern ein **Eintrag bei Meta**: eine Art Ausweis, unter dem FX OnAir Relay bei Facebook und Instagram anklopft.
 
 ### Warum brauchst du das?
-Meta will wissen, **wer** da postet und **was** dieses Programm darf. Jeder Nutzer von Live-Posting legt seine eigene Meta-App an. Das hat einen großen Vorteil: Die App gehört nur dir, niemand anderes kann damit etwas auf deinen Konten machen, und Meta muss sie nicht prüfen, weil nur du sie benutzt.
+Meta will wissen, **wer** da postet und **was** dieses Programm darf. Jeder Nutzer von FX OnAir Relay legt seine eigene Meta-App an. Das hat einen großen Vorteil: Die App gehört nur dir, niemand anderes kann damit etwas auf deinen Konten machen, und Meta muss sie nicht prüfen, weil nur du sie benutzt.
 
 ### So geht's
 1. **developers.facebook.com/apps/creation** öffnen (Knopf unten) – oder „Meine Apps“ → **„App erstellen“** („Create App“).
-2. **App-Details:** Name z. B. **„Live-Posting“**, dazu deine E-Mail-Adresse → „Weiter“ („Next“).
+2. **App-Details:** Name z. B. **„FX OnAir Relay“**, dazu deine E-Mail-Adresse → „Weiter“ („Next“).
 3. **Anwendungsfälle** („Use cases“): Ganz oben gibt es Filter – wähle **„Content management“**. Dann ankreuzen:
    - **Immer:** **„Manage everything on your Page“** (alles auf deiner Seite verwalten).
    - **Nur wenn du auch auf Instagram posten willst**, zusätzlich: **„Manage messaging & content on Instagram“** (Nachrichten und Inhalte auf Instagram verwalten). Nur Facebook? Dann diesen **nicht** ankreuzen. Anwendungsfälle lassen sich später nicht mehr entfernen; hinzufügen geht aber jederzeit.
@@ -403,7 +403,7 @@ Meta will wissen, **wer** da postet und **was** dieses Programm darf. Jeder Nutz
 6. **Übersicht** („Overview“): prüfen → **„Go to dashboard“** (zum Dashboard).
 
 ### Woran erkenne ich, dass ich das schon habe?
-Unter „Meine Apps“ steht deine App „Live-Posting“. Öffnest du sie, siehst du links „Use cases“:
+Unter „Meine Apps“ steht deine App „FX OnAir Relay“. Öffnest du sie, siehst du links „Use cases“:
 - **Nur Facebook:** dort steht „Manage everything on your Page“.
 - **Mit Instagram:** zusätzlich „Manage messaging & content on Instagram“.
 
@@ -463,10 +463,10 @@ Du füllst ein kurzes Formular aus. Die App macht daraus **deine eigene Datensch
 ### Warum brauchst du das?
 Damit deine Zuschauer deine Posts sehen, muss deine Meta-App gleich auf „Live“. Das erlaubt Meta nur mit der Adresse einer Datenschutzerklärung. Meta verlangt, dass es **deine eigene** ist und dass darin steht, welche Daten deine App verarbeitet, wozu, und wie man ihre Löschung verlangen kann – mit einer funktionierenden E-Mail-Adresse.
 
-Weil die Meta-App bei allen Live-Posting-Nutzern gleich arbeitet, ist der Text schon fertig. Nur deine persönlichen Angaben fehlen – und genau die musst du hier eintragen. Ein Muster mit Lücken darf nie veröffentlicht werden.
+Weil die Meta-App bei allen Nutzern von FX OnAir Relay gleich arbeitet, ist der Text schon fertig. Nur deine persönlichen Angaben fehlen – und genau die musst du hier eintragen. Ein Muster mit Lücken darf nie veröffentlicht werden.
 
 ### So geht's
-1. Alle Pflichtfelder ausfüllen: **Name**, **E-Mail-Adresse**, **Name deiner Seite/deines Kanals**, **Name deiner Meta-App** (meist „Live-Posting“) und **wo du die Seite veröffentlichst** (vorausgefüllt: Google Sites).
+1. Alle Pflichtfelder ausfüllen: **Name**, **E-Mail-Adresse**, **Name deiner Seite/deines Kanals**, **Name deiner Meta-App** (meist „FX OnAir Relay“) und **wo du die Seite veröffentlichst** (vorausgefüllt: Google Sites).
 2. **Anschrift** ist freiwillig. Ob du sie angeben musst, ist eine Rechtsfrage, die das Tutorial nicht für dich entscheiden kann – im Zweifel bei einer Beratungsstelle oder einem Anwalt nachfragen.
 3. **„Text erzeugen“**. Die App prüft deine Angaben. Erst wenn alles stimmt, zeigt sie den fertigen Text.
 4. Den Text durchlesen. Stimmt etwas nicht für dich (z. B. nutzt du kein Instagram): Angaben ändern und neu erzeugen – den Text selbst änderst du erst beim Veröffentlichen, falls nötig.
@@ -474,7 +474,7 @@ Weil die Meta-App bei allen Live-Posting-Nutzern gleich arbeitet, ist der Text s
 
 **Freiwillig – lieber einen Generator nutzen?** Es gibt kostenlose Generatoren für Datenschutzerklärungen, zum Beispiel datenschutz-generator.de oder den von eRecht24. Das Tutorial hat sie nicht geprüft und empfiehlt sie nicht, es nennt sie nur als Beispiele. Wenn du einen nutzt, fülle das Formular hier trotzdem aus und füge beim Veröffentlichen den Text aus dem Generator statt des Musters ein. Achte dann selbst darauf, dass diese Dinge im Text stehen: welche Daten deine Meta-App verarbeitet, wozu, wie man die Löschung verlangt, und deine **E-Mail-Adresse** dafür. Gib im Generator dieselbe E-Mail-Adresse und denselben Namen an wie hier.
 
-**Wichtig:** Das ist ein Muster und keine Rechtsberatung. Es beschreibt genau, was Live-Posting mit deiner Meta-App macht. Was darüber hinaus für dich gilt (z. B. als Unternehmen), kann nur eine Fachperson sagen.
+**Wichtig:** Das ist ein Muster und keine Rechtsberatung. Es beschreibt genau, was FX OnAir Relay mit deiner Meta-App macht. Was darüber hinaus für dich gilt (z. B. als Unternehmen), kann nur eine Fachperson sagen.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Die App zeigt bei diesem Schritt „Datenschutzerklärung erzeugt“ mit deinem Namen. Du kannst den Text jederzeit neu erzeugen und kopieren.
@@ -538,7 +538,7 @@ Trägst du bei Meta eine Seite ein, die nicht erreichbar ist oder noch Lücken a
 2. **„Prüfen“**.
 3. Erst bei **„Datenschutzerklärung geprüft“** geht es weiter. Diese geprüfte Adresse trägst du im Schritt „Deine App ‚live‘ schalten“ bei Meta ein.
 
-Eigene Website? Prüfe selbst, ob deine Datenschutzerklärung deine Meta-App und Live-Posting schon beschreibt. Wenn nicht: Erzeuge den Mustertext trotzdem (Schritt „Deine Datenschutzerklärung ausfüllen“ über die Tutorial-Übersicht) und übernimm ihn als eigenen Abschnitt.
+Eigene Website? Prüfe selbst, ob deine Datenschutzerklärung deine Meta-App und FX OnAir Relay schon beschreibt. Wenn nicht: Erzeuge den Mustertext trotzdem (Schritt „Deine Datenschutzerklärung ausfüllen“ über die Tutorial-Übersicht) und übernimm ihn als eigenen Abschnitt.
 
 Optional: Mit dem **Sharing Debugger** von Meta (Knopf unten) siehst du, ob Metas Prüfprogramm die Seite abrufen kann – dort sollte als Antwortcode **200** stehen.
 
@@ -578,7 +578,7 @@ Oben in deiner App steht **„Live“** (oft mit grünem Punkt) statt „Develop
 ### Typische Fehler
 - **Schalter lässt sich nicht umstellen:** Meta zeigt dann, was fehlt – meistens die Datenschutz-Adresse. Sie muss öffentlich erreichbar sein; nimm genau die in der App geprüfte Adresse.
 - **Meta meldet später „ungültige Datenschutzrichtlinien-URL“:** Die Seite ist nicht mehr öffentlich oder wurde gelöscht. Seite wieder veröffentlichen und in der App erneut „Prüfen“.
-- **App bleibt im Entwicklungsmodus:** Die Tests in der Live-Posting-App klappen trotzdem, aber deine Posts sieht niemand außer dir. Prüfe den ersten echten Facebook- **und** Instagram-Post mit einem Konto, das **keine Rolle in deiner App** hat (z. B. ein Freund) oder abgemeldet im privaten Browserfenster.
+- **App bleibt im Entwicklungsmodus:** Die Tests in FX OnAir Relay klappen trotzdem, aber deine Posts sieht niemand außer dir. Prüfe den ersten echten Facebook- **und** Instagram-Post mit einem Konto, das **keine Rolle in deiner App** hat (z. B. ein Freund) oder abgemeldet im privaten Browserfenster.
 - **Sieht bei dir anders aus?** Der Schalter „App Mode“ gehört zu älteren Dashboards. Bei Apps mit Anwendungsfällen heißt der Weg „Publish“ → „Go live“.
 
 ## Schritt: meta-systemnutzer
@@ -598,11 +598,11 @@ Würde die App mit **deinem** persönlichen Login posten, liefe der Schlüssel n
 1. **business.facebook.com/settings** öffnen.
 2. Links **„Nutzer“** → **„Systemnutzer“**.
 3. **„+ Hinzufügen“**. Den Nutzungsbedingungen zustimmen, falls gefragt.
-4. **Name:** z. B. „Live-Posting“. **Rolle:** **„Mitarbeiter“** (Employee) – nicht Admin. Er bekommt nur Zugriff auf das, was du ihm gleich ausdrücklich gibst.
+4. **Name:** z. B. „FX OnAir Relay“. **Rolle:** **„Mitarbeiter“** (Employee) – nicht Admin. Er bekommt nur Zugriff auf das, was du ihm gleich ausdrücklich gibst.
 5. **„Systemnutzer erstellen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Unter „Nutzer“ → „Systemnutzer“ steht „Live-Posting“ (oder der Name, den du gewählt hast).
+Unter „Nutzer“ → „Systemnutzer“ steht „FX OnAir Relay“ (oder der Name, den du gewählt hast).
 
 ### Typische Fehler
 - **Punkt „Systemnutzer“ fehlt oder ist ausgegraut:** Deine Meta-App muss zum Portfolio gehören. Prüfe unter „Konten“ → „Apps“, ob sie dort steht. Wenn nicht: „+ Hinzufügen“ → App-ID eintragen (steht in deiner App unter „App settings“ → „Basic“).
@@ -627,7 +627,7 @@ Ein neuer Systemnutzer darf erst einmal gar nichts. Nur was du ihm hier zuweist,
 ### So geht's
 1. Unter „Nutzer“ → „Systemnutzer“ auf deinen Systemnutzer klicken.
 2. **„Assets zuweisen“** („Assign assets“).
-3. **Apps** → deine App „Live-Posting“ → **„App verwalten“** / **„Vollständige Kontrolle“** einschalten → „Änderungen speichern“.
+3. **Apps** → deine App „FX OnAir Relay“ → **„App verwalten“** / **„Vollständige Kontrolle“** einschalten → „Änderungen speichern“.
 4. Noch einmal **„Assets zuweisen“** → **Seiten** → deine Seite → **„Inhalte“** (Inhalte erstellen/verwalten) einschalten → speichern. Mehr braucht es normalerweise nicht.
 5. **Nur bei Instagram:** noch einmal **„Assets zuweisen“** → **Instagram-Konten** → dein Konto → **„Inhalte“** einschalten → speichern. Nur Facebook? Diesen Punkt auslassen.
 6. Seite neu laden und prüfen, dass App und Seite (und bei Instagram das Instagram-Konto) beim Systemnutzer stehen.
@@ -656,26 +656,26 @@ bild: meta-token-erzeugen
 Du lässt Meta einen **Schlüssel** (Token) für deinen Systemnutzer erzeugen. Das ist eine lange Zeichenkette, die mit „EAA…“ beginnt.
 
 ### Warum brauchst du das?
-Mit diesem Schlüssel meldet sich die Live-Posting-App bei Meta an. Er verbindet alles, was du bisher eingerichtet hast: deine App (was darf gepostet werden), deinen Systemnutzer (wer postet) und deine Seite (wohin).
+Mit diesem Schlüssel meldet sich FX OnAir Relay bei Meta an. Er verbindet alles, was du bisher eingerichtet hast: deine App (was darf gepostet werden), deinen Systemnutzer (wer postet) und deine Seite (wohin).
 
 **Wichtig:** Der Schlüssel ist wie ein Haustürschlüssel. Wer ihn hat, kann auf deiner Seite posten. Gib ihn niemandem, kopiere ihn in keinen Chat und zeige ihn auf keinem Stream oder Screenshot.
 
 ### So geht's
 1. Beim Systemnutzer auf **„Token generieren“** („Generate token“).
-2. **App:** deine App „Live-Posting“ wählen.
+2. **App:** deine App „FX OnAir Relay“ wählen.
 3. **Ablaufdatum:** **„Nie“** („Never“). „Nie“ heißt: Es gibt kein festes Ablaufdatum. Ungültig wird der Schlüssel trotzdem, wenn du ihn löschst, Rechte entziehst oder Meta die App sperrt.
 4. **Berechtigungen:** `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` – und **nur wenn du Instagram nutzt** zusätzlich `instagram_basic`, `instagram_content_publish`.
 5. **„Token generieren“**.
-6. Den Schlüssel mit **„Kopieren“** in die Zwischenablage nehmen und **sofort** im nächsten Schritt in die Live-Posting-App einfügen. Meta zeigt ihn dir nur dieses eine Mal.
+6. Den Schlüssel mit **„Kopieren“** in die Zwischenablage nehmen und **sofort** im nächsten Schritt in FX OnAir Relay einfügen. Meta zeigt ihn dir nur dieses eine Mal.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Einen Schlüssel siehst du nicht wieder – nur ob es einen gibt. Hast du ihn schon in die Live-Posting-App eingetragen und dort hat der Test geklappt, bist du fertig. Sonst einfach einen neuen erzeugen.
+Einen Schlüssel siehst du nicht wieder – nur ob es einen gibt. Hast du ihn schon in FX OnAir Relay eingetragen und dort hat der Test geklappt, bist du fertig. Sonst einfach einen neuen erzeugen.
 
 ### Typische Fehler
 - **Rechte sind nicht anklickbar oder fehlen in der Liste:** Sie sind in deiner App noch nicht hinzugefügt (Schritt „Deiner App die nötigen Rechte geben“).
 - **Ablauf „60 Tage“ gewählt:** Dann hört die App nach zwei Monaten auf zu posten. Neuen Schlüssel mit „Nie“ erzeugen.
 - **Meta bietet nur „60 Tage“ an:** Dann den Schlüssel mit 60 Tagen erzeugen und dir einen Kalendereintrag machen: Kurz vor Ablauf einen neuen Schlüssel erzeugen und in der App erneuern. Der Ablauf **„Später: Schlüssel erneuern“** (Schritt „Schlüssel in die App eintragen und Facebook testen“) ist kurz: Schalter und Tests bleiben erhalten. Wichtig: Nutzt du Instagram, den Haken **„Instagram-Konto mit übernehmen“** gesetzt lassen – sonst behält Instagram den alten Schlüssel.
-- **Schlüssel in eine Textdatei gespeichert:** Lieber nicht. Die Live-Posting-App speichert ihn sicher im Windows-Tresor – eine Kopie brauchst du nicht.
+- **Schlüssel in eine Textdatei gespeichert:** Lieber nicht. FX OnAir Relay speichert ihn sicher im Windows-Tresor – eine Kopie brauchst du nicht.
 - **Sieht bei dir anders aus?** Statt „Nie“ steht manchmal „Läuft nie ab“ oder „Never“.
 
 ## Schritt: meta-in-app
@@ -685,7 +685,7 @@ kontrollpunkt: meta:seiten_suchen, meta:seite_waehlen, testen:facebook
 begriffe: windows-tresor, test-knopf
 
 ### Was machst du gerade?
-Du gibst der Live-Posting-App den Schlüssel. Sie sucht damit selbst deine Seite (und dein Instagram-Konto) und prüft, ob Facebook funktioniert.
+Du gibst FX OnAir Relay den Schlüssel. Sie sucht damit selbst deine Seite (und dein Instagram-Konto) und prüft, ob Facebook funktioniert.
 
 ### Warum brauchst du das?
 Erst jetzt kommt alles zusammen. Die App holt sich mit deinem Schlüssel einen eigenen **Seiten-Schlüssel**, der nur für deine eine Seite gilt, und speichert nur diesen im Windows-Tresor. Den Schlüssel, den du eingefügt hast, speichert sie nicht.
@@ -762,13 +762,13 @@ begriffe: meta-business-suite
 Nichts – diesen Schritt liest du nur, wenn Meta dich während oder nach der Einrichtung **bremst**: eine Bestätigung verlangt, eine Funktion sperrt oder dein Portfolio „einschränkt“.
 
 ### Warum brauchst du das?
-Meta prüft automatisch, ob hinter Konten echte Menschen stehen. Eine Einrichtung wie diese – neues Portfolio, neue App, neuer Systemnutzer, neue Schlüssel an einem Tag – kann für diese Prüfungen wie ein Bot aussehen, obwohl alles erlaubt ist. Die Live-Posting-App nutzt ausschließlich die **offizielle Schnittstelle** von Meta. Das ist ausdrücklich erlaubt.
+Meta prüft automatisch, ob hinter Konten echte Menschen stehen. Eine Einrichtung wie diese – neues Portfolio, neue App, neuer Systemnutzer, neue Schlüssel an einem Tag – kann für diese Prüfungen wie ein Bot aussehen, obwohl alles erlaubt ist. FX OnAir Relay nutzt ausschließlich die **offizielle Schnittstelle** von Meta. Das ist ausdrücklich erlaubt.
 
 ### So geht's
 1. **Ruhe bewahren und nichts neu anlegen.** Kein zweites Konto, kein zweites Portfolio, keine neue App. Das macht es schlimmer.
 2. Verlangt Meta eine **Bestätigung** (Ausweis, Selfie-Video, Code): ehrlich ausführen.
 3. Ist dein Portfolio **eingeschränkt**: In der Meta Business Suite unter **„Kontoqualität“** die Einschränkung öffnen → **„Überprüfung anfordern“**. Erklär kurz und ehrlich: „Ich bin Streamer. Ich nutze die offizielle Graph API über meine eigene Meta-App, um beim Stream-Start einen Beitrag auf meiner eigenen Seite zu posten. Keine Werbung, keine Automatisierung von Klicks.“
-4. Bis zur Entscheidung in der Live-Posting-App **Facebook und Instagram pausieren**. Discord und X laufen normal weiter.
+4. Bis zur Entscheidung in FX OnAir Relay **Facebook und Instagram pausieren**. Discord und X laufen normal weiter.
 5. Zwei-Faktor-Anmeldung an, Portfolio-Angaben vollständig – das hilft bei der Überprüfung.
 
 ### Woran erkenne ich, dass ich das schon habe?

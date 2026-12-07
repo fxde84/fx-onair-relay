@@ -289,7 +289,7 @@ basis, schl = adresse(); fehler = []
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=["--no-proxy-server"]); s = br.new_page(viewport={"width": 1280, "height": 1000})
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
-    s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1200)
+    s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1200); popup_zu(s)   # 0.15.0: Willkommen/Assistent
     pruefe("UI: Übersicht zeigt die Video-Karte mit dem letzten Video", s.is_visible("#ue-videos") and "Nach dem Löschen" in s.inner_text("#ue-videos-liste"))
     s.select_option("#trocken-art", "video"); netz_leeren(); s.click("#trocken-knopf"); s.wait_for_selector('[data-trocken="discord"]')
     pruefe("UI: Trockenlauf „Neues Video“ zeigt Beispiel, sendet nichts", "Nach dem Löschen" in s.inner_text("#trocken-ergebnis") and not dposts())

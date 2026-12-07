@@ -111,7 +111,7 @@ basis, schl = adresse(); fehler = []
 with sync_playwright() as pw:
     br = pw.chromium.launch(args=["--no-proxy-server"]); s = br.new_page(viewport={"width": 1280, "height": 900})
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
-    s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1000)
+    s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1000); popup_zu(s)   # 0.15.0: Willkommen/Assistent
     karte(s, "twitch")
     pruefe("UI: Twitch-Karte mit Anleitung (Client-Typ Öffentlich)", "Öffentlich" in s.text_content('#ei-lb-inhalt [data-schritt="twitch"]') and "nicht angemeldet" in s.inner_text("#ei-twitch-stand"))
     s.fill("#ei-twitch-client", TWITCH_CID); s.click("#ei-twitch-anmelden")

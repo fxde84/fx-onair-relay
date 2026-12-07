@@ -45,8 +45,9 @@ function frage(titel, inhalt, jaText) {
 }
 document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
+  if (!$('#assistent').hidden && $('#dialog').hidden) return;   // 0.15.0: Esc schließt den Assistenten bewusst nicht
   if (!$('#dialog').hidden) $('#dl-nein').click(); else if (!$('#versionen').hidden) versionenSchliessen();
-  else if (!$('#tf-zoom').hidden) $('#tf-zoom').hidden = true; else if (!$('#tf-popup').hidden) tfPopupZu();
+  else if (!$('#tf-zoom').hidden) $('#tf-zoom').hidden = true;
   else if (!$('#ei-lightbox').hidden) lbZu();
 });
 async function versuch(f, sel) { try { return await f(); } catch (e) { if (sel) meldung(sel, e.message, 'fehler'); else protokollZeile({ t: e.message, a: 'fehler', z: new Date().toTimeString().slice(0, 8) }); return undefined; } }
@@ -88,7 +89,7 @@ function zeigeSeite(s) {
   if (s === 'protokoll') { prReiter('protokoll'); prGesehen = prLetzte; prZahl(); }
   if (s === 'einstellungen') einstellungenLaden();
   if (s === 'vorlagen') vorlagenLaden();
-  if (s === 'einrichtung') { einrichtungFuellen(true); tfPopupVonSelbst(); }
+  if (s === 'einrichtung') einrichtungFuellen(true);
   $('.haupt').classList.toggle('haupt-ei', s === 'einrichtung');
 }
 $$('.nav-knopf').forEach(k => k.addEventListener('click', () => zeigeSeite(k.dataset.seite)));
@@ -549,7 +550,7 @@ $('#ei-stream-speichern').addEventListener('click', () => versuch(async () => {
 
 
 // ---------- Einrichtungs-Tutorial (Texte aus app/tutorial/, Logik in livepost/tutorial.py) ----------
-let TI = null, TS = null, tfSig = '', tfOrt = '', tfFrueh = null, tfPopupSitzung = false, lbKarte = null, lbPlatz = null;
+let TI = null, TS = null, tfSig = '', tfOrt = '', tfFrueh = null, lbKarte = null, lbPlatz = null;
 const KP_NAME = { 'testen:obs': 'OBS-Test geklappt', 'testen:discord': 'Discord-Test geklappt', 'testen:x': 'X-Test geklappt',
   'meta:seiten_suchen': 'Seiten gesucht', 'meta:seite_waehlen': 'Facebook-Seite übernommen', 'testen:facebook': 'Facebook-Test geklappt',
   'testen:instagram': 'Instagram-Test geklappt', 'anmelden:twitch': 'Bei Twitch angemeldet', 'testen:twitch': 'Twitch-Test geklappt',
@@ -694,7 +695,7 @@ function kartenZeigen() {
 $$('#ei-schritte > .schritt').forEach(li => li.addEventListener('click', e => {
   if (li.classList.contains('offen')) return;
   e.preventDefault();
-  if (li.dataset.schritt === 'neu') tfPopupOeffnen(); else karteOeffnen(li.dataset.schritt);
+  if (li.dataset.schritt === 'neu') asOeffnen({ aendern: true }); else karteOeffnen(li.dataset.schritt);
 }));
 function lbOeffnen(inhalt) {
   lbZu(); leeren($('#ei-lb-inhalt'), inhalt); $('#ei-lightbox').hidden = false; $('.ei-lightbox-innen').scrollTop = 0;
@@ -729,7 +730,7 @@ function tfZurKarte(k) {
   tfMerken({ aktiv: b, stelle: { [b]: ids[ziel] } });
 }
 
-// ----- Pop-up mit den Start-Fragen -----
+// ----- Fragen (Start-Fragen im Assistenten assistent.js, spätere Fragen in der Tutorial-Spalte) -----
 function bedErfuellt(wert, a) {
   if (!wert) return false;
   return wert.split('|').some(teil => teil.split('&').every(t => {
@@ -744,12 +745,11 @@ function startFragen(a) {   // wie sichtbare_fragen() + wann: start
   }
   return gezeigt.filter(f => f.wann.includes('start'));
 }
-function frageFeld(f, wert, aendern) {
-  const name = 'tf-f-' + f.id + (aendern ? '' : '-b');
-  return el('div', { klasse: 'tf-frage', 'data-frage': f.id }, el('p', {}, f.text),
+function frageFeld(f, wert) {   // spätere Fragen (wann: <baustein>) als Liste; Hilfe hinter dem ?-Knopf (0.15.0)
+  const name = 'tf-f-' + f.id + '-b', [knopf, hilfe] = f.hilfe ? hilfeKnopf(f.hilfe) : [null, null];
+  return el('div', { klasse: 'tf-frage', 'data-frage': f.id }, el('div', { klasse: 'as-kopf' }, el('p', {}, f.text), knopf), hilfe,
     f.antworten.map(([id, text]) => el('label', {}, el('input', { type: f.art === 'mehrfach' ? 'checkbox' : 'radio', name, value: id,
-      checked: Array.isArray(wert) ? wert.includes(id) : wert === id, onchange: aendern || null }), el('span', {}, text))),
-    f.so ? el('details', { klasse: 'tf-auf' }, el('summary', {}, 'So siehst du es nach'), md(f.so)) : null);
+      checked: Array.isArray(wert) ? wert.includes(id) : wert === id }), el('span', {}, text))));
 }
 function fragenWerte(behaelter) {
   const a = {};
@@ -759,33 +759,7 @@ function fragenWerte(behaelter) {
   });
   return a;
 }
-function tfPopupOeffnen() {
-  if (!TI || !TS) return;
-  lbZu(); tfPopupSitzung = true;
-  let a = { ...(TS.start_fertig ? TS.antworten : TS.vorbelegung) };
-  leeren($('#tp-einleitung'), md(TI.einleitung));
-  const zeichnen = () => { a = { ...a, ...fragenWerte($('#tp-fragen')) }; leeren($('#tp-fragen'), startFragen(a).map(f => frageFeld(f, a[f.id], zeichnen))); };
-  leeren($('#tp-fragen'), startFragen(a).map(f => frageFeld(f, a[f.id], zeichnen)));
-  $('#tp-fehler').textContent = ''; $('#tf-popup').hidden = false; $('#tp-ok').focus({ preventScroll: true }); $('#tf-popup .dialog').scrollTop = 0;
-}
-async function tfPopupZu() {
-  $('#tf-popup').hidden = true;
-  if (TS && !TS.start_fertig && !TS.popup_weg) await tfMerken({ popup_weg: true });
-}
-function tfPopupVonSelbst() {
-  if (TS && TI && !TS.start_fertig && !TS.popup_weg && !tfPopupSitzung && $('#versionen').hidden) tfPopupOeffnen();
-}
-$('#tp-ok').addEventListener('click', async () => {
-  const a = fragenWerte($('#tp-fragen'));
-  for (const f of startFragen(a)) if (!a[f.id] || !a[f.id].length) {
-    $('#tp-fehler').textContent = f.art === 'mehrfach' ? `Bitte mindestens eine Antwort ankreuzen: ${f.text}` : `Bitte beantworten: ${f.text}`; return;
-  }
-  try { TS = await api('tutorial_antworten', a, 'start'); } catch (e) { $('#tp-fehler').textContent = e.message; return; }
-  $('#tf-popup').hidden = true; tfFrueh = null; tfZeichnen(); kartenZeigen(); einrichtungFuellen(false);
-});
-$('#tp-spaeter').addEventListener('click', tfPopupZu);
-$('#tp-x').addEventListener('click', tfPopupZu);
-$('#tf-fragen-neu').addEventListener('click', tfPopupOeffnen);
+$('#tf-fragen-neu').addEventListener('click', () => asOeffnen({ aendern: true }));
 $('#tf-einblenden').addEventListener('click', () => tfMerken({ aus: false }));
 $('#tf-zoom').addEventListener('click', () => { $('#tf-zoom').hidden = true; });
 
@@ -795,9 +769,11 @@ function tfZeichnen() {
   $('#tf').hidden = aus; $('#ei-spalten').classList.toggle('ohne-tutorial', aus); $('#tf-einblenden').hidden = !TS || !aus;
   if (aus) return;
   const teile = [el('div', { klasse: 'tf-kopf' }, el('h2', {}, 'Tutorial'), el('button', { klasse: 'knopf-text', id: 'tf-ausblenden', onclick: () => tfMerken({ aus: true }) }, 'Tutorial ausblenden'))];
+  if (TS.eingerichtet && TS.eingerichtet.length && TI.hinweis_eingerichtet)   // 0.15.0: „Postet die App bei dir schon?“
+    teile.push(el('div', { klasse: 'tf-hinweis tf-text', id: 'tf-eingerichtet' }, md(TI.hinweis_eingerichtet)));
   if (!TS.start_fertig) {   // 0.13.0: solange keine Plattform gewählt ist, nur der Hinweis für die Einrichtung
     teile.push(el('div', { klasse: 'tf-hinweis', id: 'tf-ohne-antworten' }, el('p', {}, 'Noch keine Plattform gewählt. Beantworte die Fragen oder klick links auf „Plattform hinzufügen“ – dann zeige ich dir nur, was du brauchst.'),
-      el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-popup-oeffnen', onclick: tfPopupOeffnen }, 'Fragen beantworten')));
+      el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-popup-oeffnen', onclick: () => asOeffnen({ aendern: true }) }, 'Fragen beantworten')));
     leeren($('#tf'), teile); return;
   }
   teile.push(el('ol', { klasse: 'tf-plan', id: 'tf-plan' }, TS.plan.map(p => {
@@ -807,7 +783,7 @@ function tfZeichnen() {
         el('span', {}, (aktiv ? '▾ ' : '▸ ') + p.titel), el('span', { klasse: 'tf-b-stand ' + stk }, st || `${p.erledigt} von ${p.gesamt}`)),
       aktiv ? el('div', { klasse: 'tf-b-inhalt' }, tfBausteinInhalt(p)) : null);
   })));
-  teile.push(el('div', { klasse: 'tf-fuss' }, el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-plattform', onclick: tfPopupOeffnen }, 'Plattform hinzufügen / Antworten ändern'),
+  teile.push(el('div', { klasse: 'tf-fuss' }, el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-plattform', onclick: () => asOeffnen({ aendern: true }) }, 'Plattform hinzufügen / Antworten ändern'),
     el('p', { klasse: 'gedimmt klein' }, 'Die Fragen kannst du jederzeit neu beantworten. Das Tutorial ist freiwillig – wer sich auskennt, trägt links einfach ein.')));
   const p = tfPlan(TS.aktiv), ort = TS.aktiv + '/' + (p ? p.stelle + '/' + p.fragen.length : '');
   const alt = $('#tf').scrollTop; leeren($('#tf'), teile);
@@ -817,7 +793,7 @@ function tfZeichnen() {
 function tfBausteinInhalt(p) {
   if (p.fragen.length) {   // Fragen zu Beginn des Bausteins (wann: <baustein>)
     const box = el('div', { id: 'tf-bfragen' }, el('p', { klasse: 'gedimmt klein' }, 'Kurz vorab, damit du nur die nötigen Schritte siehst:'),
-      p.fragen.map(id => frageFeld(tfFrage(id), TS.antworten[id], null)));
+      p.fragen.map(id => frageFeld(tfFrage(id), TS.antworten[id])));
     const fehler = el('p', { klasse: 'ergebnis fehler' });
     return [box, fehler, el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-bfragen-ok', onclick: async () => {
       const a = fragenWerte(box);
@@ -1226,11 +1202,13 @@ async function einstellungenLaden() {
   $('#es-obs-an').checked = E.obs.an; $('#es-leiste').checked = E.fenster.in_leiste; $('#es-updates').checked = E.updates.pruefen;
   $('#es-navigation').value = E.fenster.navigation || 'oben'; $('#es-thema').value = E.fenster.thema || 'system';
   $('#es-bn-fehler').checked = E.benachrichtigung.fehler; $('#es-bn-erfolg').checked = E.benachrichtigung.erfolg;
+  if (TS) $('#es-tutorial').checked = !TS.aus;
   $('#es-autostart').checked = Z.autostart; $('#es-autostart').disabled = !Z.autostart_moeglich;
   $('#es-verknuepfung').disabled = !Z.verknuepfung_moeglich;
   $('#es-info').textContent = `Version ${Z.version} · Daten: ${Z.daten}${Z.portabel ? ' (portable Version)' : ''}` + (Z.tray ? '' : ' · Symbol neben der Uhr nicht verfügbar (pystray fehlt)')
     + (Z.testprofil ? ' · Testprofil: eigene Daten und Zugänge – Autostart, Desktop-Verknüpfung und Update-Installation sind hier gesperrt' : '');
 }
+$('#es-tutorial').addEventListener('change', () => tfMerken({ aus: !$('#es-tutorial').checked }));   // derselbe Wert wie „Tutorial ausblenden“
 $('#es-speichern').addEventListener('click', () => versuch(async () => {
   E = await api('einstellungen_speichern', { wartezeit: $('#es-wartezeit').value, neustart_fenster: $('#es-neustart').value, spaet_max: $('#es-spaet').value,
     obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked, navigation: $('#es-navigation').value, thema: $('#es-thema').value }, updates: { pruefen: $('#es-updates').checked },
@@ -1320,7 +1298,8 @@ $('#versionen').addEventListener('click', e => { if (e.target.id === 'versionen'
   await bereit; await zustandLaden(); await einrichtungFuellen(true); if (E) { navigationSetzen(E.fenster); themaSetzen(E.fenster); } await protokollHolen();
   TI = await versuch(() => api('tutorial_inhalt')); await tfLaden();
   const v = await versuch(() => api('versionen')); const neuVersion = v && v.neu && v.neu.length;
-  if (neuVersion) { tfPopupSitzung = true; versionenOeffnen(v); }   // einmal nach einem Update (das Fragen-Pop-up kommt dann beim Klick auf „Einrichtung“)
-  if (Z && Object.values(Z.plattformen).every(x => !x.zugang) && !Z.obs_geprueft) zeigeSeite('einrichtung');
+  // 0.15.0 Startlogik (Wunsch 36): nach einem Update nur „Versionen“, sonst entscheidet start_ziel (Willkommen, Assistent, Einrichtung, Übersicht)
+  if (neuVersion) versionenOeffnen(v);
+  else startZielAnwenden(await versuch(() => api('start_ziel')));
   setInterval(zustandLaden, 2000); setInterval(protokollHolen, 1000);
 })();

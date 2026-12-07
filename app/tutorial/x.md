@@ -79,14 +79,14 @@ begriffe: entwickler-app
 link: x-konsole
 
 ### Was machst du gerade?
-Du legst in der Konsole eine **App** an. Das ist kein Programm zum Installieren, sondern ein Eintrag bei X – der „Ausweis“ der Live-Posting-App.
+Du legst in der Konsole eine **App** an. Das ist kein Programm zum Installieren, sondern ein Eintrag bei X – der „Ausweis“ von FX OnAir Relay.
 
 ### Warum brauchst du das?
-Zu jeder App gehören eigene Schlüssel und eigene Rechte. So kannst du später genau steuern, was die Live-Posting-App darf, und sie jederzeit wieder abschalten, ohne dein X-Konto anzufassen.
+Zu jeder App gehören eigene Schlüssel und eigene Rechte. So kannst du später genau steuern, was FX OnAir Relay darf, und sie jederzeit wieder abschalten, ohne dein X-Konto anzufassen.
 
 ### So geht's
 1. In der Konsole auf **„New App“** bzw. **„Create App“**.
-2. **Name:** z. B. „Live-Posting“ plus etwas Eigenes (Namen müssen bei X einmalig sein, z. B. „Live-Posting deinname“).
+2. **Name:** z. B. „FX OnAir Relay“ plus etwas Eigenes (Namen müssen bei X einmalig sein, z. B. „FX OnAir Relay deinname“).
 3. **Beschreibung / Use case:** kurz auf Englisch, z. B. *„Posts a live stream announcement on my own account.“*
 4. Erstellen. Zeigt X dir dabei schon Schlüssel an: **noch nicht** benutzen – die erzeugen wir gleich neu, nachdem die Rechte stimmen.
 
@@ -117,7 +117,7 @@ Das ist die **häufigste Falle** bei X: Die Schlüssel merken sich die Rechte vo
 3. **App permissions:** **„Read and write“** wählen (nicht „Read and write and Direct message“).
 4. **Type of App:** **„Web App, Automated App or Bot“**.
 5. **Website URL:** deine Kanal-Adresse, z. B. `https://www.twitch.tv/deinname`.
-6. **Callback URI / Redirect URL:** `http://127.0.0.1` – eine Adresse auf deinem eigenen PC. Das Feld ist Pflicht, die Live-Posting-App benutzt es aber nicht. Trag hier keine fremde Website ein.
+6. **Callback URI / Redirect URL:** `http://127.0.0.1` – eine Adresse auf deinem eigenen PC. Das Feld ist Pflicht, FX OnAir Relay benutzt es aber nicht. Trag hier keine fremde Website ein.
 7. **„Save“** und die Rückfrage bestätigen.
 
 ### Woran erkenne ich, dass ich das schon habe?
@@ -137,11 +137,11 @@ hinweis: sicherheit
 bild: x-schluessel
 
 ### Was machst du gerade?
-Du erzeugst vier Werte, die die Live-Posting-App zum Posten braucht:
+Du erzeugst vier Werte, die FX OnAir Relay zum Posten braucht:
 
 | Name bei X | Wofür |
 |---|---|
-| **API Key** (auch „Consumer Key“) | sagt X: „Hier ist die App Live-Posting“ |
+| **API Key** (auch „Consumer Key“) | sagt X: „Hier ist die App FX OnAir Relay“ |
 | **API Key Secret** | das Passwort dazu |
 | **Access Token** | sagt X: „… und sie postet für dieses Konto“ |
 | **Access Token Secret** | das Passwort dazu |
@@ -153,24 +153,24 @@ Mit diesen vier Werten darf die App auf deinem Konto posten – ohne dein X-Pass
 
 ### So geht's
 **Zuerst prüfen – bevor du irgendetwas erzeugst:**
-- Postet die Live-Posting-App schon auf X (Test zeigt deinen X-Namen)? Dann bist du fertig – nichts neu erzeugen.
-- Benutzt ein **anderes Programm** diese X-App schon (z. B. ein Bot oder ein Stream-Tool)? Dann **nichts** neu erzeugen, weder API Key noch Access Token – sonst hört das andere Programm sofort auf zu funktionieren. Hast du alle vier Werte noch und steht beim Access Token „Read and Write“: diese Werte nehmen. Sonst lieber eine **eigene, neue X-App** nur für Live-Posting anlegen (Schritt „Eine X-App anlegen“) und dort weitermachen.
+- Postet FX OnAir Relay schon auf X (Test zeigt deinen X-Namen)? Dann bist du fertig – nichts neu erzeugen.
+- Benutzt ein **anderes Programm** diese X-App schon (z. B. ein Bot oder ein Stream-Tool)? Dann **nichts** neu erzeugen, weder API Key noch Access Token – sonst hört das andere Programm sofort auf zu funktionieren. Hast du alle vier Werte noch und steht beim Access Token „Read and Write“: diese Werte nehmen. Sonst lieber eine **eigene, neue X-App** nur für FX OnAir Relay anlegen (Schritt „Eine X-App anlegen“) und dort weitermachen.
 
-**Bei einer neuen App, die nur Live-Posting benutzt:**
+**Bei einer neuen App, die nur FX OnAir Relay benutzt:**
 1. Deine App öffnen → **„Keys and tokens“** (Schlüssel und Tokens).
-2. Bei **„API Key and Secret“** („Consumer Keys“) auf **„Generate“** → beide Werte kopieren und gleich in die Live-Posting-App einfügen.
+2. Bei **„API Key and Secret“** („Consumer Keys“) auf **„Generate“** → beide Werte kopieren und gleich in FX OnAir Relay einfügen.
 3. Bei **„Access Token and Secret“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte kopieren und einfügen. Das Access Token muss **nach** dem Umstellen auf „Read and write“ erzeugt sein.
 4. Prüfen: Beim Access Token steht **„Created with Read and Write permissions“** (mit Lese- und Schreibrechten erzeugt).
 
-X zeigt die Werte nur einmal. Hast du einen verpasst und benutzt **nur Live-Posting** diese App: einfach neu erzeugen.
+X zeigt die Werte nur einmal. Hast du einen verpasst und benutzt **nur FX OnAir Relay** diese App: einfach neu erzeugen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-In der Live-Posting-App steht bei X „vorhanden“ und der Test zeigt deinen X-Namen. Beim Access Token in der Konsole steht „Read and Write“.
+In FX OnAir Relay steht bei X „vorhanden“ und der Test zeigt deinen X-Namen. Beim Access Token in der Konsole steht „Read and Write“.
 
 ### Typische Fehler
-- **Access Token wurde vor dem Umstellen auf „Read and write“ erzeugt:** Steht dort „Created with Read permissions“, auf „Regenerate“ klicken und die neuen Werte eintragen – aber nur, wenn kein anderes Programm diese App benutzt. Sonst eine eigene App für Live-Posting anlegen.
+- **Access Token wurde vor dem Umstellen auf „Read and write“ erzeugt:** Steht dort „Created with Read permissions“, auf „Regenerate“ klicken und die neuen Werte eintragen – aber nur, wenn kein anderes Programm diese App benutzt. Sonst eine eigene App für FX OnAir Relay anlegen.
 - **Anderes Programm postet plötzlich nicht mehr:** Die Schlüssel wurden neu erzeugt, die alten sind ungültig. Die neuen Werte auch im anderen Programm eintragen – und künftig jedem Programm eine eigene X-App geben.
-- **Bearer Token oder Client ID/Client Secret statt der vier Werte:** Die braucht die Live-Posting-App nicht. Es müssen API Key, API Key Secret, Access Token und Access Token Secret sein.
+- **Bearer Token oder Client ID/Client Secret statt der vier Werte:** Die braucht FX OnAir Relay nicht. Es müssen API Key, API Key Secret, Access Token und Access Token Secret sein.
 - **Sieht bei dir anders aus?** Statt „API Key“ steht manchmal „Consumer Key“, statt „Regenerate“ ein Pfeil-Symbol.
 
 ## Schritt: x-guthaben
@@ -208,7 +208,7 @@ kontrollpunkt: testen:x
 begriffe: windows-tresor, test-knopf
 
 ### Was machst du gerade?
-Du trägst die vier Werte in die Live-Posting-App ein und lässt sie prüfen.
+Du trägst die vier Werte in FX OnAir Relay ein und lässt sie prüfen.
 
 ### Warum brauchst du das?
 Die App legt die Werte im **Windows-Tresor** ab und zeigt sie danach nie wieder an. Der Test prüft, ob X die Schlüssel annimmt. Er **postet nichts** – er liest nur deinen X-Konto-Namen. Auch dieses Lesen kostet bei X Guthaben: laut aktueller X-Preisliste etwa **1 Cent pro Test** (Stand November 2026). Also nicht dauernd auf „Testen“ klicken.

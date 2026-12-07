@@ -2,6 +2,18 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben).
 
+## 0.15.0 – 07.12.2026
+- Neu: **Willkommen** beim ersten Start – mit Logo, kurzer Erklärung und vier Kacheln. „Einrichtung starten“ oder „Überspringen“.
+- Neu: **Einstiegs-Assistent** mit einer Frage pro Seite: Womit gehst du live? Wo streamst du? Wo sollen deine Posts hin?
+  - Antworten als Karten mit Symbol und kurzer Zeile, mit Maus oder Tastatur (Tab, Leertaste, Enter).
+  - Der ?-Knopf neben der Frage klappt die Hilfe auf. Zu X und Instagram gibt es gleich einen Hinweis.
+  - „Dein Setup“ zeigt am Ende, was du einrichtest und wie viele Schritte es sind. „Los geht's“ öffnet die Einrichtung beim ersten Baustein.
+- Neu: Beim Start geht die App dahin, wo du stehst: in die Einrichtung an die gemerkte Stelle, sonst auf die Übersicht. Hast du übersprungen, kommt der Assistent beim nächsten Start noch einmal – mit „Nicht mehr anzeigen“.
+- Neu: Einstellungen → Programm → „Einrichtungs-Tutorial“ (an/aus, wie „Tutorial ausblenden“).
+- Geändert: Das Pop-up „Ein paar Fragen vorab“ gibt es nicht mehr. „Plattform hinzufügen“ öffnet jetzt den Assistenten, mit deinen bisherigen Antworten.
+- Geändert: Auch die späteren Fragen im Tutorial haben jetzt den ?-Knopf. Ist schon etwas eingerichtet, steht oben im Tutorial der Hinweis „Postet die App bei dir schon?“.
+- Wer die App schon benutzt hat, sieht kein Willkommen.
+
 ## 0.14.0 – 07.12.2026
 - Neuer Name: **FX OnAir Relay** (bisher „FXDE84 Live-Posting“), mit neuem Logo und neuem Symbol.
 - Beim ersten Start zieht die App alles einmal um:
