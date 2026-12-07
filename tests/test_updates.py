@@ -5,22 +5,22 @@ from hilfe import *
 from playwright.sync_api import sync_playwright
 
 TAG = "v9.9.9"
-DL = f"https://github.com/fxde84/fxde84-live-posting/releases/download/{TAG}/"
+DL = f"https://github.com/fxde84/fx-onair-relay/releases/download/{TAG}/"
 SETUP_BYTES = os.urandom(300 * 1024)
 def release(tag=TAG, setup=True, summen=True, fremd=False, **extra):
     assets = []
-    if setup: assets.append({"name": "FXDE84-Live-Posting-Setup.exe", "size": len(SETUP_BYTES),
-                             "browser_download_url": ("https://evil.example/x/" if fremd else DL) + "FXDE84-Live-Posting-Setup.exe"})
+    if setup: assets.append({"name": "FX-OnAir-Relay-Setup.exe", "size": len(SETUP_BYTES),
+                             "browser_download_url": ("https://evil.example/x/" if fremd else DL) + "FX-OnAir-Relay-Setup.exe"})
     if summen: assets.append({"name": "SHA256SUMS.txt", "size": 100, "browser_download_url": DL + "SHA256SUMS.txt"})
-    assets.append({"name": "FXDE84-Live-Posting-portable.zip", "size": 10, "browser_download_url": DL + "FXDE84-Live-Posting-portable.zip"})
-    d = {"tag_name": tag, "html_url": f"https://github.com/fxde84/fxde84-live-posting/releases/tag/{tag}", "draft": False, "prerelease": False,
+    assets.append({"name": "FX-OnAir-Relay-portable.zip", "size": 10, "browser_download_url": DL + "FX-OnAir-Relay-portable.zip"})
+    d = {"tag_name": tag, "html_url": f"https://github.com/fxde84/fx-onair-relay/releases/tag/{tag}", "draft": False, "prerelease": False,
          "body": "## Neu\n- Etwas Tolles <b>fett</b>", "assets": assets, **extra}
     (AUS / "gh-release.json").write_text(json.dumps(d), encoding="utf-8")
 def dateien(summe=None, eintrag=True):
     g = AUS / "gh-dateien"; g.mkdir(parents=True, exist_ok=True)
-    (g / "FXDE84-Live-Posting-Setup.exe").write_bytes(SETUP_BYTES)
+    (g / "FX-OnAir-Relay-Setup.exe").write_bytes(SETUP_BYTES)
     s = summe or hashlib.sha256(SETUP_BYTES).hexdigest()
-    (g / "SHA256SUMS.txt").write_text((f"{s}  FXDE84-Live-Posting-Setup.exe\n" if eintrag else "") + f"{'0' * 64}  FXDE84-Live-Posting-portable.zip\n")
+    (g / "SHA256SUMS.txt").write_text((f"{s}  FX-OnAir-Relay-Setup.exe\n" if eintrag else "") + f"{'0' * 64}  FX-OnAir-Relay-portable.zip\n")
 def weg(*namen):
     for n in namen: (AUS / n).unlink(missing_ok=True)
 
@@ -47,10 +47,10 @@ pruefe("Verlauf lesen: Fortsetzungszeile, Bindestrich statt Halbgeviertstrich, F
              {"version": "0.9.0", "datum": "31.12.2026", "punkte": ["Alt", "zählt zu 0.9.0"]}], w)
 
 H = "ab" * 32
-pruefe("SHA256SUMS: Format von sha256sum", u.summe_fuer(f"{H}  FXDE84-Live-Posting-Setup.exe\n", u.SETUP) == H)
-pruefe("SHA256SUMS: „*name“ und Großbuchstaben", u.summe_fuer(f"{H.upper()} *FXDE84-Live-Posting-Setup.exe", u.SETUP) == H)
+pruefe("SHA256SUMS: Format von sha256sum", u.summe_fuer(f"{H}  FX-OnAir-Relay-Setup.exe\n", u.SETUP) == H)
+pruefe("SHA256SUMS: „*name“ und Großbuchstaben", u.summe_fuer(f"{H.upper()} *FX-OnAir-Relay-Setup.exe", u.SETUP) == H)
 pruefe("SHA256SUMS: fehlender Eintrag / ähnlicher Name -> None",
-       u.summe_fuer(f"{H}  FXDE84-Live-Posting-Setup.exe.bak\n{H}  x.zip", u.SETUP) is None and u.summe_fuer("", u.SETUP) is None)
+       u.summe_fuer(f"{H}  FX-OnAir-Relay-Setup.exe.bak\n{H}  x.zip", u.SETUP) is None and u.summe_fuer("", u.SETUP) is None)
 
 os.environ.pop("LP_UPDATE_ART", None)
 pruefe("art: Python-Fassung = „quelle“", u.art() == "quelle")
@@ -93,10 +93,10 @@ pruefe("fremde Release-Seite -> Standard-Seite", r["seite"] == u.SEITE, r["seite
 release(); u.pruefen(); weg("gh-release.json"); u.pruefen()
 pruefe("Release wieder weg -> „keine“, keine alten Daten", u.STAND["neu"] == "" and u.STAND["notizen"] == "" and not u.status_fuer_ui()["installieren"])
 dateien(); z = pathlib.Path(os.environ["LP_DATEN"]) / "dl" / "setup.exe"
-try: u.netz.datei_laden(DL + "FXDE84-Live-Posting-Setup.exe", z, max_bytes=1000); zu_gross = False
+try: u.netz.datei_laden(DL + "FX-OnAir-Relay-Setup.exe", z, max_bytes=1000); zu_gross = False
 except RuntimeError as f: zu_gross = "zu groß" in str(f)
 pruefe("Download größer als erlaubt: Abbruch, keine Reste", zu_gross and not list(z.parent.glob("*")))
-pruefe("Download: Prüfsumme wird beim Laden berechnet", u.netz.datei_laden(DL + "FXDE84-Live-Posting-Setup.exe", z, 10**6) == hashlib.sha256(SETUP_BYTES).hexdigest() and z.read_bytes() == SETUP_BYTES)
+pruefe("Download: Prüfsumme wird beim Laden berechnet", u.netz.datei_laden(DL + "FX-OnAir-Relay-Setup.exe", z, 10**6) == hashlib.sha256(SETUP_BYTES).hexdigest() and z.read_bytes() == SETUP_BYTES)
 shutil.rmtree(AUS / "gh-dateien")
 os.environ.pop("LP_UPDATE_ART", None)
 
@@ -112,7 +112,7 @@ r = api("taeglich_pflegen")
 pruefe("Suche aus: Pflege fragt GitHub nicht", r["update"] == "aus" and not any("GITHUB" in z for z in netz()), (r, netz()))
 api("einstellungen_speichern", {"updates": {"pruefen": True}}); netz_leeren()
 r = api("taeglich_pflegen")
-pruefe("Suche an: Pflege fragt GitHub (kein Release -> „keine“)", r["update"] == "keine" and any("GITHUB GET api.github.com/repos/fxde84/fxde84-live-posting/releases/latest" in z for z in netz()), (r, netz()))
+pruefe("Suche an: Pflege fragt GitHub (kein Release -> „keine“)", r["update"] == "keine" and any("GITHUB GET api.github.com/repos/fxde84/fx-onair-relay/releases/latest" in z for z in netz()), (r, netz()))
 release(); dateien()
 r = api("update_pruefen")
 pruefe("„Jetzt suchen“ findet 9.9.9, installierbar", r["status"] == "neu" and r["neu"] == "9.9.9" and r["installieren"], r)
@@ -120,7 +120,7 @@ pruefe("Zustand: Update 9.9.9 (für die Marke oben)", api("zustand")["update"]["
 pruefe("Protokoll: „Update verfügbar: Version 9.9.9“", any("Update verfügbar: Version 9.9.9" in z for z in log()))
 api("update_pruefen"); pruefe("zweite Suche: kein zweiter Protokolleintrag", sum("Update verfügbar" in z for z in log()) == 1)
 netz_leeren(); api("update_seite_oeffnen")
-pruefe("Download-Seite öffnet die Release-Seite im Browser", any("BROWSER github.com/fxde84/fxde84-live-posting/releases/tag/v9.9.9" in z for z in netz()), netz())
+pruefe("Download-Seite öffnet die Release-Seite im Browser", any("BROWSER github.com/fxde84/fx-onair-relay/releases/tag/v9.9.9" in z for z in netz()), netz())
 
 def installieren_und_warten():
     api("update_installieren")
@@ -153,7 +153,7 @@ dateien(); api("update_installieren")
 pruefe("Installer-Attrappe gestartet", warten_bis(lambda: (AUS / "installer.txt").exists(), 15))
 zeilen = (AUS / "installer.txt").read_text().splitlines()
 pruefe("… mit der geladenen Datei aus dem Daten-Ordner, Prüfsumme stimmt",
-       zeilen[0] == str(DATEN / "update" / "FXDE84-Live-Posting-Setup.exe") and zeilen[1] == hashlib.sha256(SETUP_BYTES).hexdigest(), zeilen)
+       zeilen[0] == str(DATEN / "update" / "FX-OnAir-Relay-Setup.exe") and zeilen[1] == hashlib.sha256(SETUP_BYTES).hexdigest(), zeilen)
 pruefe("App beendet sich danach von selbst", warten_bis(lambda: p.poll() is not None, 10))
 pruefe("Protokoll-Datei: Installer geladen, Prüfsumme stimmt",
        any("Prüfsumme stimmt" in q.read_text(encoding="utf-8") for q in (DATEN / "protokolle").glob("*.log")))

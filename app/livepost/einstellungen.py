@@ -72,7 +72,8 @@ STANDARD = {
                                "facebook": "🎞️ Premiere läuft jetzt!\n{titel}\n\nSchau mit und schreib im Chat 👉 {link}",
                                "instagram": "🎞️ Premiere läuft jetzt auf YouTube!\n{titel}\n\nLink in der Bio 🔗"}},
     },
-    "fenster": {"in_leiste": True, "navigation": "oben", "seite_zu": False},   # navigation: oben | seite (0.13.0), seite_zu = Seitenleiste nur Symbole   # Fenster schließen = weiter im Hintergrund (Symbol neben der Uhr)
+    # in_leiste: Fenster schließen = weiter im Hintergrund; navigation: oben | seite (0.13.0), seite_zu = nur Symbole; thema: system | hell | dunkel (0.14.0)
+    "fenster": {"in_leiste": True, "navigation": "oben", "seite_zu": False, "thema": "system"},
     "updates": {"pruefen": True},
     "benachrichtigung": {"fehler": True, "erfolg": False},   # Windows-Benachrichtigung nach einer Post-Runde (0.12.0, hinweis.py)     # einmal täglich bei GitHub nach einer neuen Version fragen (updates.py)
     "zuletzt_variante": {},           # Textvarianten: zuletzt benutzte Nummer je Meldung und Plattform, z. B. {"live:discord": 2}

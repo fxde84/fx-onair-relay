@@ -313,6 +313,10 @@ class Api:
                     if f["navigation"] not in ("oben", "seite"): raise ValueError("Navigation: oben oder seite.")
                     d["fenster"]["navigation"] = f["navigation"]; geaendert.append("Navigation")
                 if "seite_zu" in f: d["fenster"]["seite_zu"] = bool(f["seite_zu"])
+                if "thema" in f:   # 0.14.0: Erscheinungsbild
+                    if f["thema"] not in ("system", "hell", "dunkel"): raise ValueError("Erscheinungsbild: system, hell oder dunkel.")
+                    if d["fenster"].get("thema") != f["thema"]: geaendert.append("Erscheinungsbild")
+                    d["fenster"]["thema"] = f["thema"]
             if "updates" in teil and "pruefen" in (teil["updates"] or {}):
                 d["updates"]["pruefen"] = bool(teil["updates"]["pruefen"]); geaendert.append("Update-Suche")
             for p, c in (teil.get("plattformen") or {}).items():

@@ -14,7 +14,7 @@ def fertig(): print(f"\n{n[0]} Prüfungen bestanden")
 # ---------- App ----------
 def app_starten(*extra):
     (DATEN / "letzte-adresse.txt").unlink(missing_ok=True)
-    p = subprocess.Popen([sys.executable, str(APP / "FXDE84-Live-Posting.pyw"), "--browser", "--port", str(PORT), "--kein-browser", *extra],
+    p = subprocess.Popen([sys.executable, str(APP / "FX-OnAir-Relay.pyw"), "--browser", "--port", str(PORT), "--kein-browser", *extra],
                          env=UMGEBUNG, stdout=open(AUS / "app.log", "a"), stderr=subprocess.STDOUT, start_new_session=True)
     for _ in range(100):
         if (DATEN / "letzte-adresse.txt").is_file():
@@ -23,7 +23,7 @@ def app_starten(*extra):
         time.sleep(0.1)
     raise SystemExit("App startet nicht – siehe aus/app.log")
 def app_stoppen():
-    subprocess.run(["pkill", "-f", "FXDE84-Live-Posting.pyw"], check=False); time.sleep(0.6)
+    subprocess.run(["pkill", "-f", "FX-OnAir-Relay.pyw"], check=False); time.sleep(0.6)
 def adresse():
     a = (DATEN / "letzte-adresse.txt").read_text(); return a.split("/index.html#schluessel=")
 def api(name, *a, roh=False):

@@ -107,7 +107,7 @@ sys.argv = ["x"]
 from livepost import start
 pruefe("freier_port(): Port vom Betriebssystem, nie 42001/42002/42102", all(start.freier_port() not in (42001, 42002, 42102) for _ in range(20)))
 pruefe("Doppelstart-Schutz: eigener Port und Gruß, nicht die der Werkzeuge-App",
-       start.EINZEL_PORT not in (42001, 42002, 42102) and b"Live-Posting" in start.GRUSS and b"Werkzeuge" not in start.GRUSS + start.ANTWORT)
+       start.EINZEL_PORT not in (42001, 42002, 42102) and b"FX-OnAir-Relay" in start.GRUSS and b"Werkzeuge" not in start.GRUSS + start.ANTWORT)
 # Fenster schließen → in den Hintergrund: hide() NICHT im Schließ-Ereignis selbst (pywebview-Fehler #1103 unter Windows:
 # Ausblenden während des Schließvorgangs bringt die App zum Hängen, danach bleibt das Fenster grau)
 import threading as _th, time as _t
@@ -233,21 +233,21 @@ V.vergessen(); pruefe("„vergessen“: Datei weg, nichts gemerkt", not (_pf.DAT
 # der Explorer sieht nur den echten Pfad. Die App zeigt und öffnet deshalb den Paket-Pfad.
 _U = {"APPDATA": "/u/fx/AppData/Roaming", "LOCALAPPDATA": "/u/fx/AppData/Local"}
 _FAM = "PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0"
-_ep = _pf.explorer_pfad(_pl.Path("/u/fx/AppData/Roaming/FXDE84 Live-Posting/protokolle"), _FAM, _U)
+_ep = _pf.explorer_pfad(_pl.Path("/u/fx/AppData/Roaming/FX OnAir Relay/protokolle"), _FAM, _U)
 pruefe("Explorer-Pfad: Roaming im App-Paket → …\\Packages\\<Familie>\\LocalCache\\Roaming",
-       _ep == _pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Roaming/FXDE84 Live-Posting/protokolle"), _ep)
+       _ep == _pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Roaming/FX OnAir Relay/protokolle"), _ep)
 pruefe("Explorer-Pfad: Local im App-Paket → …\\LocalCache\\Local",
        _pf.explorer_pfad(_pl.Path("/u/fx/AppData/Local/x"), _FAM, _U) == _pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Local/x"))
-pruefe("Explorer-Pfad: ohne App-Paket unverändert", _pf.explorer_pfad(_pl.Path("/u/fx/AppData/Roaming/FXDE84 Live-Posting"), None, _U) == _pl.Path("/u/fx/AppData/Roaming/FXDE84 Live-Posting"))
+pruefe("Explorer-Pfad: ohne App-Paket unverändert", _pf.explorer_pfad(_pl.Path("/u/fx/AppData/Roaming/FX OnAir Relay"), None, _U) == _pl.Path("/u/fx/AppData/Roaming/FX OnAir Relay"))
 pruefe("Explorer-Pfad: portable/Testprofil (nicht unter AppData) unverändert", _pf.explorer_pfad(_pl.Path("/d/app/daten"), _FAM, _U) == _pl.Path("/d/app/daten"))
 pruefe("Explorer-Pfad: schon im Packages-Ordner unverändert",
        _pf.explorer_pfad(_pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Roaming/a"), _FAM, _U) == _pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Roaming/a"))
 pruefe("Paket-Familie unter Linux: keine", _pf.paket_familie() is None)
 _wurzel = _pl.Path(tempfile.mkdtemp(prefix="lp-paket-")); _U2 = {"APPDATA": str(_wurzel / "Roaming"), "LOCALAPPDATA": str(_wurzel / "Local")}
-_echt = _wurzel / "Local" / "Packages" / _FAM / "LocalCache" / "Roaming" / "FXDE84 Live-Posting"
+_echt = _wurzel / "Local" / "Packages" / _FAM / "LocalCache" / "Roaming" / "FX OnAir Relay"
 _alt_fam = _pf.paket_familie; _pf.paket_familie = lambda: _FAM
 try:
-    _ziel = _wurzel / "Roaming" / "FXDE84 Live-Posting"
+    _ziel = _wurzel / "Roaming" / "FX OnAir Relay"
     pruefe("fuer_explorer: Paket-Pfad fehlt → bisheriger Pfad", _pf.fuer_explorer(_ziel, _U2) == _ziel)
     _echt.mkdir(parents=True)
     pruefe("fuer_explorer: Paket-Pfad vorhanden → Paket-Pfad", _pf.fuer_explorer(_ziel, _U2) == _echt)
@@ -265,8 +265,8 @@ _W = {**v.werte(S), "kanal": "FXDE84", "titel": "Icons bauen", "spiel": "Just Ch
 # 0.13.0: Embed-Nachrichten – frei gestaltbar; Standard = die Karte aus 0.12.0
 _Wt = {**_W, "text": "Text der Vorlage"}
 _nb = discord.nachricht_bauen(discord.standard("live"), _Wt, "live", bild_name="bild.png"); _k = _nb["embeds"][0]
-pruefe("Standard-Embed: Titel = Stream-Titel, Link, {text}, violett", _k["title"] == "Icons bauen" and _k["url"] == "https://twitch.tv/fxde84"
-       and _k["description"] == "Text der Vorlage" and _k["color"] == discord.FARBE, _k)
+pruefe("Standard-Embed: Titel = Stream-Titel, Link, {text}, Mint (0.14.0)", _k["title"] == "Icons bauen" and _k["url"] == "https://twitch.tv/fxde84"
+       and _k["description"] == "Text der Vorlage" and _k["color"] == discord.FARBE == 0x65E1CD, _k)
 pruefe("Standard-Embed: Feld Kategorie, eigenes Bild als Anhang, Fußzeile „Live auf Twitch“, Zeitstempel", _k["fields"] == [{"name": "Kategorie", "value": "Just Chatting", "inline": True}]
        and _k["image"] == {"url": "attachment://bild.png"} and _k["footer"] == {"text": "Live auf Twitch"} and _k["timestamp"].endswith("Z"), _k)
 _k2 = discord.nachricht_bauen(discord.standard("live"), {**_Wt, "spiel": "", "titel": "", "plattform": "", "link": "javascript:x", "text": "x" * 5000}, "live")["embeds"][0]

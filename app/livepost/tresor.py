@@ -6,6 +6,7 @@ Jeder gelesene Wert wird dem Protokoll als „geheim“ gemeldet und dort verbor
 from . import pfade, protokoll
 
 DIENST = pfade.NAME + (" (Test)" if pfade.TESTPROFIL else "")   # Testprofil: eigene Einträge, die echten bleiben unsichtbar
+ALT_DIENST = pfade.ALT_NAME + (" (Test)" if pfade.TESTPROFIL else "")   # bis 0.13.0 (Umzug: umzug.py)
 FELDER = {
     "obs": ("passwort",),
     "discord": ("webhook",),

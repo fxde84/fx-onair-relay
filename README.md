@@ -1,8 +1,10 @@
-# FXDE84 Live-Posting
+# FX OnAir Relay
+
+(bis Version 0.13.0 „FXDE84 Live-Posting“)
 
 Windows-App für Streamer: Sie erkennt, wenn du **live gehst** und wenn auf deinem YouTube-Kanal ein **neues Video, ein Short oder eine Premiere** startet, und postet dann automatisch auf **Discord, X, Facebook und Instagram**.
 
-> **Stand:** Version 0.9.0, in Entwicklung. Es gibt noch kein fertiges Programm zum Herunterladen (.exe/Installer). Das kommt mit dem ersten Release.
+> **Stand:** Version 0.14.0, in Entwicklung. Es gibt noch kein fertiges Programm zum Herunterladen (.exe/Installer). Das kommt mit dem ersten Release.
 
 ## Was die App kann
 
@@ -13,6 +15,7 @@ Windows-App für Streamer: Sie erkennt, wenn du **live gehst** und wenn auf dein
 - **Sicher ausprobieren:** „So würde gepostet“ zeigt die Texte, ohne etwas zu senden. Jede Plattform lässt sich pausieren.
 - **Nur einmal pro Stream:** kein zweiter Post nach einem Neustart von OBS oder der App.
 - **Läuft im Hintergrund:** Symbol neben der Uhr, auf Wunsch mit Windows starten.
+- **Hell und dunkel:** folgt Windows oder fest eingestellt.
 - **Oberfläche auf Deutsch**, Einrichtung mit Test für jeden Zugang und einem freiwilligen **Schritt-für-Schritt-Tutorial** daneben (erklärt auch, *warum* man etwas tut). Es zeigt nur die Plattformen, die du nutzt.
 - **Updates:** Die App sucht einmal am Tag nach einer neuen Version (abschaltbar), zeigt den Versionsverlauf ([`app/versionen.md`](app/versionen.md)) und installiert ein Update auf Knopfdruck, nachdem sie die Prüfsumme des Installers geprüft hat.
 
@@ -27,7 +30,7 @@ Windows-App für Streamer: Sie erkennt, wenn du **live gehst** und wenn auf dein
 
 ```
 pip install -r app/requirements.txt
-pythonw app/FXDE84-Live-Posting.pyw
+pythonw app/FX-OnAir-Relay.pyw
 ```
 
 - Python 3.13, Oberfläche mit pywebview (HTML/CSS/JS in `app/ui/`), Logik in `app/livepost/`.
@@ -40,4 +43,4 @@ Copyright (C) 2026 FXDE84
 
 Dieses Programm ist freie Software: Du kannst es unter den Bedingungen der **GNU General Public License, Version 3** oder (nach deiner Wahl) jeder späteren Version, wie von der Free Software Foundation veröffentlicht, weitergeben und/oder verändern. Es wird in der Hoffnung verbreitet, dass es nützlich ist, aber **ohne jede Gewährleistung**. Den vollständigen Text findest du in [`LICENSE`](LICENSE).
 
-**Name und Logo:** Der Name „FXDE84“ und das Logo der App sind nicht Teil dieser Lizenz (GPL-3.0, Abschnitt 7 e). Wenn du eine veränderte Fassung weitergibst, gib ihr bitte einen eigenen Namen.
+**Namen und Logos:** Die Namen „FX OnAir Relay“ und „FXDE84“ sowie die Logos der App sind nicht Teil dieser Lizenz (GPL-3.0, Abschnitt 7 e). Wenn du eine veränderte Fassung weitergibst, gib ihr bitte einen eigenen Namen.

@@ -11,7 +11,7 @@ from . import netz
 HOOK_ANFANG = ("https://discord.com/api/webhooks/", "https://discordapp.com/api/webhooks/",
                "https://ptb.discord.com/api/webhooks/", "https://canary.discord.com/api/webhooks/")
 MAX_BILD = 10 * 1024 * 1024
-FARBE = 0x8B7CFF          # Violett wie die App (--akzent)
+FARBE = 0x65E1CD          # Mint wie die App (--akzent dunkel, 0.14.0; bis 0.13.0 Violett)
 FARBE_ENDE = 0x80848E     # Grau: Stream vorbei
 ARTNAME = {"live": "Live-Start", "video": "Neues Video", "short": "Neuer Short", "premiere": "Premiere"}
 
@@ -24,7 +24,7 @@ _FARBE_RE = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 def _bild(q="keins", url=""): return {"quelle": q, "url": url}
 def _embed_leer():
-    return {"farbe": "#8b7cff", "autor": {"name": "", "url": "", "bild": _bild()}, "titel": "", "url": "", "beschreibung": "", "felder": [],
+    return {"farbe": "#65e1cd", "autor": {"name": "", "url": "", "bild": _bild()}, "titel": "", "url": "", "beschreibung": "", "felder": [],
             "vorschaubild": _bild(), "bild": _bild(), "fuss": {"text": "", "bild": _bild()}, "zeitstempel": False}
 
 def standard(art="live"):
@@ -67,7 +67,7 @@ def nachricht_pruefen(n):
         felder = e.get("felder") or []
         if not isinstance(felder, list) or len(felder) > MAX_FELDER: raise ValueError(f"Höchstens {MAX_FELDER} Felder je Embed.")
         farbe = str(e.get("farbe") or "")
-        if farbe and not _FARBE_RE.match(farbe): raise ValueError(f"Farbe „{farbe}“ ist keine Farbe wie #8b7cff.")
+        if farbe and not _FARBE_RE.match(farbe): raise ValueError(f"Farbe „{farbe}“ ist keine Farbe wie #65e1cd.")
         a = e.get("autor") if isinstance(e.get("autor"), dict) else {}
         f = e.get("fuss") if isinstance(e.get("fuss"), dict) else {}
         aus["embeds"].append({"farbe": farbe, "autor": {"name": _text(a.get("name"), 1000), "url": _text(a.get("url"), 2000), "bild": _bild_pruefen(a.get("bild"))},

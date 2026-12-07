@@ -1,6 +1,17 @@
-# Versionsverlauf – FXDE84 Live-Posting
+# Versionsverlauf – FX OnAir Relay
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben).
+
+## 0.14.0 – 07.12.2026
+- Neuer Name: **FX OnAir Relay** (bisher „FXDE84 Live-Posting“), mit neuem Logo und neuem Symbol.
+- Beim ersten Start zieht die App alles einmal um:
+  - Einstellungen, Vorlagen, Bilder und Verlauf kommen in den neuen Datenordner. Der alte Ordner bleibt als Sicherung liegen.
+  - Deine Zugänge im Windows-Tresor bekommen den neuen Namen. Die alten Einträge werden erst gelöscht, wenn alles übertragen ist.
+  - Autostart und Desktop-Verknüpfung zeigen auf die neue App.
+- Neu: hell und dunkel. Einstellungen → Programm → „Erscheinungsbild“: wie Windows (Standard), hell oder dunkel.
+- Geändert: neue Farben (Graphit und Mint, im hellen Modus Grauweiß und Petrol). Rot gibt es nur für „live“, Fehler sind orange-rot.
+- Geändert: Die Standardfarbe der Discord-Embeds ist jetzt Mint.
+- Läuft die alte Version noch, startet die neue nicht und sagt dir das. Sonst würden beide posten.
 
 ## 0.13.0 – 07.12.2026
 - Neu: Embed-Nachrichten für Discord (Vorlagen → Discord → „Embed-Nachrichten“) mit sichtbarem Editor im Discord-Look:

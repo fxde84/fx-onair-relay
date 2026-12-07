@@ -22,7 +22,7 @@ class WebSocket:
         schl = base64.b64encode(os.urandom(16)).decode()
         pfad = (u.path or "/") + (("?" + u.query) if u.query else "")
         kopf = [f"GET {pfad} HTTP/1.1", f"Host: {u.hostname}:{port}", "Upgrade: websocket", "Connection: Upgrade",
-                f"Sec-WebSocket-Key: {schl}", "Sec-WebSocket-Version: 13", "User-Agent: FXDE84-Live-Posting"]
+                f"Sec-WebSocket-Key: {schl}", "Sec-WebSocket-Version: 13", "User-Agent: FX-OnAir-Relay"]
         if protokoll: kopf.append(f"Sec-WebSocket-Protocol: {protokoll}")
         self.s.sendall(("\r\n".join(kopf) + "\r\n\r\n").encode())
         antwort = b""

@@ -11,7 +11,7 @@ def senden(port, gruss, warte=3):
 
 frisch()
 # 1. Zweiter Start
-p2 = subprocess.Popen([sys.executable, str(APP / "FXDE84-Live-Posting.pyw"), "--browser", "--kein-browser"], env=UMGEBUNG,
+p2 = subprocess.Popen([sys.executable, str(APP / "FX-OnAir-Relay.pyw"), "--browser", "--kein-browser"], env=UMGEBUNG,
                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 try: rc = p2.wait(10)
 except subprocess.TimeoutExpired: p2.kill(); rc = None
@@ -21,14 +21,14 @@ pruefe("erste App läuft weiter", api("zustand")["version"])
 
 # 2. Gruß der Werkzeuge-App wird nicht beantwortet
 n_vorher = sum("läuft schon" in t for t in log())
-for g in (b"FXDE84-Werkzeuge: zeigen\n", b"FXDE84-Live-Posting: zeigen", b"irgendwas\n"):
+for g in (b"FXDE84-Werkzeuge: zeigen\n", b"FX-OnAir-Relay: zeigen", b"irgendwas\n"):
     pruefe(f"kein „ok“ auf fremden/unvollständigen Gruß {g[:28]!r}", senden(EINZEL, g, 1.5) in (None, b""))
 pruefe("fremder Gruß holt kein Fenster nach vorn", sum("läuft schon" in t for t in log()) == n_vorher)
-pruefe("richtiger Gruß bekommt „ok“", senden(EINZEL, b"FXDE84-Live-Posting: zeigen\n") == b"FXDE84-Live-Posting: ok\n")
+pruefe("richtiger Gruß bekommt „ok“", senden(EINZEL, b"FX-OnAir-Relay: zeigen\n") == b"FX-OnAir-Relay: ok\n")
 for port in (42002, 42102, 42001):
     try: socket.create_connection(("127.0.0.1", port), timeout=1).close(); belegt = True
     except OSError: belegt = False
-    pruefe(f"Live-Posting belegt Port {port} nicht", not belegt)
+    pruefe(f"FX OnAir Relay belegt Port {port} nicht", not belegt)
 
 # 3. Nachahmer auf dem Port
 def nachahmer(antwort):

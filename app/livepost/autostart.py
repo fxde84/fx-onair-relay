@@ -3,7 +3,7 @@ import importlib, os, sys
 from . import pfade
 
 SCHLUESSEL = r"Software\Microsoft\Windows\CurrentVersion\Run"
-NAME = "FXDE84 Live-Posting"
+NAME, ALT_NAME = pfade.NAME, pfade.ALT_NAME   # Registry-Wert; bis 0.13.0 „FXDE84 Live-Posting“
 
 def _winreg():
     if os.name == "nt":
@@ -37,3 +37,16 @@ def setzen(an):
             try: wr.DeleteValue(k, NAME)
             except FileNotFoundError: pass
     return stand()
+
+def umziehen():
+    """Umzug 0.14.0: Gab es den alten Eintrag, wird er durch den neuen ersetzt (neue Startdatei). True = umgestellt."""
+    wr = _winreg()
+    if not wr or pfade.TESTPROFIL: return False
+    try:
+        with wr.OpenKey(wr.HKEY_CURRENT_USER, SCHLUESSEL) as k: alt = wr.QueryValueEx(k, ALT_NAME)[0]
+    except OSError: return False
+    with wr.OpenKey(wr.HKEY_CURRENT_USER, SCHLUESSEL, 0, wr.KEY_SET_VALUE) as k:
+        if alt: wr.SetValueEx(k, NAME, 0, wr.REG_SZ, befehl())
+        try: wr.DeleteValue(k, ALT_NAME)
+        except FileNotFoundError: pass
+    return bool(alt)

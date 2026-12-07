@@ -5,13 +5,16 @@ Daten (Einstellungen, Protokolle, Verlauf, Bilder, Stand):
   - Umgebungsvariable LP_DATEN (Tests)
   - Testprofil (LP_TESTPROFIL=1, „Testprofil-Start.bat“) -> Unterordner „_testprofil\\daten“ neben dem Programm
   - portable Version: Datei „portable.txt“ neben der .exe/.pyw -> Unterordner „daten“
-  - sonst %APPDATA%\\FXDE84 Live-Posting (unter Linux ~/.config/fxde84-live-posting)
+  - sonst %APPDATA%\\FX OnAir Relay (unter Linux ~/.config/fx-onair-relay)
+Bis 0.13.0 hieß die App „FXDE84 Live-Posting“ (ALT_NAME); umzug.py zieht Daten und Zugänge einmalig um.
 Zugangsdaten liegen NICHT hier, sondern in der Windows-Anmeldeinformationsverwaltung (siehe tresor.py).
 """
 import functools, os, pathlib, sys
 
-NAME = "FXDE84 Live-Posting"
-VERSION = "0.13.0"
+NAME = "FX OnAir Relay"
+ALT_NAME = "FXDE84 Live-Posting"                 # Name bis 0.13.0 (Umzug, siehe umzug.py)
+SLUG, ALT_SLUG = "fx-onair-relay", "fxde84-live-posting"
+VERSION = "0.14.0"
 GEFROREN = bool(getattr(sys, "frozen", False))            # als .exe gebaut (PyInstaller/Nuitka)
 PROGRAMM = pathlib.Path(sys.executable).resolve().parent if GEFROREN else pathlib.Path(__file__).resolve().parent.parent
 # Testprofil: die App wie bei einem neuen Nutzer – eigener Datenordner, eigener Tresor-Name (tresor.py), eigener Port (start.py);
@@ -27,9 +30,16 @@ def _daten():
     if TESTPROFIL: return TESTPROFIL_ORDNER / "daten"
     if (PROGRAMM / "portable.txt").is_file(): return PROGRAMM / "daten"
     if os.environ.get("APPDATA"): return pathlib.Path(os.environ["APPDATA"]) / NAME
-    return pathlib.Path.home() / ".config" / "fxde84-live-posting"
+    return pathlib.Path.home() / ".config" / SLUG
+
+def _alt_daten():
+    """Datenordner unter dem alten Namen – nur, wo er anders hieß (nicht bei Tests, Testprofil, portabel)."""
+    if os.environ.get("LP_DATEN") or TESTPROFIL or (PROGRAMM / "portable.txt").is_file(): return None
+    if os.environ.get("APPDATA"): return pathlib.Path(os.environ["APPDATA"]) / ALT_NAME
+    return pathlib.Path.home() / ".config" / ALT_SLUG
 
 DATEN = _daten()
+ALT_DATEN = _alt_daten()
 PORTABEL = DATEN == PROGRAMM / "daten"
 EINST = DATEN / "einstellungen.json"
 STAND = DATEN / "stand.json"                 # Stream-Sitzungen: was wann gepostet wurde (nur einmal pro Stream)

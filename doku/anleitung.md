@@ -1,6 +1,8 @@
-# FXDE84 Live-Posting – Anleitung
+# FX OnAir Relay – Anleitung
 
-Stand: 27.11.2026, Version 0.6.0 (Erkennung: OBS, Twitch, YouTube, Kick, neue YouTube-Videos/Shorts/Premieren → Posts: Discord mit mehreren Kanälen, X, Facebook, Instagram)
+(bis Version 0.13.0 hieß die App „FXDE84 Live-Posting“)
+
+Stand: 07.12.2026, Version 0.14.0 (Erkennung: OBS, Twitch, YouTube, Kick, neue YouTube-Videos/Shorts/Premieren → Posts: Discord mit mehreren Kanälen, X, Facebook, Instagram)
 
 ## 1. Einmalig installieren
 
@@ -14,13 +16,22 @@ Das installiert pywebview (eigenes Fenster), keyring (Windows-Anmeldeinformation
 
 ## 2. Starten
 
-**Desktop-Verknüpfung (einmalig):** Doppelklick auf **`app\Desktop-Verknuepfung-erstellen.bat`**. Danach liegt auf dem Desktop „FXDE84 Live-Posting“ mit eigenem Symbol (roter Live-Punkt), Start ohne Konsolenfenster. Dasselbe geht in der App unter Einstellungen → „Desktop-Verknüpfung erstellen“. Die Verknüpfung zeigt auf den aktuellen Programmordner – nach einem Verschieben des Ordners einfach neu anlegen.
+**Desktop-Verknüpfung (einmalig):** Doppelklick auf **`app\Desktop-Verknuepfung-erstellen.bat`**. Danach liegt auf dem Desktop „FX OnAir Relay“ mit eigenem Symbol (Logo-Zeichen in Mint), Start ohne Konsolenfenster. Dasselbe geht in der App unter Einstellungen → „Desktop-Verknüpfung erstellen“. Die Verknüpfung zeigt auf den aktuellen Programmordner – nach einem Verschieben des Ordners einfach neu anlegen.
 
 Sonst: Doppelklick auf **`app\Start.bat`**. Das Fenster öffnet sich. Beim ersten Start landest du direkt in der **Einrichtung**.
 
 - Fenster schließen = die App läuft im Hintergrund weiter (Symbol neben der Uhr). Rechtsklick auf das Symbol: **Fenster öffnen**, **Alles pausieren**, **Beenden**.
-- Farbe des Symbols: grau = nicht live, rot = live, gelb = alles pausiert.
+- Punkt unten rechts am Symbol: grau = nicht live, rot = live, bernstein = alles pausiert.
 - Ein zweiter Doppelklick startet keine zweite App, sondern holt das Fenster nach vorn. Wichtig, sonst würde doppelt gepostet.
+
+## 2a. Neuer Name ab 0.14.0 – was beim ersten Start passiert
+
+Die App heißt jetzt **FX OnAir Relay**. Beim ersten Start von 0.14.0 zieht sie einmal alles um, du musst nichts tun:
+- **Daten:** Einstellungen, Vorlagen, Bilder und Verlauf werden aus `…\FXDE84 Live-Posting\` nach `…\FX OnAir Relay\` **kopiert**. Der alte Ordner bleibt als Sicherung liegen. Du kannst ihn löschen, wenn alles läuft.
+- **Zugänge:** Die Einträge in der Anmeldeinformationsverwaltung bekommen den neuen Namen „FX OnAir Relay“. Die alten Einträge löscht die App erst, wenn alle neuen zurückgelesen und gleich sind.
+- **Autostart und Desktop-Verknüpfung:** zeigen danach auf `app\FX-OnAir-Relay.pyw`. Die alte Verknüpfung „FXDE84 Live-Posting“ verschwindet vom Desktop.
+- Was umgezogen ist, steht im Protokoll und im Verlauf (Art „Einstellung“, beginnt mit „Umzug:“).
+- **Läuft die alte Version noch**, startet die neue nicht und zeigt eine Meldung. Dann die alte über das Symbol neben der Uhr → **Beenden** schließen und die neue noch einmal starten.
 
 ## 2b. Übersicht (Startseite, ab 0.10.0)
 
@@ -59,7 +70,7 @@ Die Karten im Einzelnen:
 9. **Einschalten:** Oben „Beim Live-Start posten“ je Plattform. Darunter eine Tabelle **„Neue Videos, Shorts und Premieren posten“**: je Plattform ein Haken für Video, Short und Premiere (nur mit getestetem Zugang, mit Rückfrage).
     Erst wenn ein Test geklappt hat, lässt sich eine Plattform einschalten. Die App fragt dabei noch einmal nach.
 
-Die Zugangsdaten landen in der **Windows-Anmeldeinformationsverwaltung** (Systemsteuerung → Anmeldeinformationsverwaltung → Windows-Anmeldeinformationen, Einträge „FXDE84 Live-Posting“). Die App zeigt sie nie wieder an, nur „vorhanden/fehlt“.
+Die Zugangsdaten landen in der **Windows-Anmeldeinformationsverwaltung** (Systemsteuerung → Anmeldeinformationsverwaltung → Windows-Anmeldeinformationen, Einträge „FX OnAir Relay“). Die App zeigt sie nie wieder an, nur „vorhanden/fehlt“.
 
 ## 4. Vorlagen
 
@@ -122,8 +133,8 @@ Schritt für Schritt für Twitch, YouTube und Kick: `doku/pruefliste-twitch-yout
 
 ### Testprofil: die App wie ein neuer Nutzer sehen (ab 0.11.2)
 
-- **Starten:** Doppelklick auf `app\Testprofil-Start.bat`. Die App startet mit leerer Einrichtung, Tutorial und Standard-Vorlagen. Oben neben dem Namen steht **„Testprofil“**, die Fensterleiste sagt „FXDE84 Live-Posting – Testprofil“.
-- **Getrennt von deiner echten Einrichtung:** eigener Datenordner (`app\_testprofil\daten`) und eigene Zugangsdaten (in der Anmeldeinformationsverwaltung unter „FXDE84 Live-Posting (Test)“). Deine echten Zugänge sieht das Testprofil nicht und ändert sie nicht. Es kann neben der normalen App laufen.
+- **Starten:** Doppelklick auf `app\Testprofil-Start.bat`. Die App startet mit leerer Einrichtung, Tutorial und Standard-Vorlagen. Oben neben dem Namen steht **„Testprofil“**, die Fensterleiste sagt „FX OnAir Relay – Testprofil“.
+- **Getrennt von deiner echten Einrichtung:** eigener Datenordner (`app\_testprofil\daten`) und eigene Zugangsdaten (in der Anmeldeinformationsverwaltung unter „FX OnAir Relay (Test)“). Deine echten Zugänge sieht das Testprofil nicht und ändert sie nicht. Es kann neben der normalen App laufen.
 - **Gesperrt im Testprofil:** „Mit Windows starten“, „Desktop-Verknüpfung“ und „Update installieren“ – die würden sonst deine echte App ändern.
 - **Achtung:** Verbindest du im Testprofil eine echte Plattform (zum Beispiel deinen Discord-Webhook) und gehst live, postet auch das Testprofil. Zum reinen Anschauen nichts verbinden oder die Plattform pausieren.
 - **Wieder auf „neu“:** Test-App beenden (Symbol neben der Uhr → Beenden), dann Doppelklick auf `app\Testprofil-zuruecksetzen.bat`. Das löscht nur den Ordner `_testprofil` und die Test-Zugangsdaten.
@@ -142,6 +153,10 @@ Schritt für Schritt für Twitch, YouTube und Kick: `doku/pruefliste-twitch-yout
 
 Einstellungen → **Mit Windows starten**. Die App startet dann unsichtbar, nur mit dem Symbol neben der Uhr.
 
+## 8a. Hell oder dunkel (ab 0.14.0)
+
+Einstellungen → Programm → **Erscheinungsbild**: **wie Windows** (Standard; folgt Windows → Einstellungen → Personalisierung → Farben → „App-Modus“, auch während die App läuft), **hell** oder **dunkel**. Das Logo oben links wechselt mit.
+
 ## 8b. Version und Updates
 
 - **Version:** Rechts oben steht die Version, z. B. `v0.8.0`. Ein Klick darauf öffnet **„Versionen“**: Was in jeder Version neu ist, und ob es eine neuere gibt.
@@ -154,7 +169,7 @@ Einstellungen → **Mit Windows starten**. Die App startet dann unsichtbar, nur 
 ## 9. Wo liegt was
 
 - Programm: `Live-Posting\app\`
-- Daten (Einstellungen, Protokolle, Verlauf, Bilder, Stream-Stand, `videos.json` = bekannte und gemeldete Videos): `%APPDATA%\FXDE84 Live-Posting\`. Liegt neben dem Programm eine Datei `portable.txt`, stattdessen im Unterordner `daten\` (portable Version).
-- **Python aus dem Microsoft Store:** Windows legt die Daten dann heimlich in `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python…\LocalCache\Roaming\FXDE84 Live-Posting\`. Einstellungen zeigt ab 0.12.0 diesen echten Ort, und **„Daten-Ordner öffnen“** öffnet ihn. Mit der fertigen .exe (MVP 4) entfällt die Umleitung.
+- Daten (Einstellungen, Protokolle, Verlauf, Bilder, Stream-Stand, `videos.json` = bekannte und gemeldete Videos): `%APPDATA%\FX OnAir Relay\` (bis 0.13.0: `%APPDATA%\FXDE84 Live-Posting\`, bleibt als Sicherung). Liegt neben dem Programm eine Datei `portable.txt`, stattdessen im Unterordner `daten\` (portable Version).
+- **Python aus dem Microsoft Store:** Windows legt die Daten dann heimlich in `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python…\LocalCache\Roaming\FX OnAir Relay\`. Einstellungen zeigt ab 0.12.0 diesen echten Ort, und **„Daten-Ordner öffnen“** öffnet ihn. Mit der fertigen .exe (MVP 4) entfällt die Umleitung.
 - **Aufbewahrung und Löschen (ab 0.7.2):** Protokoll, Verlauf und gemerkte YouTube-Videos löscht die App nach **30 Tagen** von selbst. Den YouTube-Kanalnamen liest sie täglich neu. Sofort löschen: Einstellungen → **„Verlauf und Protokoll jetzt löschen“**. Zugänge ganz löschen: Einrichtung → **„Zugang löschen“**, bei YouTube und Twitch **„Zugang ganz entfernen“** (widerruft die Anmeldung und löscht auch Client-ID und Clientschlüssel), bei Kick **„Entfernen“**.
-- Zugangsdaten: nur in der Windows-Anmeldeinformationsverwaltung. Das Testprofil hat eigene Einträge („FXDE84 Live-Posting (Test)“) und eigene Daten in `app\_testprofil\`.
+- Zugangsdaten: nur in der Windows-Anmeldeinformationsverwaltung. Das Testprofil hat eigene Einträge („FX OnAir Relay (Test)“) und eigene Daten in `app\_testprofil\`.

@@ -6,7 +6,7 @@ const EB_MAX = { embeds: 10, felder: 25, knoepfe: 5 };
 function ebKopie(x) { return JSON.parse(JSON.stringify(x)); }
 function ebBildLeer() { return { quelle: 'keins', url: '' }; }
 function ebLeer() {
-  return { farbe: '#8b7cff', autor: { name: '', url: '', bild: ebBildLeer() }, titel: '', url: '', beschreibung: '', felder: [],
+  return { farbe: '#65e1cd', autor: { name: '', url: '', bild: ebBildLeer() }, titel: '', url: '', beschreibung: '', felder: [],
     vorschaubild: ebBildLeer(), bild: ebBildLeer(), fuss: { text: '', bild: ebBildLeer() }, zeitstempel: false };
 }
 

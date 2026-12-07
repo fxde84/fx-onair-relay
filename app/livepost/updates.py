@@ -11,10 +11,10 @@ import os, re, subprocess, sys, threading, time
 from . import einstellungen, netz, pfade
 from .protokoll import LOG
 
-REPO = "fxde84/fxde84-live-posting"
+REPO = "fxde84/fx-onair-relay"
 API = f"https://api.github.com/repos/{REPO}/releases/latest"
 SEITE = f"https://github.com/{REPO}/releases/latest"
-SETUP, ZIP, SUMMEN = "FXDE84-Live-Posting-Setup.exe", "FXDE84-Live-Posting-portable.zip", "SHA256SUMS.txt"
+SETUP, ZIP, SUMMEN = "FX-OnAir-Relay-Setup.exe", "FX-OnAir-Relay-portable.zip", "SHA256SUMS.txt"
 MAX_SETUP = 300 * 1024 * 1024
 VERLAUF = pfade.RESSOURCEN / "versionen.md"
 ORDNER = pfade.DATEN / "update"          # heruntergeladener Installer (wird bei der täglichen Pflege gelöscht)

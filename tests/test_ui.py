@@ -11,13 +11,13 @@ frisch()
 basis, schl = adresse(); URL = f"{basis}/index.html#schluessel={schl}"
 fehler = []
 with sync_playwright() as pw:
-    b = pw.chromium.launch(args=["--no-proxy-server"]); s = b.new_page(viewport={"width": 1280, "height": 900})
+    b = pw.chromium.launch(args=["--no-proxy-server"]); s = b.new_page(viewport={"width": 1280, "height": 900}, color_scheme="dark")   # Windows dunkel
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None)
     s.on("pageerror", lambda e: fehler.append(str(e)))
     emoji_anfragen = []; s.on("request", lambda r: emoji_anfragen.append(r.url) if "emoji-de.json" in r.url else None)
     s.goto(URL); s.wait_for_timeout(1500)
     pruefe("ohne Zugänge öffnet sich die Einrichtung", s.is_visible("#s-einrichtung"))
-    pruefe("Look: Hintergrund Nachtblau", s.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 16, 32)")
+    pruefe("Look: Hintergrund Graphit (dunkel, wie Windows)", s.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(16, 20, 23)")
     pruefe("Look: Schrift Sora ist geladen", s.evaluate("document.fonts.check('500 14px Sora')") is True)
     pruefe("beim ersten Öffnen kommt das Fragen-Pop-up", s.is_visible("#tf-popup"))
     popup_zu(s); s.wait_for_timeout(300)
@@ -39,7 +39,7 @@ with sync_playwright() as pw:
       const cs = (sel, p) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[p] : null; };
       const lm = document.querySelector('#live-marke'); const alt = lm.className;
       lm.className = 'live-marke live'; const live = getComputedStyle(lm).backgroundColor, liveText = getComputedStyle(lm).color;
-      const rotSonst = [...document.querySelectorAll('body *')].filter(e => e !== lm && getComputedStyle(e).backgroundColor === 'rgb(255, 77, 106)').map(e => e.id || e.className);
+      const rotSonst = [...document.querySelectorAll('body *')].filter(e => e !== lm && getComputedStyle(e).backgroundColor === 'rgb(255, 135, 150)').map(e => e.id || e.className);
       lm.className = 'live-marke wartet'; const wartet = getComputedStyle(lm).backgroundColor; lm.className = alt;
       const m = document.createElement('span'); m.className = 'meldung fehler'; document.body.appendChild(m); const fehl = getComputedStyle(m).color; m.remove();
       return {knopf: cs('.knopf', 'borderTopLeftRadius'), feld: cs('#ei-kanal', 'borderTopLeftRadius'), dialog: cs('#dialog .dialog', 'borderTopLeftRadius'),
@@ -51,13 +51,13 @@ with sync_playwright() as pw:
     pruefe("Look: Eingabefelder rund (10 px)", bs["feld"] == "10px", bs["feld"])
     pruefe("Look: Dialoge als Fläche (14 px)", bs["dialog"] == "14px", bs["dialog"])
     pruefe("Look: Navigation und Reiter als Pillen (20 px)", bs["nav"] == "20px" and bs["reiter"] == "20px", (bs["nav"], bs["reiter"]))
-    pruefe("Look: aktiver Menüpunkt mit Akzent-Fläche", bs["navAktiv"] == "rgb(139, 124, 255)", bs["navAktiv"])
+    pruefe("Look: aktiver Menüpunkt in der Auswahlfarbe (Dunkles Petrol)", bs["navAktiv"] == "rgb(32, 59, 56)", bs["navAktiv"])
     pruefe("Look: Karten 16 px, Tutorial-Spalte 14 px", bs["karte"] == "16px" and bs["schritt"] == "16px" and bs["tutorial"] == "14px", (bs["karte"], bs["schritt"], bs["tutorial"]))
     pruefe("Look: Live-Marke als Pille", bs["marke"] == "20px", bs["marke"])
-    pruefe("Look: Hauptknopf in Akzent-Violett", bs["knopfRot"] == "rgb(139, 124, 255)", bs["knopfRot"])
-    pruefe("Look: Live-Marke „live“ in Live-Rot mit dunkler Schrift", bs["live"] == "rgb(255, 77, 106)" and bs["liveText"] == "rgb(26, 6, 16)", (bs["live"], bs["liveText"]))
-    pruefe("Look: Live-Marke „wartet“ in Gelb", bs["wartet"] == "rgb(240, 194, 58)", bs["wartet"])
-    pruefe("Look: Fehlertext nicht in Live-Rot", bs["fehl"] == "rgb(255, 107, 107)", bs["fehl"])
+    pruefe("Look: Hauptknopf in Mint", bs["knopfRot"] == "rgb(101, 225, 205)", bs["knopfRot"])
+    pruefe("Look: Live-Marke „live“ in Live-Rot mit dunkler Schrift", bs["live"] == "rgb(255, 135, 150)" and bs["liveText"] == "rgb(16, 20, 23)", (bs["live"], bs["liveText"]))
+    pruefe("Look: Live-Marke „wartet“ in Bernstein", bs["wartet"] == "rgb(244, 204, 126)", bs["wartet"])
+    pruefe("Look: Fehlertext in Orange-Rot, nicht in Live-Rot", bs["fehl"] == "rgb(255, 160, 102)", bs["fehl"])
     pruefe("Look: Live-Rot als Fläche nur an der Live-Marke", not bs["rotSonst"], bs["rotSonst"])
     sy = s.evaluate("""() => { if (typeof symbol !== 'function') return null;
       const namen = ['obs', 'discord', 'x', 'facebook', 'instagram', 'twitch', 'youtube', 'kick', 'kanal', 'einschalten', 'plus'];
@@ -495,6 +495,27 @@ with sync_playwright() as pw:
     s.click('#seitenleiste [data-seite="einstellungen"]'); s.wait_for_timeout(400)
     s.select_option("#es-navigation", "oben"); s.click("#es-speichern"); s.wait_for_timeout(600)
     pruefe("UI 0.13: zurück nach oben", s.is_hidden("#seitenleiste") and s.locator("header.kopf .nav .nav-knopf").count() == 5)
+    # 0.14.0: Erscheinungsbild hell/dunkel; „wie Windows“ folgt dem System (Playwright: emulate_media)
+    def modus(seite): return seite.evaluate("""() => ({m: document.documentElement.dataset.modus, bg: getComputedStyle(document.body).backgroundColor,
+      dunkel: document.querySelector('.logo-dunkel').offsetParent !== null, hell: document.querySelector('.logo-hell').offsetParent !== null})""")
+    s.emulate_media(color_scheme="dark"); s.wait_for_timeout(200)
+    pruefe("UI 0.14: Erscheinungsbild – Standard „wie Windows“", s.input_value("#es-thema") == "system" and api("einstellungen")["fenster"]["thema"] == "system")
+    m = modus(s); pruefe("UI 0.14: Windows dunkel → dunkel (Graphit #101417), Logo für dunkel", m == {"m": "dunkel", "bg": "rgb(16, 20, 23)", "dunkel": True, "hell": False}, m)
+    s.emulate_media(color_scheme="light"); s.wait_for_timeout(300)
+    m = modus(s); pruefe("UI 0.14: Windows stellt auf hell um → App folgt sofort (Grauweiß #F2F6F5), Logo für hell", m == {"m": "hell", "bg": "rgb(242, 246, 245)", "dunkel": False, "hell": True}, m)
+    s.select_option("#es-thema", "dunkel"); s.click("#es-speichern"); s.wait_for_timeout(600)
+    m = modus(s); pruefe("UI 0.14: „dunkel“ gewählt → dunkel, obwohl Windows hell ist; gespeichert", m["m"] == "dunkel" and api("einstellungen")["fenster"]["thema"] == "dunkel", m)
+    s.reload(); s.wait_for_timeout(1500); popup_zu(s)
+    pruefe("UI 0.14: nach Neuladen weiter dunkel", modus(s)["m"] == "dunkel")
+    s.click('[data-seite="einstellungen"]'); s.wait_for_timeout(400)
+    s.select_option("#es-thema", "hell"); s.click("#es-speichern"); s.wait_for_timeout(600); s.emulate_media(color_scheme="dark"); s.wait_for_timeout(300)
+    pruefe("UI 0.14: „hell“ gewählt → bleibt hell, auch wenn Windows dunkel wird", modus(s)["m"] == "hell")
+    pruefe("UI 0.14: aktive Navigation in der Auswahlfarbe (hell: Mint #DAF3EF, Text Petrol)", s.evaluate("""() => { const k = getComputedStyle(document.querySelector('header .nav-knopf.aktiv'));
+      return [k.backgroundColor, k.color]; }""") == ["rgb(218, 243, 239)", "rgb(7, 102, 93)"])
+    pruefe("UI 0.14: ungültiges Erscheinungsbild abgelehnt", "Erscheinungsbild" in (api_fehler("einstellungen_speichern", {"fenster": {"thema": "lila"}}) or ""))
+    s.select_option("#es-thema", "system"); s.click("#es-speichern"); s.wait_for_timeout(600)
+    pruefe("UI 0.14: zurück auf „wie Windows“ → dunkel", modus(s)["m"] == "dunkel" and api("einstellungen")["fenster"]["thema"] == "system")
+    pruefe("UI 0.14: Kopf zeigt das Logo „FX OnAir Relay“, Fenstertitel neu", s.get_attribute(".logo-dunkel", "alt") == "FX OnAir Relay" and s.title().startswith("FX OnAir Relay"))
     pruefe("UI 0.12: Benachrichtigung – Standard: bei Fehlern an, bei Erfolg aus", s.is_checked("#es-bn-fehler") and not s.is_checked("#es-bn-erfolg"))
     s.check("#es-bn-erfolg"); s.click("#es-speichern"); s.wait_for_timeout(600)
     pruefe("UI 0.12: Benachrichtigung „auch bei Erfolg“ gespeichert", api("einstellungen")["benachrichtigung"] == {"fehler": True, "erfolg": True})

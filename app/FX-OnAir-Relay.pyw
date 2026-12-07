@@ -1,4 +1,4 @@
-"""FXDE84 Live-Posting – erkennt, wenn du live gehst (OBS), und postet automatisch auf Discord und X.
+"""FX OnAir Relay (bis 0.13.0 „FXDE84 Live-Posting“) – erkennt, wenn du live gehst (OBS), und postet automatisch auf Discord und X.
 
 Start: Doppelklick (Python mit pythonw) oder „Start.bat“. Einmalig: pip install -r requirements.txt
 """

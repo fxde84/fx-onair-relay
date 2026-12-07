@@ -1,4 +1,4 @@
-/* FXDE84 Live-Posting – Oberfläche. Spricht mit Python über pywebview (eigenes Fenster) oder HTTP (Browser-Modus). */
+/* FX OnAir Relay – Oberfläche. Spricht mit Python über pywebview (eigenes Fenster) oder HTTP (Browser-Modus). */
 'use strict';
 
 // ---------- Verbindung ----------
@@ -94,6 +94,13 @@ function zeigeSeite(s) {
 $$('.nav-knopf').forEach(k => k.addEventListener('click', () => zeigeSeite(k.dataset.seite)));
 // 0.13.0: Navigation oben (im Kopf) oder seitlich (Seitenleiste, einklappbar auf Symbole). Gleiche Knöpfe, sie wandern nur.
 $$('.nav-knopf').forEach(k => { if (!k.querySelector('svg.symbol')) { const sy = symbol(k.dataset.seite); if (sy) k.prepend(sy); } k.title = k.querySelector('.nav-name').textContent; });
+// 0.14.0: Erscheinungsbild hell/dunkel. „system“ folgt Windows (auch während die App läuft); setzt <html data-modus>.
+const HELL_MQ = matchMedia('(prefers-color-scheme: light)'); let THEMA = 'system';
+function themaSetzen(f) {
+  THEMA = (f && f.thema) || 'system';
+  document.documentElement.dataset.modus = THEMA === 'system' ? (HELL_MQ.matches ? 'hell' : 'dunkel') : THEMA;
+}
+HELL_MQ.addEventListener('change', () => { if (THEMA === 'system') themaSetzen({ thema: 'system' }); });
 function navigationSetzen(f) {
   const seite = f && f.navigation === 'seite', nav = $('.nav'), leiste = $('#seitenleiste');
   if (seite && nav.parentElement !== leiste) leiste.append(nav);
@@ -167,7 +174,7 @@ function uebersicht() {
   const s = Z.sitzung, live = s && s.ende == null && LIVE_STATUS.includes(s.status);
   $('#kopf-version-text').textContent = 'v' + Z.version;
   $('#kopf-testprofil').hidden = !Z.testprofil;
-  document.title = 'FXDE84 Live-Posting' + (Z.testprofil ? ' – Testprofil' : '');
+  document.title = 'FX OnAir Relay' + (Z.testprofil ? ' – Testprofil' : '');
   $('#kopf-update').hidden = !(Z.update && Z.update.status === 'neu');
   $('#kopf-version').title = Z.update && Z.update.status === 'neu' ? `Neue Version ${Z.update.neu} verfügbar – Klick für Details` : 'Versionen und Updates';
   const lm = $('#live-marke');
@@ -1217,7 +1224,7 @@ async function einstellungenLaden() {
   E = await versuch(() => api('einstellungen')); if (!E || !Z) return;
   $('#es-wartezeit').value = E.wartezeit; $('#es-neustart').value = E.neustart_fenster; $('#es-spaet').value = E.spaet_max;
   $('#es-obs-an').checked = E.obs.an; $('#es-leiste').checked = E.fenster.in_leiste; $('#es-updates').checked = E.updates.pruefen;
-  $('#es-navigation').value = E.fenster.navigation || 'oben';
+  $('#es-navigation').value = E.fenster.navigation || 'oben'; $('#es-thema').value = E.fenster.thema || 'system';
   $('#es-bn-fehler').checked = E.benachrichtigung.fehler; $('#es-bn-erfolg').checked = E.benachrichtigung.erfolg;
   $('#es-autostart').checked = Z.autostart; $('#es-autostart').disabled = !Z.autostart_moeglich;
   $('#es-verknuepfung').disabled = !Z.verknuepfung_moeglich;
@@ -1226,9 +1233,9 @@ async function einstellungenLaden() {
 }
 $('#es-speichern').addEventListener('click', () => versuch(async () => {
   E = await api('einstellungen_speichern', { wartezeit: $('#es-wartezeit').value, neustart_fenster: $('#es-neustart').value, spaet_max: $('#es-spaet').value,
-    obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked, navigation: $('#es-navigation').value }, updates: { pruefen: $('#es-updates').checked },
+    obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked, navigation: $('#es-navigation').value, thema: $('#es-thema').value }, updates: { pruefen: $('#es-updates').checked },
     benachrichtigung: { fehler: $('#es-bn-fehler').checked, erfolg: $('#es-bn-erfolg').checked } });
-  navigationSetzen(E.fenster);
+  navigationSetzen(E.fenster); themaSetzen(E.fenster);
   if (Z.autostart_moeglich && $('#es-autostart').checked !== Z.autostart) await api('autostart_setzen', $('#es-autostart').checked);
   meldung('#es-meldung', 'Gespeichert', 'ok'); zustandLaden();
 }, '#es-meldung'));
@@ -1310,7 +1317,7 @@ $('#versionen').addEventListener('click', e => { if (e.target.id === 'versionen'
 
 // ---------- Start ----------
 (async () => {
-  await bereit; await zustandLaden(); await einrichtungFuellen(true); if (E) navigationSetzen(E.fenster); await protokollHolen();
+  await bereit; await zustandLaden(); await einrichtungFuellen(true); if (E) { navigationSetzen(E.fenster); themaSetzen(E.fenster); } await protokollHolen();
   TI = await versuch(() => api('tutorial_inhalt')); await tfLaden();
   const v = await versuch(() => api('versionen')); const neuVersion = v && v.neu && v.neu.length;
   if (neuVersion) { tfPopupSitzung = true; versionenOeffnen(v); }   // einmal nach einem Update (das Fragen-Pop-up kommt dann beim Klick auf „Einrichtung“)

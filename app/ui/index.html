@@ -3,7 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FXDE84 Live-Posting</title>
+<title>FX OnAir Relay</title>
+<link rel="icon" href="marke/app-symbol.png">
+<script>/* Hell/Dunkel sofort wie Windows – die gespeicherte Wahl setzt app.js nach dem Laden (themaSetzen) */document.documentElement.dataset.modus = matchMedia("(prefers-color-scheme: light)").matches ? "hell" : "dunkel";</script>
 <link rel="stylesheet" href="app.css">
 <script src="symbole.js" defer></script>
 <script src="emoji.js" defer></script>
@@ -13,7 +15,7 @@
 </head>
 <body>
 <header class="kopf">
-  <div class="marke">FXDE84 <span class="akzent">Live-Posting</span><span class="testprofil-marke" id="kopf-testprofil" title="Testprofil: eigene Daten und Zugänge – deine echte Einrichtung bleibt unberührt" hidden>Testprofil</span></div>
+  <div class="marke"><img class="logo logo-dunkel" src="marke/logo-dunkel.png" alt="FX OnAir Relay"><img class="logo logo-hell" src="marke/logo-hell.png" alt="FX OnAir Relay"><span class="testprofil-marke" id="kopf-testprofil" title="Testprofil: eigene Daten und Zugänge – deine echte Einrichtung bleibt unberührt" hidden>Testprofil</span></div>
   <nav class="nav" aria-label="Bereiche">
     <button class="nav-knopf aktiv" data-seite="uebersicht"><span class="nav-name">Übersicht</span></button>
     <button class="nav-knopf" data-seite="einrichtung"><span class="nav-name">Einrichtung</span><span class="nav-zahl" id="ei-offen" hidden></span></button>
@@ -220,7 +222,7 @@
         <details class="kurzfassung"><summary>Kurzfassung der Anleitung</summary>
         <ol class="anleitung">
           <li><b>dev.twitch.tv/console</b> öffnen (mit deinem Twitch-Konto) → <b>„Anwendung registrieren“</b>.</li>
-          <li>Name z. B. „FXDE84 Live-Posting“, OAuth-Umleitungs-URL <b>http://localhost</b>, Kategorie „Application Integration“, <b>Client-Typ „Öffentlich“ (Public)</b> → Erstellen.</li>
+          <li>Name z. B. „FX OnAir Relay“, OAuth-Umleitungs-URL <b>http://localhost</b>, Kategorie „Application Integration“, <b>Client-Typ „Öffentlich“ (Public)</b> → Erstellen.</li>
           <li>Bei der Anwendung auf <b>„Verwalten“</b> → <b>Client-ID</b> kopieren und unten einfügen (die Client-ID ist nicht geheim). Ein Client-Secret braucht es nicht.</li>
           <li><b>„Mit Twitch anmelden“</b> → den angezeigten Code auf twitch.tv/activate eingeben und zustimmen.</li>
         </ol>
@@ -248,7 +250,7 @@
         <p class="gedimmt klein">Die App fragt regelmäßig bei YouTube nach, ob du live bist, und holt den Titel des Streams für {titel}. Sie bekommt nur das Recht „YouTube-Konto ansehen“ – ändern kann sie nichts. Einmalig brauchst du ein eigenes (kostenloses) Google-Projekt; das dauert etwa 10 Minuten.</p>
         <details class="kurzfassung"><summary>Kurzfassung der Anleitung</summary>
         <ol class="anleitung">
-          <li><b>„Google: neues Projekt ↗“</b> (mit dem Google-Konto, das deinen YouTube-Kanal verwaltet) → Name z. B. „Live-Posting“ → <b>Erstellen</b>. Oben in der Konsole dieses Projekt auswählen.</li>
+          <li><b>„Google: neues Projekt ↗“</b> (mit dem Google-Konto, das deinen YouTube-Kanal verwaltet) → Name z. B. „FX OnAir Relay“ → <b>Erstellen</b>. Oben in der Konsole dieses Projekt auswählen.</li>
           <li><b>„YouTube Data API ↗“</b> → <b>Aktivieren</b>.</li>
           <li><b>„Google Auth Platform ↗“</b> → <b>Jetzt starten</b>: App-Name, deine E-Mail, Zielgruppe <b>„Extern“</b>, Kontakt-E-Mail → <b>Erstellen</b>. Dann <b>„Zielgruppe ↗“</b> → <b>„App veröffentlichen“</b> → <b>„In Produktion“</b> (sonst läuft die Anmeldung nach 7 Tagen ab; Google prüft deine App dafür nicht).</li>
           <li><b>„Clients ↗“</b> → <b>Client erstellen</b> → Typ <b>„Desktopanwendung“</b> → Client-ID und Clientschlüssel unten einfügen.</li>
@@ -292,7 +294,7 @@
         <details class="kurzfassung"><summary>Kurzfassung der Anleitung</summary>
         <ol class="anleitung">
           <li><b>kick.com</b> → Profil → <b>Einstellungen → Entwickler</b> → <b>„App erstellen“</b> (falls Kick es verlangt: vorher Zwei-Faktor-Anmeldung einschalten).</li>
-          <li>Name z. B. „FXDE84 Live-Posting“, Weiterleitungs-URL <b>http://localhost</b>, keine Rechte (Scopes) ankreuzen → Erstellen.</li>
+          <li>Name z. B. „FX OnAir Relay“, Weiterleitungs-URL <b>http://localhost</b>, keine Rechte (Scopes) ankreuzen → Erstellen.</li>
           <li><b>Client-ID</b> und <b>Client-Secret</b> unten einfügen, dazu deinen Kanalnamen wie in kick.com/<i>name</i>.</li>
         </ol>
         </details>
@@ -469,6 +471,7 @@
         <label class="haken"><input type="checkbox" id="es-leiste"> Fenster schließen = im Hintergrund weiterlaufen (Symbol neben der Uhr)</label>
         <label class="haken"><input type="checkbox" id="es-autostart"> Mit Windows starten (unsichtbar, nur Symbol)</label>
         <label class="haken"><input type="checkbox" id="es-updates"> Einmal täglich nach Updates suchen (fragt bei GitHub nach der neuesten Version)</label>
+        <label class="feld">Erscheinungsbild <select id="es-thema"><option value="system">wie Windows</option><option value="hell">hell</option><option value="dunkel">dunkel</option></select></label>
         <label class="feld">Navigation <select id="es-navigation"><option value="oben">oben (Leiste im Kopf)</option><option value="seite">seitlich (einklappbar auf Symbole)</option></select></label>
         <label class="haken"><input type="checkbox" id="es-bn-fehler"> Windows-Benachrichtigung, wenn ein Post nicht klappt (Fehler, unklar, kein Zugang)</label>
         <label class="haken"><input type="checkbox" id="es-bn-erfolg"> … auch, wenn alles gepostet wurde</label>

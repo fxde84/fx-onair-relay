@@ -50,8 +50,8 @@ def secret_pruefen(s):
     return s
 
 # ---------- Anmeldung im Browser (OAuth 2.0 für Desktop-Apps: Loopback + PKCE) ----------
-SEITE = """<!doctype html><html lang="de"><meta charset="utf-8"><title>FXDE84 Live-Posting</title>
-<body style="font-family:Segoe UI,Arial,sans-serif;background:#1b1d23;color:#eee;padding:40px"><h2>FXDE84 Live-Posting</h2><p>{text}</p></body></html>"""
+SEITE = """<!doctype html><html lang="de"><meta charset="utf-8"><title>FX OnAir Relay</title>
+<body style="font-family:Segoe UI,Arial,sans-serif;background:#1b1d23;color:#eee;padding:40px"><h2>FX OnAir Relay</h2><p>{text}</p></body></html>"""
 
 def token_holen(cid, secret, code, verifier, redirect):
     s, a, _ = netz.anfrage(f"{OAUTH}/token", "POST", _form({"client_id": cid, "client_secret": secret, "code": code, "code_verifier": verifier,

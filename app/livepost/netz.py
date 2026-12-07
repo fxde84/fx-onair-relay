@@ -2,7 +2,7 @@
 import hashlib, json, os, pathlib, socket, urllib.error, urllib.parse, urllib.request, uuid
 from . import pfade
 
-UA = f"FXDE84-Live-Posting/{pfade.VERSION}"
+UA = f"FX-OnAir-Relay/{pfade.VERSION}"
 
 class Unklar(RuntimeError):
     """Netzwerkfehler beim Senden: vielleicht angekommen, vielleicht nicht – nicht blind wiederholen."""

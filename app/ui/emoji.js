@@ -1,4 +1,4 @@
-/* Emoji-Auswahl der Vorlagen (FXDE84 Live-Posting)
+/* Emoji-Auswahl der Vorlagen (FX OnAir Relay)
    Daten: emoji-de.json (aus emojibase-data, Lizenz MIT, siehe LIZENZ-emojibase.txt) – wird erst beim ersten Öffnen geladen. */
 let emojiCache = null, emojiLaeuft = null;
 

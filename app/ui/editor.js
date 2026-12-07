@@ -1,4 +1,4 @@
-/* Editor der Vorlagen – reine Textfunktionen (FXDE84 Live-Posting). Alle Positionen wie beim Textfeld (selectionStart/-End). */
+/* Editor der Vorlagen – reine Textfunktionen (FX OnAir Relay). Alle Positionen wie beim Textfeld (selectionStart/-End). */
 
 // Text s an der Schreibmarke einfügen (ersetzt eine Markierung); Schreibmarke danach hinter s.
 function einfuegen(text, anfang, ende, s) {

@@ -1,4 +1,4 @@
-/* Symbole der Oberfläche (FXDE84 Live-Posting)
+/* Symbole der Oberfläche (FX OnAir Relay)
    Quelle: Tabler Icons 3.55.0, Stil „outline“ (https://tabler.io/icons), Lizenz MIT, Copyright (c) 2020-2026 Paweł Kuna.
    Nur die Pfade sind hier eingebettet, damit die App offline bleibt. Für OBS gibt es bei Tabler kein Zeichen: „broadcast“ (Sendemast).
    symbol(name) liefert ein neues <svg> (20 px, Strichfarbe = Textfarbe, für Screenreader verborgen) oder null. */

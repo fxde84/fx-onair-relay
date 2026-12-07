@@ -326,12 +326,12 @@ def _ds_seite(url, u, methode, req):
 # Schalter: gh-500 (Server-Fehler bei der Suche), gh-dl-404 (Download nicht gefunden)
 def _github(url, u, methode):
     log(f"GITHUB {methode} {u.netloc}{u.path}")
-    if u.netloc == "api.github.com" and u.path == "/repos/fxde84/fxde84-live-posting/releases/latest" and methode == "GET":
+    if u.netloc == "api.github.com" and u.path == "/repos/fxde84/fx-onair-relay/releases/latest" and methode == "GET":
         if schalter("gh-500"): raise fehler(url, 500, b'{"message": "Server Error"}')
         f = AUS / "gh-release.json"
         if not f.is_file(): raise fehler(url, 404, b'{"message": "Not Found", "status": "404"}')
         return Antwort(f.read_bytes())
-    if u.netloc == "github.com" and u.path.startswith("/fxde84/fxde84-live-posting/releases/download/") and methode == "GET":
+    if u.netloc == "github.com" and u.path.startswith("/fxde84/fx-onair-relay/releases/download/") and methode == "GET":
         d = AUS / "gh-dateien" / u.path.rsplit("/", 1)[1]
         if schalter("gh-dl-404") or not d.is_file(): raise fehler(url, 404, b"Not Found")
         a = Antwort(d.read_bytes(), typ="application/octet-stream"); a.headers["Content-Length"] = str(d.stat().st_size)

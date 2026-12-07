@@ -6,12 +6,13 @@ Optionen: --versteckt   ohne Fenster starten (Autostart; nur Symbol neben der Uh
 Es läuft immer nur EINE Instanz (sonst würde doppelt gepostet). Ein zweiter Start holt die laufende nach vorn.
 """
 import http.server, io, json, os, secrets, socket, sys, threading, time, webbrowser
-from . import ablauf, api as api_mod, einstellungen, hinweis, kick, obs, pfade, protokoll, quellen, tray as tray_mod, twitch, updates, videos, youtube
+from . import ablauf, api as api_mod, einstellungen, hinweis, kick, obs, pfade, protokoll, quellen, tray as tray_mod, twitch, umzug, updates, videos, youtube
 from .protokoll import LOG
 
 ARG = sys.argv[1:]
 EINZEL_PORT = int(os.environ.get("LP_EINZEL_PORT") or (42085 if pfade.TESTPROFIL else 42084))   # Testprofil läuft neben der echten App
-GRUSS, ANTWORT = b"FXDE84-Live-Posting: zeigen\n", b"FXDE84-Live-Posting: ok\n"
+GRUSS, ANTWORT = b"FX-OnAir-Relay: zeigen\n", b"FX-OnAir-Relay: ok\n"
+NEU_ANTWORT = b"FX-OnAir-Relay: neu\n"   # Antwort auf den Gruß der alten App (bis 0.13.0): „hier läuft schon die neue“
 
 class LogStrom(io.TextIOBase):   # print() und Fehlermeldungen landen im Protokoll (pythonw hat keine Konsole)
     def __init__(self): self.puffer = ""
@@ -74,6 +75,7 @@ def freier_port():
 def einzelinstanz():
     """True: diese Instanz läuft. False: es läuft schon eine (die wurde nach vorn geholt).
     Eigener Port 42084 und eigener Gruß – nie die der Werkzeuge-App (42002/42102, „FXDE84-Werkzeuge: …“).
+    Die alte App „FXDE84 Live-Posting“ (bis 0.13.0) prüft main() vorher (umzug.alte_app_laeuft).
     Nur die exakt passende Antwort heißt „läuft schon“; alles andere (fremdes Programm, keine Antwort) = trotzdem starten."""
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     if hasattr(socket, "SO_EXCLUSIVEADDRUSE"): s.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
@@ -93,7 +95,9 @@ def einzelinstanz():
                 c, _ = s.accept()
                 with c:
                     c.settimeout(2)
-                    if c.recv(64) == GRUSS: c.sendall(ANTWORT); LOG.schreiben("Die App läuft schon – Fenster nach vorn geholt."); oeffnen()
+                    g = c.recv(64)
+                    if g == GRUSS: c.sendall(ANTWORT); LOG.schreiben("Die App läuft schon – Fenster nach vorn geholt."); oeffnen()
+                    elif g == umzug.ALT_GRUSS: c.sendall(NEU_ANTWORT)
             except OSError: time.sleep(0.2)
     threading.Thread(target=lauschen, daemon=True).start()
     return True
@@ -109,6 +113,29 @@ def fenster_schliessen(fenster, darf_zu, in_leiste, beschaeftigt):
     if beschaeftigt:
         LOG.schreiben("Bitte warten: Es wird gerade gepostet. Danach lässt sich das Fenster schließen.", "warn"); return False
     return True
+
+def windows_hell():
+    """True, wenn Windows für Apps den hellen Modus nutzt (Einstellungen → Personalisierung → Farben)."""
+    if os.name != "nt": return False
+    try:
+        import winreg
+        with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize") as k:
+            return winreg.QueryValueEx(k, "AppsUseLightTheme")[0] == 1
+    except OSError: return False
+
+def grundfarbe():
+    """Farbe des Fensters, bevor die Oberfläche geladen ist – passend zu Hell/Dunkel (App-Hintergrund der Farbtabelle)."""
+    try: thema = einstellungen.lesen()["fenster"].get("thema", "system")
+    except Exception: thema = "system"
+    return "#f2f6f5" if thema == "hell" or (thema == "system" and windows_hell()) else "#101417"
+
+def meldung_fenster(text):
+    """Kurze Windows-Meldung (vor dem Start der Oberfläche, z. B. „alte Version läuft noch“). Außerhalb von Windows nichts."""
+    if os.name != "nt": return
+    try:
+        import ctypes
+        ctypes.windll.user32.MessageBoxW(0, text, pfade.NAME, 0x40 | 0x10000)   # Info-Symbol, im Vordergrund
+    except Exception: pass
 
 def testprofil_zuruecksetzen():
     """Löscht das Testprofil: alle Einträge des Test-Tresors und den Ordner _testprofil. Rückgabe (Fehlercode, Text).
@@ -126,6 +153,10 @@ def testprofil_zuruecksetzen():
     try:
         for p in tresor.FELDER: tresor.loeschen(p)
         for z in ziele: tresor.webhook_loeschen(z)
+        kr = tresor._kr()   # Reste unter dem alten Test-Namen (bis 0.13.0)
+        for n in [f"{p}.{f}" for p, fs in tresor.FELDER.items() for f in fs] + [f"discord.webhook-{z}" for z in ziele if z != "1"]:
+            try: kr.delete_password(tresor.ALT_DIENST, n)
+            except Exception: pass
     except tresor.TresorFehler as f: return 1, f"Fehler: {f}"
     ordner = pfade.TESTPROFIL_ORDNER
     if ordner.name == "_testprofil" and ordner.is_dir(): shutil.rmtree(ordner)
@@ -135,6 +166,9 @@ def main():
     global API
     if "--testprofil-zuruecksetzen" in ARG:   # Testprofil-zuruecksetzen.bat: nur löschen, App nicht starten
         rc, text = testprofil_zuruecksetzen(); print(text, file=sys.__stdout__ or sys.stdout); sys.exit(rc)
+    if "--verknuepfung" not in ARG and umzug.alte_app_laeuft(EINZEL_PORT):   # alte App (bis 0.13.0) läuft: nicht starten, nichts umziehen
+        text = umzug.meldung_alte_app(); print(text, file=sys.__stdout__ or sys.stdout); meldung_fenster(text); return
+    bericht = umzug.daten_umziehen()   # vor allem anderen: nichts darf den neuen Datenordner vorher mit Standardwerten füllen
     pfade.anlegen()
     if sys.stdout is None or "--browser" in ARG or not sys.stdout.isatty(): sys.stdout = sys.stderr = LogStrom()
     if "--verknuepfung" in ARG:   # Desktop-Verknüpfung-erstellen.bat: nur Verknüpfung anlegen, App nicht starten
@@ -143,6 +177,10 @@ def main():
         except Exception as f: text = f"Fehler: {f}"
         LOG.schreiben(text, "fehler" if text.startswith("Fehler") else "ok"); print(text, file=sys.__stdout__ or sys.stdout); return
     if not einzelinstanz(): return
+    try: bericht += umzug.rest_umziehen()
+    except Exception as f: bericht.append(f"Umzug auf den neuen Namen: {f}")
+    for z in bericht:
+        LOG.schreiben(z, "warn" if " nicht" in z or "ging nicht" in z else "ok"); protokoll.verlauf("einstellung", "Umzug: " + z)
     protokoll.aufraeumen()
     try: updates.start_merken()
     except Exception as f: LOG.schreiben(f"Version merken: {f}", "warn")
@@ -185,17 +223,17 @@ def main():
     versteckt = "--versteckt" in ARG
     if webview:
         fenster = webview.create_window(pfade.ANZEIGE, str(pfade.UI / "index.html"), js_api=API, width=1180, height=820, min_size=(900, 600),
-                                        background_color="#0b0b0b", hidden=versteckt)
+                                        background_color=grundfarbe(), hidden=versteckt)
         FENSTER[0] = fenster
         def schliessen():
             return fenster_schliessen(fenster, darf_zu=DARF_ZU[0], in_leiste=tray.da and einstellungen.lesen()["fenster"]["in_leiste"],
                                       beschaeftigt=api_mod.laeuft() or lauf.post_lock.locked())
         try: fenster.events.closing += schliessen
         except Exception: pass
-        symbol = pfade.RESSOURCEN / "live-posting.ico"
+        symbol = pfade.RESSOURCEN / "fx-onair-relay.ico"
         extra = {"icon": str(symbol)} if symbol.is_file() else {}
         # Eigener freier Port vom Betriebssystem (nie 42001): Mit private_mode=False ohne http_port nähme pywebview immer
-        # Port 42001 – den benutzt auch die Werkzeuge-App; lief Live-Posting im Hintergrund, öffnete sich sonst im
+        # Port 42001 – den benutzt auch die Werkzeuge-App; lief diese App im Hintergrund, öffnete sich sonst im
         # Werkzeuge-Fenster diese Oberfläche. private_mode=True: die App speichert nichts im Browser-Speicher.
         webview.start(http_server=True, http_port=freier_port(), private_mode=True, **extra)
         tray.stoppen()

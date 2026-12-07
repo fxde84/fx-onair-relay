@@ -19,13 +19,13 @@ def py(code, test=True, **mehr):
 # 1. Pfade, Tresor-Name, Port
 ZEIG = "from livepost import pfade, tresor, start; import json; print(json.dumps([str(pfade.DATEN), pfade.TESTPROFIL, pfade.ANZEIGE, tresor.DIENST, start.EINZEL_PORT, pfade.PORTABEL]))"
 d, t, anz, dienst, port, portabel = py(ZEIG, test=False)
-pruefe("normal: Daten unter %APPDATA%", d == str(APPDATA / "FXDE84 Live-Posting"), d)
-pruefe("normal: kein Testprofil, Name und Tresor wie bisher", (t, anz, dienst) == (False, "FXDE84 Live-Posting", "FXDE84 Live-Posting"), (t, anz, dienst))
+pruefe("normal: Daten unter %APPDATA%", d == str(APPDATA / "FX OnAir Relay"), d)
+pruefe("normal: kein Testprofil, Name und Tresor wie bisher", (t, anz, dienst) == (False, "FX OnAir Relay", "FX OnAir Relay"), (t, anz, dienst))
 pruefe("normal: Port 42084", port == 42084, port)
 d, t, anz, dienst, port, portabel = py(ZEIG)
 pruefe("Testprofil: Daten in app/_testprofil/daten", d == str(KOPIE / "app" / "_testprofil" / "daten"), d)
-pruefe("Testprofil: erkannt und im Namen gekennzeichnet", t is True and anz == "FXDE84 Live-Posting – Testprofil", anz)
-pruefe("Testprofil: eigener Tresor-Name", dienst == "FXDE84 Live-Posting (Test)", dienst)
+pruefe("Testprofil: erkannt und im Namen gekennzeichnet", t is True and anz == "FX OnAir Relay – Testprofil", anz)
+pruefe("Testprofil: eigener Tresor-Name", dienst == "FX OnAir Relay (Test)", dienst)
 pruefe("Testprofil: eigener Port 42085", port == 42085, port)
 pruefe("Testprofil gilt nicht als portable Version", portabel is False)
 pruefe("LP_DATEN (Tests) hat Vorrang vor dem Testprofil", py(ZEIG, LP_DATEN=str(KOPIE / "x"))[0] == str(KOPIE / "x"))
@@ -34,12 +34,12 @@ for wert in ("0", "", "nein"):
     pruefe(f"LP_TESTPROFIL={wert!r} schaltet das Testprofil nicht ein", py(ZEIG, test=False, LP_TESTPROFIL=wert)[1] is False)
 
 # 2. Zugangsdaten landen im Test-Tresor, der echte bleibt unsichtbar
-(TAUS / "tresor.json").write_text(json.dumps({"FXDE84 Live-Posting|discord.webhook": "https://echt"}), encoding="utf-8")
+(TAUS / "tresor.json").write_text(json.dumps({"FX OnAir Relay|discord.webhook": "https://echt"}), encoding="utf-8")
 w = py("from livepost import tresor; import json; tresor.speichern('kick', {'client_secret': 'neu'}); print(json.dumps([tresor.webhook_da('1'), tresor.lesen('discord')['webhook']]))")
 pruefe("Testprofil sieht den echten Discord-Webhook nicht", w == [False, ""], w)
 tr = json.loads((TAUS / "tresor.json").read_text(encoding="utf-8"))
-pruefe("Speichern im Testprofil schreibt unter „FXDE84 Live-Posting (Test)“", tr.get("FXDE84 Live-Posting (Test)|kick.client_secret") == "neu", tr)
-pruefe("echter Tresor-Eintrag bleibt unverändert", tr.get("FXDE84 Live-Posting|discord.webhook") == "https://echt")
+pruefe("Speichern im Testprofil schreibt unter „FX OnAir Relay (Test)“", tr.get("FX OnAir Relay (Test)|kick.client_secret") == "neu", tr)
+pruefe("echter Tresor-Eintrag bleibt unverändert", tr.get("FX OnAir Relay|discord.webhook") == "https://echt")
 
 # 3. Sperren: Autostart, Desktop-Verknüpfung, Update installieren
 SPERR = """from livepost import autostart, verknuepfung, updates; import json
@@ -52,23 +52,23 @@ a_m, v_m, a_f, v_f, u_i, u_f = py(SPERR, LP_UPDATE_ART="installiert")
 pruefe("Testprofil: Autostart gesperrt", a_m is False and "Testprofil" in a_f, a_f)
 pruefe("Testprofil: Desktop-Verknüpfung gesperrt", v_m is False and "Testprofil" in v_f, v_f)
 pruefe("Testprofil: Update wird nicht angeboten und nicht installiert", u_i is False and "Testprofil" in u_f, u_f)
-pruefe("Testprofil: Registry-Attrappe blieb leer", not (TAUS / "registry.json").exists() or "FXDE84" not in (TAUS / "registry.json").read_text())
+pruefe("Testprofil: Registry-Attrappe blieb leer", not (TAUS / "registry.json").exists() or "FX OnAir Relay" not in (TAUS / "registry.json").read_text())
 pruefe("normal ist Autostart möglich (Gegenprobe, eigene Registry-Attrappe)", py(SPERR, test=False, LP_AUS=str(KOPIE / "aus-normal"))[0] is True)
 
 # 4. Zurücksetzen
 def zuruecksetzen(test=True, **mehr):
     env = {**BASIS, **({"LP_TESTPROFIL": "1"} if test else {}), **mehr}
-    return subprocess.run([sys.executable, str(KOPIE / "app" / "FXDE84-Live-Posting.pyw"), "--testprofil-zuruecksetzen"], env=env,
+    return subprocess.run([sys.executable, str(KOPIE / "app" / "FX-OnAir-Relay.pyw"), "--testprofil-zuruecksetzen"], env=env,
                           capture_output=True, text=True, timeout=60)
 TP = KOPIE / "app" / "_testprofil"
 def vorbereiten():
     (TP / "daten").mkdir(parents=True, exist_ok=True)
     (TP / "daten" / "einstellungen.json").write_text(json.dumps({"discord_ziele": {"1": {"name": "a"}, "3": {"name": "b"}, "35": {"name": "c"}}}), encoding="utf-8")
     (TAUS / "tresor.json").write_text(json.dumps({
-        "FXDE84 Live-Posting|discord.webhook": "echt1", "FXDE84 Live-Posting|discord.webhook-3": "echt3", "FXDE84 Live-Posting|x.api_key": "echtx",
-        "FXDE84 Live-Posting (Test)|discord.webhook": "t1", "FXDE84 Live-Posting (Test)|discord.webhook-3": "t3",
-        "FXDE84 Live-Posting (Test)|discord.webhook-35": "t35", "FXDE84 Live-Posting (Test)|discord.webhook-7": "t7",
-        "FXDE84 Live-Posting (Test)|x.api_key": "tx", "FXDE84 Live-Posting (Test)|obs.passwort": "to"}), encoding="utf-8")
+        "FX OnAir Relay|discord.webhook": "echt1", "FX OnAir Relay|discord.webhook-3": "echt3", "FX OnAir Relay|x.api_key": "echtx",
+        "FX OnAir Relay (Test)|discord.webhook": "t1", "FX OnAir Relay (Test)|discord.webhook-3": "t3",
+        "FX OnAir Relay (Test)|discord.webhook-35": "t35", "FX OnAir Relay (Test)|discord.webhook-7": "t7",
+        "FX OnAir Relay (Test)|x.api_key": "tx", "FX OnAir Relay (Test)|obs.passwort": "to"}), encoding="utf-8")
 vorbereiten()
 r = zuruecksetzen(test=False)
 pruefe("ohne Testprofil-Schalter verweigert das Zurücksetzen", r.returncode != 0 and TP.is_dir() and "Testprofil" in (r.stdout + r.stderr), r.stdout + r.stderr)
@@ -76,14 +76,14 @@ s = socket.socket(); s.bind(("127.0.0.1", 42995)); s.listen(1)
 r = zuruecksetzen(LP_EINZEL_PORT="42995")
 s.close()
 pruefe("läuft das Testprofil noch, wird nichts gelöscht", r.returncode != 0 and TP.is_dir() and "läuft" in r.stdout, r.stdout + r.stderr)
-pruefe("…auch der Test-Tresor bleibt dann", "FXDE84 Live-Posting (Test)|x.api_key" in json.loads((TAUS / "tresor.json").read_text()))
+pruefe("…auch der Test-Tresor bleibt dann", "FX OnAir Relay (Test)|x.api_key" in json.loads((TAUS / "tresor.json").read_text()))
 r = zuruecksetzen(LP_EINZEL_PORT="42996")
 tr = json.loads((TAUS / "tresor.json").read_text(encoding="utf-8"))
 pruefe("Zurücksetzen klappt und meldet es", r.returncode == 0 and "zurückgesetzt" in r.stdout, r.stdout + r.stderr)
 pruefe("Ordner _testprofil ist weg", not TP.exists())
-pruefe("alle Einträge des Test-Tresors sind weg (auch Kanäle 3, 7, 35)", not [k for k in tr if k.startswith("FXDE84 Live-Posting (Test)|")], tr)
-pruefe("echte Tresor-Einträge sind unberührt", {k: v for k, v in tr.items()} == {"FXDE84 Live-Posting|discord.webhook": "echt1",
-       "FXDE84 Live-Posting|discord.webhook-3": "echt3", "FXDE84 Live-Posting|x.api_key": "echtx"}, tr)
+pruefe("alle Einträge des Test-Tresors sind weg (auch Kanäle 3, 7, 35)", not [k for k in tr if k.startswith("FX OnAir Relay (Test)|")], tr)
+pruefe("echte Tresor-Einträge sind unberührt", {k: v for k, v in tr.items()} == {"FX OnAir Relay|discord.webhook": "echt1",
+       "FX OnAir Relay|discord.webhook-3": "echt3", "FX OnAir Relay|x.api_key": "echtx"}, tr)
 pruefe("echter Datenordner wurde nicht angelegt oder berührt", not APPDATA.exists())
 r = zuruecksetzen(LP_EINZEL_PORT="42996")
 pruefe("zweimal Zurücksetzen (schon leer) ist kein Fehler", r.returncode == 0, r.stdout + r.stderr)

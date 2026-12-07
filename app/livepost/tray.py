@@ -22,6 +22,20 @@ def alles_pausieren(an):
         verlauf("einstellung", "Pause für alle aufgehoben" + (f" – pausiert bleiben: {rest}" if rest else ""))
     return bleibt
 
+# Zustandspunkt unten rechts auf dem App-Symbol (0.14.0): grau = nicht live, rot = live, bernstein = alles pausiert
+PUNKT = {"aus": (125, 142, 148, 255), "live": (229, 72, 92, 255), "pause": (244, 183, 64, 255)}
+
+def symbol_bild(farbe, groesse=64):
+    """App-Symbol (ui/marke/app-symbol.png) mit farbigem Punkt; ohne die Datei ein schlichter Kreis in Mint."""
+    from PIL import Image, ImageDraw
+    try: im = Image.open(pfade.UI / "marke" / "app-symbol.png").convert("RGBA").resize((groesse, groesse), Image.LANCZOS)
+    except OSError:
+        im = Image.new("RGBA", (groesse, groesse), (0, 0, 0, 0)); ImageDraw.Draw(im).ellipse((4, 4, groesse - 4, groesse - 4), fill=(101, 225, 205, 255))
+    z = ImageDraw.Draw(im); d = groesse * 0.34; x = groesse - d - 1
+    z.ellipse((x - 3, x - 3, x + d + 3 - 2, x + d + 3 - 2), fill=(16, 20, 23, 255))   # dunkler Rand, damit der Punkt auf jeder Taskleiste sichtbar ist
+    z.ellipse((x, x, x + d - 2, x + d - 2), fill=farbe)
+    return im
+
 class Tray:
     def __init__(self, oeffnen, beenden, live):
         self.oeffnen, self.beenden, self.live = oeffnen, beenden, live
@@ -32,18 +46,13 @@ class Tray:
         except ImportError:
             LOG.schreiben("Hinweis: Symbol neben der Uhr braucht „pystray“ und „Pillow“ (pip install pystray pillow). Die App läuft auch ohne.", "warn")
             return
-        def bild(farbe):
-            im = Image.new("RGBA", (64, 64), (0, 0, 0, 0)); z = ImageDraw.Draw(im)
-            z.ellipse((4, 4, 60, 60), fill=(20, 20, 20, 255), outline=farbe, width=6)
-            z.ellipse((22, 22, 42, 42), fill=farbe)
-            return im
-        self.bilder = {"aus": bild((150, 150, 150, 255)), "live": bild((255, 0, 0, 255)), "pause": bild((240, 194, 58, 255))}
+        self.bilder = {art: symbol_bild(farbe) for art, farbe in PUNKT.items()}
         menue = pystray.Menu(
             pystray.MenuItem("Fenster öffnen", lambda *_: self.oeffnen(), default=True),
             pystray.MenuItem("Alles pausieren", lambda *_: self._alles_pausieren(), checked=lambda _: self._alles_pausiert()),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Beenden", lambda *_: self.beenden()))
-        self.icon = pystray.Icon("fxde84-live-posting" + ("-test" if pfade.TESTPROFIL else ""), self.bilder["aus"], pfade.ANZEIGE, menue)
+        self.icon = pystray.Icon(pfade.SLUG + ("-test" if pfade.TESTPROFIL else ""), self.bilder["aus"], pfade.ANZEIGE, menue)
         self.da = True
 
     def _alles_pausiert(self): return alles_pausiert()
