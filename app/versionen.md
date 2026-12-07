@@ -1,6 +1,40 @@
 # Versionsverlauf – FX OnAir Relay
 
-Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben).
+Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
+
+## 0.18.0 – 07.12.2026
+- Einrichtung, Tutorial rechts neu:
+  - Jede Plattform hat jetzt einen **Tab am rechten Rand**, mit Symbol, Namen und Stand: ✔ für fertig, „1/10“ für erledigte Schritte, ein gelber Punkt für „fast fertig“. Ein Klick wechselt, du landest wieder bei dem Schritt, an dem du warst.
+  - Die Tabs gehen auch mit der Tastatur: Pfeiltasten, Enter oder Leertaste.
+  - Unter den Tabs: „+ Plattform hinzufügen“, ganz unten „Tutorial ausblenden“.
+  - Das Tutorial ist schmaler und liest sich leichter. Die Karten links haben mehr Platz.
+  - Im schmalen Fenster stehen die Tabs als Reihe über dem Text.
+  - „Alle Schritte“ ist anfangs zugeklappt.
+- Screenshots stehen direkt im Text an der passenden Stelle, so breit wie der Text. Ein Klick vergrößert sie.
+- Die vom Tutorial vorgeschlagene Karte hat keinen grünen Rahmen mehr. Das Schild „Tutorial …“ auf der Karte bleibt.
+- „Dein Setup“ im Assistenten: Hat eine Plattform noch offene Fragen, steht dort „bis zu 23 Schritte“. Die Zeile „Live-Erkennung“ sagt, wie die App deinen Start erkennt.
+- Behoben: Angeklickte Antworten auf die Fragen im Tutorial (z. B. bei Meta) gingen verloren, wenn sich die Spalte neu aufbaute, bevor du „Weiter“ geklickt hast.
+
+## 0.17.0 – 07.12.2026
+- Neu: Die App erkennt deinen Live-Start jetzt auch direkt über **Streamlabs Desktop, PRISM Live Studio, Meld Studio und vMix**, nicht nur über OBS.
+  - Die Karte „OBS verbinden“ heißt jetzt **„Programm verbinden“**. Dort wählst du dein Programm. Hast du es in den Einstiegsfragen genannt, ist es schon gewählt.
+  - Streamlabs braucht den API-Token (Einstellungen → Remote Control). PRISM braucht wie OBS das WebSocket-Passwort.
+  - Meld und vMix haben kein Passwort, ein Klick auf „Verbindung testen“ reicht.
+  - Die App liest nur, ob du live bist. Sie startet oder stoppt nie einen Stream.
+- XSplit, Handy, Konsole und Browser erkennt die App weiter über Twitch, YouTube oder Kick.
+- Übersicht und Live-Marke zeigen den Namen deines Programms statt immer „OBS“.
+
+## 0.16.1 – 07.12.2026
+- Behoben: Die App hat sich beim Start immer mit OBS auf diesem PC verbunden, auch wenn du OBS gar nicht eingerichtet hast. Im Protokoll stand dann „OBS verlangt ein Passwort“ oder „OBS antwortet nicht“. Jetzt verbindet sie sich erst, wenn ein OBS-Passwort gespeichert ist oder „Verbindung testen“ geklappt hat.
+- Geändert: Ohne Einrichtung steht in der Übersicht „Noch keine Live-Erkennung eingerichtet“, OBS ist grau, und die Live-Marke sagt „keine Live-Erkennung“.
+
+## 0.16.0 – 07.12.2026
+- Übersicht neu aufgebaut:
+  - Oben ein kurzer Text, was die App macht.
+  - Darunter drei gleich hohe Karten nebeneinander: **Status**, **Posten beim Live-Start** und **Titel und Kategorie (Ersatz)**.
+  - Die Vorschau steht weiter darunter.
+- Die Status-Karte zeigt jede Quelle mit ihrem Zustand, nicht mehr nur als Punkt.
+- Seitliche Navigation ohne Kopfband: Logo, Live-Zustand und Version stehen dann in der Seitenleiste, auch eingeklappt.
 
 ## 0.15.0 – 07.12.2026
 - Neu: **Willkommen** beim ersten Start – mit Logo, kurzer Erklärung und vier Kacheln. „Einrichtung starten“ oder „Überspringen“.

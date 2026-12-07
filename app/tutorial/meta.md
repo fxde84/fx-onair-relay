@@ -466,6 +466,8 @@ Damit deine Zuschauer deine Posts sehen, muss deine Meta-App gleich auf „Live�
 Weil die Meta-App bei allen Nutzern von FX OnAir Relay gleich arbeitet, ist der Text schon fertig. Nur deine persönlichen Angaben fehlen – und genau die musst du hier eintragen. Ein Muster mit Lücken darf nie veröffentlicht werden.
 
 ### So geht's
+Unten auf **„Formular öffnen“** klicken – links öffnet sich das Formular „Datenschutzerklärung (Meta)“.
+
 1. Alle Pflichtfelder ausfüllen: **Name**, **E-Mail-Adresse**, **Name deiner Seite/deines Kanals**, **Name deiner Meta-App** (meist „FX OnAir Relay“) und **wo du die Seite veröffentlichst** (vorausgefüllt: Google Sites).
 2. **Anschrift** ist freiwillig. Ob du sie angeben musst, ist eine Rechtsfrage, die das Tutorial nicht für dich entscheiden kann – im Zweifel bei einer Beratungsstelle oder einem Anwalt nachfragen.
 3. **„Text erzeugen“**. Die App prüft deine Angaben. Erst wenn alles stimmt, zeigt sie den fertigen Text.
@@ -477,7 +479,7 @@ Weil die Meta-App bei allen Nutzern von FX OnAir Relay gleich arbeitet, ist der 
 **Wichtig:** Das ist ein Muster und keine Rechtsberatung. Es beschreibt genau, was FX OnAir Relay mit deiner Meta-App macht. Was darüber hinaus für dich gilt (z. B. als Unternehmen), kann nur eine Fachperson sagen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die App zeigt bei diesem Schritt „Datenschutzerklärung erzeugt“ mit deinem Namen. Du kannst den Text jederzeit neu erzeugen und kopieren.
+Unter diesem Schritt steht **„✔ Datenschutz-Text erzeugt“**. Im Formular steht „Schon einmal erzeugt“ – „Text erzeugen“ zeigt ihn jederzeit wieder an, dann kannst du ihn neu kopieren.
 
 ### Typische Fehler
 - **„Bitte ausfüllen“ beim Erzeugen:** Ein Pflichtfeld ist leer oder enthält noch das Beispiel (z. B. „Max Mustermann“).
@@ -534,16 +536,18 @@ Trägst du bei Meta eine Seite ein, die nicht erreichbar ist oder noch Lücken a
 - Hast du den Text im vorigen Schritt erzeugt: Dein **Name** und deine **E-Mail-Adresse** stehen darauf, und es sind **keine Lücken** wie `{{name}}` mehr übrig.
 
 ### So geht's
-1. Die Adresse deiner Datenschutzerklärung einfügen (z. B. `https://sites.google.com/view/…` oder die Seite auf deiner eigenen Website).
+Unten auf **„Seitenprüfung öffnen“** klicken – links öffnet sich „Datenschutz-Seite prüfen“.
+
+1. Die Adresse deiner Datenschutzerklärung in das Feld **„Adresse der veröffentlichten Datenschutzerklärung“** einfügen (z. B. `https://sites.google.com/view/…` oder die Seite auf deiner eigenen Website).
 2. **„Prüfen“**.
 3. Erst bei **„Datenschutzerklärung geprüft“** geht es weiter. Diese geprüfte Adresse trägst du im Schritt „Deine App ‚live‘ schalten“ bei Meta ein.
 
-Eigene Website? Prüfe selbst, ob deine Datenschutzerklärung deine Meta-App und FX OnAir Relay schon beschreibt. Wenn nicht: Erzeuge den Mustertext trotzdem (Schritt „Deine Datenschutzerklärung ausfüllen“ über die Tutorial-Übersicht) und übernimm ihn als eigenen Abschnitt.
+Eigene Website? Prüfe selbst, ob deine Datenschutzerklärung deine Meta-App und FX OnAir Relay schon beschreibt. Wenn nicht: Erzeuge den Mustertext trotzdem (Schritt „Deine Datenschutzerklärung ausfüllen“, zu finden in der Liste **„Alle Schritte“** im Tutorial) und übernimm ihn als eigenen Abschnitt.
 
 Optional: Mit dem **Sharing Debugger** von Meta (Knopf unten) siehst du, ob Metas Prüfprogramm die Seite abrufen kann – dort sollte als Antwortcode **200** stehen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die App zeigt bei diesem Schritt „Datenschutzerklärung geprüft“ und die Adresse.
+Unter diesem Schritt steht **„✔ Datenschutz-Seite geprüft“**. In der Seitenprüfung steht „Datenschutzerklärung geprüft ✔“ mit Datum und darüber deine Adresse.
 
 ### Typische Fehler
 - **„Seite nicht erreichbar“ oder „Anmeldung nötig“:** Die Seite ist nicht öffentlich oder nicht veröffentlicht (Google Sites: „Teilen“ → „Öffentlich“, dann „Veröffentlichen“).
@@ -693,10 +697,12 @@ Erst jetzt kommt alles zusammen. Die App holt sich mit deinem Schlüssel einen e
 Den Facebook-Zugang braucht die App **immer** – auch wenn du nur auf Instagram posten willst (für das Hilfsbild).
 
 ### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Facebook & Instagram“**.
+
 **Zum ersten Mal einrichten:**
 1. Den Schlüssel in das Feld **„Systemnutzer- oder Nutzer-Token“** einfügen.
 2. **„Seiten suchen“** klicken.
-3. **Die richtige Seite** in der Liste wählen (die erste ist schon ausgewählt – genau hinschauen). Darunter steht der Haken **„Instagram-Konto mit übernehmen“**. Beim ersten Einrichten ist er **nicht** gesetzt:
+3. **Die richtige Seite** in der Liste wählen (die erste ist schon ausgewählt – genau hinschauen). Darunter steht der Haken **„Instagram-Konto mit übernehmen (falls verbunden)“**. Beim ersten Einrichten ist er **nicht** gesetzt:
    - **Nur Facebook:** Haken so lassen.
    - **Mit Instagram:** Haken **setzen**. Bei der Seite muss „Instagram: @deinname“ stehen.
 4. **„Übernehmen“**. Unter dem Knopf steht jetzt, was die App gemacht hat. Beim ersten Mal ist Facebook (und Instagram) danach **ungetestet und ausgeschaltet** – die Meldung ist gelb. Das ist Absicht: Die App postet erst, wenn du getestet und eingeschaltet hast.
@@ -714,13 +720,13 @@ Den Facebook-Zugang braucht die App **immer** – auch wenn du nur auf Instagram
 1. Schlüssel einfügen → „Seiten suchen“ → die **neue** Seite wählen. Haken „Instagram-Konto mit übernehmen“ setzen, wenn die neue Seite ein Instagram-Konto hat und du es nutzen willst – sonst rausnehmen.
 2. **„Übernehmen“**. Die App setzt Facebook (und Instagram) jetzt auf **„nicht getestet“** und **„aus“**; bis du getestet und wieder eingeschaltet hast, postet sie dort nichts. Ein bisheriger Instagram-Zugang, der **nicht zur neuen Seite gehört**, wird dabei automatisch entfernt – das steht in der gelben Meldung unter dem Knopf.
 3. „Facebook testen“ und die Seite vergleichen. Nutzt du Instagram: „Instagram testen“ und den **@Namen** vergleichen.
-4. Unter **„Einschalten“** Facebook (und Instagram) wieder anhaken. In der Übersicht prüfen, dass alles wieder „an“ ist – auch für Video- oder Short-Meldungen, falls du die nutzt.
+4. Auf der Karte **„Einschalten“** bei Facebook (und Instagram) den Schalter **„An“** wieder einschalten. In der Übersicht prüfen, dass dort wieder **„bereit“** steht – und unter „Einschalten“ auch die Haken für Video- oder Short-Meldungen, falls du die nutzt.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Bei Facebook steht „vorhanden“, und der Test zeigt den Namen deiner Seite.
+Auf der Karte steht **„Facebook getestet ✔“**, und der Test zeigt den Namen deiner Seite.
 
 ### Typische Fehler
-- **„Keine Seiten gefunden“:** Die Seite ist dem Systemnutzer nicht zugewiesen, oder `pages_show_list` fehlt beim Schlüssel.
+- **„Keine Seite gefunden“:** Die Seite ist dem Systemnutzer nicht zugewiesen, oder `pages_show_list` fehlt beim Schlüssel.
 - **Falsche Seite übernommen:** Noch einmal „Seiten suchen“ und die richtige wählen – dann wie bei „Später: Seite wechseln“ weiter (ab Punkt 3).
 - **Nur Facebook gewollt, aber Instagram mit übernommen:** Ist nicht schlimm, solange Instagram unter „Einschalten“ aus bleibt. Sauberer: in der Einrichtung „Instagram-Zugang löschen“.
 - **Fehler 190:** Der Schlüssel ist ungültig – neu erzeugen.
@@ -742,10 +748,10 @@ Die App postet auf Instagram über die Seite. Sie nimmt dabei genau das Instagra
 ### So geht's
 1. **„Instagram testen“**. Der Test postet nichts, er liest nur den Namen deines Instagram-Kontos.
 2. **Vergleiche genau** den angezeigten **@Namen** mit deinem Instagram-Profil.
-3. Steht dort ein anderes Konto: Auf Facebook bei der Seite unter „Verknüpfte Konten“ das richtige Instagram-Konto verbinden. Dann im vorigen Schritt noch einmal „Seiten suchen“ → Seite wählen → Haken **„Instagram-Konto mit übernehmen“ setzen** → „Übernehmen“. Die App ersetzt dabei das alte Instagram-Konto durch das neue (steht in der gelben Meldung). Danach noch einmal „Instagram testen“ und Instagram unter „Einschalten“ wieder anhaken. „Instagram-Zugang löschen“ brauchst du dafür nicht.
+3. Steht dort ein anderes Konto: Auf Facebook bei der Seite unter „Verknüpfte Konten“ das richtige Instagram-Konto verbinden. Dann im vorigen Schritt noch einmal „Seiten suchen“ → Seite wählen → Haken **„Instagram-Konto mit übernehmen“ setzen** → „Übernehmen“. Die App ersetzt dabei das alte Instagram-Konto durch das neue (steht in der gelben Meldung). Danach noch einmal „Instagram testen“ und Instagram auf der Karte „Einschalten“ wieder auf **„An“** stellen. „Instagram-Zugang löschen“ brauchst du dafür nicht.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Bei Instagram steht „vorhanden“, und der Test zeigt deinen Instagram-@Namen.
+Auf der Karte steht **„Instagram getestet ✔“**, und der Test zeigt deinen Instagram-@Namen.
 
 ### Typische Fehler
 - **Seite gefunden, aber kein Instagram** (bei der Seite steht „kein Instagram-Konto verbunden“): Instagram ist nicht mit dieser Seite verbunden, nicht im Portfolio oder dem Systemnutzer nicht zugewiesen – oder die Instagram-Rechte fehlen beim Schlüssel. Geh die Schritte „Instagram mit der Seite verbinden“ und „Dem Roboter-Mitarbeiter … geben“ noch einmal durch.

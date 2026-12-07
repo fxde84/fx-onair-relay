@@ -21,11 +21,12 @@ with sync_playwright() as pw:
     pruefe("Look: Schrift Sora ist geladen", s.evaluate("document.fonts.check('500 14px Sora')") is True)
     popup_zu(s); s.wait_for_timeout(300)
     pruefe("0.15: „Überspringen“ → Übersicht", s.is_visible("#s-uebersicht"))
+    pruefe("0.16.1: ohne eingerichtetes OBS sagt die Live-Marke „keine Live-Erkennung“ statt „OBS nicht verbunden“", s.inner_text("#live-marke").lower() == "keine live-erkennung", s.inner_text("#live-marke"))
     s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
     pruefe("0.15: Klick auf „Einrichtung“ öffnet den Assistenten nicht von selbst", s.is_hidden("#assistent"))
     k0 = s.evaluate("() => [...document.querySelectorAll('#ei-schritte > .schritt')].filter(e => e.offsetParent).map(e => e.dataset.schritt)")
     pruefe("0.13: Fragen übersprungen → Einrichtung zeigt nur „Plattform hinzufügen“", k0 == ["neu"], k0)
-    pruefe("0.13: … Tutorial zeigt nur den Hinweis (kein Plan, kein Fuß)", s.is_visible("#tf-ohne-antworten") and s.locator("#tf-plan").count() == 0 and s.locator("#tf-plattform").count() == 0)
+    pruefe("0.13: … Tutorial zeigt nur den Hinweis (kein Plan, kein Fuß)", s.is_visible("#tf-ohne-antworten") and s.locator("#tf-tabs").count() == 0 and s.locator("#tf-plattform").count() == 0)
     s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(600)
     pruefe("0.13: … Übersicht ohne Pillen und Plattformzeilen, mit Hinweis", s.is_visible("#ue-keine-plattform")
            and s.evaluate("() => [...document.querySelectorAll('#ue-statusbereich .status-pille')].filter(e => e.offsetParent).length") == 0)
@@ -35,7 +36,7 @@ with sync_playwright() as pw:
     pruefe("0.15: „Plattform hinzufügen“ öffnet den Assistenten ab der Programmfrage", s.is_visible("#assistent") and s.get_attribute("#assistent", "data-seite") == "frage-programm"); popup_zu(s)
     api("tutorial_antworten", {"programm": "obs", "streamen": ["twitch", "youtube", "kick"], "posten": ["discord", "x", "facebook", "instagram"]}, "start")
     s.reload(); s.wait_for_timeout(1500); popup_zu(s)
-    pruefe("Schritt 1 (OBS) ist als Nächstes markiert", s.get_attribute('[data-schritt="obs"]', "class").count("naechster") == 1)
+    pruefe("0.18.0: kein grüner Rahmen mehr – keine Karte als „naechster“ markiert", s.locator(".schritt.naechster").count() == 0)
     pruefe("Menü zeigt 3 offene Pflicht-Schritte (OBS, eine Plattform, Kanal)", s.inner_text("#ei-offen") == "3")
     bs = s.evaluate("""() => {
       const cs = (sel, p) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[p] : null; };
@@ -114,9 +115,11 @@ with sync_playwright() as pw:
       return [statusKopf({...leer, obs: {verbunden: true}, sitzung: null}), statusKopf({...leer, obs: {verbunden: false}, sitzung: null}),
         statusKopf({...leer, obs: {verbunden: true}, sitzung: {status: 'wartet', wartet_noch: 12, ende: null, start: t}}),
         statusKopf({...leer, obs: {verbunden: true}, sitzung: {status: 'gepostet', ende: null, start: t - 300, posts: {}}}),
-        statusKopf({...leer, obs: {verbunden: false}, twitch: {verbunden: true}, sitzung: {status: 'gepostet', ende: t - 60, start: t - 900}})]; }""")
+        statusKopf({...leer, obs: {verbunden: false}, twitch: {verbunden: true}, sitzung: {status: 'gepostet', ende: t - 60, start: t - 900}}),
+        statusKopf({...leer, obs: {verbunden: false, text: 'nicht eingerichtet'}, sitzung: null})]; }""")
     pruefe("Statusbereich: statusKopf ohne Sitzung, OBS verbunden → „Bereit“", sk is not None and sk[0] == {"art": "bereit", "titel": "Bereit", "unter": "Die App wartet auf deinen Live-Start"}, sk and sk[0])
     pruefe("Statusbereich: nichts verbunden → „Keine Live-Erkennung“", sk is not None and sk[1] == {"art": "getrennt", "titel": "Keine Live-Erkennung", "unter": "OBS ist nicht verbunden"}, sk and sk[1])
+    pruefe("0.16.1: Statusbereich: OBS nicht eingerichtet → „Noch keine Live-Erkennung eingerichtet“", sk is not None and sk[5]["unter"] == "Noch keine Live-Erkennung eingerichtet", sk and sk[5])
     pruefe("Statusbereich: Sitzung wartet → „Live erkannt“, „Post in 12 s“", sk is not None and sk[2] == {"art": "wartet", "titel": "Live erkannt", "unter": "Post in 12 s"}, sk and sk[2])
     pruefe("Statusbereich: laufende Sitzung → „Du bist live“ mit Dauer", sk is not None and sk[3]["art"] == "live" and sk[3]["titel"] == "Du bist live" and "5 Min" in sk[3]["unter"], sk and sk[3])
     pruefe("Statusbereich: beendete Sitzung, Twitch verbunden → wieder „Bereit“", sk is not None and sk[4]["art"] == "bereit", sk and sk[4])
@@ -126,7 +129,7 @@ with sync_playwright() as pw:
     pruefe("Statusbereich: OBS-Pille ist eine .status-pille, Rundung 16 px am Bereich", s.evaluate("""() => !!document.querySelector('#ue-obs-punkt').closest('.status-pille')
       && getComputedStyle(document.querySelector('#ue-statusbereich')).borderTopLeftRadius === '16px'"""))
     pruefe("alle Plattformen gewählt: alle Karten sichtbar", all(s.is_visible(f'#ei-schritte > [data-schritt="{k}"]') for k in ("obs", "discord", "x", "meta", "twitch", "youtube", "kick", "stream", "an", "neu")))
-    pruefe("alle Plattformen gewählt: kein Hinweis mehr, Tutorial mit Plan", not s.is_visible("#tf-ohne-antworten") and s.locator("#tf-plan > li").count() > 0)
+    pruefe("alle Plattformen gewählt: kein Hinweis mehr, Tutorial mit Plan", not s.is_visible("#tf-ohne-antworten") and s.locator("#tf-tabs [role=tab]").count() > 0)
     karte(s, "obs")
     kf = '#ei-lb-inhalt [data-schritt="obs"] details.kurzfassung'
     pruefe("Kurzfassung der OBS-Anleitung da und zugeklappt (Karte offen, Tutorial sichtbar)", s.locator(kf).count() == 1 and s.get_attribute(kf, "open") is None
@@ -189,9 +192,14 @@ with sync_playwright() as pw:
     # Übersicht: Einschalten mit Rückfrage
     s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(300)
     an8 = s.evaluate("""() => { const r = q => document.querySelector(q).getBoundingClientRect();
-      return {ns: r('#ns-titel'), x: r('#ue-plattformen [data-plattform="x"]'), sb: r('#ue-statusbereich')}; }""")
-    pruefe("Übersicht: „Nächster Stream“ links, Plattformen rechts, Statusbereich darüber",
-           an8["ns"]["right"] <= an8["x"]["left"] and an8["sb"]["bottom"] <= min(an8["ns"]["top"], an8["x"]["top"]), an8)
+      return {sb: r('#ue-statusbereich'), pf: r('#ue-posten'), ns: r('#ue-ersatz'), ein: r('.ue-einleitung'),
+        reihe: [...document.querySelectorAll('.ue-karten > .karte')].map(k => k.id), titel: document.querySelector('#ue-statusbereich h2').textContent,
+        text: document.querySelector('#ue-einleitung-text').textContent}; }""")
+    pruefe("Übersicht 0.16: drei Karten in der Reihenfolge Status – Posten – Ersatztitel", an8["reihe"] == ["ue-statusbereich", "ue-posten", "ue-ersatz"] and an8["titel"] == "Status", an8["reihe"])
+    pruefe("Übersicht 0.16: nebeneinander auf gleicher Höhe (1280 px)", an8["sb"]["right"] <= an8["pf"]["left"] and an8["pf"]["right"] <= an8["ns"]["left"]
+           and abs(an8["sb"]["top"] - an8["pf"]["top"]) <= 1 and abs(an8["pf"]["top"] - an8["ns"]["top"]) <= 1, an8)
+    pruefe("Übersicht 0.16: kurzer Text über App und Übersicht oberhalb der Karten", an8["ein"]["bottom"] <= an8["sb"]["top"]
+           and "FX OnAir Relay" in an8["text"] and "live" in an8["text"] and 120 <= len(an8["text"]) <= 400, an8["text"])
     zl = s.evaluate("""() => [...document.querySelectorAll('#ue-plattformen > [data-plattform]')].map(z => [z.dataset.plattform,
       !!z.querySelector('svg.symbol'), !!z.querySelector('input[data-an]'), !!z.querySelector('input[data-pause]'), !!z.querySelector('[data-zustand]')])""")
     pruefe("Übersicht: jede Plattformzeile mit Symbol, Schalter An und Pause, Zustand", len(zl) == 4 and all(all(z[1:]) for z in zl), zl)
@@ -205,20 +213,22 @@ with sync_playwright() as pw:
     pruefe("UI 0.12: nicht eingerichtete Quelle grau mit „nicht eingerichtet“", "nicht eingerichtet" in (s.get_attribute("#ue-kick-zeile", "title") or "")
            and s.get_attribute("#ue-kick-punkt", "class").strip() == "punkt", s.get_attribute("#ue-kick-zeile", "title"))
     pruefe("UI 0.12: Post-Plattform-Pille mit Zustand im Tooltip", "Discord:" in (s.get_attribute('[data-pille="discord"]', "title") or ""))
-    pruefe("Übersicht 0.10.1: „Bereit“ kompakt – nur Programm und LED, Text als Tooltip, ohne Sitzung und „Neu verbinden“",
-           kb["art"] == "bereit" and kb["hoch"] <= 110 and not kb["text"] and "verbunden" in kb["titel"] and not kb["sitzung"] and not kb["neu"] and not kb["unter"], kb)
+    pruefe("Übersicht 0.16: Status-Karte „Bereit“ mit Untertitel und Zustandstext je Quelle, ohne Sitzung und „Neu verbinden“",
+           kb["art"] == "bereit" and kb["text"] and "verbunden" in kb["titel"] and not kb["sitzung"] and not kb["neu"] and kb["unter"], kb)
     mi = s.evaluate("""() => { const r = q => document.querySelector(q).getBoundingClientRect();
       return {ns: r('#ue-ersatz'), pf: r('.ue-rechts'), vs: r('#ue-vorschau'), titel: document.querySelector('#ue-vorschau h2').textContent,
         ers: document.querySelector('#ue-ersatz h2').textContent}; }""")
-    pruefe("Übersicht 0.10.1: die zwei Karten in der Mitte gleich hoch", abs(mi["ns"]["height"] - mi["pf"]["height"]) <= 1, mi)
-    pruefe("Übersicht 0.10.1: „Vorschau“ darunter, so breit wie beide Karten", mi["titel"] == "Vorschau" and mi["vs"]["top"] >= max(mi["ns"]["bottom"], mi["pf"]["bottom"])
-           and abs(mi["vs"]["left"] - mi["ns"]["left"]) <= 1 and abs(mi["vs"]["right"] - mi["pf"]["right"]) <= 1, mi)
+    mi["sb"] = s.evaluate("() => document.querySelector('#ue-statusbereich').getBoundingClientRect().toJSON()")
+    pruefe("Übersicht 0.16: die drei Karten gleich hoch und höher als früher (mind. 27rem)", abs(mi["ns"]["height"] - mi["pf"]["height"]) <= 1
+           and abs(mi["sb"]["height"] - mi["pf"]["height"]) <= 1 and mi["pf"]["height"] >= 432, mi)
+    pruefe("Übersicht 0.16: „Vorschau“ bleibt darunter, so breit wie die drei Karten", mi["titel"] == "Vorschau" and mi["vs"]["top"] >= max(mi["ns"]["bottom"], mi["pf"]["bottom"], mi["sb"]["bottom"])
+           and abs(mi["vs"]["left"] - mi["sb"]["left"]) <= 1 and abs(mi["vs"]["right"] - mi["ns"]["right"]) <= 1, mi)
     pruefe("Übersicht 0.10.1: „Nächster Stream“ heißt jetzt „Titel und Kategorie (Ersatz)“", mi["ers"] == "Titel und Kategorie (Ersatz)", mi["ers"])
     s.set_viewport_size({"width": 1920, "height": 1080}); s.wait_for_timeout(300)
-    gb = s.evaluate("""() => { const r = document.querySelector('#ue-statusbereich').getBoundingClientRect(), h = document.querySelector('.haupt').getBoundingClientRect();
+    gb = s.evaluate("""() => { const r = document.querySelector('.ue-karten').getBoundingClientRect(), h = document.querySelector('.haupt').getBoundingClientRect();
       return {breit: r.width, links: r.left - h.left, rechts: h.right - r.right}; }""")
     s.set_viewport_size({"width": 1280, "height": 900}); s.wait_for_timeout(300)
-    pruefe("Übersicht 0.10.1: im Vollbild begrenzt breit (höchstens 1200 px) und mittig", gb["breit"] <= 1200 and abs(gb["links"] - gb["rechts"]) <= 20, gb)
+    pruefe("Übersicht 0.16: die Karten im Vollbild begrenzt breit (höchstens 1250 px) und mittig", gb["breit"] <= 1250 and abs(gb["links"] - gb["rechts"]) <= 20, gb)
     s.click('#ue-plattformen [data-an="discord"]'); s.wait_for_selector("#dialog:not([hidden])")
     pruefe("Einschalten fragt nach", "automatisch auf Discord" in s.inner_text("#dl-text"))
     s.click("#dl-nein"); s.wait_for_timeout(300)
@@ -482,6 +492,20 @@ with sync_playwright() as pw:
         breite: document.querySelector('#seitenleiste').getBoundingClientRect().width, imKopf: document.querySelectorAll('header.kopf .nav').length}; }""")
     pruefe("UI 0.13: Seitenleiste – fünf Seiten untereinander mit Symbol, nicht mehr im Kopf", sl["n"] == 5 and sl["untereinander"] and sl["symbole"] == 5 and sl["imKopf"] == 0 and sl["breite"] > 140, sl)
     pruefe("UI 0.13: gespeichert", api("einstellungen")["fenster"]["navigation"] == "seite")
+    # 0.16.0: Seitennavigation ohne Kopfband – Logo oben, Live-Zustand und Version unten in der Seitenleiste
+    sk = s.evaluate("""() => { const sl = document.querySelector('#seitenleiste'), r = q => document.querySelector(q).getBoundingClientRect(),
+        nav = [...sl.querySelectorAll('.nav-knopf')].map(k => k.getBoundingClientRect());
+      return {kopf: document.querySelector('header.kopf').offsetParent !== null, kopfHoch: document.querySelector('header.kopf').offsetHeight,
+        logo: !!sl.querySelector('.marke .logo-dunkel') && sl.querySelector('.marke .logo-dunkel').offsetParent !== null,
+        live: sl.contains(document.querySelector('#live-marke')) && document.querySelector('#live-marke').offsetParent !== null,
+        version: sl.contains(document.querySelector('#kopf-version')) && document.querySelector('#kopf-version').offsetParent !== null,
+        versionText: document.querySelector('#kopf-version-text').textContent, logoOben: r('#seitenleiste .marke').bottom <= nav[0].top,
+        untenLive: r('#live-marke').top >= nav[nav.length - 1].bottom, hauptOben: r('main.haupt').top}; }""")
+    pruefe("UI 0.16: Seitennavigation ohne Kopfband", not sk["kopf"] and sk["kopfHoch"] == 0 and sk["hauptOben"] <= 1, sk)
+    pruefe("UI 0.16: Logo oben in der Seitenleiste", sk["logo"] and sk["logoOben"], sk)
+    pruefe("UI 0.16: Live-Zustand und Version unten in der Seitenleiste", sk["live"] and sk["version"] and sk["untenLive"] and sk["versionText"].startswith("v0."), sk)
+    s.click("#kopf-version"); s.wait_for_timeout(400)
+    pruefe("UI 0.16: Version in der Seitenleiste öffnet „Versionen“", s.is_visible("#versionen")); s.click("#vs-x"); s.wait_for_timeout(300)
     s.click('#seitenleiste [data-seite="vorlagen"]'); s.wait_for_timeout(300)
     pruefe("UI 0.13: Seitenleiste wechselt die Seite", s.is_visible("#s-vorlagen") and "aktiv" in s.get_attribute('#seitenleiste [data-seite="vorlagen"]', "class"))
     s.click("#seite-klappen"); s.wait_for_timeout(400)
@@ -492,11 +516,20 @@ with sync_playwright() as pw:
            and api("einstellungen")["fenster"]["seite_zu"] is True, zu)
     s.reload(); s.wait_for_timeout(1500); popup_zu(s)
     pruefe("UI 0.13: nach Neuladen weiter seitlich und eingeklappt", s.is_visible("#seitenleiste") and "zu" in (s.get_attribute("#seitenleiste", "class") or ""))
+    zk = s.evaluate("""() => { const sl = document.querySelector('#seitenleiste'), lm = document.querySelector('#live-marke').getBoundingClientRect();
+      return {zeichen: [...sl.querySelectorAll('.logo-zeichen')].filter(e => e.offsetParent).length, logo: [...sl.querySelectorAll('.logo')].filter(e => e.offsetParent).length,
+        live: [lm.width, lm.height], liveTitel: document.querySelector('#live-marke').title, version: document.querySelector('#kopf-version').offsetParent !== null,
+        kopf: document.querySelector('header.kopf').offsetParent !== null}; }""")
+    pruefe("UI 0.16: eingeklappt – Logo-Zeichen, Live-Zustand als Punkt (Text im Tooltip), Version sichtbar, kein Kopfband",
+           zk["zeichen"] == 1 and zk["logo"] == 0 and max(zk["live"]) <= 24 and zk["liveTitel"].startswith("Live-Erkennung:") and zk["version"] and not zk["kopf"], zk)
     s.click("#seite-klappen"); s.wait_for_timeout(300)
     pruefe("UI 0.13: wieder aufgeklappt", api("einstellungen")["fenster"]["seite_zu"] is False)
     s.click('#seitenleiste [data-seite="einstellungen"]'); s.wait_for_timeout(400)
     s.select_option("#es-navigation", "oben"); s.click("#es-speichern"); s.wait_for_timeout(600)
     pruefe("UI 0.13: zurück nach oben", s.is_hidden("#seitenleiste") and s.locator("header.kopf .nav .nav-knopf").count() == 5)
+    pruefe("UI 0.16: oben wieder mit Kopfband – Logo, Version und Live-Zustand im Kopf", s.is_visible("header.kopf") and s.locator("header.kopf .marke").count() == 1
+           and s.locator("header.kopf #kopf-version").count() == 1 and s.locator("header.kopf #live-marke").count() == 1
+           and s.evaluate("() => [...document.querySelector('header.kopf').children].map(e => e.className.split(' ')[0])") == ["marke", "nav", "version-knopf", "live-marke"])
     # 0.14.0: Erscheinungsbild hell/dunkel; „wie Windows“ folgt dem System (Playwright: emulate_media)
     def modus(seite): return seite.evaluate("""() => ({m: document.documentElement.dataset.modus, bg: getComputedStyle(document.body).backgroundColor,
       dunkel: document.querySelector('.logo-dunkel').offsetParent !== null, hell: document.querySelector('.logo-hell').offsetParent !== null})""")
@@ -561,9 +594,13 @@ with sync_playwright() as pw:
     pruefe("Fenster 900×600: Kopf zweizeilig (Titel, darunter Navigation) und flach, kein waagerechtes Scrollen", k3["hoch"] <= 100 and k3["quer"] <= 900, k3)
     s3.click('[data-seite="uebersicht"]'); s3.wait_for_timeout(500)
     u3 = s3.evaluate("""() => { const r = q => document.querySelector(q).getBoundingClientRect(), h = document.querySelector('.haupt');
-      return {ns: r('#ns-titel'), x: r('#ue-plattformen [data-plattform="x"]'), sw: h.scrollWidth, cw: h.clientWidth, quer: document.documentElement.scrollWidth}; }""")
-    pruefe("Fenster 900×600: Übersicht ohne waagerechtes Scrollen, Spalten untereinander", u3["sw"] <= u3["cw"] and u3["quer"] <= 900
-           and (u3["x"]["top"] >= u3["ns"]["bottom"] or u3["ns"]["top"] >= u3["x"]["bottom"]), u3)
+      const k = [...document.querySelectorAll('.ue-karten > .karte')].map(e => e.getBoundingClientRect());
+      return {sw: h.scrollWidth, cw: h.clientWidth, quer: document.documentElement.scrollWidth, karten: k.map(x => [Math.round(x.left), Math.round(x.right), Math.round(x.top)]),
+        ueberlapp: k.some((a, i) => k.some((b, j) => i < j && a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
+        x: r('#ue-plattformen [data-plattform="x"]'), xa: r('#ue-plattformen [data-an="x"]'), karte: r('#ue-posten')}; }""")
+    pruefe("Fenster 900×600: Übersicht ohne waagerechtes Scrollen, drei Karten ohne Überlappung", u3["sw"] <= u3["cw"] and u3["quer"] <= 900 and not u3["ueberlapp"]
+           and len(u3["karten"]) == 3, u3)
+    pruefe("Fenster 900×600: Schalter der Plattformen bleiben in der Posten-Karte", u3["xa"]["right"] <= u3["karte"]["right"] and u3["xa"]["left"] >= u3["karte"]["left"], u3)
     s3.click('[data-seite="vorlagen"]'); s3.wait_for_timeout(600)
     v3 = s3.evaluate("(() => { const h = document.querySelector('.haupt'); return {sw: h.scrollWidth, cw: h.clientWidth, quer: document.documentElement.scrollWidth}; })()")
     pruefe("Fenster 900×600: Vorlagen ohne waagerechtes Scrollen", v3["sw"] <= v3["cw"] and v3["quer"] <= 900, v3)

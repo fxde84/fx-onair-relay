@@ -54,7 +54,7 @@ for modus, werte in (("dunkel", w), ("hell", hell)):
 # Hell/Dunkel umschalten und Logos (0.14.0)
 pruefe("Kopf: Logo für dunkel und hell statt Text", 'src="marke/logo-dunkel.png"' in html and 'src="marke/logo-hell.png"' in html and "Live-Posting" not in html)
 pruefe("Logos liegen in app/ui/marke/", all((UI / "marke" / f).is_file() for f in ("logo-dunkel.png", "logo-hell.png", "app-symbol.png", "zeichen-mint.png", "zeichen-petrol.png")))
-pruefe("je Modus nur ein Logo sichtbar", re.search(r':root\[data-modus="hell"\] \.logo-dunkel,:root:not\(\[data-modus="hell"\]\) \.logo-hell\{display:none\}', css) is not None)
+pruefe("je Modus nur ein Logo sichtbar", re.search(r':root\[data-modus="hell"\] \.logo-dunkel,:root:not\(\[data-modus="hell"\]\) \.logo-hell\{display:none !important\}', css) is not None)
 pruefe("Modus wird vor dem ersten Zeichnen gesetzt (wie Windows)", any("prefers-color-scheme: light" in s and "dataset.modus" in s for s in re.findall(r"<script>([^<]*)</script>", html.split("</head>")[0])))
 pruefe("Einstellung Erscheinungsbild: wie Windows / hell / dunkel", re.search(r'id="es-thema">\s*<option value="system">wie Windows</option><option value="hell">hell</option><option value="dunkel">dunkel</option>', html) is not None)
 pruefe("aktive Navigation in der Auswahlfarbe", ".nav-knopf.aktiv{color:var(--auf-auswahl);background:var(--auswahl)}" in css)

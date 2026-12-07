@@ -29,6 +29,9 @@ R = P.einstieg_lesen(O)
 pruefe("Wunsch 36: Leser wie pruefen.einstieg_lesen (Willkommen, Plan-Satz, Hinweis, Fragen mit Erklärung, Karten, Hinweisen, Hilfe)",
        {k: I[k] for k in ("willkommen", "plan", "hinweis_eingerichtet")} == {k: R[k] for k in ("willkommen", "plan", "hinweis_eingerichtet")}
        and [{k: (sorted(f[k]) if k == "wann" else f[k]) for k in R["fragen"][0]} for f in I["fragen"]] == R["fragen"])
+pruefe("Auftrag Leser (0.17.0): „setup“ und „ueberspringen_hinweis“ oben, wie pruefen.einstieg_lesen", I.get("setup") == R["setup"]
+       and I.get("ueberspringen_hinweis") == R["ueberspringen_hinweis"] and "ueberspringen_hinweis" not in I["willkommen"] and R["setup"].get("programm"),
+       (I.get("setup"), I.get("ueberspringen_hinweis")))
 pruefe("Wunsch 36: Willkommen mit vier Kacheln, Startfragen mit Karte je Antwort", len(I["willkommen"]["kacheln"]) == 4
        and all(set(f["karten"]) == {a for a, _ in f["antworten"]} for f in I["fragen"] if "start" in f["wann"]))
 pruefe("Datenschutz-Vorlagen: Felder Meta und YouTube", [f["id"] for f in I["vorlagen"]["datenschutz:ausfuellen"]["felder"]] == ["name", "anschrift", "email", "kanal", "app_name", "anbieter"]
@@ -216,6 +219,8 @@ pruefe("„GEHEIM“ nicht im Tutorial-Stand und nicht im Protokoll", "GEHEIM" n
 # ================= Oberfläche =================
 frisch(); basis, schl = adresse(); URL = f"{basis}/index.html#schluessel={schl}"; fehler = []
 def sichtbar(s, k): return s.is_visible(f'#ei-schritte > [data-schritt="{k}"]')
+def zu_schritt(s, sid):   # 0.18.0: „Alle Schritte“ ist zugeklappt – erst aufklappen, dann den Schritt wählen
+    s.eval_on_selector("details.tf-auf:has(#tf-liste)", "d => { d.open = true; }"); s.click(f'#tf-liste [data-zu="{sid}"]')
 with sync_playwright() as pw:
     b = pw.chromium.launch(args=["--no-proxy-server"]); s = b.new_page(viewport={"width": 1280, "height": 900})
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
@@ -230,7 +235,7 @@ with sync_playwright() as pw:
     s.click("#as-los"); s.wait_for_selector("#assistent", state="hidden"); s.wait_for_timeout(400)
     pruefe("UI: Karten OBS, Facebook & Instagram, Twitch, Dein Kanal, Einschalten, Plattform hinzufügen – sonst keine",
            all(sichtbar(s, k) for k in ("obs", "meta", "twitch", "stream", "an", "neu")) and not any(sichtbar(s, k) for k in ("discord", "x", "youtube", "kick")))
-    pruefe("UI: Plan rechts OBS, Twitch, Meta, Kanal", s.eval_on_selector_all("#tf-plan > li", "l => l.map(x => x.dataset.baustein)") == ["obs", "twitch", "meta", "kanal"])
+    pruefe("UI: Plan rechts als Tabs OBS, Twitch, Meta, Kanal", s.eval_on_selector_all("#tf-tabs [role=tab]", "l => l.map(x => x.dataset.baustein)") == ["obs", "twitch", "meta", "kanal"])
     pruefe("UI: OBS-Schritt 1 mit Texten, Sicherheits-Kasten, Begriff, Aufklappern", "Schritt 1 von 2" in s.inner_text(".tf-ort") and s.is_visible(".tf-kasten.sicherheit")
            and s.inner_text('.tf-begriff[data-begriff="obs-websocket"] summary') == I["begriffe"]["obs-websocket"]["titel"]
            and "titel:" not in s.text_content('.tf-begriff[data-begriff="obs-websocket"]') and s.locator("details.tf-auf summary", has_text="Typische Fehler").count() == 1)
@@ -242,7 +247,7 @@ with sync_playwright() as pw:
     pruefe("UI: Esc schließt die Karte, sie steht wieder im Raster", s.is_hidden("#ei-lightbox") and sichtbar(s, "obs") and s.locator("#ei-schritte > [data-schritt=obs]").count() == 1)
 
     # Meta: Fragen zu Beginn des Bausteins, dann „zu früh geklickt“ (Prüffall 3)
-    s.click('[data-baustein="meta"] .tf-b-kopf'); s.wait_for_selector("#tf-bfragen")
+    s.click('#tf-tabs [data-baustein="meta"]'); s.wait_for_selector("#tf-bfragen")
     pruefe("UI: Meta beginnt mit den Meta-Fragen", s.eval_on_selector_all("#tf-bfragen [data-frage]", "l => l.map(x => x.dataset.frage)")
            == ["ig_konto", "fb_profil", "fb_seite", "meta_business", "meta_entwickler", "datenschutz_seite"])
     for q, a in [("ig_konto", "privat"), ("fb_profil", "ja"), ("fb_seite", "keine"), ("meta_business", "keins"), ("meta_entwickler", "nein"), ("datenschutz_seite", "nein")]:
@@ -260,7 +265,7 @@ with sync_playwright() as pw:
     s.click("#ei-lb-x")
 
     # Pflicht-Schritt mit Formular (Wünsche 22, 23)
-    s.click('#tf-liste [data-zu="meta-datenschutz-text"]'); s.wait_for_selector('.tf-schritt[data-schritt="meta-datenschutz-text"]')
+    zu_schritt(s, "meta-datenschutz-text"); s.wait_for_selector('.tf-schritt[data-schritt="meta-datenschutz-text"]')
     pruefe("UI Pflicht: kein „Hab ich schon“, Weiter gesperrt, Knopf „Formular öffnen“", s.locator("#tf-habich").count() == 0 and s.is_disabled("#tf-weiter") and s.is_visible("#tf-formular"))
     s.click("#tf-formular"); s.wait_for_selector("#df-felder")
     pruefe("UI: Formular in der Lightbox, Vorschlag „FX OnAir Relay“ vorbelegt", s.input_value('[data-feld="app_name"]') == "FX OnAir Relay" and s.is_visible("#tf"))
@@ -289,22 +294,22 @@ with sync_playwright() as pw:
     v3 = s.is_checked('#assistent label[data-antwort="instagram"] input')
     pruefe("UI Prüffall 4: Assistent mit den bisherigen Antworten vorbelegt", v1 and v2 and v3, (v1, v2, v3))
     s.click("#as-weiter"); s.wait_for_selector("#as-bausteine li[data-baustein]"); s.click("#as-los"); s.wait_for_selector("#assistent", state="hidden"); s.wait_for_timeout(400)
-    pruefe("UI: YouTube-Karte und YouTube im Plan, ohne erneute Datenschutz-Frage", sichtbar(s, "youtube") and s.locator('#tf-plan [data-baustein="youtube"]').count() == 1)
-    s.click('[data-baustein="youtube"] .tf-b-kopf'); s.wait_for_timeout(400)
+    pruefe("UI: YouTube-Karte und YouTube im Plan, ohne erneute Datenschutz-Frage", sichtbar(s, "youtube") and s.locator('#tf-tabs [data-baustein="youtube"]').count() == 1)
+    s.click('#tf-tabs [data-baustein="youtube"]'); s.wait_for_timeout(400)
     pruefe("UI: YouTube startet direkt mit dem ersten Schritt", s.locator("#tf-bfragen").count() == 0 and s.locator('.tf-schritt[data-schritt="yt-ueberblick"]').count() == 1)
-    s.click('#tf-liste [data-zu="yt-projekt"]'); s.wait_for_selector('.tf-bild img[src^="data:image/png"]', timeout=5000)
+    zu_schritt(s, "yt-projekt"); s.wait_for_selector('.tf-bild img[src^="data:image/png"]', timeout=5000)
     pruefe("UI: Screenshot klein im Tutorial", True)
-    BILD_JS = """() => { const z = document.querySelector('.tf-zwei'), b = z && z.querySelector('.tf-bild'), t = z && z.querySelector('.tf-text');
-      if (!b || !t) return null; const rb = b.getBoundingClientRect(), rt = t.getBoundingClientRect(); return {bx: rb.left, by: rb.top, tx: rt.left, ty: rt.top, tr: rt.right, tu: rt.bottom}; }"""
+    BILD_JS = """() => { const b = document.querySelector('.tf-schritt .tf-bild'), k = b && b.parentElement; if (!b) return null;
+      const rb = b.getBoundingClientRect(), rk = k.getBoundingClientRect(); return {kasten: k.classList.contains('tf-kasten'), letzter: k.lastElementChild === b, bb: rb.width, kb: rk.width}; }"""
     lage = s.evaluate(BILD_JS)
-    pruefe("UI Neugestaltung: bei 1280 px steht der Screenshot rechts neben dem Text", lage is not None and lage["bx"] >= lage["tr"] - 1 and abs(lage["by"] - lage["ty"]) <= 40, lage)
+    pruefe("UI 0.18.0: Screenshot (Feld „bild:“) am Ende von „So geht's“, volle Breite", lage is not None and lage["kasten"] and lage["letzter"] and lage["bb"] > lage["kb"] - 30, lage)
     s.set_viewport_size({"width": 900, "height": 600}); s.wait_for_timeout(300); lage9 = s.evaluate(BILD_JS)
-    pruefe("UI Neugestaltung: bei 900×600 steht der Screenshot unter dem Text", lage9 is not None and lage9["by"] >= lage9["tu"] - 1, lage9)
+    pruefe("UI 0.18.0: bei 900×600 ebenso, kein Text-Bild-Nebeneinander mehr", lage9 is not None and lage9["letzter"] and s.locator(".tf-zwei").count() == 0, lage9)
     s.set_viewport_size({"width": 1280, "height": 900}); s.wait_for_timeout(300)
     s.click(".tf-bild"); s.wait_for_selector("#tf-zoom:not([hidden])")
     pruefe("UI: Klick vergrößert den Screenshot, Esc schließt", True); s.keyboard.press("Escape"); s.wait_for_timeout(200)
     pruefe("… geschlossen", s.is_hidden("#tf-zoom"))
-    s.click('#tf-liste [data-zu="yt-datenschutz-text"]'); s.click("#tf-formular"); s.wait_for_selector("#df-felder")
+    zu_schritt(s, "yt-datenschutz-text"); s.click("#tf-formular"); s.wait_for_selector("#df-felder")
     pruefe("UI Wunsch 30: YouTube-Formular mit Name und E-Mail aus dem Meta-Formular vorbelegt", s.input_value('[data-feld="name"]') == "Erika Beispiel"
            and s.input_value('[data-feld="email"]') == "erika@example.org" and s.input_value('[data-feld="youtube_kanal"]') == "")
     s.click("#ei-lb-x")

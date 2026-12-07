@@ -12,6 +12,7 @@ wann: start
 - meld: Meld Studio
 - xsplit: XSplit Broadcaster
 - prism: PRISM Live Studio
+- vmix: vMix
 - browser: Im Browser
 - konsole: Konsole
 - handy: Handy oder Tablet
@@ -24,11 +25,25 @@ wann: start
 - meld | monitor | Erkennung über deinen Kanal
 - xsplit | monitor | Erkennung über deinen Kanal
 - prism | monitor | Erkennung über deinen Kanal
+- vmix | monitor | Erkennung über deinen Kanal
 - browser | browser | z. B. StreamYard, Restream Studio
 - konsole | gamepad | PlayStation, Xbox
 - handy | smartphone | App von Twitch, YouTube oder Kick
-- anderes | dots | z. B. vMix
+- anderes | dots | z. B. Wirecast
 - weiss-nicht | help | Das Tutorial zeigt dir beide Wege
+
+### Setup
+- obs: direkt über OBS Studio
+- streamlabs: über deinen Kanal (Streamlabs Desktop)
+- meld: über deinen Kanal (Meld Studio)
+- xsplit: über deinen Kanal (XSplit Broadcaster)
+- prism: über deinen Kanal (PRISM Live Studio)
+- vmix: über deinen Kanal (vMix)
+- browser: über deinen Kanal
+- konsole: über deinen Kanal
+- handy: über deinen Kanal
+- anderes: über deinen Kanal
+- weiss-nicht: über OBS Studio oder deinen Kanal
 
 ### Hilfe
 **Wofür?** Nur mit OBS Studio kann sich die App direkt mit deinem Streaming-Programm verbinden und merkt den Start in der Sekunde, in der du auf „Stream starten“ klickst. Bei allen anderen Programmen schaut sie bei Twitch, YouTube oder Kick nach, ob du live bist – das funktioniert genauso zuverlässig, nur etwas später.

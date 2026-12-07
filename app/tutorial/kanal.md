@@ -18,15 +18,17 @@ Du trägst deinen **Kanalnamen** und die **Links** zu deinen Streams ein und wä
 In deinen Texten kannst du Platzhalter wie `{link}` benutzen. Die App setzt dort beim Posten deinen Stream-Link ein. Wenn du auf mehreren Plattformen streamst, entscheidest du hier, welcher Link der Hauptlink ist.
 
 ### So geht's
-1. **Name** eintragen (so, wie er in den Posts erscheinen soll).
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Dein Kanal“**.
+
+1. **Kanalname** eintragen (so, wie er in den Posts erscheinen soll).
 2. Links zu **Twitch**, **YouTube** und/oder **Kick** eintragen. Hast du dich schon bei Twitch, YouTube oder Kick angemeldet, stehen die Links meist schon da.
 3. Bei jeder Plattform, auf der du streamst, das **Häkchen** setzen – daraus wird `{plattform}` im Text. Anfangs ist Twitch angehakt; wer nur auf YouTube streamt, nimmt den Haken bei Twitch raus.
-4. Wählen, welcher Link für `{link}` gilt (Hauptlink).
+4. Beim Hauptlink den Punkt **„für {link}“** wählen – dieser Link wird für `{link}` benutzt.
 5. **„Speichern“**.
 6. Unter „Vorlagen“ in der **Vorschau** prüfen, ob Plattform und Link stimmen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Name und mindestens ein Link sind ausgefüllt und gespeichert, und die Vorschau zeigt die richtige Plattform.
+Auf der Karte „Dein Kanal“ steht **„ausgefüllt“** (Kanalname und mindestens ein Link gespeichert), und die Vorschau zeigt die richtige Plattform.
 
 ### Typische Fehler
 - **Link ohne `https://`:** Manche Plattformen machen daraus keinen klickbaren Link. Immer mit `https://` eintragen.
@@ -50,20 +52,20 @@ Aus Sicherheitsgründen postet die App **nirgends**, bevor du es ausdrücklich e
    - **Vor dem Test-Stream** alles pausieren: Rechtsklick auf das Symbol neben der Uhr → **„Alles pausieren“**. Der Menüpunkt schaltet um – prüfe danach, dass dort ein **Haken** steht und das Symbol **gelb** ist.
    - Test-Stream starten. In der Übersicht erscheint „Läuft seit …“ – die Erkennung klappt.
    - Test-Stream beenden, **Pause beibehalten**.
-   - Warten, bis in der Übersicht bei **diesem** Stream **„(beendet)“** steht. YouTube und Kick merken das Ende erst bei der nächsten Abfrage – das kann ein paar Minuten dauern. „Jetzt posten“ dabei nicht anklicken.
+   - Warten, bis die App das Ende bemerkt hat: Die Live-Marke (oben im Kopf, bei seitlicher Navigation in der Seitenleiste) zeigt statt **„LIVE“** wieder **„nicht live“**, und die Übersicht zeigt im Kasten „Status“ wieder **„Bereit“** statt „Du bist live“. YouTube und Kick merken das Ende erst bei der nächsten Abfrage – das kann ein paar Minuten dauern. „Jetzt posten“ dabei nicht anklicken.
    - Erst danach geht es mit Punkt 4 weiter.
 
    Warum so streng? Die App plant den Post auch während der Pause und prüft die Pause erst im letzten Moment vor dem Senden. Hebst du die Pause auf, solange der Test-Stream noch läuft (oder die App sein Ende noch nicht bemerkt hat), wird der Test doch noch angekündigt.
-4. Erst wenn alles passt: in der Einrichtung bei **„Einschalten“** die gewünschten Plattformen anhaken und die Rückfrage bestätigen. Dann die Pause aufheben: im Symbol neben der Uhr noch einmal **„Alles pausieren“** anklicken (der Haken verschwindet). Plattformen, die du **vorher einzeln** pausiert hattest (z. B. für Video- oder Short-Meldungen), bleiben dabei pausiert – die App merkt sich das. Ein Blick in die Übersicht zeigt, was jetzt noch pausiert ist.
+4. Erst wenn alles passt: unten auf **„Karte öffnen“** – auf der Karte **„Einschalten“** bei den gewünschten Plattformen den Schalter **„An“** einschalten und die Rückfrage mit **„Einschalten“** bestätigen (geht auch in der Übersicht). Dann die Pause aufheben: im Symbol neben der Uhr noch einmal **„Alles pausieren“** anklicken (der Haken verschwindet). Plattformen, die du **vorher einzeln** pausiert hattest (z. B. für Video- oder Short-Meldungen), bleiben dabei pausiert – die App merkt sich das. Ein Blick in die Übersicht zeigt, was jetzt noch pausiert ist (dort steht dann „pausiert“).
 5. **Direkt nach dem Test richtig live gehen?** Das geht. Wurde beim Test-Stream nichts angekündigt (so wie oben beschrieben), zählt der echte Stream danach als **neuer** Stream und wird nach der Wartezeit ganz normal angekündigt – du musst nicht extra warten. Anders ist es nur, wenn der Test-Stream doch angekündigt wurde: Dann hält die App einen Neustart innerhalb von **20 Minuten** für denselben Stream und kündigt kein zweites Mal an. (Die Zeit steht unter „Einstellungen“ bei „Neustart gilt als derselbe Stream innerhalb von (Minuten)“.)
 6. **Nur Instagram, kein Facebook?** Dann Instagram einschalten, Facebook **ausgeschaltet** lassen – aber Facebook **nicht pausieren**. Die App braucht den Facebook-Zugang im Hintergrund für das Bild.
 7. Nach dem ersten echten Post auf Facebook/Instagram prüfen, ob er für **alle** sichtbar ist (abgemeldet oder mit dem Konto eines Freundes).
 
 ### Woran erkenne ich, dass ich das schon habe?
-In der Übersicht stehen die Plattformen als „an“ und bei „So würde gepostet“ steht „würde posten“.
+In der Übersicht steht bei den Plattformen **„bereit – postet beim nächsten Live-Start“**, und bei „So würde gepostet“ steht **„würde posten“**.
 
 ### Typische Fehler
 - **Instagram steht auf „kein Bild“:** Instagram braucht immer ein Bild (JPEG oder PNG, am besten quadratisch 1080 × 1080).
 - **Facebook pausiert, Instagram postet auch nicht:** Das ist Absicht. Instagram braucht Facebook für das Hilfsbild.
-- **Test-Stream wurde doch angekündigt:** Die Pause wurde aufgehoben, bevor die App das Ende des Test-Streams bemerkt hat. Den Post auf der Plattform löschen und beim nächsten Test erst „(beendet)“ abwarten.
+- **Test-Stream wurde doch angekündigt:** Die Pause wurde aufgehoben, bevor die App das Ende des Test-Streams bemerkt hat. Den Post auf der Plattform löschen und beim nächsten Test erst abwarten, bis die Live-Marke wieder „nicht live“ zeigt.
 - **Erster echter Stream wurde nicht angekündigt:** War der Test-Stream schon angekündigt worden, gilt ein Neustart innerhalb von 20 Minuten als derselbe Stream. Zeigt die Übersicht einen Knopf **„Jetzt posten“**, kannst du damit nachholen – sonst diesmal von Hand posten.

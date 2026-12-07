@@ -140,6 +140,14 @@ def _karten(text, ids):
             karten[teile[0]] = [teile[1], teile[2]]
     return karten
 
+def _setup(text, ids):
+    """'### Setup': '- kennung: Text' → {kennung: text} (nur bekannte Antworten)."""
+    aus = {}
+    for z in (z.strip() for z in text.split("\n")):
+        m = re.match(r"^- ([a-z0-9_-]+):\s*(\S.*)$", z)
+        if m and m.group(1) in ids and m.group(1) not in aus: aus[m.group(1)] = m.group(2).strip()
+    return aus
+
 def _hinweise(text, ids):
     """'### Hinweise': '- wenn kennung: Satz' → {kennung: satz}."""
     aus = {}
@@ -148,7 +156,7 @@ def _hinweise(text, ids):
         if m and m.group(1) in ids: aus[m.group(1)] = m.group(2).strip()
     return aus
 
-WILLKOMMEN_FELDER = ("titel", "unterzeile", "text", "hinweis", "plan", "hinweis_eingerichtet")
+WILLKOMMEN_FELDER = ("titel", "unterzeile", "text", "hinweis", "ueberspringen_hinweis", "plan", "hinweis_eingerichtet")
 def _willkommen():
     """willkommen.md (ohne Kopf): Felder 'name: wert' und '### Kacheln' mit '- symbol | Titel | Satz'."""
     felder, kacheln, abschnitt = {}, [], None
@@ -170,7 +178,7 @@ def inhalt():
     st = _stempel()
     with _cache_lock:
         if _CACHE["stempel"] == st and _CACHE["inhalt"] is not None: return _CACHE["inhalt"]
-    fragen = []
+    fragen, setup = [], {}
     p = ORDNER / "einstieg.md"
     if p.is_file():
         for fid, f, ab in _bloecke(_lesen(p), "Frage"):
@@ -182,6 +190,7 @@ def inhalt():
                            "antworten": [[a, b.strip()] for a, b in antworten], "karten": _karten(ab.get("Karten", ""), ids),
                            "hinweise": _hinweise(ab.get("Hinweise", ""), ids),
                            "hilfe": ab.get("Hilfe", "") or ab.get("So siehst du es nach", "")})   # alter Name übergangsweise
+            if "Setup" in ab: setup[fid] = _setup(ab["Setup"], ids)   # 0.17.0: Text für „Live-Erkennung: …“ auf „Dein Setup“
     namen = sorted(n.name for n in ORDNER.glob("*.md") if n.name.lower() not in KEINE_BAUSTEINE) if ORDNER.is_dir() else []
     namen = [f"{b}.md" for b in REIHENFOLGE if f"{b}.md" in namen] + [n for n in namen if n[:-3] not in REIHENFOLGE]
     bausteine = []
@@ -207,7 +216,7 @@ def inhalt():
     bilder = {k: {"text": v, "da": (ORDNER / "bilder" / f"{k}.png").is_file()} for k, v in _register("bilder.md", "Bild").items() if KENNUNG.match(k)}
     w = _willkommen()
     neu = {"willkommen": {k: w[k] for k in ("titel", "unterzeile", "text", "hinweis", "kacheln")}, "plan": w["plan"],
-           "hinweis_eingerichtet": w["hinweis_eingerichtet"], "fragen": fragen, "bausteine": bausteine, "begriffe": begriffe,
+           "hinweis_eingerichtet": w["hinweis_eingerichtet"], "ueberspringen_hinweis": w["ueberspringen_hinweis"], "setup": setup, "fragen": fragen, "bausteine": bausteine, "begriffe": begriffe,
            "bilder": bilder, "vorlagen": {kp: _vorlage(d) for kp, d in FORMULARE.items()}}
     with _cache_lock: _CACHE.update(stempel=st, inhalt=neu)
     return neu

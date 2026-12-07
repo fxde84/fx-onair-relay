@@ -53,9 +53,10 @@ GEHEIM = [("Meta-Token", re.compile(r"EAA[A-Za-z0-9]{20,}")),
           ("Discord-Webhook", re.compile(r"discord(?:app)?\.com/api/webhooks/\d+/[\w-]{20,}")),
           ("lange Zeichenkette", re.compile(r"(?<![\w/.-])[A-Za-z0-9_\-]{40,}(?![\w/.-])"))]
 KENNUNG = re.compile(r"^[a-z0-9][a-z0-9_-]*$")
-FRAGE_ABSCHNITTE = {"Antworten", "Karten", "Hinweise", "Hilfe"}
+FRAGE_ABSCHNITTE = {"Antworten", "Karten", "Hinweise", "Hilfe", "Setup"}   # Setup: Text für „Live-Erkennung: …“ auf „Dein Setup“
+BILDMARKE = re.compile(r"\[\[\s*bild:\s*([^\]\s]*)\s*\]\]")   # [[bild: kennung]] allein auf einer Zeile (Wunsch 37)
 WILLKOMMEN = "willkommen.md"
-WILLKOMMEN_FELDER = ["titel", "unterzeile", "text", "hinweis", "plan", "hinweis_eingerichtet"]   # alle Pflicht
+WILLKOMMEN_FELDER = ["titel", "unterzeile", "text", "hinweis", "ueberspringen_hinweis", "plan", "hinweis_eingerichtet"]   # alle Pflicht
 
 
 def _lesen(pfad):
@@ -189,8 +190,9 @@ def _einstieg(pfad, fehler, extra=None):
             fehler.append(f"{wo}: unbekannter Abschnitt '### {u}' (erlaubt: {', '.join(sorted(FRAGE_ABSCHNITTE))})")
         karten = _karten(abschnitte.get("Karten", ""), set(liste), wo, fehler)
         hinweise = _hinweise(abschnitte.get("Hinweise", ""), set(liste), wo, fehler)
+        setup = _setup(abschnitte.get("Setup"), liste, wo, fehler)
         if extra is not None:
-            extra[fid] = {"erklaerung": felder.get("erklaerung", ""), "karten": karten, "hinweise": hinweise,
+            extra[fid] = {"erklaerung": felder.get("erklaerung", ""), "karten": karten, "hinweise": hinweise, "setup": setup,
                           "hilfe": abschnitte.get("Hilfe", ""), "liste": liste}
     return fragen
 
@@ -211,6 +213,25 @@ def _karten(text, antworten, wo, fehler):
         else:
             karten[k] = [symbol, info]
     return karten
+
+
+def _setup(text, liste, wo, fehler):
+    """'### Setup' (freiwillig): '- kennung: Text' → {kennung: text}. Ist der Abschnitt da, braucht jede Antwort einen Eintrag."""
+    if text is None:
+        return {}
+    setup = {}
+    for z in [z.strip() for z in text.split("\n") if z.strip()]:
+        m = re.match(r"^- ([a-z0-9_-]+):\s*(\S.*)$", z)
+        if not m:
+            fehler.append(f"{wo}: Zeile in '### Setup' hat nicht die Form '- kennung: Text': {z}")
+        elif m.group(1) not in liste:
+            fehler.append(f"{wo}: '### Setup' nennt '{m.group(1)}' – diese Antwort gibt es nicht")
+        else:
+            setup[m.group(1)] = m.group(2).strip()
+    for a in liste:
+        if a not in setup:
+            fehler.append(f"{wo}: '### Setup' hat keinen Eintrag für '{a}'")
+    return setup
 
 
 def _hinweise(text, antworten, wo, fehler):
@@ -283,6 +304,8 @@ def einstieg_lesen(ordner):
     w = _willkommen(ordner, []) or {k: "" for k in WILLKOMMEN_FELDER} | {"kacheln": []}
     return {"willkommen": {k: w[k] for k in ("titel", "unterzeile", "text", "hinweis", "kacheln")},
             "plan": w["plan"], "hinweis_eingerichtet": w["hinweis_eingerichtet"],
+            "ueberspringen_hinweis": w["ueberspringen_hinweis"],   # Wunsch 37 – bewusst oben, nicht in "willkommen"
+            "setup": {fid: e["setup"] for fid, e in extra.items() if e["setup"]},
             "fragen": [{"id": fid, "text": texte[fid].get("text", ""), "erklaerung": extra[fid]["erklaerung"], "art": art,
                         "wann": sorted(wann), "zeigen_wenn": zw or "", "antworten": namen.get(fid, []),
                         "karten": extra[fid]["karten"], "hinweise": extra[fid]["hinweise"], "hilfe": extra[fid]["hilfe"]}
@@ -625,6 +648,15 @@ def pruefen(ordner, vollstaendig=False, bilder_pruefen=False):
                 fehler.append(f"{wo}: 'weiss-nicht' darf keinen Schritt überspringen lassen")
             if felder.get("bild") and felder["bild"] not in bilder:
                 fehler.append(f"{wo}: Bild '{felder['bild']}' fehlt in bilder.md")
+            for u, text in abschnitte.items():   # Bildmarken im Text (Wunsch 37)
+                for z in text.split("\n"):
+                    for m in BILDMARKE.finditer(z):
+                        if z.strip() != m.group(0):
+                            fehler.append(f"{wo}, '### {u}': Bildmarke {m.group(0)} muss auf einer eigenen Zeile stehen")
+                        if m.group(1) not in bilder:
+                            fehler.append(f"{wo}, '### {u}': Bild '{m.group(1)}' (Bildmarke) fehlt in bilder.md")
+                        elif m.group(1) == felder.get("bild"):
+                            fehler.append(f"{wo}: Bild '{m.group(1)}' doppelt – als Feld 'bild:' und als Bildmarke")
             for l in [x.strip() for x in felder.get("link", "").split(",") if x.strip()]:
                 if l not in links:
                     fehler.append(f"{wo}: Link '{l}' fehlt in links.md")

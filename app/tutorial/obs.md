@@ -9,7 +9,7 @@ quellen:
 ## Schritt: obs-websocket
 titel: In OBS den WebSocket-Server einschalten
 abschnitt: Live-Erkennung über OBS
-ueberspringen_wenn: programm=streamlabs | programm=meld | programm=xsplit | programm=prism | programm=browser | programm=konsole | programm=handy | programm=anderes
+ueberspringen_wenn: programm=streamlabs | programm=meld | programm=xsplit | programm=prism | programm=vmix | programm=browser | programm=konsole | programm=handy | programm=anderes
 kontrollpunkt: –
 begriffe: obs-websocket
 hinweis: sicherheit
@@ -42,7 +42,7 @@ In den WebSocket-Servereinstellungen ist „WebSocket-Server aktivieren“ angeh
 ## Schritt: obs-in-app
 titel: OBS in der App verbinden und testen
 abschnitt: Live-Erkennung über OBS
-ueberspringen_wenn: programm=streamlabs | programm=meld | programm=xsplit | programm=prism | programm=browser | programm=konsole | programm=handy | programm=anderes
+ueberspringen_wenn: programm=streamlabs | programm=meld | programm=xsplit | programm=prism | programm=vmix | programm=browser | programm=konsole | programm=handy | programm=anderes
 kontrollpunkt: testen:obs
 begriffe: test-knopf
 
@@ -53,12 +53,14 @@ Du trägst das OBS-Passwort in die App ein und prüfst die Verbindung.
 Erst mit dem Passwort darf FX OnAir Relay mit OBS sprechen. Sie hört dabei nur zu („Stream gestartet“, „Stream beendet“) und verändert in OBS nichts.
 
 ### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„OBS verbinden“**.
+
 1. **Adresse** `127.0.0.1` und **Port** `4455` so lassen, wenn OBS auf demselben PC läuft.
 2. **Server-Passwort** einfügen → **„Speichern“**.
 3. OBS muss geöffnet sein → **„Verbindung testen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Der Test meldet eine Verbindung, und oben in der App steht bei der Live-Erkennung „OBS verbunden“.
+Die Karte „OBS verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung **OBS** mit grünem Punkt „verbunden mit OBS …“.
 
 ### Typische Fehler
 - **„Passwort stimmt nicht“:** In OBS neu kopieren – auf Leerzeichen achten.

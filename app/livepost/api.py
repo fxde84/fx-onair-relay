@@ -2,7 +2,7 @@
 Zugangsdaten gehen nur hinein (zugang_speichern), nie heraus – die Oberfläche sieht nur „vorhanden/fehlt“.
 """
 import os, re, threading, time, traceback, webbrowser
-from . import ablauf as ablauf_mod, abfrager, autostart, bilder, kick, meta, quellen, twitch, verknuepfung, discord, einstellungen, obs, pfade, protokoll, tresor, tutorial, updates, videos, vorlagen, x, youtube
+from . import ablauf as ablauf_mod, abfrager, autostart, bilder, kick, meta, quellen, twitch, verknuepfung, discord, einstellungen, obs, pfade, programme, protokoll, tresor, tutorial, updates, videos, vorlagen, x, youtube
 from .einstellungen import NAMEN, PLATTFORMEN
 from . import tray as tray_mod
 from .protokoll import LOG, verlauf
@@ -79,7 +79,7 @@ class Api:
         if not (start and all(a.get(f) for f in start)): a = {}
         ein = self._eingerichtet(z)
         q = set(a.get("streamen") or []) | (ein & set(quellen))
-        if a.get("programm") in ("obs", "weiss-nicht") or (z.get("obs") or {}).get("verbunden"): q.add("obs")
+        if a.get("programm") in (*programme.PROGRAMME, "weiss-nicht") or (z.get("obs") or {}).get("verbunden"): q.add("obs")
         pl = set(a.get("posten") or []) | (ein & set(alle_p)) | {p for p in alle_p if z["plattformen"][p]["an"]}
         return {"quellen": [x for x in quellen if x in q], "plattformen": [x for x in alle_p if x in pl]}
     def _zustand(self):
@@ -88,9 +88,12 @@ class Api:
             c = e["plattformen"][p]; st = tresor.stand(p); ok, code = ablauf_mod.bereit(p, e)
             platt[p] = {"name": NAMEN[p], "an": c["an"], "pause": c["pause"], "geprueft": c["geprueft"], "zugang": st["da"], "felder": st["felder"],
                         "bereit": ok, "grund": ablauf_mod.ZUSTAND_TEXT.get(code, ""), "bild": bool(bilder.laden(c.get("bild")))}
-        o = tresor.stand("obs")
-        return {"version": pfade.VERSION, "obs": dict(K.waechter.zustand) if K.waechter else {}, "obs_passwort": o["felder"].get("passwort", False),
-                "obs_geprueft": e["obs"]["geprueft"], "sitzung": K.ablauf.sitzung(), "plattformen": platt, "aufgabe": self.aufgabe_status(),
+        o = tresor.stand("obs"); pa = programme.art(e); pp = programme.PROGRAMME[pa]
+        # „obs“ steht seit 0.17.0 für das gewählte Streaming-Programm (OBS, PRISM, Streamlabs, Meld, vMix); obs_passwort = Passwort/Token vorhanden
+        return {"version": pfade.VERSION, "obs": dict(K.waechter.zustand) if K.waechter else {}, "obs_passwort": programme.geheim_da(pa),
+                "obs_geprueft": e[pa]["geprueft"],
+                "programm": {"art": pa, "name": pp["name"], "kurz": pp["kurz"], "geheim": pp["geheim"], "host": e[pa]["host"], "port": e[pa]["port"],
+                             "gewaehlt": e["programm"]["art"], "liste": [[k, v["name"]] for k, v in programme.PROGRAMME.items()]}, "sitzung": K.ablauf.sitzung(), "plattformen": platt, "aufgabe": self.aufgabe_status(),
                 "autostart": autostart.stand(), "autostart_moeglich": autostart.moeglich(), "verknuepfung_moeglich": verknuepfung.moeglich(), "daten": str(pfade.fuer_explorer(pfade.DATEN)), "portabel": pfade.PORTABEL, "testprofil": pfade.TESTPROFIL,
                 "update": {"status": updates.STAND["status"], "neu": updates.STAND["neu"], "laden": updates.LADEN["status"]},
                 "tray": bool(K.tray and K.tray.da), "tresor_fehler": o.get("fehler"),
@@ -182,6 +185,9 @@ class Api:
             k = {"meta" if x in ("facebook", "instagram") else x for x in ein}
             if k: k |= {"stream", "an"}
             s["karten"] = [x for x in tutorial.KARTEN if x in k]; s["plan"] = []
+        elif s["antworten"].get("programm") in programme.PROGRAMME and "obs" not in s["karten"]:
+            # 0.17.0: Streamlabs, PRISM, Meld, vMix werden direkt angebunden → Karte „Programm verbinden“ (Kennung obs) wie bei OBS
+            s["karten"] = ["obs"] + s["karten"]
         return s
     def start_ziel(self):
         """Wohin die Oberfläche beim Start geht (Wunsch 36). Den Update-Start (Fenster „Versionen“) erkennt die Oberfläche selbst
@@ -288,17 +294,23 @@ class Api:
                     if u and not re.match(r"^https://\S+$", u): raise ValueError(f"Link für {einstellungen.STREAM_PLATTFORMEN[p]} muss mit https:// beginnen.")
                     d["stream"]["links"][p] = u
                 geaendert.append("stream")
-            if "obs" in teil:
-                o = teil["obs"] or {}
-                if "an" in o: d["obs"]["an"] = bool(o["an"]); neu_obs[0] = True
+            if "programm" in teil:   # 0.17.0: gewähltes Streaming-Programm ("" = aus der Einstiegsfrage)
+                pa = str((teil["programm"] or {}).get("art") or "")
+                if pa and pa not in programme.PROGRAMME: raise ValueError("Unbekanntes Programm.")
+                if pa != d["programm"]["art"]: d["programm"]["art"] = pa; neu_obs[0] = True
+                geaendert.append("programm")
+            for pk in programme.PROGRAMME:   # Adresse/Port je Programm (OBS zusätzlich „an“ = Live-Erkennung über das Programm)
+                if pk not in teil: continue
+                o, kurz = teil[pk] or {}, programme.PROGRAMME[pk]["kurz"]
+                if "an" in o and pk == "obs": d["obs"]["an"] = bool(o["an"]); neu_obs[0] = True
                 if "host" in o:
                     h = str(o["host"] or "").strip() or "127.0.0.1"
-                    if not re.match(r"^[\w.\-]+$", h): raise ValueError("OBS-Adresse: nur Name oder IP, z. B. 127.0.0.1")
-                    if h != d["obs"]["host"]: d["obs"]["host"] = h; d["obs"]["geprueft"] = None; neu_obs[0] = True
+                    if not re.match(r"^[\w.\-]+$", h): raise ValueError(f"{kurz}-Adresse: nur Name oder IP, z. B. 127.0.0.1")
+                    if h != d[pk]["host"]: d[pk]["host"] = h; d[pk]["geprueft"] = None; neu_obs[0] = True
                 if "port" in o:
-                    pt = _zahl(o["port"], 1, 65535, "OBS-Port")
-                    if pt != d["obs"]["port"]: d["obs"]["port"] = pt; d["obs"]["geprueft"] = None; neu_obs[0] = True
-                geaendert.append("obs")
+                    pt = _zahl(o["port"], 1, 65535, f"{kurz}-Port")
+                    if pt != d[pk]["port"]: d[pk]["port"] = pt; d[pk]["geprueft"] = None; neu_obs[0] = True
+                geaendert.append(pk)
             if "twitch" in teil:
                 tw = teil["twitch"] or {}
                 for k in ("an", "erkennung", "titel_spiel"):
@@ -494,8 +506,23 @@ class Api:
         return bilder.daten_url(einstellungen.lesen()["plattformen"][p].get("bild"))
 
     # ---------- Zugänge (Einrichtungs-Assistent) ----------
+    def _programm_speichern(self, werte):
+        """Karte „Programm verbinden“ (p = "obs"): Passwort bzw. Token für das gewählte Programm."""
+        e = einstellungen.lesen(); a = programme.art(e); P = programme.PROGRAMME[a]
+        if not P["geheim"]: raise ValueError(f"{P['name']} braucht kein Passwort – einfach „Verbindung testen“.")
+        werte = werte or {}
+        v = str(werte.get(P["geheim"]) or werte.get("passwort") or "").strip()
+        if not v: raise ValueError("Nichts eingetragen.")
+        if P["geheim"] == "token" and (len(v) < 8 or " " in v): raise ValueError(f"{P['kurz']}: Der Token sieht nicht richtig aus (zu kurz oder mit Leerzeichen).")
+        tresor.speichern(a, {P["geheim"]: v})
+        einstellungen.aendern(lambda d: d[a].update(geprueft=None))
+        if K.waechter: K.waechter.neu_verbinden()
+        LOG.schreiben(f"{P['kurz']}: {'Token' if P['geheim'] == 'token' else 'Passwort'} gespeichert (Windows-Anmeldeinformationsverwaltung). Jetzt bitte testen.", "ok")
+        verlauf("einstellung", f"{P['kurz']}: Zugang gespeichert", plattform="obs")
+        return self.zustand()
     def zugang_speichern(self, p, werte):
-        if p not in tresor.FELDER or p in EIGENE_SCHRITTE: raise ValueError("Unbekannter Zugang.")
+        if p == "obs": return self._programm_speichern(werte)
+        if p not in tresor.FELDER or p in EIGENE_SCHRITTE or p in programme.PROGRAMME: raise ValueError("Unbekannter Zugang.")
         w = {k: str(v or "").strip() for k, v in (werte or {}).items() if k in tresor.FELDER[p]}
         if p == "discord" and w.get("webhook"): w["webhook"] = discord.adresse_pruefen(w["webhook"])
         if p in ("x", "facebook", "instagram"):
@@ -898,23 +925,29 @@ class Api:
         return self.zustand()
 
     def zugang_loeschen(self, p):
-        if p not in tresor.FELDER or p in EIGENE_SCHRITTE: raise ValueError("Unbekannter Zugang.")
-        tresor.loeschen(p)
-        if p == "obs":
-            einstellungen.aendern(lambda d: d["obs"].update(geprueft=None))
+        if p not in tresor.FELDER or p in EIGENE_SCHRITTE or (p in programme.PROGRAMME and p != "obs"): raise ValueError("Unbekannter Zugang.")
+        name = NAMEN[p]
+        if p == "obs":   # das gewählte Programm (OBS, PRISM, Streamlabs …)
+            a = programme.art(einstellungen.lesen()); name = programme.PROGRAMME[a]["kurz"]
+            if programme.PROGRAMME[a]["geheim"]: tresor.loeschen(a)
+            einstellungen.aendern(lambda d: d[a].update(geprueft=None))
             if K.waechter: K.waechter.neu_verbinden()
-        else: einstellungen.aendern(lambda d: d["plattformen"][p].update(geprueft=None, an=False))
-        LOG.schreiben(f"{NAMEN[p]}: Zugang gelöscht."); verlauf("einstellung", f"{NAMEN[p]}: Zugang gelöscht", plattform=p)
+        else:
+            tresor.loeschen(p); einstellungen.aendern(lambda d: d["plattformen"][p].update(geprueft=None, an=False))
+        LOG.schreiben(f"{name}: Zugang gelöscht."); verlauf("einstellung", f"{name}: Zugang gelöscht", plattform=p)
         return self.zustand()
 
     def zugang_testen(self, p):
-        if p not in tresor.FELDER or p in EIGENE_SCHRITTE: raise ValueError("Unbekannter Zugang.")
+        if p not in tresor.FELDER or p in EIGENE_SCHRITTE or (p in programme.PROGRAMME and p != "obs"): raise ValueError("Unbekannter Zugang.")
+        e0 = einstellungen.lesen(); a = programme.art(e0)
+        name = programme.PROGRAMME[a]["kurz"] if p == "obs" else NAMEN[p]
         def test():
-            LOG.schreiben(f"▶ {NAMEN[p]}: Zugang testen (es wird nichts gepostet)", "titel")
+            LOG.schreiben(f"▶ {name}: Zugang testen (es wird nichts gepostet)", "titel")
             e = einstellungen.lesen()
-            if p == "obs":
-                info = obs.einmal_testen(e["obs"]["host"], e["obs"]["port"], tresor.lesen("obs").get("passwort", ""))
-                einstellungen.aendern(lambda d: d["obs"].update(geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info}))
+            if p == "obs":   # 0.17.0: das gewählte Programm
+                try: info = programme.testen(a, e[a]["host"], e[a]["port"], programme.geheim(a))
+                except ConnectionRefusedError: raise RuntimeError(f"{name} antwortet nicht.")
+                einstellungen.aendern(lambda d: d[a].update(geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info}))
                 if K.waechter: K.waechter.neu_verbinden()
             else:
                 if not tresor.vorhanden(p): raise RuntimeError("Kein Zugang eingetragen.")
@@ -922,19 +955,19 @@ class Api:
                 info = {"discord": lambda: discord.testen(z["webhook"]), "x": lambda: x.testen(z),
                         "facebook": lambda: meta.fb_testen(z), "instagram": lambda: meta.ig_testen(z)}[p]()
                 einstellungen.aendern(lambda d: d["plattformen"][p].update(geprueft={"zeit": time.strftime("%d.%m.%Y %H:%M"), "info": info}))
-            LOG.schreiben(f"✔ {NAMEN[p]}: Zugang funktioniert – {info}", "ok")
-            verlauf("test", f"{NAMEN[p]}: Zugang OK – {info}", plattform=p)
+            LOG.schreiben(f"✔ {name}: Zugang funktioniert – {info}", "ok")
+            verlauf("test", f"{name}: Zugang OK – {info}", plattform=p)
             return f"Zugang funktioniert – {info}"
         def mit_fehler():
             try: return test()
             except Exception as f:
-                if p == "obs": einstellungen.aendern(lambda d: d["obs"].update(geprueft=None))
+                if p == "obs": einstellungen.aendern(lambda d: d[a].update(geprueft=None))
                 else:   # nicht getestet = postet nicht (bereit() verlangt den Test); der Schalter bleibt, wie er ist
                     einstellungen.aendern(lambda d: d["plattformen"][p].update(geprueft=None))
                     LOG.schreiben(f"{NAMEN[p]}: Bis zu einem erfolgreichen Test wird nicht gepostet.", "warn")
-                verlauf("test", f"{NAMEN[p]}: Test fehlgeschlagen – {f}", ok=False, plattform=p)
+                verlauf("test", f"{name}: Test fehlgeschlagen – {f}", ok=False, plattform=p)
                 raise
-        return aufgabe(f"{NAMEN[p]} testen", mit_fehler)
+        return aufgabe(f"{name} testen", mit_fehler)
 
     def obs_neu_verbinden(self):
         if K.waechter: K.waechter.neu_verbinden()

@@ -155,7 +155,7 @@ with sync_playwright() as pw:
     st = api("tutorial_stand")
     pruefe("„Los geht's“: gespeichert, Einrichtung beim ersten Baustein", s.is_hidden("#assistent") and s.is_visible("#s-einrichtung") and st["start_fertig"]
            and st["antworten"]["posten"] == ["discord", "instagram"] and st["aktiv"] == st["plan"][0]["id"] and st["willkommen_gesehen"] and not st["uebersprungen"])
-    pruefe("… Tutorial-Spalte zeigt den Plan", s.eval_on_selector_all("#tf-plan > li", "l => l.map(x => x.dataset.baustein)") == [p["id"] for p in st["plan"]])
+    pruefe("… Tutorial-Spalte zeigt den Plan", s.eval_on_selector_all("#tf-tabs [role=tab]", "l => l.map(x => x.dataset.baustein)") == [p["id"] for p in st["plan"]])
 
     # Prüffall 6: mitten im Baustein schließen und neu starten
     s.click("#tf-habich"); s.wait_for_timeout(400)
@@ -169,7 +169,7 @@ with sync_playwright() as pw:
     api("zugang_speichern", "discord", {"webhook": HOOK}); api("zugang_testen", "discord"); warten_aufgabe()
     s.reload(); s.wait_for_timeout(1500)
     pruefe("… Discord eingerichtet → Hinweis oben in der Tutorial-Spalte", s.is_visible("#tf-eingerichtet") and "Postet die App bei dir schon" in s.inner_text("#tf-eingerichtet")
-           and s.evaluate("document.querySelector('#tf').children[1].id") == "tf-eingerichtet")
+           and s.evaluate("document.querySelector('#tf-panel').children[0].id") == "tf-eingerichtet")
 
     # Prüffall 8: Plattform hinzufügen → Assistent ab Seite 2, vorbelegt
     s.click('#ei-schritte > [data-schritt="neu"] .schritt-kopf'); s.wait_for_timeout(300)
@@ -179,7 +179,7 @@ with sync_playwright() as pw:
     karte_waehlen(s, "streamen", "youtube"); s.click("#as-weiter"); s.wait_for_timeout(150)
     pruefe("… Discord und Instagram vorbelegt", s.is_checked('#assistent label[data-antwort="discord"] input') and s.is_checked('#assistent label[data-antwort="instagram"] input'))
     s.click("#as-weiter"); s.wait_for_timeout(300); s.click("#as-los"); s.wait_for_timeout(800)
-    pruefe("… übernommen: YouTube im Plan, Antworten zu Discord bleiben", "youtube" in [x["id"] for x in api("tutorial_stand")["plan"]] and s.locator('#tf-plan [data-baustein="youtube"]').count() == 1)
+    pruefe("… übernommen: YouTube im Plan, Antworten zu Discord bleiben", "youtube" in [x["id"] for x in api("tutorial_stand")["plan"]] and s.locator('#tf-tabs [data-baustein="youtube"]').count() == 1)
     s.click('#ei-schritte > [data-schritt="neu"] .schritt-kopf'); s.wait_for_timeout(300); s.click("#as-ueberspringen"); s.wait_for_timeout(300)
     pruefe("… abbrechen ändert nichts", s.is_hidden("#assistent") and not api("tutorial_stand")["uebersprungen"] and api("tutorial_stand")["start_fertig"])
     api("tutorial_merken", {"aus": True}); s.reload(); s.wait_for_timeout(1500)
@@ -190,7 +190,7 @@ with sync_playwright() as pw:
     pruefe("Klick auf „Einrichtung“ öffnet den Assistenten nicht von selbst", s.is_hidden("#assistent"))
 
     # spätere Fragen im Tutorial: ?-Knopf statt „So siehst du es nach“
-    s.click('[data-baustein="meta"] .tf-b-kopf'); s.wait_for_selector("#tf-bfragen")
+    s.click('#tf-tabs [data-baustein="meta"]'); s.wait_for_selector("#tf-bfragen")
     pruefe("spätere Fragen: ?-Knopf statt „So siehst du es nach“", s.locator("#tf-bfragen .as-hilfe-knopf").count() >= 1
            and "So siehst du es nach" not in s.inner_text("#tf"))
     hk = s.locator("#tf-bfragen .as-hilfe-knopf").first; hk.click(); s.wait_for_timeout(150)

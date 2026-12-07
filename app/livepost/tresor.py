@@ -9,6 +9,8 @@ DIENST = pfade.NAME + (" (Test)" if pfade.TESTPROFIL else "")   # Testprofil: ei
 ALT_DIENST = pfade.ALT_NAME + (" (Test)" if pfade.TESTPROFIL else "")   # bis 0.13.0 (Umzug: umzug.py)
 FELDER = {
     "obs": ("passwort",),
+    "prism": ("passwort",),     # 0.17.0: PRISM Live Studio (obs-websocket)
+    "streamlabs": ("token",),   # 0.17.0: Streamlabs Desktop, API-Token aus „Remote Control“
     "discord": ("webhook",),
     "x": ("api_key", "api_secret", "access_token", "access_secret"),
     "facebook": ("page_id", "page_token"),
@@ -17,7 +19,7 @@ FELDER = {
     "youtube": ("client_secret", "access_token", "refresh_token"),
     "kick": ("client_secret",),
 }
-PFLICHT = {"obs": (), "discord": ("webhook",), "x": FELDER["x"], "facebook": FELDER["facebook"], "instagram": FELDER["instagram"], "twitch": FELDER["twitch"],
+PFLICHT = {"obs": (), "prism": (), "streamlabs": ("token",), "discord": ("webhook",), "x": FELDER["x"], "facebook": FELDER["facebook"], "instagram": FELDER["instagram"], "twitch": FELDER["twitch"],
           "youtube": ("client_secret", "refresh_token"), "kick": ("client_secret",)}   # OBS geht auch ohne Passwort (wenn in OBS ausgeschaltet)
 
 class TresorFehler(RuntimeError): pass

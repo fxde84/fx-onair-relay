@@ -62,6 +62,13 @@ KICK_CID = "01KICKTESTCLIENT00000001"; KICK_SECRET = "kick-GEHEIM-secret-abcdefg
 def obs(befehl):
     return json.loads(urllib.request.urlopen(f"http://127.0.0.1:{OBS_PORT + 1}/{befehl}", timeout=5).read())
 
+# ---------- Attrappe Streamlabs / Meld / vMix (0.17.0, programme_attrappe.py) ----------
+PROG_BASIS = 4470
+PROG_PORT = {"streamlabs": PROG_BASIS, "meld": PROG_BASIS + 1, "vmix": PROG_BASIS + 2}
+SL_TOKEN = "sl-GEHEIM-token-abcdef123456"
+def prog(p, befehl):
+    return json.loads(urllib.request.urlopen(f"http://127.0.0.1:{PROG_BASIS + 3}/{p}/{befehl}", timeout=5).read())
+
 # ---------- Netz ----------
 def netz():
     try: return (AUS / "netz.log").read_text(encoding="utf-8").splitlines()
@@ -99,11 +106,14 @@ def frisch(*extra):
     app_stoppen()
     shutil.rmtree(DATEN, ignore_errors=True); DATEN.mkdir(parents=True)
     for p in AUS.iterdir():
-        if p.name not in ("obs.log", "app.log", "twitch.log"): p.unlink() if p.is_file() else shutil.rmtree(p)
+        if p.name not in ("obs.log", "app.log", "twitch.log", "programme.log"): p.unlink() if p.is_file() else shutil.rmtree(p)
     try: obs("aus"); obs(f"passwort?pw={OBS_PW}"); obs("zu?an=0")
     except Exception: pass
     try: twitch("stumm?an=0")
     except Exception: pass
+    for p in PROG_PORT:
+        try: prog(p, "aus"); prog(p, "zu?an=0"); prog(p, "trennen")
+        except Exception: pass
     return app_starten(*extra)
 
 

@@ -2,7 +2,7 @@
 
 (bis Version 0.13.0 hieß die App „FXDE84 Live-Posting“)
 
-Stand: 07.12.2026, Version 0.14.0 (Erkennung: OBS, Twitch, YouTube, Kick, neue YouTube-Videos/Shorts/Premieren → Posts: Discord mit mehreren Kanälen, X, Facebook, Instagram)
+Stand: 07.12.2026, Version 0.17.0 (Erkennung: OBS, PRISM, Streamlabs, Meld, vMix, Twitch, YouTube, Kick, neue YouTube-Videos/Shorts/Premieren → Posts: Discord mit mehreren Kanälen, X, Facebook, Instagram)
 
 ## 1. Einmalig installieren
 
@@ -33,13 +33,16 @@ Die App heißt jetzt **FX OnAir Relay**. Beim ersten Start von 0.14.0 zieht sie 
 - Was umgezogen ist, steht im Protokoll und im Verlauf (Art „Einstellung“, beginnt mit „Umzug:“).
 - **Läuft die alte Version noch**, startet die neue nicht und zeigt eine Meldung. Dann die alte über das Symbol neben der Uhr → **Beenden** schließen und die neue noch einmal starten.
 
-## 2b. Übersicht (Startseite, ab 0.10.0)
+## 2b. Übersicht (Startseite, neu aufgebaut in 0.16.0)
 
-- **Oben der Statusbereich:** ein Satz, was gerade los ist: **„Bereit“** (die App wartet auf deinen Live-Start; kompakt in einer Zeile), **„Keine Live-Erkennung“** (OBS und die anderen Quellen sind nicht verbunden), **„Live erkannt – Post in … s“** (Wartezeit läuft) oder **„Du bist live“** (mit Dauer, rot umrandet). Daneben eine Pille mit Name und Status-LED je Verbindung (ab 0.12.0 alle): erst die Quellen (OBS, Twitch, YouTube, Kick), nach einem Strich die Plattformen, auf denen gepostet wird (Discord, X, Facebook, Instagram). Gezeigt wird, was du in den Einstiegsfragen gewählt hast, dazu alles, was schon eingerichtet oder eingeschaltet ist. Ohne beantwortete Fragen erscheinen alle. Grau heißt „nicht eingerichtet“ oder „aus“. Beim Darüberfahren steht der genaue Stand. Während eines Streams stehen hier die Posts je Plattform mit Stand und, falls nötig, **ist angekommen / fehlt** und **Jetzt posten**. **Neu verbinden** (nur sichtbar, wenn OBS nicht verbunden ist) baut die Verbindung zu OBS neu auf.
-- **Links: Titel und Kategorie (Ersatz)** – nur nötig, wenn Twitch, YouTube oder Kick keinen Titel liefern. **Rechts:** siehe nächster Punkt. **Darunter: Vorschau** („So würde gepostet“), die Plattformen nebeneinander.
-- **Rechts: Posten beim Live-Start**, eine Zeile je Plattform (dieselbe Auswahl wie bei den Pillen) mit Zustand und zwei Schaltern: **Pause** (sendet garantiert nichts) und **An** (postet beim Live-Start; fragt beim Einschalten nach). Mit der Maus über der Zeile steht, wann der Zugang zuletzt getestet wurde.
-- **Darunter:** YouTube-Videos, Shorts und Premieren, nur wenn die Video-Erkennung eingeschaltet ist.
-- Auf großen Bildschirmen ist die Übersicht begrenzt breit und mittig. Im schmalen Fenster (unter etwa 1000 Pixel) stehen die Spalten untereinander.
+- **Oben:** ein kurzer Text, was die App macht und was die Übersicht zeigt.
+- **Darunter drei gleich hohe Karten nebeneinander:**
+  1. **Status:** ein Satz, was gerade los ist. **„Bereit“** heißt, die App wartet auf deinen Live-Start. **„Keine Live-Erkennung“** heißt, OBS und die anderen Quellen sind nicht verbunden. **„Live erkannt“** heißt, die Wartezeit läuft. **„Du bist live“** zeigt Titel und Dauer und darunter die Posts mit „ist angekommen“ / „fehlt“ / „Jetzt posten“. Unter „Live-Erkennung“ steht je Quelle eine Zeile mit Punkt und Zustand (OBS, Twitch, YouTube, Kick). Unter „Posten auf“ steht je Plattform eine Pille (der Zustand steht im Tooltip). Ist OBS getrennt, gibt es „OBS neu verbinden“.
+  2. **Posten beim Live-Start:** eine Zeile je Plattform mit Zustand und zwei Schaltern. **Pause** sendet garantiert nichts. **An** postet beim Live-Start; beim Einschalten fragt die App nach.
+  3. **Titel und Kategorie (Ersatz):** nur nötig, wenn Twitch, YouTube oder Kick keinen Titel liefern.
+- **Darunter: Vorschau** („So würde gepostet“), die Plattformen nebeneinander. Es wird nichts gesendet.
+- **Ganz unten:** YouTube-Videos, Shorts und Premieren, nur wenn die Video-Erkennung eingeschaltet ist.
+- Auf großen Bildschirmen ist die Übersicht begrenzt breit und mittig. Wird das Fenster sehr schmal, stehen die Karten untereinander.
 
 ## 3. Einrichtung (Seite „Einrichtung“)
 
@@ -49,8 +52,11 @@ Die App heißt jetzt **FX OnAir Relay**. Beim ersten Start von 0.14.0 zieht sie 
 
 **Aufbau (ab 0.9.0):**
 - **Erster Start (ab 0.15.0):** Der Assistent stellt drei Fragen: womit und wo du streamst und wo gepostet werden soll. Danach zeigt die Einrichtung nur die passenden **Karten**.
-- **Links stehen die Karten** (ab 0.9.3 auf 40 % der Breite, drei pro Reihe, alle gleich groß), eine je Plattform, dazu „Dein Kanal“, „Einschalten“ und „Plattform hinzufügen“. Jede Karte zeigt ein Symbol, einen **Stand-Punkt** (grün = eingerichtet, gelb = angefangen, grau = offen) und kurze Infos, z. B. den Webhook-Namen oder deinen Kanal. Ein Klick auf eine Karte öffnet ihre Felder und Knöpfe; die Anleitung steht darin als zugeklappte **Kurzfassung** (aufgeklappt, wenn das Tutorial ausgeblendet ist). Schließen mit ✕ oder Esc. Die violett umrandete Karte ist die nächste Pflicht.
-- **Rechts steht das Tutorial** (60 % der Breite), freiwillig. Screenshots stehen neben dem Text, im schmalen Fenster darunter. Es erklärt Schritt für Schritt, was du tust und warum, mit Knöpfen „Zurück“, „Hab ich schon“, „Weiter“ und „Karte öffnen“.
+- **Links stehen die Karten** (ab 0.18.0 nehmen sie den ganzen Platz neben dem Tutorial ein; drei pro Reihe, alle gleich groß), eine je Plattform, dazu „Dein Kanal“, „Einschalten“ und „Plattform hinzufügen“. Jede Karte zeigt ein Symbol, einen **Stand-Punkt** (grün = eingerichtet, gelb = angefangen, grau = offen) und kurze Infos, z. B. den Webhook-Namen oder deinen Kanal. Ein Klick auf eine Karte öffnet ihre Felder und Knöpfe; die Anleitung steht darin als zugeklappte **Kurzfassung** (aufgeklappt, wenn das Tutorial ausgeblendet ist). Schließen mit ✕ oder Esc. Das Schild „Tutorial: … von …“ auf einer Karte zeigt, wie weit du im Tutorial bist (ab 0.18.0 ohne farbigen Rahmen).
+- **Rechts steht das Tutorial** (ab 0.18.0 höchstens etwa 48 rem breit, damit es sich gut liest), freiwillig. Es erklärt Schritt für Schritt, was du tust und warum, mit Knöpfen „Zurück“, „Hab ich schon“, „Weiter“ und „Karte öffnen“.
+  - **Tabs am rechten Rand (ab 0.18.0):** einer je Plattform, mit Symbol, Namen und Stand (✔ fertig, „1/10“ erledigte Schritte, gelber Punkt = fast fertig). Ein Klick wechselt, du landest wieder beim Schritt, an dem du warst. Mit der Tastatur: Tab-Taste bis zur Leiste, dann Pfeiltasten und Enter oder Leertaste. Darunter „+ Plattform hinzufügen“, ganz unten „Tutorial ausblenden“. Im schmalen Fenster stehen die Tabs als Reihe über dem Text.
+  - **Screenshots** stehen direkt im Text an der passenden Stelle, so breit wie der Text. Ein Klick vergrößert sie, Esc schließt.
+  - **„Alle Schritte“** ist zugeklappt; aufklappen und einen Schritt anklicken springt dorthin.
   - **Fragen zu einer Plattform** stellt es erst, wenn du mit ihr anfängst (z. B. zu Instagram und Facebook).
   - **Test geklappt:** Klappt der Test einer Karte, gilt die ganze Plattform im Tutorial als erledigt.
   - **Ausblenden:** „Tutorial ausblenden“ schaltet es ab, die App merkt sich das.
@@ -59,7 +65,7 @@ Die App heißt jetzt **FX OnAir Relay**. Beim ersten Start von 0.14.0 zieht sie 
 
 Die Karten im Einzelnen:
 
-1. **OBS:** In OBS unter Werkzeuge → WebSocket-Servereinstellungen den Server aktivieren und das Passwort kopieren. In der App einfügen, **Speichern**, **Verbindung testen**.
+1. **Programm verbinden (ab 0.17.0, vorher „OBS“):** Wähle dein Streaming-Programm: OBS Studio, PRISM Live Studio, Streamlabs Desktop, Meld Studio oder vMix. Die Kurzfassung in der Karte zeigt, was du im Programm einschaltest. Streamlabs braucht den API-Token (Einstellungen → Remote Control → QR-Code → Details anzeigen), PRISM wie OBS das WebSocket-Passwort, Meld und vMix nur „Verbindung testen“ (Meld: „Allow remote connections“ einschalten). Meld und vMix haben kein Passwort – jedes Programm auf dem PC kann sie steuern; die App liest nur. XSplit, Handy, Konsole und Browser erkennt die App über Twitch, YouTube oder Kick. Für OBS: In OBS unter Werkzeuge → WebSocket-Servereinstellungen den Server aktivieren und das Passwort kopieren. In der App einfügen, **Speichern**, **Verbindung testen**. Ab 0.16.1 verbindet sich die App erst mit OBS, wenn ein Passwort gespeichert ist oder „Verbindung testen“ geklappt hat. Vorher steht bei OBS grau „nicht eingerichtet“ und oben „keine Live-Erkennung“.
 2. **Discord:** Webhook im Kanal anlegen (Kanal bearbeiten → Integrationen → Webhooks) und die URL beim **Hauptkanal** einfügen. Dann **Speichern** und **Zugang testen**. Der Test postet nichts.
    **Weitere Kanäle (optional):** Unter „Weitere Kanäle“ Name (z. B. „Neue Videos“) und Webhook-URL eines anderen Kanals eintragen → **Kanal hinzufügen** → **Testen**. Darunter bei „Welche Meldung geht in welchen Kanal?“ für Live-Start, Neues Video und Neuer Short je einen Kanal wählen. Ein Kanal wird erst benutzt, wenn er getestet ist.
 3. **X:** Auf console.x.com eine App mit „Read and write“ anlegen. Erst danach Access Token und Secret erzeugen. Die vier Werte einfügen, **Speichern**, **Zugang testen**. Guthaben bei X nicht vergessen.
@@ -152,6 +158,7 @@ Schritt für Schritt für Twitch, YouTube und Kick: `doku/pruefliste-twitch-yout
 ## 8. Autostart
 
 > **Navigation (ab 0.13.0):** Einstellungen → Programm → **„Navigation: oben | seitlich“**. Seitlich steht links eine Leiste mit Symbol und Name. Der Knopf « klappt sie auf Symbole ein, der Name steht dann im Tooltip. Die App merkt sich beides. Im schmalen Fenster (unter etwa 1050 Pixel) ist die Seitenleiste immer eingeklappt. Oben steht die Navigation dann in einer eigenen Zeile unter dem Titel.
+> **Ab 0.16.0 ohne Kopfband:** Bei „seitlich“ gibt es oben keine Leiste mehr. Logo, Navigation, Live-Zustand („nicht live“ / „LIVE“) und Version stehen dann in der Seitenleiste. Ein Klick auf die Version öffnet „Versionen“. Eingeklappt zeigt die Leiste das Logo-Zeichen, den Live-Zustand als Punkt (Text im Tooltip) und die Versionsnummer.
 
 Einstellungen → **Mit Windows starten**. Die App startet dann unsichtbar, nur mit dem Symbol neben der Uhr.
 

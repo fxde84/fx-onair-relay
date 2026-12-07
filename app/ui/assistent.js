@@ -51,6 +51,7 @@ function asZeichnen() {
   $('#as-los').hidden = s !== 'setup';
   $('#as-start').hidden = s !== 'willkommen';
   $('#as-spaeter-text').hidden = s !== 'willkommen';
+  if (TI.ueberspringen_hinweis) $('#as-spaeter-text').textContent = TI.ueberspringen_hinweis;   // 0.18.0: Text aus willkommen.md
   $('#as-ueberspringen').textContent = AS.aendern ? 'Abbrechen' : 'Überspringen';
   $('#as-nie').hidden = !AS.nie;
   $('#as-inhalt').scrollTop = 0;
@@ -111,10 +112,22 @@ function asAktualisieren() {
   $('#as-fehlt').textContent = ok ? '' : f.art === 'mehrfach' ? 'Wähle mindestens eine Antwort, dann geht es weiter.' : 'Wähle eine Antwort, dann geht es weiter.';
 }
 
+// 0.18.0: Hat ein Baustein noch unbeantwortete Fragen (wann: <baustein>, wie sichtbare_fragen()), kann seine Schrittzahl noch sinken → „bis zu“.
+function asOffeneFragen(bid, a) {
+  const bekannt = {}, offen = [];
+  for (const f of TI.fragen) {
+    if (f.zeigen_wenn && !bedErfuellt(f.zeigen_wenn, bekannt)) continue;
+    const w = a[f.id], da = Array.isArray(w) ? w.length > 0 : !!w;
+    if (da) bekannt[f.id] = w; else if (f.wann.includes(bid)) offen.push(f.id);
+  }
+  return offen;
+}
 function asSetup() {
   const fp = tfFrage('programm'), fs = tfFrage('streamen'), fo = tfFrage('posten');
   const pl = (AS.a.streamen || []).map(id => asName(fs, id));
   const posten = AS.a.posten || [], ohneFb = posten.includes('instagram') && !posten.includes('facebook');
+  const alle = { ...(TS.antworten || {}), ...AS.a };   // spätere Antworten (Meta …) gelten weiter, wie in api.tutorial_plan
+  const setup = ((TI.setup || {}).programm || {})[AS.a.programm];   // 0.18.0: Text aus „### Setup“ in einstieg.md, sonst der Antwortname
   const ziele = posten.map(id => id === 'instagram' && ohneFb ? asName(fo, id) + ' (mit Facebook)' : asName(fo, id));
   const liste = el('ul', { klasse: 'as-bausteine', id: 'as-bausteine' }, el('li', { klasse: 'gedimmt' }, 'Wird berechnet …'));
   const fehler = el('p', { klasse: 'ergebnis fehler', id: 'as-setup-fehler' });
@@ -122,10 +135,10 @@ function asSetup() {
     try { AS.plan = await api('tutorial_plan', AS.a); } catch (e) { fehler.textContent = e.message; leeren(liste); return; }
     leeren(liste, AS.plan.map(p => el('li', { 'data-baustein': p.id, 'data-schritte': String(p.schritte) },
       el('span', { klasse: 'as-b-symbol' }, symbol(KARTE_SYMBOL[p.id === 'kanal' ? 'stream' : p.id] || p.id)),
-      el('span', { klasse: 'as-b-titel' }, p.titel), el('span', { klasse: 'as-zahl' }, p.schritte === 1 ? '1 Schritt' : `${p.schritte} Schritte`))));
+      el('span', { klasse: 'as-b-titel' }, p.titel), el('span', { klasse: 'as-zahl' }, (asOffeneFragen(p.id, alle).length ? 'bis zu ' : '') + (p.schritte === 1 ? '1 Schritt' : `${p.schritte} Schritte`)))));
   });
   return el('div', { klasse: 'as-setup' }, el('h2', { id: 'as-titel' }, 'Dein Setup'),
-    el('p', { id: 'as-setup-live' }, el('strong', {}, 'Live-Erkennung: '), [fp ? asName(fp, AS.a.programm) : '', pl.join(', ')].filter(Boolean).join(' · ')),
+    el('p', { id: 'as-setup-live' }, el('strong', {}, 'Live-Erkennung: '), [setup || (fp ? asName(fp, AS.a.programm) : ''), pl.join(', ')].filter(Boolean).join(' · ')),
     el('p', { id: 'as-setup-posten' }, el('strong', {}, 'Ankündigen auf: '), ziele.join(', ')),
     liste, el('div', { klasse: 'tf-text gedimmt', id: 'as-plan' }, md(TI.plan)), fehler);
 }

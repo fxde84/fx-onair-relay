@@ -128,7 +128,7 @@ Mit einem Ping werden alle mit dieser Rolle erwähnt. Ob sie dann eine Benachric
 ### So geht's
 1. In Discord unten links **Zahnrad** (Benutzereinstellungen) → **„Erweitert“** → **„Entwicklermodus“** einschalten.
 2. Servereinstellungen → **„Rollen“** → Rechtsklick auf die Rolle → **„Rollen-ID kopieren“**.
-3. Die ID trägst du später in der App unter **„Vorlagen“ → „Discord“** ein und hakst „Rolle anpingen“ an.
+3. Die ID trägst du später in der App ein: **„Vorlagen“** → Reiter **„Discord“** → Bereich **„Embed-Nachrichten“** aufklappen → Feld **„Rollen-ID zum Anpingen“**, dann den Haken **„Rolle beim Live-Start anpingen“** setzen.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Du hast eine lange Zahl kopiert (die Rollen-ID). Wenn du keinen Ping willst: diesen Schritt einfach überspringen.
@@ -150,12 +150,14 @@ Du gibst FX OnAir Relay die Webhook-Adresse und lässt sie prüfen.
 Die App legt die Adresse im **Windows-Tresor** ab und zeigt sie nie wieder an. Der Test fragt nur Name und Kanal des Webhooks ab – er **postet nichts**.
 
 ### So geht's
-1. Die Adresse in das Feld **„Webhook-URL“** einfügen.
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Discord“**.
+
+1. Die Adresse in das Feld **„Webhook-URL“** (unter „Hauptkanal“) einfügen.
 2. **„Speichern“**.
 3. **„Zugang testen“**. Es erscheinen der **Name** des Webhooks und die **Kanal-ID** (eine lange Zahl). Prüfe, dass es der richtige Webhook ist. Bei einem fremden Server: dem Server-Team die **Kanal-ID** schicken – das Team sieht dann eindeutig, ob es der richtige Kanal ist (Rechtsklick auf den Kanal → „Kanal-ID kopieren“, mit Entwicklermodus).
 
 ### Woran erkenne ich, dass ich das schon habe?
-Bei Discord steht „vorhanden“, und der Test zeigt Name und Kanal-ID des Webhooks.
+Auf der Karte „Discord“ steht **„getestet ✔“**, und der Test zeigt Name und Kanal-ID des Webhooks.
 
 ### Typische Fehler
 - **„Discord kennt diesen Webhook nicht“:** Der Webhook wurde gelöscht oder die Adresse ist unvollständig kopiert. Neu kopieren.

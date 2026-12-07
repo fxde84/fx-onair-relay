@@ -47,7 +47,7 @@ Wenn du mit OBS streamst, merkt die App den Start schon über OBS. YouTube liefe
 2. Mit **dem Google-Konto** anmelden, zu dem dein YouTube-Kanal gehört (oder das den Kanal verwaltet).
 
 ### Woran erkenne ich, dass ich das schon habe?
-Diesen Überblick brauchst du nur einmal. Hast du dich früher schon bei YouTube angemeldet und in der App steht bei YouTube „vorhanden“ und der Test klappt, läuft alles. Neu einrichten musst du nur, wenn du dich **neu anmeldest**.
+Diesen Überblick brauchst du nur einmal. Hast du dich früher schon bei YouTube angemeldet, steht in der App auf der Karte „YouTube“ „angemeldet“ (oder „verbunden“) und klappt der Test, läuft alles. Neu einrichten musst du nur, wenn du dich **neu anmeldest**.
 
 ### Typische Fehler
 - **Mit dem falschen Google-Konto angemeldet:** Wer mehrere Google-Konten hat, landet schnell im falschen. Oben rechts auf das runde Profilbild klicken und prüfen.
@@ -98,6 +98,8 @@ Weil die App bei allen Nutzern von FX OnAir Relay gleich arbeitet, ist der Text 
 **Hast du den Meta-Teil schon gemacht?** Dann stehen Name, E-Mail-Adresse und Veröffentlichungsort schon im Formular. Prüfe sie und trage nur noch den Namen deines YouTube-Kanals und den Namen deiner Google-App ein.
 
 ### So geht's
+Unten auf **„Formular öffnen“** klicken – links öffnet sich das Formular „Datenschutzerklärung (YouTube)“.
+
 1. Alle Pflichtfelder ausfüllen: **Name**, **E-Mail-Adresse**, **Name deines YouTube-Kanals**, **Name deiner Google-App** (meist „FX OnAir Relay“, so nennst du sie später in der Google Cloud Console) und **wo du die Seite veröffentlichst** (vorausgefüllt: Google Sites).
 2. **Anschrift** ist freiwillig. Ob du sie angeben musst, ist eine Rechtsfrage, die das Tutorial nicht für dich entscheiden kann – im Zweifel bei einer Beratungsstelle oder einem Anwalt nachfragen.
 3. **„Text erzeugen“**. Die App prüft deine Angaben. Erst wenn alles stimmt, zeigt sie den fertigen Text.
@@ -109,7 +111,7 @@ Weil die App bei allen Nutzern von FX OnAir Relay gleich arbeitet, ist der Text 
 **Wichtig:** Das ist ein Muster und keine Rechtsberatung. Was darüber hinaus für dich gilt (z. B. als Unternehmen), kann nur eine Fachperson sagen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die App zeigt bei diesem Schritt „Datenschutzerklärung erzeugt“ mit deinem Namen. Du kannst den Text jederzeit neu erzeugen und kopieren.
+Unter diesem Schritt steht **„✔ Datenschutz-Text (YouTube) erzeugt“**. Im Formular steht „Schon einmal erzeugt“ – „Text erzeugen“ zeigt ihn jederzeit wieder an, dann kannst du ihn neu kopieren.
 
 ### Typische Fehler
 - **„Bitte ausfüllen“ beim Erzeugen:** Ein Pflichtfeld ist leer oder enthält noch das Beispiel (z. B. „Max Mustermann“).
@@ -316,6 +318,8 @@ Mit der Anmeldung erlaubst du deiner eigenen Google-App, deinen YouTube-Kanal **
 Dein Google-Passwort gibst du nur auf der Google-Seite im Browser ein, nie in FX OnAir Relay.
 
 ### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„YouTube“**.
+
 1. In FX OnAir Relay bei YouTube **Client-ID** und **Clientschlüssel** einfügen.
 2. **Bevor du klickst:** Gleich öffnet sich dein Browser mit deinem Google-Konto (Name, E-Mail). Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören.
 3. **„Im Browser anmelden“** klicken. Die Google-Seite öffnet sich. Passiert nichts, auf **„Google-Anmeldeseite nochmal öffnen“** klicken.
@@ -325,10 +329,10 @@ Dein Google-Passwort gibst du nur auf der Google-Seite im Browser ein, nie in FX
 7. Die Zustimmungsseite zeigt „FX OnAir Relay möchte auf Ihr Google-Konto zugreifen“ mit **„YouTube-Konto abrufen“**. Ein oranger Kasten wiederholt die Warnung („nicht von Google überprüft“), ein blauer erklärt Links zur Datenschutzerklärung. Bestätige mit **„Weiter“** (nicht „Abbrechen“). Danach zeigt der Browser „FX OnAir Relay“ mit „✔ YouTube: angemeldet als @…“. Das Fenster kannst du schließen. Die App zeigt „Angemeldet als …“.
 8. In FX OnAir Relay auf **„Testen“**. Der Test zeigt meist den **@Namen** deines Kanals (nur wenn es keinen gibt, den Kanalnamen). Vergleiche ihn **genau** mit dem, was du dir in YouTube Studio notiert hast.
 
-Optional: Die App kann auch **neue Videos, Shorts und Premieren** melden. Das schaltest du in der Einrichtung bei YouTube ein; wohin gemeldet wird, legst du unter „Einschalten“ fest.
+Optional: Die App kann auch **neue Videos, Shorts und Premieren** melden. Das schaltest du auf der Karte „YouTube“ mit dem Haken **„Neue Videos, Shorts und Premieren melden“** ein; wohin gemeldet wird, legst du auf der Karte „Einschalten“ fest.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Bei YouTube steht „vorhanden“, und der Test zeigt den @Namen (oder Namen) deines Kanals. Das gilt auch, wenn du dich früher noch mit einem Code angemeldet hast: Die alte Anmeldung läuft weiter und wird ganz normal erneuert. Einen Client vom Typ „Desktopanwendung“ brauchst du erst, wenn du dich **neu** anmeldest.
+Auf der Karte „YouTube“ steht **„angemeldet“** (oder **„verbunden“**), und der Test zeigt den @Namen (oder Namen) deines Kanals. Das gilt auch, wenn du dich früher noch mit einem Code angemeldet hast: Die alte Anmeldung läuft weiter und wird ganz normal erneuert. Einen Client vom Typ „Desktopanwendung“ brauchst du erst, wenn du dich **neu** anmeldest.
 
 ### Typische Fehler
 - **Der Browser öffnet sich nicht:** Auf „Google-Anmeldeseite nochmal öffnen“ klicken. Die App wartet bis zu 10 Minuten auf deine Zustimmung und meldet dann „abgelaufen“ – dann einfach noch einmal „Im Browser anmelden“.

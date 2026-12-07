@@ -6,7 +6,7 @@ Optionen: --versteckt   ohne Fenster starten (Autostart; nur Symbol neben der Uh
 Es läuft immer nur EINE Instanz (sonst würde doppelt gepostet). Ein zweiter Start holt die laufende nach vorn.
 """
 import http.server, io, json, os, secrets, socket, sys, threading, time, webbrowser
-from . import ablauf, api as api_mod, einstellungen, hinweis, kick, obs, pfade, protokoll, quellen, tray as tray_mod, twitch, umzug, updates, videos, youtube
+from . import ablauf, api as api_mod, einstellungen, hinweis, kick, pfade, programme, protokoll, quellen, tray as tray_mod, twitch, umzug, updates, videos, youtube
 from .protokoll import LOG
 
 ARG = sys.argv[1:]
@@ -190,7 +190,7 @@ def main():
         except ImportError: LOG.schreiben("pywebview fehlt – die App öffnet sich im Browser. Für ein eigenes Fenster: pip install pywebview", "warn")
     LOG.schreiben(f"{pfade.NAME} {pfade.VERSION} gestartet · Daten: {pfade.DATEN}{' (portabel)' if pfade.PORTABEL else ''}"
                   + (" · Testprofil: eigene Daten und Zugänge, Autostart/Verknüpfung/Update gesperrt" if pfade.TESTPROFIL else ""))
-    lauf = ablauf.Ablauf(); waechter = obs.Waechter(lauf.melden); tw = twitch.Waechter(lauf.melden)
+    lauf = ablauf.Ablauf(); waechter = programme.Waechter(lauf.melden); tw = twitch.Waechter(lauf.melden)
     yt = youtube.Waechter(lauf.melden); kk = kick.Waechter(lauf.melden)
     stream_quellen = {"twitch": tw, "youtube": yt, "kick": kk}
     lauf.obs_verbunden = lambda: bool(waechter.zustand.get("verbunden"))

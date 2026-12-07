@@ -79,15 +79,17 @@ Du trägst die Client-ID ein und meldest dich per Code bei Twitch an.
 Mit der Anmeldung erlaubst du deiner eigenen Twitch-Anwendung, über deinen Kanal Bescheid zu sagen, wenn du live gehst. Dein Twitch-Passwort tippst du dabei nie in FX OnAir Relay – du bestätigst nur einen Code auf der Twitch-Seite.
 
 ### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Twitch“**.
+
 1. **Client-ID** in das Feld einfügen.
 2. **Bevor du klickst:** Gleich erscheint ein Anmelde-Code. Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören. Den Code niemandem zeigen oder schicken.
 3. **„Mit Twitch anmelden“** klicken. Die App zeigt einen kurzen **Code**.
-4. **twitch.tv/activate** öffnen (Knopf in der App), den Code eingeben. Prüfe, dass der Name **deiner** Anwendung angezeigt wird, und bestätige nur Codes, die du gerade selbst gestartet hast → **„Autorisieren“**.
+4. **twitch.tv/activate** öffnen (Knopf **„twitch.tv/activate öffnen“** unter dem Code), den Code eingeben. Prüfe, dass der Name **deiner** Anwendung angezeigt wird, und bestätige nur Codes, die du gerade selbst gestartet hast → **„Autorisieren“**.
 5. Zurück in der App auf **„Testen“**. Es erscheint dein Kanalname.
-6. Auswählen, wofür Twitch genutzt wird: **Live-Start und -Ende erkennen** und/oder **Titel und Kategorie** für `{titel}`/`{spiel}` holen.
+6. Darunter auswählen, wofür Twitch genutzt wird: **„Live-Start und -Ende auch über Twitch erkennen“** und/oder **„Titel und Kategorie für {titel}/{spiel} von Twitch holen“**. Beide Haken und **„Twitch benutzen“** sind nach der Anmeldung schon gesetzt.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Bei Twitch steht „vorhanden“, und der Test zeigt deinen Kanalnamen.
+Auf der Karte „Twitch“ steht **„angemeldet“** (oder **„verbunden“**), und der Test zeigt deinen Kanalnamen.
 
 ### Typische Fehler
 - **Code abgelaufen:** Der Code gilt nur ein paar Minuten. Einfach noch einmal „Mit Twitch anmelden“.

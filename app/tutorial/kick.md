@@ -80,12 +80,14 @@ Du trägst Client-ID, Client-Secret und deinen Kanalnamen ein und lässt die App
 Mit diesen drei Angaben kann die App bei Kick nachsehen, ob **dein** Kanal live ist. Das Secret landet im Windows-Tresor und wird nie wieder angezeigt.
 
 ### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Kick“**.
+
 1. **Client-ID** und **Client-Secret** einfügen.
-2. **Kanalname** eintragen – so wie in deiner Kanal-Adresse (`kick.com/deinname` → `deinname`). Ein ganzer Link geht auch.
+2. Ins Feld **„Kick-Kanal“** deinen Kanalnamen eintragen – so wie in deiner Kanal-Adresse (`kick.com/deinname` → `deinname`). Ein ganzer Link geht auch.
 3. **„Speichern“**, dann **„Testen“**. Es erscheint dein Kanal.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Bei Kick steht „vorhanden“, und der Test zeigt deinen Kanal.
+Auf der Karte „Kick“ steht **„getestet ✔“** (oder **„verbunden“**), und der Test zeigt deinen Kanal.
 
 ### Typische Fehler
 - **„Kanal nicht gefunden“:** Tippfehler im Kanalnamen – mit deiner Kanal-Adresse vergleichen.

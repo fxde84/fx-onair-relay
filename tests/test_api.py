@@ -4,6 +4,20 @@ import base64, io, json, subprocess, sys, time
 from hilfe import *
 from PIL import Image
 
+# 0.16.1: OBS erst verbinden, wenn eingerichtet (Passwort gespeichert oder Test geklappt) – vorher still, nichts im Protokoll
+frisch()
+api("einstellungen_speichern", {"obs": {"host": "127.0.0.1", "port": OBS_PORT}}); time.sleep(7)
+z = api("zustand")
+pruefe("0.16.1: frisch verbindet sich der OBS-Wächter nicht (OBS läuft mit Passwort)", not z["obs"]["verbunden"] and z["obs"]["text"] == "nicht eingerichtet", z["obs"])
+pruefe("0.16.1: keine OBS-Meldung im Protokoll", not [t for t in log() if t.startswith("OBS")], log())
+api("zugang_speichern", "obs", {"passwort": OBS_PW})
+pruefe("0.16.1: Passwort gespeichert → verbindet sich", warten_bis(lambda: api("zustand")["obs"]["verbunden"], 15))
+frisch(); obs("passwort?pw="); api("einstellungen_speichern", {"obs": {"host": "127.0.0.1", "port": OBS_PORT}}); time.sleep(6)
+pruefe("0.16.1: OBS ohne Passwort, noch nicht getestet → bleibt still", not api("zustand")["obs"]["verbunden"])
+api("zugang_testen", "obs"); warten_aufgabe()
+pruefe("0.16.1: nach geklapptem Test → verbindet sich", warten_bis(lambda: api("zustand")["obs"]["verbunden"], 15))
+obs(f"passwort?pw={OBS_PW}")
+
 frisch()
 z = api("zustand")
 pruefe("Start: keine Plattform bereit, alles aus", all(not x["bereit"] and not x["an"] for x in z["plattformen"].values()))

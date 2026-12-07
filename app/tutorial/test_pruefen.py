@@ -571,6 +571,7 @@ text: Ein Text.
 hinweis: Ein Hinweis.
 plan: Ein Satz zum Plan.
 hinweis_eingerichtet: Schon eingerichtet?
+ueberspringen_hinweis: Später unter Einrichtung.
 
 ### Kacheln
 - live | Erkennt | Ein Satz.
@@ -642,13 +643,62 @@ class Onboarding(unittest.TestCase):
         prog = start[0]
         self.assertEqual(prog["karten"]["obs"], ["obs", "Start wird direkt erkannt"])
         self.assertTrue(prog["erklaerung"] and prog["hilfe"])
-        self.assertEqual(len(prog["antworten"]), 10)
+        self.assertEqual(len(prog["antworten"]), 11)   # mit vMix (Wunsch 38)
         self.assertIn("x", start[2]["hinweise"])
         self.assertIn("instagram", start[2]["hinweise"])
         self.assertEqual(d["willkommen"]["titel"], "Willkommen bei FX OnAir Relay")
         self.assertEqual(len(d["willkommen"]["kacheln"]), 4)
         self.assertTrue(d["plan"] and d["hinweis_eingerichtet"])
         self.assertTrue(all(f["hilfe"] for f in d["fragen"]))
+
+
+class Ansicht(unittest.TestCase):
+    """Bildmarken, ### Setup, ueberspringen_hinweis (Wunsch 37, Design 07.12.2026)."""
+    def ordner(self, dateien, **optionen):
+        return Pruefen.ordner(self, dateien, **optionen)
+
+    def hat(self, fehler, *teile):
+        Pruefen.hat(self, fehler, *teile)
+
+    def mit_text(self, text, **kopf):
+        return baustein(schritt(kopf={"bild": None, **kopf}, text=text))
+
+    def test_bildmarke_ok(self):
+        self.assertEqual(self.ordner({"test.md": self.mit_text("1. Etwas.\n[[bild: b1]]\n2. Weiter.")}), [])
+
+    def test_bildmarke_unbekannt(self):
+        self.hat(self.ordner({"test.md": self.mit_text("1. Etwas.\n[[bild: gibtsnicht]]")}), "s1", "gibtsnicht", "bilder.md")
+
+    def test_bildmarke_mitten_in_zeile(self):
+        self.hat(self.ordner({"test.md": self.mit_text("1. Etwas [[bild: b1]] weiter.")}), "s1", "eigenen Zeile")
+
+    def test_bildmarke_und_bildfeld_doppelt(self):
+        self.hat(self.ordner({"test.md": self.mit_text("1. Etwas.\n[[bild: b1]]", bild="b1")}), "s1", "b1", "doppelt")
+
+    def test_setup_ok(self):
+        e = EINSTIEG.replace("- weiss-nicht: Weiß nicht\n", "- weiss-nicht: Weiß nicht\n\n### Setup\n- obs: direkt über OBS\n- weiss-nicht: über OBS oder deinen Kanal\n")
+        self.assertEqual(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), [])
+
+    def test_setup_unbekannte_kennung(self):
+        e = EINSTIEG.replace("- weiss-nicht: Weiß nicht\n", "- weiss-nicht: Weiß nicht\n\n### Setup\n- obs: direkt\n- weiss-nicht: beides\n- xyz: gibt es nicht\n")
+        self.hat(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), "programm", "Setup", "xyz")
+
+    def test_setup_fehlt_fuer_antwort(self):
+        e = EINSTIEG.replace("- weiss-nicht: Weiß nicht\n", "- weiss-nicht: Weiß nicht\n\n### Setup\n- obs: direkt\n")
+        self.hat(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), "programm", "Setup", "weiss-nicht")
+
+    def test_setup_echt(self):
+        d = einstieg_lesen(HIER)
+        prog = next(f for f in d["fragen"] if f["id"] == "programm")
+        self.assertEqual(set(d["setup"]["programm"]), {a for a, _ in prog["antworten"]})
+        self.assertIn("vmix", d["setup"]["programm"])
+        self.assertEqual(prog["karten"]["vmix"][0], "monitor")
+        self.assertNotIn("setup", prog)   # bleibt oben im Ergebnis (Vergleichstest der App)
+
+    def test_ueberspringen_hinweis_pflicht(self):
+        f = self.ordner({"test.md": baustein(schritt()), "willkommen.md": WILLKOMMEN.replace("ueberspringen_hinweis: Später unter Einrichtung.\n", "")})
+        self.hat(f, "willkommen.md", "ueberspringen_hinweis")
+        self.assertTrue(einstieg_lesen(HIER)["ueberspringen_hinweis"])
 
 
 if __name__ == "__main__":

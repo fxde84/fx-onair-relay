@@ -165,7 +165,7 @@ Mit diesen vier Werten darf die App auf deinem Konto posten – ohne dein X-Pass
 X zeigt die Werte nur einmal. Hast du einen verpasst und benutzt **nur FX OnAir Relay** diese App: einfach neu erzeugen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-In FX OnAir Relay steht bei X „vorhanden“ und der Test zeigt deinen X-Namen. Beim Access Token in der Konsole steht „Read and Write“.
+In FX OnAir Relay steht auf der Karte „X“ **„getestet ✔“**, und der Test zeigt deinen X-Namen. Beim Access Token in der Konsole steht „Read and Write“.
 
 ### Typische Fehler
 - **Access Token wurde vor dem Umstellen auf „Read and write“ erzeugt:** Steht dort „Created with Read permissions“, auf „Regenerate“ klicken und die neuen Werte eintragen – aber nur, wenn kein anderes Programm diese App benutzt. Sonst eine eigene App für FX OnAir Relay anlegen.
@@ -214,12 +214,14 @@ Du trägst die vier Werte in FX OnAir Relay ein und lässt sie prüfen.
 Die App legt die Werte im **Windows-Tresor** ab und zeigt sie danach nie wieder an. Der Test prüft, ob X die Schlüssel annimmt. Er **postet nichts** – er liest nur deinen X-Konto-Namen. Auch dieses Lesen kostet bei X Guthaben: laut aktueller X-Preisliste etwa **1 Cent pro Test** (Stand November 2026). Also nicht dauernd auf „Testen“ klicken.
 
 ### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„X“**.
+
 1. **API Key**, **API Key Secret**, **Access Token** und **Access Token Secret** in die vier Felder einfügen.
 2. **„Speichern“**.
 3. **„Zugang testen“**. Es erscheint dein X-Name.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Bei X steht „vorhanden“, und der Test zeigt deinen X-Namen.
+Auf der Karte „X“ steht **„getestet ✔“**, und der Test zeigt deinen X-Namen.
 
 ### Typische Fehler
 - **Werte vertauscht** (z. B. API Key ins Access-Token-Feld): Test schlägt fehl – Felder prüfen.

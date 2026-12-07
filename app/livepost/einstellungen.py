@@ -10,7 +10,13 @@ STANDARD = {
     "neustart_fenster": 20,    # Minuten: startet der Stream innerhalb dieser Zeit nach dem Ende neu, gilt er als derselbe Stream
     "spaet_max": 15,           # Minuten: bemerkt die App einen Stream erst, wenn er schon länger läuft, postet sie nicht mehr
     "pause_vorher": [],        # vom Symbol „Alles pausieren“ gemerkt: Plattformen, die schon vorher einzeln pausiert waren
-    "obs": {"an": True, "host": "127.0.0.1", "port": 4455, "geprueft": None},
+    "obs": {"an": True, "host": "127.0.0.1", "port": 4455, "geprueft": None},   # „an“ = Live-Erkennung über das Programm (alle Programme)
+    # 0.17.0: weitere Streaming-Programme (livepost/programme.py). art "" = aus der Einstiegsfrage „Womit gehst du live?“, sonst OBS
+    "programm": {"art": ""},
+    "prism": {"host": "127.0.0.1", "port": 4455, "geprueft": None},
+    "streamlabs": {"host": "127.0.0.1", "port": 59650, "geprueft": None},
+    "meld": {"host": "127.0.0.1", "port": 13376, "geprueft": None},
+    "vmix": {"host": "127.0.0.1", "port": 8099, "geprueft": None},
     "stream": {
         "kanal": "",                                   # dein Name, z. B. FXDE84
         "titel": "",                                   # Titel des nächsten Streams ({titel})

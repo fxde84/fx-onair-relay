@@ -105,9 +105,10 @@ Erlaubte Abschnitte einer Frage (seit 07.12.2026, Assistent mit Karten):
 - `### Antworten` – `- kennung: Name` (Pflicht).
 - `### Karten` – `- kennung | symbol | Unterzeile`, je Antwort höchstens eine Zeile. Bei `wann: start` Pflicht für **jede** Antwort, dazu das Feld `erklaerung` (Satz unter der Frage). Symbolnamen: `obs twitch youtube kick discord x facebook instagram monitor browser gamepad smartphone dots help` (die App bildet sie auf Tabler-Symbole ab).
 - `### Hinweise` – `- wenn kennung: Satz`; die App zeigt den Satz unter den Karten, solange diese Antwort gewählt ist.
+- `### Setup` (freiwillig, heute nur bei `programm`) – `- kennung: Text` für die Zeile „Live-Erkennung: <Text> · <Plattformen>“ auf „Dein Setup“. Ist der Abschnitt da, braucht jede Antwort einen Eintrag.
 - `### Hilfe` – Text hinter dem ?-Knopf, gegliedert in „**Wofür?**“ und „**Woran erkennst du es?**“. Der alte Name `### So siehst du es nach` gilt als Fehler.
 
-`willkommen.md`: Felder `titel`, `unterzeile`, `text`, `hinweis`, `plan`, `hinweis_eingerichtet` (je eine Zeile `name: wert`, alle Pflicht) und `### Kacheln` mit `- symbol | Titel | Satz`. Referenz-Leser für die App: `pruefen.einstieg_lesen(ordner)`.
+`willkommen.md`: Felder `titel`, `unterzeile`, `text`, `hinweis`, `ueberspringen_hinweis` (Satz unter „Überspringen“), `plan`, `hinweis_eingerichtet` (je eine Zeile `name: wert`, alle Pflicht) und `### Kacheln` mit `- symbol | Titel | Satz`. Referenz-Leser für die App: `pruefen.einstieg_lesen(ordner)`.
 
 `wann` sagt, **wann** die App die Frage stellt (seit 02.12.2026, Einbau in die Einrichtung):
 - `wann: start` – im Einstiegs-Assistenten, eine Seite je Frage (heute: `programm`, `streamen`, `posten`). Fehlt `wann`, gilt `start`.
@@ -170,3 +171,15 @@ Die Tests enthalten außerdem feste **Nutzerwege** (z. B. „nur Twitch + Instag
 - Baustein wird gezeigt, wenn sein `zeigen_wenn` fehlt oder zutrifft.
 - Schritt wird gezeigt, wenn sein `zeigen_wenn` fehlt oder zutrifft **und** sein `ueberspringen_wenn` nicht zutrifft.
 - Antworten: `{"programm": "obs", "posten": ["discord", "instagram"], …}` (Mehrfachfragen als Liste).
+
+## Bilder im Text (Bildmarke, seit 07.12.2026)
+
+Eine Zeile, die **nur** aus `[[bild: <kennung>]]` besteht, zeigt das Bild `bilder/<kennung>.png` genau an dieser Stelle (in jedem der fünf Abschnitte möglich, auch mehrmals je Schritt):
+
+```
+2. Projektname eintragen, z. B. „FX OnAir Relay“.
+[[bild: yt-projekt-neu]]
+3. Auf „Erstellen“ klicken.
+```
+
+`pruefen.py` prüft: Kennung steht in `bilder.md`, Marke allein auf ihrer Zeile, dasselbe Bild nicht zusätzlich als Feld `bild:`. **Noch nicht in die Texte setzen**, bis die App die Marke anzeigt (Auftrag `doku/tutorial-an-ui-2026-12-07-tutorial-spalte.md`); danach Marken setzen und `bild:` entfernen.
