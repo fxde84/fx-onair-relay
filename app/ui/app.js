@@ -50,15 +50,32 @@ document.addEventListener('keydown', e => {
   else if (!$('#ei-lightbox').hidden) lbZu();
 });
 async function versuch(f, sel) { try { return await f(); } catch (e) { if (sel) meldung(sel, e.message, 'fehler'); else protokollZeile({ t: e.message, a: 'fehler', z: new Date().toTimeString().slice(0, 8) }); return undefined; } }
-function textMitLinks(text, mitFett) {   // sicher: nur Textknoten, Links und Fett
-  const teile = []; const re = /(https?:\/\/\S+)|(\*\*[^*\n]+\*\*)/g; let pos = 0, m;
-  while ((m = re.exec(text))) {
+// Vorschau-Text sicher als Knoten (nie innerHTML): Links; bei Discord (mitFormat) auch fett, kursiv, unterstrichen, durchgestrichen, Spoiler und Zitat
+const FORMAT_RE = /(https?:\/\/\S+)|\*\*([^*\n]+)\*\*|__([^_\n]+)__|~~([^~\n]+)~~|\|\|([^|\n]+)\|\||\*([^*\n]+)\*/g;
+function zeileMitFormat(text, mitFormat) {
+  const teile = []; let pos = 0, m; FORMAT_RE.lastIndex = 0;
+  while ((m = FORMAT_RE.exec(text))) {
     if (m.index > pos) teile.push(text.slice(pos, m.index));
     if (m[1]) teile.push(el('a', { href: '#', title: m[1] }, m[1]));
-    else teile.push(mitFett ? el('b', {}, m[2].slice(2, -2)) : m[2]);
+    else if (!mitFormat) teile.push(m[0]);
+    else if (m[2]) teile.push(el('b', {}, m[2]));
+    else if (m[3]) teile.push(el('u', {}, m[3]));
+    else if (m[4]) teile.push(el('s', {}, m[4]));
+    else if (m[5]) teile.push(el('span', { klasse: 'spoiler', title: 'Spoiler – Klick zeigt ihn', onclick: e => e.currentTarget.classList.toggle('offen') }, m[5]));
+    else teile.push(el('i', {}, m[6]));
     pos = m.index + m[0].length;
   }
   if (pos < text.length) teile.push(text.slice(pos));
+  return teile;
+}
+function textMitLinks(text, mitFormat) {
+  if (!mitFormat) return zeileMitFormat(text, false);
+  const teile = [], zeilen = text.split('\n'); let zitat = null;
+  zeilen.forEach((z, i) => {
+    const istZitat = z.startsWith('> ') || z === '>';
+    if (istZitat) { if (!zitat) { zitat = el('blockquote', {}); teile.push(zitat); } else zitat.append('\n'); zitat.append(...zeileMitFormat(z.replace(/^> ?/, ''), true)); return; }
+    zitat = null; teile.push(...zeileMitFormat(z, true)); if (i < zeilen.length - 1 && !(zeilen[i + 1].startsWith('> ') || zeilen[i + 1] === '>')) teile.push('\n');
+  });
   return teile;
 }
 
@@ -68,8 +85,7 @@ function zeigeSeite(s) {
   seite = s;
   $$('.nav-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.seite === s));
   $$('.seite').forEach(x => x.hidden = x.id !== 's-' + s);
-  if (s === 'protokoll') { prGesehen = prLetzte; prZahl(); const p = $('#pr-inhalt'); p.scrollTop = p.scrollHeight; }
-  if (s === 'verlauf') verlaufLaden();
+  if (s === 'protokoll') { prReiter('protokoll'); prGesehen = prLetzte; prZahl(); }
   if (s === 'einstellungen') einstellungenLaden();
   if (s === 'vorlagen') vorlagenLaden();
   if (s === 'einrichtung') { einrichtungFuellen(true); tfPopupVonSelbst(); }
@@ -89,25 +105,56 @@ async function zustandLaden() {
   const z = await versuch(() => api('zustand')); if (!z) return;
   Z = z; uebersicht(); einrichtungFuellen(false); tfZustandGeaendert();
 }
+// Großer Statusbereich oben in der Übersicht: was gerade los ist, in einem Satz
+const LIVE_STATUS = ['wartet', 'postet', 'gepostet', 'teilweise', 'fehler', 'nichts', 'zu_spaet', 'abgebrochen'];
+function statusKopf(Z) {
+  const s = Z.sitzung, live = !!s && s.ende == null && LIVE_STATUS.includes(s.status);
+  if (live && s.status === 'wartet') return { art: 'wartet', titel: 'Live erkannt', unter: `Post in ${s.wartet_noch} s` };
+  if (live) {
+    const teile = [s.titel, s.spiel].filter(Boolean);
+    if (typeof s.start === 'number') {
+      const m = Math.max(0, Math.floor((Date.now() / 1000 - s.start) / 60));
+      teile.push(m < 1 ? 'seit weniger als einer Minute' : m < 60 ? `seit ${m} Min.` : `seit ${Math.floor(m / 60)} Std. ${m % 60} Min.`);
+    }
+    return { art: 'live', titel: 'Du bist live', unter: teile.join(' · ') };
+  }
+  const erkennt = (Z.obs || {}).verbunden || ['twitch', 'youtube', 'kick'].some(q => Z[q] && Z[q].verbunden);
+  return erkennt ? { art: 'bereit', titel: 'Bereit', unter: 'Die App wartet auf deinen Live-Start' }
+    : { art: 'getrennt', titel: 'Keine Live-Erkennung', unter: 'OBS ist nicht verbunden' };
+}
+const KOPF_ZEICHEN = { bereit: 'haken', getrennt: 'getrennt', wartet: 'uhr', live: 'obs' };
 function uebersicht() {
   const o = Z.obs || {};
+  const sk = statusKopf(Z), sb = $('#ue-statusbereich');
+  if (sb.dataset.art !== sk.art || !$('#ue-status-zeichen').firstChild) leeren($('#ue-status-zeichen'), symbol(KOPF_ZEICHEN[sk.art]));
+  sb.dataset.art = sk.art; $('#ue-status-titel').textContent = sk.titel; $('#ue-status-unter').textContent = sk.unter;
   $('#ue-obs-punkt').className = 'punkt ' + (o.verbunden ? 'ok' : o.dauerhaft ? 'fehler' : 'warn');
-  $('#ue-obs-text').textContent = o.text || '…';
+  $('#ue-obs-text').textContent = o.text || '…'; $('#ue-obs-zeile').title = 'OBS: ' + (o.text || '…'); $('#ue-obs-neu').hidden = !!o.verbunden;
+  // 0.12.0: alle Verbindungen – Quellen und Post-Plattformen, die in den Einstiegsfragen gewählt (oder schon eingerichtet) sind
+  const zeigQ = (Z.anzeigen || {}).quellen || ['obs', 'twitch', 'youtube', 'kick'], zeigP = (Z.anzeigen || {}).plattformen || Object.keys(Z.plattformen);
+  $('#ue-obs-zeile').hidden = !zeigQ.includes('obs');
   const tw = Z.twitch || {};
-  $('#ue-twitch-zeile').hidden = !tw.angemeldet;
-  $('#ue-twitch-punkt').className = 'punkt ' + (tw.verbunden ? 'ok' : !tw.an || !tw.erkennung ? '' : tw.dauerhaft ? 'fehler' : 'warn');
-  $('#ue-twitch-text').textContent = !tw.an ? 'aus' : !tw.erkennung ? 'nur Titel/Kategorie' : (tw.text || '…');
+  $('#ue-twitch-zeile').hidden = !zeigQ.includes('twitch');
+  $('#ue-twitch-punkt').className = 'punkt ' + (!tw.angemeldet ? '' : tw.verbunden ? 'ok' : !tw.an || !tw.erkennung ? '' : tw.dauerhaft ? 'fehler' : 'warn');
+  $('#ue-twitch-text').textContent = !tw.angemeldet ? 'nicht eingerichtet' : !tw.an ? 'aus' : !tw.erkennung ? 'nur Titel/Kategorie' : (tw.text || '…'); $('#ue-twitch-zeile').title = 'Twitch: ' + $('#ue-twitch-text').textContent;
   const yt = Z.youtube || {}, kk = Z.kick || {};
   for (const [q, x, da, titel] of [['youtube', yt, yt.angemeldet, yt.titel], ['kick', kk, kk.eingerichtet, kk.titel_spiel]]) {
-    $(`#ue-${q}-zeile`).hidden = !da;
-    $(`#ue-${q}-punkt`).className = 'punkt ' + (x.verbunden ? 'ok' : !x.an || !x.erkennung ? '' : x.dauerhaft ? 'fehler' : 'warn');
-    $(`#ue-${q}-text`).textContent = !x.an ? 'aus' : !x.erkennung ? (titel ? 'nur Titel' : 'Erkennung aus') : (x.text || 'startet …');
+    $(`#ue-${q}-zeile`).hidden = !zeigQ.includes(q);
+    $(`#ue-${q}-punkt`).className = 'punkt ' + (!da ? '' : x.verbunden ? 'ok' : !x.an || !x.erkennung ? '' : x.dauerhaft ? 'fehler' : 'warn');
+    $(`#ue-${q}-text`).textContent = !da ? 'nicht eingerichtet' : !x.an ? 'aus' : !x.erkennung ? (titel ? 'nur Titel' : 'Erkennung aus') : (x.text || 'startet …');
+    $(`#ue-${q}-zeile`).title = NAMEN[q] + ': ' + $(`#ue-${q}-text`).textContent;
   }
+  $('#ue-pf-trenner').hidden = !zeigP.length;
+  leeren($('#ue-pf-pillen'), zeigP.map(p => { const x = Z.plattformen[p], [t, k] = pilleZustand(x);
+    return el('span', { klasse: 'status-pille', 'data-pille': p, title: `${x.name}: ${t}` }, el('span', { klasse: 'punkt ' + k }), el('b', {}, x.name), el('span', { klasse: 'sp-text' }, t)); }));
   const liefern = [tw.angemeldet && tw.an && tw.titel_spiel && 'Twitch', yt.angemeldet && yt.an && yt.titel && 'YouTube', kk.eingerichtet && kk.an && kk.titel_spiel && 'Kick'].filter(Boolean);
   $('#ns-hinweis').textContent = liefern.length
-    ? `Titel und Kategorie kommen beim Posten von ${liefern.join(' / ')}. Die Felder hier gelten nur, wenn dort nichts geliefert wird.` : 'Füllt die Platzhalter {titel} und {spiel}.';
-  const s = Z.sitzung, live = s && s.ende == null && ['wartet', 'postet', 'gepostet', 'teilweise', 'fehler', 'nichts', 'zu_spaet', 'abgebrochen'].includes(s.status);
+    ? `Titel und Kategorie kommen beim Posten von ${liefern.join(' / ')}. Die Felder hier gelten nur, wenn dort nichts geliefert wird.`
+    : 'Wird nur benutzt, wenn Twitch, YouTube oder Kick keinen Titel liefern. Füllt die Platzhalter {titel} und {spiel}.';
+  const s = Z.sitzung, live = s && s.ende == null && LIVE_STATUS.includes(s.status);
   $('#kopf-version-text').textContent = 'v' + Z.version;
+  $('#kopf-testprofil').hidden = !Z.testprofil;
+  document.title = 'FXDE84 Live-Posting' + (Z.testprofil ? ' – Testprofil' : '');
   $('#kopf-update').hidden = !(Z.update && Z.update.status === 'neu');
   $('#kopf-version').title = Z.update && Z.update.status === 'neu' ? `Neue Version ${Z.update.neu} verfügbar – Klick für Details` : 'Versionen und Updates';
   const lm = $('#live-marke');
@@ -115,7 +162,8 @@ function uebersicht() {
   const erkennt = o.verbunden || [tw, yt, kk].some(x => x.verbunden);
   lm.textContent = live ? (s.status === 'wartet' ? `live · post in ${s.wartet_noch} s` : 'LIVE') : (erkennt ? 'nicht live' : 'OBS nicht verbunden');
   const box = $('#ue-sitzung');
-  if (!s) leeren(box, el('p', { klasse: 'gedimmt' }, 'Noch kein Stream erkannt.'));
+  box.classList.toggle('vorbei', !live); box.hidden = !live;   // Sitzung nur zeigen, solange der Stream läuft (Bereit = kompakt)
+  if (!s) leeren(box, el('p', { klasse: 'gedimmt klein' }, 'Noch kein Stream erkannt.'));
   else {
     const posts = Object.entries(s.posts || {});
     leeren(box,
@@ -131,8 +179,12 @@ function uebersicht() {
       })) : null,
       live && ['zu_spaet', 'nichts', 'abgebrochen'].includes(s.status) ? el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rand', id: 'ue-jetzt', onclick: () => jetztPosten(null) }, 'Jetzt posten')) : null);
   }
-  const pl = $('#ue-plattformen'); leeren(pl, Object.entries(Z.plattformen).map(([p, x]) => plattformKarte(p, x)));
+  const pl = $('#ue-plattformen'); leeren(pl, Object.entries(Z.plattformen).filter(([p]) => zeigP.includes(p)).map(([p, x]) => plattformZeile(p, x)));
   videosZeigen();
+}
+function pilleZustand(x) {
+  return x.bereit ? ['bereit', 'ok'] : !x.zugang ? ['nicht eingerichtet', ''] : !x.geprueft ? ['nicht getestet', 'warn'] : x.pause ? ['pausiert', 'warn']
+    : x.an ? [x.grund || 'nicht bereit', 'warn'] : ['aus', ''];
 }
 const ARTNAME = { live: 'Live-Start', video: 'Neues Video', short: 'Neuer Short', premiere: 'Premiere' };
 const ARTWANN = { video: 'bei jedem neuen Video', short: 'bei jedem neuen Short', premiere: 'bei jeder Premiere, sobald sie startet' };
@@ -157,16 +209,17 @@ async function videoNochmal(vid) {
   await versuch(() => api('video_nachposten', vid)); await warteAufgabe(); zustandLaden();
 }
 async function videoKlaeren(vid, p, ja) { await versuch(() => api('video_unklar_klaeren', vid, p, ja)); zustandLaden(); }
-function plattformKarte(p, x) {
+// Eine Zeile je Plattform (Übersicht und Einrichtung → „Einschalten“): Symbol, Name, Zustand, Schalter Pause und An
+function plattformZeile(p, x) {
   const darf = x.zugang && x.geprueft;
   const zust = x.bereit ? ['bereit – postet beim nächsten Live-Start', 'ok'] : !x.zugang ? ['kein Zugang – siehe Einrichtung', 'warn'] : !x.geprueft ? ['Zugang noch nicht getestet', 'warn']
     : x.pause ? ['pausiert – sendet nichts', 'warn'] : x.an ? [x.grund || 'nicht bereit', 'warn'] : ['ausgeschaltet', ''];
-  return el('div', { klasse: 'karte plattform-karte', 'data-plattform': p },
-    el('div', { klasse: 'zeile-kopf' }, el('h2', {}, x.name), el('span', { klasse: 'zustand ' + zust[1], 'data-zustand': p }, zust[0])),
-    el('label', { klasse: 'schalter', title: darf ? '' : 'Erst Zugang eintragen und testen' },
-      el('input', { type: 'checkbox', 'data-an': p, checked: x.an, disabled: !darf && !x.an, onchange: e => schalten(p, e.target) }), 'Beim Live-Start posten'),
-    el('label', { klasse: 'schalter' }, el('input', { type: 'checkbox', klasse: 'pause', 'data-pause': p, checked: x.pause, onchange: e => pausieren(p, e.target) }), 'Pausieren'),
-    x.geprueft ? el('p', { klasse: 'gedimmt klein' }, 'Getestet: ', x.geprueft.zeit, ' · ', x.geprueft.info) : null);
+  return el('div', { klasse: 'pf-zeile', 'data-plattform': p, title: x.geprueft ? `Getestet: ${x.geprueft.zeit} · ${x.geprueft.info}` : '' },
+    symbol(p) || el('span'),
+    el('div', { klasse: 'pf-name' }, el('b', {}, x.name), el('span', { klasse: 'zustand ' + zust[1], 'data-zustand': p }, zust[0])),
+    el('label', { klasse: 'schalter' }, el('input', { type: 'checkbox', klasse: 'pause', 'data-pause': p, checked: x.pause, onchange: e => pausieren(p, e.target) }), 'Pause'),
+    el('label', { klasse: 'schalter', title: darf ? 'Beim Live-Start posten' : 'Erst Zugang eintragen und testen' },
+      el('input', { type: 'checkbox', 'data-an': p, checked: x.an, disabled: !darf && !x.an, 'aria-label': `${x.name}: beim Live-Start posten`, onchange: e => schalten(p, e.target) }), 'An'));
 }
 async function schalten(p, box) {
   const an = box.checked;
@@ -189,10 +242,14 @@ $('#ns-speichern').addEventListener('click', () => versuch(async () => {
 // Trockenlauf
 $('#trocken-knopf').addEventListener('click', () => versuch(async () => {
   const art = $('#trocken-art').value, r = await api('trockenlauf', art);
+  const bilder = {};   // eigene Bilder (nur Live-Start); bei Videos kennt die App das Vorschaubild erst beim Posten → Beispielbild
+  if (art === 'live') await Promise.all(r.plattformen.filter(x => x.bild).map(async x => { try { bilder[x.plattform] = await api('bild', x.plattform); } catch (e) { /* ohne Bild zeigen */ } }));
   leeren($('#trocken-ergebnis'), el('div', { klasse: 'trocken' }, r.plattformen.map(x => el('div', { klasse: 'trocken-eintrag', 'data-trocken': x.plattform },
-    el('b', {}, x.name, ': '), el('span', { klasse: 'zustand ' + (x.bereit ? 'ok' : 'warn') }, x.bereit ? 'würde posten' : 'würde nicht posten – ' + x.grund),
-    x.bild ? el('span', { klasse: 'gedimmt klein' }, ' · ' + (x.bild === true || art === 'live' ? 'mit Bild' : x.bild)) : null,
-    el('pre', {}, x.text || '(leer)'), x.hinweise.map(h => el('div', { klasse: 'zustand warn klein' }, '⚠ ' + h)))),
+    el('div', { klasse: 'trocken-kopf' }, symbol(x.plattform), el('b', {}, x.name), el('span', { klasse: 'zustand ' + (x.bereit ? 'ok' : 'warn') }, x.bereit ? 'würde posten' : 'würde nicht posten – ' + x.grund)),
+    postAnsicht(x.plattform, { text: x.text, ping: x.ping, karte: x.karte, werte: x.werte, art, bildUrl: bilder[x.plattform] || null,
+      beispielbild: art !== 'live' && !!x.beispielbild, ohneBildWarn: art === 'live' }),
+    x.varianten > 1 ? el('p', { klasse: 'gedimmt klein trocken-varianten' }, `+ ${x.varianten - 1} weitere Variante${x.varianten > 2 ? 'n' : ''}, beim Posten zufällig`) : null,
+    x.hinweise.map(h => el('div', { klasse: 'zustand warn klein' }, '⚠ ' + h)))),
     el('p', { klasse: 'gedimmt klein' }, art === 'live' ? `Gepostet würde ${r.wartezeit} s nach dem Live-Start. Nichts wurde gesendet.`
       : `Beispiel: „${r.video.titel}“. Gepostet wird ${ARTWANN[art]}. Nichts wurde gesendet.`)));
 }));
@@ -247,7 +304,7 @@ async function einrichtungFuellen(felder) {
   const offen = [stand.obs[1] !== 'ok' && !andereErkennung && sichtbar('obs') && 'obs', !einePlattform && postKarte, stand.stream[1] !== 'ok' && 'stream'].filter(Boolean);
   $$('.schritt').forEach(s => s.classList.toggle('naechster', s.dataset.schritt === offen[0]));
   const zahl = $('#ei-offen'); zahl.hidden = !offen.length; zahl.textContent = offen.length;
-  leeren($('#ei-schalter'), Object.entries(Z.plattformen).map(([p, x]) => plattformKarte(p, x)));
+  leeren($('#ei-schalter'), Object.entries(Z.plattformen).map(([p, x]) => plattformZeile(p, x)));
   $('#ei-youtube-videos').disabled = !yt.angemeldet;
   discordZiele(); videoMatrix(); kartenZeigen();
 }
@@ -536,7 +593,7 @@ const tfFrage = id => TI && TI.fragen.find(f => f.id === id);
 async function tfLaden() {
   if (!TI) return;
   const s = await versuch(() => api('tutorial_stand')); if (!s) return;
-  TS = s; tfZeichnen(); kartenZeigen();
+  TS = s; tfZeichnen(); kartenZeigen(); kurzfassungSetzen();
 }
 function tfZustandGeaendert() {   // Kontrollpunkte hängen am Zustand – bei Änderung den Tutorial-Stand neu holen
   if (!Z || !TI) return;
@@ -544,16 +601,68 @@ function tfZustandGeaendert() {   // Kontrollpunkte hängen am Zustand – bei �
     ['twitch', 'youtube', 'kick'].map(q => Z[q] && [Z[q].angemeldet, !!Z[q].geprueft, Z[q].eingerichtet, Z[q].unvollstaendig, Z[q].client_id, Z[q].login])]);
   if (sig !== tfSig) { tfSig = sig; tfLaden(); }
 }
-async function tfMerken(teil) { const s = await versuch(() => api('tutorial_merken', teil)); if (s) { TS = s; tfZeichnen(); kartenZeigen(); } return s; }
+async function tfMerken(teil) { const s = await versuch(() => api('tutorial_merken', teil)); if (s) { TS = s; tfZeichnen(); kartenZeigen(); kurzfassungSetzen(); } return s; }
+// Kurzfassung der Anleitung in der offenen Karte: zu, solange das Tutorial daneben steht; offen, wenn es ausgeblendet ist (oder es keins gibt).
+function kurzfassungSetzen() { const auf = !TS || !!TS.aus; $$('#ei-lb-inhalt details.kurzfassung').forEach(d => { d.open = auf; }); }
 
 // ----- Karten (links) -----
+// Stand-Punkt und bis zu zwei Infozeilen je Karte – nur aus Z (Zustand) und für „Dein Kanal“ aus E (Einstellungen); Fehlendes entfällt.
+const KARTE_SYMBOL = { obs: 'obs', discord: 'discord', x: 'x', meta: 'facebook', twitch: 'twitch', youtube: 'youtube', kick: 'kick', stream: 'kanal', an: 'einschalten', neu: 'plus' };
+function kartenInfo(k, Z, E) {
+  const leer = { punkt: 'offen', zeilen: [] }; if (!Z) return leer;
+  const P = Z.plattformen || {}, tag = g => g && g.zeit ? 'Getestet ' + String(g.zeit).split(' ')[0] : '';
+  const raus = (punkt, ...z) => ({ punkt, zeilen: z.filter(Boolean).map(String).slice(0, 2) });
+  const post = p => { const x = P[p] || {};
+    return x.geprueft ? raus('ok', x.geprueft.info || tag(x.geprueft)) : x.zugang ? raus('warn', 'Gespeichert – bitte testen') : raus('offen', 'Noch kein Zugang'); };
+  if (k === 'obs') {
+    const o = Z.obs || {}, adr = (/\(([^)]+)\)/.exec(o.text || '') || [])[1];
+    return o.verbunden ? raus('ok', 'Verbunden', adr) : Z.obs_geprueft ? raus('warn', 'Getestet, gerade nicht verbunden')
+      : Z.obs_passwort ? raus('warn', 'Passwort gespeichert – bitte testen') : raus('offen', 'Noch nicht verbunden');
+  }
+  if (k === 'discord' || k === 'x') return post(k);
+  if (k === 'meta') {
+    const z = ['facebook', 'instagram'].map(p => { const x = P[p] || {}; return NAMEN[p] + ': ' + (x.geprueft ? x.geprueft.info || 'getestet' : x.zugang ? 'bitte testen' : 'fehlt'); });
+    const g = ['facebook', 'instagram'].filter(p => P[p] && P[p].geprueft).length, z2 = ['facebook', 'instagram'].some(p => P[p] && P[p].zugang && !P[p].geprueft);
+    return raus(g && !z2 ? 'ok' : g || z2 ? 'warn' : 'offen', ...z);
+  }
+  if (k === 'twitch') { const t = Z.twitch || {};
+    return t.angemeldet ? raus(t.dauerhaft ? 'warn' : 'ok', t.login, t.verbunden ? 'Verbunden' : t.an ? 'Angemeldet' : 'Angemeldet, aus')
+      : t.client_id ? raus('warn', 'Client-ID gespeichert – anmelden') : raus('offen', 'Nicht angemeldet'); }
+  if (k === 'youtube') { const y = Z.youtube || {};
+    return y.angemeldet ? raus(y.dauerhaft ? 'warn' : 'ok', y.kanal, y.verbunden ? 'Verbunden' : y.an ? 'Angemeldet' : 'Angemeldet, aus')
+      : y.unvollstaendig ? raus('warn', 'Anmeldung nicht abgeschlossen') : y.client_id ? raus('warn', 'Zugang gespeichert – anmelden') : raus('offen', 'Nicht angemeldet'); }
+  if (k === 'kick') { const c = Z.kick || {};
+    return c.geprueft ? raus(c.dauerhaft ? 'warn' : 'ok', c.slug, c.verbunden ? 'Verbunden' : c.an ? 'Getestet' : 'Getestet, aus')
+      : c.eingerichtet ? raus('warn', c.slug, 'Gespeichert – bitte testen') : raus('offen', 'Nicht eingerichtet'); }
+  if (k === 'stream') {
+    const s = E && E.stream; if (!s) return leer;
+    const n = Object.values(s.links || {}).filter(Boolean).length;
+    return s.kanal && n ? raus('ok', s.kanal, n === 1 ? '1 Link' : n + ' Links') : s.kanal || n ? raus('warn', s.kanal, n ? n + ' Link(s), Kanalname fehlt' : 'Noch kein Link') : raus('offen', 'Noch leer');
+  }
+  if (k === 'an') {
+    const an = Object.values(P).filter(x => x.an).map(x => x.name);
+    return an.length ? raus('ok', an.length === 1 ? '1 Plattform an' : an.length + ' Plattformen an', an.join(', ')) : raus('offen', 'Noch nichts eingeschaltet');
+  }
+  return leer;
+}
+const PUNKT_TEXT = { ok: 'eingerichtet', warn: 'angefangen', offen: 'offen' };
 function kartenZeigen() {
   const tut = {};
   if (TS) for (const p of TS.plan) tut[p.id] = p;
   $$('#ei-schritte > .schritt, #ei-lb-inhalt > .schritt').forEach(li => {
     const k = li.dataset.schritt;
     if (k !== 'neu') li.hidden = !!TS && !TS.karten.includes(k);
-    const kopf = li.querySelector('.schritt-kopf'); let m = kopf.querySelector('.marke-tut');
+    const kopf = li.querySelector('.schritt-kopf');
+    if (!kopf.querySelector('svg.symbol') && KARTE_SYMBOL[k]) { const sy = symbol(KARTE_SYMBOL[k]); if (sy) kopf.prepend(sy); }
+    if (k !== 'neu') {
+      const info = kartenInfo(k, Z, E);
+      let pu = kopf.querySelector('.stand-punkt'), iz = kopf.querySelector('.karten-info');
+      if (!pu) { pu = el('span', { klasse: 'stand-punkt', role: 'img' }); kopf.append(pu); }
+      if (!iz) { iz = el('div', { klasse: 'karten-info' }); kopf.append(iz); }
+      pu.className = 'stand-punkt ' + info.punkt; pu.title = pu.ariaLabel = 'Stand: ' + PUNKT_TEXT[info.punkt];
+      leeren(iz, info.zeilen.map(z => el('span', { title: z }, z)));
+    }
+    let m = kopf.querySelector('.marke-tut');
     const p = TI && tut[TI.karte_baustein[k]];
     const text = !p || k === 'an' ? '' : p.status === 'fast' ? 'Tutorial: fast fertig' : p.status === 'angefangen' ? `Tutorial: ${p.erledigt} von ${p.gesamt}` : '';
     if (!text) { if (m) m.remove(); return; }
@@ -578,7 +687,7 @@ function karteOeffnen(k) {
   const li = $(`#ei-schritte > [data-schritt="${k}"]`); if (!li) return;
   lbZu(); lbPlatz = li.nextSibling; lbKarte = li; li.classList.add('offen');
   $('#ei-lb-inhalt').append(li); $('#ei-lightbox').hidden = false; $('.ei-lightbox-innen').scrollTop = 0;
-  tfZurKarte(k);
+  kurzfassungSetzen(); tfZurKarte(k);
 }
 // Karte geöffnet → passender Baustein im Tutorial; ist der Nutzer dort noch vor dem Schritt mit der Prüfung, bleibt er stehen (Hinweis)
 function tfZurKarte(k) {
@@ -736,10 +845,10 @@ function tfSchrittAnsicht(p, s, st, pos) {
     el('p', { klasse: 'tf-ort' }, [b.titel, s.abschnitt].filter(Boolean).join(' › ') + ` · Schritt ${pos + 1} von ${p.gesamt}` + (st.erledigt ? ' · ' + WIE[st.wie] : '')),
     el('h3', {}, s.titel),
     s.pflicht ? el('p', { klasse: 'tf-frueh klein' }, 'Pflicht-Schritt: Weiter geht es hier erst, wenn die Prüfung geklappt hat. Andere Plattformen kannst du trotzdem einrichten.') : null,
-    el('h4', {}, 'Was machst du gerade?'), md(s.was),
-    el('h4', {}, 'Warum brauchst du das?'), md(s.warum),
-    el('div', { klasse: 'tf-kasten' + (s.hinweis ? ' ' + s.hinweis : '') }, s.hinweis ? el('b', {}, s.hinweis === 'kosten' ? 'Kosten' : 'Sicherheit') : null, el('h4', {}, "So geht's"), md(s.so)),
-    s.bild && TI.bilder[s.bild] && TI.bilder[s.bild].da ? tfBild(s.bild) : null,
+    tfMitBild([el('h4', {}, 'Was machst du gerade?'), md(s.was),
+      el('h4', {}, 'Warum brauchst du das?'), md(s.warum),
+      el('div', { klasse: 'tf-kasten' + (s.hinweis ? ' ' + s.hinweis : '') }, s.hinweis ? el('b', {}, s.hinweis === 'kosten' ? 'Kosten' : 'Sicherheit') : null, el('h4', {}, "So geht's"), md(s.so))],
+      s.bild && TI.bilder[s.bild] && TI.bilder[s.bild].da ? tfBild(s.bild) : null),
     s.links.length ? el('div', { klasse: 'knopfreihe' }, s.links.filter(l => TI.links[l]).map(l => el('button', { klasse: 'knopf-text', 'data-tf-link': l, onclick: () => versuch(() => api('link_oeffnen', l)) }, TI.links[l] + ' ↗'))) : null,
     s.begriffe.filter(x => TI.begriffe[x]).map(x => el('details', { klasse: 'tf-begriff', 'data-begriff': x }, el('summary', {}, TI.begriffe[x].titel), md(TI.begriffe[x].text))),
     el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Woran erkenne ich, dass ich das schon habe?'), md(s.woran)),
@@ -748,6 +857,8 @@ function tfSchrittAnsicht(p, s, st, pos) {
     st.wie === 'manuell' ? el('button', { klasse: 'knopf-text klein', id: 'tf-offen', onclick: () => tfMerken({ erledigt: { [s.id]: false } }) }, 'Doch nicht erledigt') : null,
     el('div', { klasse: 'knopfreihe' }, knoepfe));
 }
+// Hat der Schritt einen Screenshot, stehen Text und Bild nebeneinander (.tf-zwei); im schmalen Tutorial untereinander (CSS-Container-Abfrage).
+function tfMitBild(text, bild) { return bild ? el('div', { klasse: 'tf-zwei' }, el('div', { klasse: 'tf-spalte' }, text), bild) : text; }
 function tfBild(k) {
   const knopf = el('button', { klasse: 'tf-bild', title: 'Vergrößern', 'data-bild': k, onclick: () => { $('#tf-zoom-bild').src = img.src; $('#tf-zoom-bild').alt = TI.bilder[k].text; $('#tf-zoom').hidden = false; } });
   const img = el('img', { alt: TI.bilder[k].text }); knopf.append(img);
@@ -795,83 +906,206 @@ function seiteOeffnen() {
 }
 
 // ---------- Vorlagen ----------
-let voP = 'discord', voArt = 'live', voGespeichert = '', voTimer = null;
+let voP = 'discord', voArt = 'live', voTimer = null;
+let voListe = [''], voGespeicherteListe = [''], voNr = 0;   // Textvarianten der offenen Vorlage (bearbeitet / gespeichert), aktive Nummer (ab 0)
+const voEntwurf = {};   // ungespeicherte Varianten anderer Reiter („In andere Plattform kopieren“), Schlüssel „art:plattform“
+const PH_GRUPPEN = [['Stream', ['titel', 'spiel', 'kanal', 'plattform', 'link']], ['Links', ['twitch', 'youtube', 'kick']], ['Zeit', ['datum', 'uhrzeit']], ['Video', ['beschreibung']]];
+const FORMAT_NAME = { fett: 'Fett (Strg+B)', kursiv: 'Kursiv (Strg+I)', unter: 'Unterstrichen (Strg+U)', durch: 'Durchgestrichen', spoiler: 'Spoiler – erst nach Klick lesbar', zitat: 'Zitat' };
 async function vorlagenLaden() {
   E = await versuch(() => api('einstellungen')); if (!E) return;
   if (!Z) await zustandLaden();
   vorlageZeigen(voP);
 }
-function voText(p) { return voArt === 'live' ? E.plattformen[p].text : E.meldungen[voArt].texte[p]; }
+function voGespeichertFuer(p, art = voArt) {
+  const t = art === 'live' ? E.plattformen[p].text : E.meldungen[art].texte[p];
+  const w = art === 'live' ? (E.plattformen[p].varianten || []) : ((E.meldungen[art].varianten || {})[p] || []);
+  return [t, ...w];
+}
+function voText(p) { return voGespeichertFuer(p)[0]; }
+function voMerken() { voListe[voNr] = $('#vo-text').value; }
+function voUngespeichert() { voMerken(); return JSON.stringify(variantenOrdnen(voListe)) !== JSON.stringify(variantenOrdnen(voGespeicherteListe)); }
+function voPunkte() {
+  $$('#s-vorlagen .reiter-knopf').forEach(k => k.classList.toggle('ungespeichert', k.dataset.vorlage === voP ? voUngespeichert() : !!voEntwurf[voArt + ':' + k.dataset.vorlage]));
+}
 function vorlageZeigen(p) {
-  voP = p; $$('.reiter-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.vorlage === p));
+  voP = p; $$('#s-vorlagen .reiter-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.vorlage === p));
+  $$('#s-vorlagen .reiter-knopf').forEach(k => { if (!k.querySelector('svg.symbol')) { const sy = symbol(k.dataset.vorlage); if (sy) k.prepend(sy); } });
   $$('.art-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.art === voArt));
   const video = voArt !== 'live';
-  leeren($('#vo-platzhalter'), E.platzhalter.filter(x => video || !x.nur_video).map(x => el('button', { klasse: 'chip', title: video ? x.text_video : x.text, 'data-ph': x.name, onclick: () => einfuegen('{' + x.name + '}') }, '{' + x.name + '}')));
-  voGespeichert = voText(p); $('#vo-text').value = voGespeichert;
+  const namen = new Map(E.platzhalter.filter(x => video || !x.nur_video).map(x => [x.name, x]));
+  leeren($('#vo-platzhalter'), PH_GRUPPEN.map(([g, liste]) => liste.filter(n => namen.has(n))).map((liste, i) => liste.length ? el('div', { klasse: 'ph-gruppe' },
+    el('p', { klasse: 'ph-titel' }, PH_GRUPPEN[i][0]), el('div', { klasse: 'chips' }, liste.map(n => { const x = namen.get(n);
+      return el('button', { klasse: 'chip', title: video ? x.text_video : x.text, 'data-ph': n, onclick: () => { $('#vo-ph-menue').hidden = true; $('#vo-ph-knopf').setAttribute('aria-expanded', 'false'); voEinfuegen('{' + n + '}'); } }, '{' + n + '}'); }))) : null));
+  voGespeicherteListe = voGespeichertFuer(p);
+  voListe = [...(voEntwurf[voArt + ':' + p] || voGespeicherteListe)]; delete voEntwurf[voArt + ':' + p]; voNr = 0;
+  $('#vo-text').value = voListe[0];
+  $$('[data-format]').forEach(k => { k.disabled = p !== 'discord'; k.title = p === 'discord' ? FORMAT_NAME[k.dataset.format] : `${NAMEN[p]} kann keine Formatierung – die Zeichen würden mitgepostet.`; });
   $('#vo-discord-extra').hidden = p !== 'discord';
-  $('#vo-bild-kasten').hidden = video; $('#vo-video-hinweis').hidden = !video;
+  $('#vo-bild-kasten').hidden = video; $('#vo-video-hinweis').hidden = !video; $('#vo-bild-kasten').open = p === 'instagram';
   if (p === 'discord') {
     const c = video ? E.meldungen[voArt] : E.plattformen.discord;
     $('#vo-rolle').value = c.rolle || ''; $('#vo-ping').checked = !!c.ping;
     $('#vo-ping-text').textContent = { live: 'Rolle beim Live-Start anpingen', video: 'Rolle bei neuen Videos anpingen', short: 'Rolle bei neuen Shorts anpingen', premiere: 'Rolle bei Premieren anpingen' }[voArt];
     const zid = video ? E.meldungen[voArt].discord_ziel : (E.plattformen.discord.ziel || '1'), z = ((Z && Z.discord_ziele) || []).find(x => x.id === zid);
     $('#vo-discord-ziel').textContent = `Geht in den Kanal „${z ? z.name : 'Hauptkanal'}“ – ändern unter Einrichtung → Karte „Discord“.`;
+    $('#vo-karte').checked = !!c.karte; $('#vo-ende').hidden = video;
+    if (!video) { $('#vo-ende-an').checked = !!c.ende_aendern; $('#vo-ende-text').value = c.ende_text || ''; $('#vo-ende-text').disabled = !c.ende_aendern; }
+    $('#vo-discord-stand').textContent = `· Ping ${c.ping && c.rolle ? 'an' : 'aus'} · ${c.karte ? 'Karte' : 'Text'}` + (!video && c.ende_aendern ? ' · nach dem Stream ändern' : '') + ` · ${z ? z.name : 'Hauptkanal'}`;
   }
   $('#vo-bild-hinweis').textContent = {
     x: 'PNG, JPEG, GIF oder WEBP, höchstens 5 MB. Mit Bild zeigt X keine Linkkarte – der Link bleibt im Text.',
     discord: 'PNG, JPEG, GIF oder WEBP, höchstens 10 MB. Wird als Anhang unter der Nachricht gezeigt.',
     facebook: 'Mit Bild wird es ein Foto-Beitrag (Link steht im Text), ohne Bild ein Beitrag mit Linkkarte. Höchstens 10 MB.',
     instagram: 'PFLICHT für Instagram: JPEG oder PNG, Seitenverhältnis 4:5 bis 1,91:1 (am besten quadratisch, z. B. 1080 × 1080), höchstens 8 MB.' }[p];
-  meldung('#vo-meldung', ''); if (!video) bildZeigen(); vorschauHolen();
+  meldung('#vo-meldung', ''); if (!video) bildZeigen(); voVariantenZeigen(); voHervorheben(); voPunkte(); vorschauHolen();
 }
-$$('.reiter-knopf').forEach(k => k.addEventListener('click', async () => {
-  if ($('#vo-text').value !== voGespeichert && !await frage('Nicht gespeichert', el('p', {}, 'Die Änderungen an dieser Vorlage sind noch nicht gespeichert. Verwerfen?'), 'Verwerfen')) return;
-  vorlageZeigen(k.dataset.vorlage);
-}));
+function voVariantenZeigen() {
+  leeren($('#vo-varianten-liste'), voListe.map((_, i) => el('button', { klasse: 'var-knopf' + (i === voNr ? ' aktiv' : ''), 'data-variante': i + 1, title: `Variante ${i + 1}`,
+    onclick: () => { voMerken(); voNr = i; $('#vo-text').value = voListe[i]; voVariantenZeigen(); voHervorheben(); vorschauHolen(); } }, String(i + 1))));
+  $('#vo-variante-neu').hidden = voListe.length >= 5; $('#vo-variante-weg').hidden = voListe.length < 2;
+}
+$('#vo-variante-neu').addEventListener('click', () => {
+  voMerken(); if (voListe.length >= 5) return;
+  voListe.push(''); voNr = voListe.length - 1; $('#vo-text').value = ''; voVariantenZeigen(); voHervorheben(); geaendert(); vorschauHolen(); $('#vo-text').focus();
+});
+$('#vo-variante-weg').addEventListener('click', async () => {
+  if (voListe.length < 2 || !await frage(`Variante ${voNr + 1} löschen?`, el('p', {}, 'Der Text dieser Variante wird entfernt. Gespeichert wird erst mit „Speichern“.'), 'Löschen')) return;
+  voListe.splice(voNr, 1); voNr = Math.max(0, voNr - 1); $('#vo-text').value = voListe[voNr]; voVariantenZeigen(); voHervorheben(); geaendert(); vorschauHolen();
+});
+async function voWechselErlaubt() {
+  return !voUngespeichert() || await frage('Nicht gespeichert', el('p', {}, 'Die Änderungen an dieser Vorlage sind noch nicht gespeichert. Verwerfen?'), 'Verwerfen');
+}
+$$('#s-vorlagen .reiter-knopf').forEach(k => k.addEventListener('click', async () => { if (await voWechselErlaubt()) vorlageZeigen(k.dataset.vorlage); }));
 $$('.art-knopf').forEach(k => k.addEventListener('click', async () => {
-  if ($('#vo-text').value !== voGespeichert && !await frage('Nicht gespeichert', el('p', {}, 'Die Änderungen an dieser Vorlage sind noch nicht gespeichert. Verwerfen?'), 'Verwerfen')) return;
+  if (!await voWechselErlaubt()) return;
+  for (const s of Object.keys(voEntwurf)) delete voEntwurf[s];   // Entwürfe gelten nur für die offene Meldungsart
   voArt = k.dataset.art; vorlageZeigen(voP);
 }));
-function einfuegen(t) {
-  const f = $('#vo-text'), a = f.selectionStart ?? f.value.length, b = f.selectionEnd ?? a;
-  f.value = f.value.slice(0, a) + t + f.value.slice(b); f.focus(); f.selectionStart = f.selectionEnd = a + t.length; vorschauBald();
+// Text an der Schreibmarke einfügen (Platzhalter, Emoji)
+function voEinfuegen(t) {
+  const f = $('#vo-text'), a = f.selectionStart ?? f.value.length, b = f.selectionEnd ?? a, r = einfuegen(f.value, a, b, t);
+  f.value = r.text; f.focus(); f.setSelectionRange(r.anfang, r.ende); voEingabe();
 }
+function voFormat(art) {
+  if (voP !== 'discord') return;
+  const f = $('#vo-text'), r = formatieren(f.value, f.selectionStart, f.selectionEnd, art);
+  f.value = r.text; f.focus(); f.setSelectionRange(r.anfang, r.ende); voEingabe();
+}
+$$('[data-format]').forEach(k => k.addEventListener('click', () => voFormat(k.dataset.format)));
+$('#vo-text').addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+  const art = { b: 'fett', i: 'kursiv', u: 'unter' }[e.key.toLowerCase()];
+  if (art && voP === 'discord') { e.preventDefault(); voFormat(art); }
+});
+$('#vo-ph-knopf').addEventListener('click', e => {
+  e.stopPropagation(); const m = $('#vo-ph-menue'); m.hidden = !m.hidden; $('#vo-ph-knopf').setAttribute('aria-expanded', String(!m.hidden));
+});
+document.addEventListener('click', e => { if (!$('#vo-ph-menue').hidden && !e.target.closest('#vo-ph-menue')) { $('#vo-ph-menue').hidden = true; $('#vo-ph-knopf').setAttribute('aria-expanded', 'false'); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#vo-ph-menue').hidden) { $('#vo-ph-menue').hidden = true; $('#vo-ph-knopf').focus(); } });
+// Farbige Ebene hinter dem Textfeld: Platzhalter hinterlegt, unbekannte gelb
+function voHervorheben() {
+  const bekannt = E ? E.platzhalter.filter(x => voArt !== 'live' || !x.nur_video).map(x => x.name) : [];
+  leeren($('#vo-hervor'), hervorhebenTeile($('#vo-text').value, bekannt).map(t => t.art === 'text' ? t.text : el('mark', { klasse: t.art }, t.text)), '\n ');
+  $('#vo-hervor').scrollTop = $('#vo-text').scrollTop;
+}
+$('#vo-text').addEventListener('scroll', () => { $('#vo-hervor').scrollTop = $('#vo-text').scrollTop; });
+function voEingabe() { voHervorheben(); vorschauBald(); }
 function vorschauBald() { clearTimeout(voTimer); voTimer = setTimeout(vorschauHolen, 250); geaendert(); }
-function geaendert() { const d = $('#vo-text').value !== voGespeichert; meldung('#vo-meldung', d ? 'nicht gespeichert' : '', d ? 'fehler' : ''); }
-$('#vo-text').addEventListener('input', vorschauBald);
+function geaendert() { const d = voUngespeichert(); meldung('#vo-meldung', d ? 'nicht gespeichert' : '', d ? 'fehler' : ''); voPunkte(); }
+$('#vo-text').addEventListener('input', voEingabe);
+// Nachgebauter Post einer Plattform (Vorlagen-Vorschau und „So würde gepostet“, 0.12.0).
+// d = {text, ping, karte, werte, art, bildUrl, beispielbild, ohneBildWarn, ende}. Beispielbild = gekennzeichneter Platzhalter (echtes Bild erst beim Posten).
+const ABSENDER = { discord: 'Webhook', x: '@du', facebook: 'Deine Seite', instagram: '@du' };
+const KARTE_FUSS = { live: w => w.plattform ? `Live auf ${w.plattform}` : 'Live-Start', video: () => 'Neues Video', short: () => 'Neuer Short', premiere: () => 'Premiere' };
+function postAnsicht(p, d) {
+  const art = d.art || 'live', w = d.werte || {};
+  const bild = d.bildUrl ? el('img', { src: d.bildUrl, alt: 'dein Bild' })
+    : d.beispielbild ? el('div', { klasse: 'vorschau-beispielbild', role: 'img', 'aria-label': 'Beispielbild – das echte Vorschaubild kommt beim Posten' },
+        el('span', { klasse: 'vorschau-marke' }, 'Beispielbild'), el('small', {}, 'Vorschaubild des Videos – das echte kommt beim Posten')) : null;
+  const text = d.text ? textMitLinks(d.text, p === 'discord') : el('span', { klasse: 'gedimmt' }, '(leer)');
+  const box = el('div', { klasse: 'vorschau ' + p });
+  if (p === 'discord' && d.karte) {
+    const titel = (w.titel || '').trim() || (art === 'live' ? `${w.kanal || 'Stream'} ist live` : ARTNAME[art]);
+    leeren(box, el('div', { klasse: 'absender' }, ABSENDER[p]), d.ping && !d.ende ? el('span', { klasse: 'ping' }, '@Rolle') : null,
+      el('div', { klasse: 'vorschau-karte' + (d.ende ? ' ende' : '') },
+        el('div', { klasse: 'vk-titel' }, w.link ? el('a', { href: '#', title: w.link, onclick: e => e.preventDefault() }, titel) : titel),
+        el('div', { klasse: 'vk-text' }, text),
+        art === 'live' && (w.spiel || '').trim() ? el('div', { klasse: 'vk-feld' }, el('b', {}, 'Kategorie'), el('span', {}, w.spiel)) : null,
+        bild, el('div', { klasse: 'vk-fuss' }, d.ende ? 'Stream beendet' : KARTE_FUSS[art](w))));
+    return box;
+  }
+  leeren(box, el('div', { klasse: 'absender' }, ABSENDER[p]),
+    p === 'instagram' ? bild || (d.ohneBildWarn ? el('p', { klasse: 'zustand warn' }, 'Ohne Bild postet Instagram nicht.') : null) : null,
+    p === 'discord' && d.ping && !d.ende ? [el('span', { klasse: 'ping' }, '@Rolle'), '\n'] : null, text, p !== 'instagram' ? bild : null);
+  return box;
+}
+function ansichtSetzen(box, neu) { box.className = neu.className; leeren(box, ...neu.childNodes); }
 async function vorschauHolen() {
   const p = voP, art = voArt, r = await versuch(() => api('vorschau', p, $('#vo-text').value, null, art)); if (!r || p !== voP || art !== voArt) return;
-  const box = $('#vo-vorschau'); box.className = 'vorschau ' + p;
-  const bild = r.bild ? await api('bild', p) : null;
-  const bildEl = bild ? el('img', { src: bild, alt: 'Bild' }) : null;
-  leeren(box, el('div', { klasse: 'absender' }, { discord: 'Webhook', x: '@du', facebook: 'Deine Seite', instagram: '@du' }[p]),
-    p === 'instagram' ? (r.vorschaubild ? el('div', { klasse: 'vorschaubild-platz' }, 'Vorschaubild des Videos') : bildEl || el('p', { klasse: 'zustand warn' }, 'Ohne Bild postet Instagram nicht.')) : null,
-    p === 'discord' && r.ping ? [el('span', { klasse: 'ping' }, '@Rolle'), '\n'] : null,
-    r.text ? textMitLinks(r.text, p === 'discord') : el('span', { klasse: 'gedimmt' }, '(leer)'),
-    p !== 'instagram' ? bildEl : null);
-  const z = $('#vo-zaehler'); z.textContent = `${r.laenge} / ${r.max} Zeichen` + (p === 'x' ? ' (wie X zählt: Link = 23)' : ''); z.classList.toggle('zu-lang', r.laenge > r.max);
+  const bild = r.bild ? await api('bild', p) : null, karte = p === 'discord' && $('#vo-karte').checked;
+  ansichtSetzen($('#vo-vorschau'), postAnsicht(p, { text: r.text, ping: r.ping, karte, werte: r.werte, art, bildUrl: bild,
+    beispielbild: art !== 'live' && (p === 'instagram' || karte), ohneBildWarn: art === 'live' }));
+  if (p === 'discord' && art === 'live') endeVorschau();
+  const stufe = r.gekuerzt ? 'zu-lang' : zeichenStufe(r.laenge, r.max), b = $('#vo-balken');
+  b.className = 'vo-balken ' + stufe; b.firstElementChild.style.width = (r.gekuerzt ? 100 : Math.min(100, Math.round(r.laenge / r.max * 100))) + '%';
+  const z = $('#vo-zaehler'); z.textContent = `${r.laenge} / ${r.max} Zeichen` + (p === 'x' ? ' (wie X zählt: Link = 23)' : ''); z.classList.toggle('zu-lang', stufe === 'zu-lang');
   leeren($('#vo-hinweise'), r.hinweise.map(h => el('li', {}, h)),
     p === 'x' ? el('li', { klasse: 'kosten', style: 'list-style:none;margin-left:-1.2rem' }, `Kosten bei X: ca. ${r.kosten.toFixed(3).replace('.', ',')} $ (${r.kosten_art})`) : null);
 }
 $('#vo-speichern').addEventListener('click', () => versuch(async () => {
+  voMerken(); const liste = variantenOrdnen(voListe), weitere = liste.slice(1);
   if (voArt === 'live') {
-    const teil = { text: $('#vo-text').value };
-    if (voP === 'discord') { teil.rolle = $('#vo-rolle').value; teil.ping = $('#vo-ping').checked; }
+    const teil = { text: liste[0], varianten: weitere };
+    if (voP === 'discord') { teil.rolle = $('#vo-rolle').value; teil.ping = $('#vo-ping').checked; teil.karte = $('#vo-karte').checked;
+      teil.ende_aendern = $('#vo-ende-an').checked; teil.ende_text = $('#vo-ende-text').value; }
     E = await api('einstellungen_speichern', { plattformen: { [voP]: teil } });
   } else {
-    const teil = { texte: { [voP]: $('#vo-text').value } };
-    if (voP === 'discord') { teil.rolle = $('#vo-rolle').value; teil.ping = $('#vo-ping').checked; }
+    const teil = { texte: { [voP]: liste[0] }, varianten: { [voP]: weitere } };
+    if (voP === 'discord') { teil.rolle = $('#vo-rolle').value; teil.ping = $('#vo-ping').checked; teil.karte = $('#vo-karte').checked; }
     E = await api('einstellungen_speichern', { meldungen: { [voArt]: teil } });
   }
-  voGespeichert = voText(voP); meldung('#vo-meldung', 'Gespeichert', 'ok'); vorschauHolen();
+  voGespeicherteListe = voGespeichertFuer(voP); voListe = [...voGespeicherteListe]; voNr = Math.min(voNr, voListe.length - 1);
+  $('#vo-text').value = voListe[voNr]; voVariantenZeigen(); voHervorheben(); voPunkte();
+  meldung('#vo-meldung', 'Gespeichert', 'ok'); vorschauHolen();
 }, '#vo-meldung'));
-$('#vo-zuruecksetzen').addEventListener('click', () => { $('#vo-text').value = voGespeichert; geaendert(); vorschauHolen(); });
+$('#vo-zuruecksetzen').addEventListener('click', () => {
+  voListe = [...voGespeicherteListe]; voNr = Math.min(voNr, voListe.length - 1); $('#vo-text').value = voListe[voNr];
+  voVariantenZeigen(); voHervorheben(); geaendert(); vorschauHolen();
+});
+$('#vo-emoji-knopf').addEventListener('click', e => {
+  e.stopPropagation();
+  if (!$('#emoji-auswahl') || $('#emoji-auswahl').hidden) emojiAuswahlOeffnen($('#vo-emoji-knopf'), {
+    beimWaehlen: z => voEinfuegen(z), zuletzt: (E.emoji || {}).zuletzt || [], hautfarbe: (E.emoji || {}).hautfarbe || 0,
+    merken: (zuletzt, hautfarbe) => versuch(async () => { E = await api('einstellungen_speichern', { emoji: { zuletzt, hautfarbe } }); }) });
+  else emojiSchliessen();
+});
+$('#vo-kopieren-knopf').addEventListener('click', e => {
+  e.stopPropagation(); const m = $('#vo-kopieren-menue');
+  if (m.hidden) leeren(m, ['discord', 'x', 'facebook', 'instagram'].filter(p => p !== voP).map(p => el('button', { klasse: 'menue-eintrag', 'data-kopieren': p,
+    onclick: async () => { m.hidden = true; await voKopieren(p); } }, symbol(p), NAMEN[p])));
+  m.hidden = !m.hidden; $('#vo-kopieren-knopf').setAttribute('aria-expanded', String(!m.hidden));
+});
+document.addEventListener('click', e => { if (!$('#vo-kopieren-menue').hidden && !e.target.closest('#vo-kopieren-menue')) $('#vo-kopieren-menue').hidden = true; });
+async function voKopieren(ziel) {
+  voMerken(); const liste = variantenOrdnen(voListe), n = liste.length;
+  if (!await frage(`In ${NAMEN[ziel]} kopieren?`, el('p', {}, `${n === 1 ? 'Der Text' : `Alle ${n} Varianten`} dieser Vorlage ersetzen die Texte bei ${NAMEN[ziel]}. Gespeichert wird erst dort mit „Speichern“.`), 'Kopieren')) return;
+  voEntwurf[voArt + ':' + ziel] = liste; voPunkte();
+  meldung('#vo-meldung', `In ${NAMEN[ziel]} kopiert – dort prüfen und speichern`, 'ok');
+}
 $('#vo-ping').addEventListener('change', () => meldung('#vo-meldung', 'nicht gespeichert', 'fehler'));
+$('#vo-karte').addEventListener('change', () => { meldung('#vo-meldung', 'nicht gespeichert', 'fehler'); vorschauHolen(); });
+$('#vo-ende-an').addEventListener('change', () => { $('#vo-ende-text').disabled = !$('#vo-ende-an').checked; meldung('#vo-meldung', 'nicht gespeichert', 'fehler'); });
+let endeTimer = null;
+$('#vo-ende-text').addEventListener('input', () => { meldung('#vo-meldung', 'nicht gespeichert', 'fehler'); clearTimeout(endeTimer); endeTimer = setTimeout(endeVorschau, 250); });
+async function endeVorschau() {
+  const r = await versuch(() => api('ende_vorschau', $('#vo-ende-text').value)); if (!r) return;
+  ansichtSetzen($('#vo-ende-vorschau'), postAnsicht('discord', { text: r.text, karte: $('#vo-karte').checked, werte: r.werte, art: 'live', ende: true }));
+}
 $('#vo-rolle').addEventListener('input', () => meldung('#vo-meldung', 'nicht gespeichert', 'fehler'));
 async function bildZeigen() {
   const url = await versuch(() => api('bild', voP));
   const img = $('#vo-bild-mini'); img.hidden = !url; if (url) img.src = url;
-  $('#vo-bild-text').textContent = url ? 'eigenes Bild' : 'kein Bild'; $('#vo-bild-weg').hidden = !url;
+  $('#vo-bild-text').textContent = url ? 'eigenes Bild' : 'kein Bild'; $('#vo-bild-weg').hidden = !url; $('#vo-bild-stand').textContent = url ? '· eigenes Bild' : '· kein Bild';
 }
 $('#vo-bild-waehlen').addEventListener('click', () => $('#vo-bild-datei').click());
 $('#vo-bild-datei').addEventListener('change', e => {
@@ -906,6 +1140,15 @@ async function protokollHolen() {
 $('#pr-nur-fehler').addEventListener('change', e => $$('#pr-inhalt > div').forEach(d => { d.hidden = e.target.checked && !['fehler', 'warn'].includes(d.dataset.art); }));
 $('#pr-ordner').addEventListener('click', () => versuch(() => api('ordner_oeffnen', 'protokolle')));
 
+// Reiter Protokoll | Verlauf (0.12.0). Der Menüknopf und die Leiste unten öffnen immer das Protokoll.
+function prReiter(r) {
+  $$('[data-pr]').forEach(k => { const an = k.dataset.pr === r; k.classList.toggle('aktiv', an); k.setAttribute('aria-selected', an ? 'true' : 'false'); });
+  $('#pr-teil-protokoll').hidden = r !== 'protokoll'; $('#pr-teil-verlauf').hidden = r !== 'verlauf';
+  $('#pr-filter').hidden = $('#pr-ordner').hidden = r !== 'protokoll';
+  if (r === 'protokoll') { const p = $('#pr-inhalt'); p.scrollTop = p.scrollHeight; } else verlaufLaden();
+}
+$$('[data-pr]').forEach(k => k.addEventListener('click', () => prReiter(k.dataset.pr)));
+
 // ---------- Verlauf ----------
 const ARTEN = { start: 'Live-Start', stop: 'Ende', post: 'Post', test: 'Test', einstellung: 'Einstellung', trockenlauf: 'Trockenlauf', video: 'Video' };
 async function verlaufLaden() {
@@ -919,13 +1162,16 @@ async function einstellungenLaden() {
   E = await versuch(() => api('einstellungen')); if (!E || !Z) return;
   $('#es-wartezeit').value = E.wartezeit; $('#es-neustart').value = E.neustart_fenster; $('#es-spaet').value = E.spaet_max;
   $('#es-obs-an').checked = E.obs.an; $('#es-leiste').checked = E.fenster.in_leiste; $('#es-updates').checked = E.updates.pruefen;
+  $('#es-bn-fehler').checked = E.benachrichtigung.fehler; $('#es-bn-erfolg').checked = E.benachrichtigung.erfolg;
   $('#es-autostart').checked = Z.autostart; $('#es-autostart').disabled = !Z.autostart_moeglich;
   $('#es-verknuepfung').disabled = !Z.verknuepfung_moeglich;
-  $('#es-info').textContent = `Version ${Z.version} · Daten: ${Z.daten}${Z.portabel ? ' (portable Version)' : ''}` + (Z.tray ? '' : ' · Symbol neben der Uhr nicht verfügbar (pystray fehlt)');
+  $('#es-info').textContent = `Version ${Z.version} · Daten: ${Z.daten}${Z.portabel ? ' (portable Version)' : ''}` + (Z.tray ? '' : ' · Symbol neben der Uhr nicht verfügbar (pystray fehlt)')
+    + (Z.testprofil ? ' · Testprofil: eigene Daten und Zugänge – Autostart, Desktop-Verknüpfung und Update-Installation sind hier gesperrt' : '');
 }
 $('#es-speichern').addEventListener('click', () => versuch(async () => {
   E = await api('einstellungen_speichern', { wartezeit: $('#es-wartezeit').value, neustart_fenster: $('#es-neustart').value, spaet_max: $('#es-spaet').value,
-    obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked }, updates: { pruefen: $('#es-updates').checked } });
+    obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked }, updates: { pruefen: $('#es-updates').checked },
+    benachrichtigung: { fehler: $('#es-bn-fehler').checked, erfolg: $('#es-bn-erfolg').checked } });
   if (Z.autostart_moeglich && $('#es-autostart').checked !== Z.autostart) await api('autostart_setzen', $('#es-autostart').checked);
   meldung('#es-meldung', 'Gespeichert', 'ok'); zustandLaden();
 }, '#es-meldung'));

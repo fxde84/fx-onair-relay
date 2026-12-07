@@ -4,6 +4,7 @@ Fehler (X ohne Guthaben, Discord-Serverfehler = unklar), Jetzt posten, Bild-Anh�
 import base64, io, json, time
 from hilfe import *
 from PIL import Image
+EINST_DATEI = DATEN / "einstellungen.json"
 
 def posts(): return [l for l in netz() if l.startswith(("DISCORD POST", "X POST"))]
 def sitzung(): return api("zustand")["sitzung"]
@@ -133,6 +134,84 @@ obs("beenden"); time.sleep(1); obs("aktiv?dauer=0"); obs("stop"); obs("start")
 time.sleep(4)
 pruefe("OBS-Absturz + Neustart: kein Doppelpost", len(posts()) == n0, posts())
 obs("stop")
+
+# 13. Textvarianten (0.11.0): je Stream eine Variante, nie zweimal hintereinander dieselbe, „Jetzt posten“ nimmt dieselbe
+api("einstellungen_speichern", {"neustart_fenster": 0, "plattformen": {"discord": {"text": "V1 {kanal}", "varianten": ["V2 {kanal}"], "rolle": "", "ping": False},
+    "x": {"text": "X1 {kanal}", "varianten": ["X2 {kanal}", "X3 {kanal}"]}}})
+gesehen = []
+for _ in range(3):
+    a = sid(); time.sleep(1.1); netz_leeren(); obs("start"); bis_status("gepostet", "teilweise", "fehler", neu_seit=a)
+    d = [l for l in posts() if l.startswith("DISCORD")]
+    gesehen.append("V1" if d and "V1 FXDE84" in d[0] else "V2" if d and "V2 FXDE84" in d[0] else None)
+    obs("stop"); time.sleep(0.5)
+pruefe("Varianten: Discord wechselt bei jedem Stream (nie zweimal hintereinander dieselbe)", None not in gesehen and all(x != y for x, y in zip(gesehen, gesehen[1:])), gesehen)
+pruefe("Varianten: Protokoll nennt die Variante", any("(Variante " in t for t in log()))
+a = sid(); time.sleep(1.1); netz_leeren(); schalter("x-402"); obs("start"); bis_status("teilweise", "fehler", neu_seit=a)
+nr = sitzung()["varianten"]["x"]; schalter("x-402", False); netz_leeren()
+api("jetzt_posten", "x"); warten_aufgabe()
+xp = [l for l in posts() if l.startswith("X POST")]
+pruefe("Varianten: „Jetzt posten“ nimmt dieselbe Variante wie der erste Versuch", len(xp) == 1 and f"X{nr} FXDE84" in xp[0] and sitzung()["varianten"]["x"] == nr, (nr, xp))
+obs("stop"); time.sleep(0.5)
+roh = json.loads(EINST_DATEI.read_text(encoding="utf-8"))
+roh["plattformen"]["discord"].pop("varianten", None); roh["zuletzt_variante"] = {"live:x": 4}
+roh["plattformen"]["x"]["varianten"] = ["X2 {kanal}"]; EINST_DATEI.write_text(json.dumps(roh, ensure_ascii=False), encoding="utf-8")
+a = sid(); time.sleep(1.1); netz_leeren(); obs("start"); bis_status("gepostet", neu_seit=a)
+d = [l for l in posts() if l.startswith("DISCORD")]; xp = [l for l in posts() if l.startswith("X POST")]
+pruefe("Varianten: alte Einstellungen ohne „varianten“ posten den Text; gemerkte Nummer 4 bei 2 Varianten stört nicht",
+       len(d) == 1 and "V1 FXDE84" in d[0] and len(xp) == 1 and ("X1 FXDE84" in xp[0] or "X2 FXDE84" in xp[0]), (d, xp))
+obs("stop"); time.sleep(0.5)
+api("einstellungen_speichern", {"neustart_fenster": 20})
+
+# 14. 0.12.0: Discord als Karte, Nachricht nach dem Stream-Ende ändern (ohne Ping), Windows-Benachrichtigung
+def patches(): return [l for l in netz() if l.startswith("DISCORD PATCH")]
+api("einstellungen_speichern", {"neustart_fenster": 0, "plattformen": {"discord": {"text": "Live {kanal}", "varianten": [], "rolle": "123", "ping": True,
+    "karte": True, "ende_aendern": True, "ende_text": "Vorbei {kanal} – {dauer}"}, "x": {"varianten": []}}})
+e = api("einstellungen")["plattformen"]["discord"]
+pruefe("Einstellungen: Karte, Ende-Ändern und Ende-Text gespeichert", e["karte"] and e["ende_aendern"] and e["ende_text"] == "Vorbei {kanal} – {dauer}", e)
+pruefe("Ende-Text: höchstens 2000 Zeichen", "zu lang" in (api_fehler("einstellungen_speichern", {"plattformen": {"discord": {"ende_text": "x" * 2001}}}) or ""))
+a = sid(); time.sleep(1.1); netz_leeren(); n_bn = sum("Benachrichtigung" in t for t in log()); obs("start"); bis_status("gepostet", neu_seit=a)
+d = [l for l in posts() if l.startswith("DISCORD")]
+pruefe("Karte: Ping steht über der Karte, Text in der Karte", len(d) == 1 and '"content": "<@&123>"' in d[0] and '"description": "Live FXDE84"' in d[0] and '"embeds"' in d[0], d)
+pruefe("Karte: Titel = Stream-Titel mit Link", '"title": "Testtitel"' in d[0] and '"url": "https://twitch.tv/fxde84"' in d[0], d)
+pruefe("Erfolg: keine Benachrichtigung (Standard: nur bei Fehlern)", sum("Benachrichtigung" in t for t in log()) == n_bn)
+netz_leeren(); obs("stop")
+pruefe("Stream-Ende: Discord-Nachricht wird geändert (Neustart-Fenster 0)", warten_bis(lambda: patches(), 8), netz())
+pa = patches()
+pruefe("… genau einmal, an die gesendete Nachricht", len(pa) == 1 and "msg=777000111" in pa[0], pa)
+pruefe("… ohne Ping, Ende-Text mit Dauer in der Karte, grau", "<@&" not in pa[0] and '"content": ""' in pa[0] and "Vorbei FXDE84 \\u2013 unter einer Minute" in pa[0]
+       and str(0x80848E) in pa[0], pa)
+pruefe("… in der Sitzung und im Verlauf vermerkt", sitzung().get("ende_geaendert") and any("geändert" in v["text"] for v in api("verlauf", 10)))
+time.sleep(1.5); pruefe("… kein zweites Mal", len(patches()) == 1)
+
+# Neustart-Fenster 20 Min.: nach dem Ende noch nicht ändern; App-Neustart holt es nach, sobald das Fenster vorbei ist
+api("einstellungen_speichern", {"neustart_fenster": 20, "plattformen": {"discord": {"karte": False}}})
+a = sid(); time.sleep(1.1)
+api("einstellungen_speichern", {"neustart_fenster": 0}); netz_leeren(); obs("start"); bis_status("gepostet", neu_seit=a)
+api("einstellungen_speichern", {"neustart_fenster": 20}); netz_leeren(); obs("stop"); time.sleep(2)
+pruefe("Fenster 20 Min.: direkt nach dem Ende noch nichts geändert", patches() == [], patches())
+obs("start"); time.sleep(1); obs("stop"); time.sleep(1)
+pruefe("Neustart im Fenster = derselbe Stream, weiter nichts geändert", patches() == [] and len(posts()) == 0, netz())
+app_stoppen()
+roh = json.loads(EINST_DATEI.read_text(encoding="utf-8")); roh["neustart_fenster"] = 0; EINST_DATEI.write_text(json.dumps(roh, ensure_ascii=False), encoding="utf-8")
+app_starten(); warten_bis(lambda: api("zustand")["obs"]["verbunden"], 15)
+pruefe("App-Neustart: Ändern nachgeholt (Fenster inzwischen vorbei)", warten_bis(lambda: patches(), 8), netz())
+pa = patches()
+pruefe("… als Text ohne Ping und ohne Karte", len(pa) == 1 and '"content": "Vorbei FXDE84' in pa[0] and "embeds" not in pa[0] and "<@&" not in pa[0], pa)
+
+# Benachrichtigung bei Fehlern: ohne Symbol neben der Uhr (Container) nur ein Hinweis im Protokoll
+api("einstellungen_speichern", {"plattformen": {"discord": {"ende_aendern": False}}})
+a = sid(); time.sleep(1.1); netz_leeren(); schalter("x-402"); obs("start"); bis_status("teilweise", "fehler", neu_seit=a)
+schalter("x-402", False)
+pruefe("Fehler bei X: Benachrichtigung (hier ohne Symbol: Hinweis im Protokoll) nennt Plattform und Zustand",
+       warten_bis(lambda: any("Benachrichtigung" in t and "X: Fehler" in t for t in log()), 5), log()[-6:])
+obs("stop"); time.sleep(0.5)
+api("einstellungen_speichern", {"benachrichtigung": {"fehler": False}})
+a = sid(); time.sleep(1.1); n_alt = sum("Benachrichtigung" in t for t in log()); schalter("x-402"); obs("start"); bis_status("teilweise", "fehler", neu_seit=a)
+schalter("x-402", False); time.sleep(0.5)
+pruefe("Benachrichtigung ausgeschaltet: kein Hinweis", sum("Benachrichtigung" in t for t in log()) == n_alt)
+pruefe("Einstellung „benachrichtigung“ gespeichert", api("einstellungen")["benachrichtigung"] == {"fehler": False, "erfolg": False})
+obs("stop"); time.sleep(0.5)
+api("einstellungen_speichern", {"neustart_fenster": 20, "benachrichtigung": {"fehler": True}})
 
 pruefe("„GEHEIM“ in keiner Datei der App-Daten", not geheim_suchen(), geheim_suchen())
 pruefe("„GEHEIM“ nicht im Protokoll", "GEHEIM" not in json.dumps(api("protokoll", 0)))

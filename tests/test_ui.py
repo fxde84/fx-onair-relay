@@ -4,6 +4,9 @@ import time
 from hilfe import *
 from playwright.sync_api import sync_playwright
 
+KARTEN_JS = """() => [...document.querySelectorAll('#ei-schritte > .schritt')].filter(e => e.offsetParent).map(e => { const r = e.getBoundingClientRect();
+  return {k: e.dataset.schritt, x: Math.round(r.left), y: Math.round(r.top), b: Math.round(r.width), h: Math.round(r.height), sw: e.scrollWidth, cw: e.clientWidth}; })"""
+def gleich_gross(ks): return len(ks) > 3 and all(abs(k["b"] - ks[0]["b"]) <= 1 and abs(k["h"] - ks[0]["h"]) <= 1 for k in ks)
 frisch()
 basis, schl = adresse(); URL = f"{basis}/index.html#schluessel={schl}"
 fehler = []
@@ -11,16 +14,120 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(args=["--no-proxy-server"]); s = b.new_page(viewport={"width": 1280, "height": 900})
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None)
     s.on("pageerror", lambda e: fehler.append(str(e)))
+    emoji_anfragen = []; s.on("request", lambda r: emoji_anfragen.append(r.url) if "emoji-de.json" in r.url else None)
     s.goto(URL); s.wait_for_timeout(1500)
     pruefe("ohne Zugänge öffnet sich die Einrichtung", s.is_visible("#s-einrichtung"))
+    pruefe("Look: Hintergrund Nachtblau", s.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 16, 32)")
+    pruefe("Look: Schrift Sora ist geladen", s.evaluate("document.fonts.check('500 14px Sora')") is True)
     pruefe("Schritt 1 (OBS) ist als Nächstes markiert", s.get_attribute('[data-schritt="obs"]', "class").count("naechster") == 1)
     pruefe("Menü zeigt 3 offene Pflicht-Schritte (OBS, eine Plattform, Kanal)", s.inner_text("#ei-offen") == "3")
     pruefe("beim ersten Öffnen kommt das Fragen-Pop-up", s.is_visible("#tf-popup"))
     popup_zu(s)
+    bs = s.evaluate("""() => {
+      const cs = (sel, p) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[p] : null; };
+      const lm = document.querySelector('#live-marke'); const alt = lm.className;
+      lm.className = 'live-marke live'; const live = getComputedStyle(lm).backgroundColor, liveText = getComputedStyle(lm).color;
+      const rotSonst = [...document.querySelectorAll('body *')].filter(e => e !== lm && getComputedStyle(e).backgroundColor === 'rgb(255, 77, 106)').map(e => e.id || e.className);
+      lm.className = 'live-marke wartet'; const wartet = getComputedStyle(lm).backgroundColor; lm.className = alt;
+      const m = document.createElement('span'); m.className = 'meldung fehler'; document.body.appendChild(m); const fehl = getComputedStyle(m).color; m.remove();
+      return {knopf: cs('.knopf', 'borderTopLeftRadius'), feld: cs('#ei-kanal', 'borderTopLeftRadius'), dialog: cs('#dialog .dialog', 'borderTopLeftRadius'),
+        nav: cs('.nav-knopf', 'borderTopLeftRadius'), navAktiv: cs('.nav-knopf.aktiv', 'backgroundColor'), reiter: cs('.reiter-knopf', 'borderTopLeftRadius'),
+        karte: cs('.karte', 'borderTopLeftRadius'), schritt: cs('#ei-schritte > .schritt', 'borderTopLeftRadius'), tutorial: cs('#tf', 'borderTopLeftRadius'),
+        marke: cs('#live-marke', 'borderTopLeftRadius'), knopfRot: cs('.knopf-rot', 'backgroundColor'), live, liveText, wartet, fehl, rotSonst};
+    }""")
+    pruefe("Look: Knöpfe rund (12 px)", bs["knopf"] == "12px", bs["knopf"])
+    pruefe("Look: Eingabefelder rund (10 px)", bs["feld"] == "10px", bs["feld"])
+    pruefe("Look: Dialoge als Fläche (14 px)", bs["dialog"] == "14px", bs["dialog"])
+    pruefe("Look: Navigation und Reiter als Pillen (20 px)", bs["nav"] == "20px" and bs["reiter"] == "20px", (bs["nav"], bs["reiter"]))
+    pruefe("Look: aktiver Menüpunkt mit Akzent-Fläche", bs["navAktiv"] == "rgb(139, 124, 255)", bs["navAktiv"])
+    pruefe("Look: Karten 16 px, Tutorial-Spalte 14 px", bs["karte"] == "16px" and bs["schritt"] == "16px" and bs["tutorial"] == "14px", (bs["karte"], bs["schritt"], bs["tutorial"]))
+    pruefe("Look: Live-Marke als Pille", bs["marke"] == "20px", bs["marke"])
+    pruefe("Look: Hauptknopf in Akzent-Violett", bs["knopfRot"] == "rgb(139, 124, 255)", bs["knopfRot"])
+    pruefe("Look: Live-Marke „live“ in Live-Rot mit dunkler Schrift", bs["live"] == "rgb(255, 77, 106)" and bs["liveText"] == "rgb(26, 6, 16)", (bs["live"], bs["liveText"]))
+    pruefe("Look: Live-Marke „wartet“ in Gelb", bs["wartet"] == "rgb(240, 194, 58)", bs["wartet"])
+    pruefe("Look: Fehlertext nicht in Live-Rot", bs["fehl"] == "rgb(255, 107, 107)", bs["fehl"])
+    pruefe("Look: Live-Rot als Fläche nur an der Live-Marke", not bs["rotSonst"], bs["rotSonst"])
+    sy = s.evaluate("""() => { if (typeof symbol !== 'function') return null;
+      const namen = ['obs', 'discord', 'x', 'facebook', 'instagram', 'twitch', 'youtube', 'kick', 'kanal', 'einschalten', 'plus'];
+      return {alle: namen.map(n => { const e = symbol(n); return e && e.tagName.toLowerCase() === 'svg' && e.getAttribute('width') === '20' && e.getAttribute('aria-hidden') === 'true'
+        && (e.getAttribute('stroke') === 'currentColor' || e.getAttribute('fill') === 'currentColor') && e.querySelector('path, circle, rect, polyline, line') !== null ? n : null; }).filter(Boolean),
+        fremd: symbol('gibt-es-nicht'), neu: symbol('x') !== symbol('x')}; }""")
+    pruefe("Symbole: symbol() kennt alle elf Namen (SVG, 20 px, currentColor, aria-hidden)", sy is not None and len(sy["alle"]) == 11, sy)
+    pruefe("Symbole: unbekannter Name gibt null", sy is not None and sy["fremd"] is None)
+    pruefe("Symbole: jeder Aufruf liefert ein neues Element", sy is not None and sy["neu"] is True)
+    pruefe("Emoji: Daten erst beim Öffnen der Auswahl geladen (beim Start keine Anfrage)", emoji_anfragen == [], emoji_anfragen)
+    es = s.evaluate("""async () => { if (typeof emojiDaten !== 'function') return null; const d = await emojiDaten();
+      const z = q => emojiSuchen(d, q).map(e => e.z); return {feuer: z('feuer'), gl1: z('gluehbirne'), gl2: z('Glühbirne'), leer: z(''), n: d.emojis.length}; }""")
+    pruefe("Emoji-Suche: „feuer“ findet 🔥 (zuerst)", es is not None and es["feuer"][:1] == ["🔥"], es and es["feuer"][:5])
+    pruefe("Emoji-Suche: „gluehbirne“ und „Glühbirne“ finden 💡", es is not None and "💡" in es["gl1"] and "💡" in es["gl2"])
+    pruefe("Emoji-Suche: leere Suche liefert nichts", es is not None and es["leer"] == [])
+    ed = s.evaluate("""() => { if (typeof formatieren !== 'function') return null; const f = '👨🏽‍🚒';
+      const e1 = einfuegen('ab', 1, 1, f), f1 = formatieren('hallo welt', 0, 5, 'fett'), f2 = formatieren(f1.text, f1.anfang, f1.ende, 'fett');
+      return {e1, flen: f.length, f1, f2, sp: formatieren('ab', 1, 1, 'spoiler'), zi: formatieren('a\\nb', 0, 3, 'zitat'), zi2: formatieren('> a\\n> b', 0, 7, 'zitat'),
+        ku: formatieren('x', 0, 1, 'kursiv').text, un: formatieren('x', 0, 1, 'unter').text, du: formatieren('x', 0, 1, 'durch').text,
+        hv: hervorhebenTeile('Hi {titel} {tittel}', ['titel']).map(t => t.art), hvt: hervorhebenTeile('Hi {titel}', ['titel']).map(t => t.text).join(''),
+        st: [zeichenStufe(253, 280), zeichenStufe(281, 280), zeichenStufe(100, 280), zeichenStufe(252, 280)],
+        vo: [variantenOrdnen(['', 'B', ' ', 'C']), variantenOrdnen(['']), variantenOrdnen([]), variantenOrdnen(['1', '2', '3', '4', '5', '6']).length]}; }""")
+    pruefe("Editor: Emoji mit Hautfarbe/ZWJ einfügen, Schreibmarke dahinter", ed is not None and ed["e1"]["text"] == "a👨🏽‍🚒b" and ed["e1"]["anfang"] == ed["e1"]["ende"] == 1 + ed["flen"], ed and ed["e1"])
+    pruefe("Editor: fett umschließt die Markierung, Markierung bleibt auf dem Wort", ed is not None and ed["f1"] == {"text": "**hallo** welt", "anfang": 2, "ende": 7}, ed and ed["f1"])
+    pruefe("Editor: nochmal fett entfernt es wieder", ed is not None and ed["f2"]["text"] == "hallo welt" and ed["f2"]["anfang"] == 0 and ed["f2"]["ende"] == 5, ed and ed["f2"])
+    pruefe("Editor: ohne Markierung Zeichen einfügen, Schreibmarke dazwischen", ed is not None and ed["sp"] == {"text": "a||||b", "anfang": 3, "ende": 3}, ed and ed["sp"])
+    pruefe("Editor: Zitat an jeder Zeile, nochmal entfernt", ed is not None and ed["zi"]["text"] == "> a\n> b" and ed["zi2"]["text"] == "a\nb", ed and (ed["zi"], ed["zi2"]))
+    pruefe("Editor: kursiv, unterstrichen, durchgestrichen", ed is not None and (ed["ku"], ed["un"], ed["du"]) == ("*x*", "__x__", "~~x~~"), ed and (ed["ku"], ed["un"], ed["du"]))
+    pruefe("Editor: Platzhalter bekannt/unbekannt erkannt, Text vollständig", ed is not None and ed["hv"] == ["text", "ph", "text", "fremd"] and ed["hvt"] == "Hi {titel}", ed and ed["hv"])
+    pruefe("Editor: Zeichenstufen ok/warn/zu-lang (warn ab 90 %)", ed is not None and ed["st"] == ["warn", "zu-lang", "ok", "warn"], ed and ed["st"])
+    pruefe("Editor: Varianten ordnen (leere weg, mind. eine, höchstens 5)", ed is not None and ed["vo"] == [["B", "C"], [""], [""], 5], ed and ed["vo"])
+    ks = s.evaluate(KARTEN_JS)
+    pruefe("Karten: alle sichtbaren Karten gleich breit und hoch", gleich_gross(ks), ks)
+    pruefe("Karten: drei pro Reihe (erste drei oben bündig, vierte tiefer)", len(ks) > 3 and ks[0]["y"] == ks[1]["y"] == ks[2]["y"] and ks[3]["y"] > ks[0]["y"], ks[:4])
+    an = s.evaluate("""() => { const g = document.querySelector('#ei-spalten').getBoundingClientRect().width;
+      return {links: document.querySelector('#ei-bereich').getBoundingClientRect().width / g, rechts: document.querySelector('#tf').getBoundingClientRect().width / g,
+        rund: getComputedStyle(document.querySelector('#ei-schritte > .schritt')).borderTopLeftRadius}; }""")
+    pruefe("Karten: Kartenfläche 40 %, Tutorial 60 %", abs(an["links"] - 0.40) <= 0.03 and abs(an["rechts"] - 0.60) <= 0.03, an)
+    pruefe("Karten: Rundung 16 px", an["rund"] == "16px", an["rund"])
+    ki = s.evaluate("""() => [...document.querySelectorAll('#ei-schritte > .schritt:not(.karte-neu)')].filter(e => e.offsetParent).every(e =>
+      e.querySelector('.schritt-kopf svg.symbol') && e.querySelector('.stand-punkt') && e.querySelector('.karten-info'))""")
+    pruefe("Karten: jede Karte mit Symbol, Stand-Punkt und Info", ki is True)
+    vorher = [(k["k"], k["b"], k["h"]) for k in ks]; tut = []
+    for _ in range(3):
+        s.click("#tf-ausblenden"); s.wait_for_selector("#tf", state="hidden"); aus = s.evaluate(KARTEN_JS)
+        s.click("#tf-einblenden"); s.wait_for_selector("#tf", state="visible"); ein = s.evaluate(KARTEN_JS)
+        tut.append((sum(1 for k in aus if k["y"] == aus[0]["y"]), gleich_gross(aus), [(k["k"], k["b"], k["h"]) for k in ein] == vorher))
+    pruefe("Karten: Tutorial dreimal aus/ein – Größe und Reihenfolge bleiben, ohne Tutorial mehr als drei pro Reihe", all(n > 3 and g and same for n, g, same in tut), tut)
+    pruefe("Karten: Discord vor dem Test „offen“", s.evaluate("kartenInfo('discord', Z).punkt") == "offen")
+    sk = s.evaluate("""() => { if (typeof statusKopf !== 'function') return null; const t = Math.floor(Date.now() / 1000);
+      const leer = {twitch: {}, youtube: {}, kick: {}};
+      return [statusKopf({...leer, obs: {verbunden: true}, sitzung: null}), statusKopf({...leer, obs: {verbunden: false}, sitzung: null}),
+        statusKopf({...leer, obs: {verbunden: true}, sitzung: {status: 'wartet', wartet_noch: 12, ende: null, start: t}}),
+        statusKopf({...leer, obs: {verbunden: true}, sitzung: {status: 'gepostet', ende: null, start: t - 300, posts: {}}}),
+        statusKopf({...leer, obs: {verbunden: false}, twitch: {verbunden: true}, sitzung: {status: 'gepostet', ende: t - 60, start: t - 900}})]; }""")
+    pruefe("Statusbereich: statusKopf ohne Sitzung, OBS verbunden → „Bereit“", sk is not None and sk[0] == {"art": "bereit", "titel": "Bereit", "unter": "Die App wartet auf deinen Live-Start"}, sk and sk[0])
+    pruefe("Statusbereich: nichts verbunden → „Keine Live-Erkennung“", sk is not None and sk[1] == {"art": "getrennt", "titel": "Keine Live-Erkennung", "unter": "OBS ist nicht verbunden"}, sk and sk[1])
+    pruefe("Statusbereich: Sitzung wartet → „Live erkannt“, „Post in 12 s“", sk is not None and sk[2] == {"art": "wartet", "titel": "Live erkannt", "unter": "Post in 12 s"}, sk and sk[2])
+    pruefe("Statusbereich: laufende Sitzung → „Du bist live“ mit Dauer", sk is not None and sk[3]["art"] == "live" and sk[3]["titel"] == "Du bist live" and "5 Min" in sk[3]["unter"], sk and sk[3])
+    pruefe("Statusbereich: beendete Sitzung, Twitch verbunden → wieder „Bereit“", sk is not None and sk[4]["art"] == "bereit", sk and sk[4])
+    ids = s.evaluate("""() => ['ue-obs-text', 'ue-obs-punkt', 'ue-twitch-zeile', 'ue-twitch-punkt', 'ue-twitch-text', 'ue-youtube-zeile', 'ue-youtube-punkt', 'ue-youtube-text',
+      'ue-kick-zeile', 'ue-kick-punkt', 'ue-kick-text', 'ue-sitzung', 'ue-obs-neu'].filter(i => !document.querySelector('#ue-statusbereich #' + i))""")
+    pruefe("Statusbereich: alle bisherigen Kennungen stecken im neuen Bereich", ids == [], ids)
+    pruefe("Statusbereich: OBS-Pille ist eine .status-pille, Rundung 16 px am Bereich", s.evaluate("""() => !!document.querySelector('#ue-obs-punkt').closest('.status-pille')
+      && getComputedStyle(document.querySelector('#ue-statusbereich')).borderTopLeftRadius === '16px'"""))
     pruefe("Pop-up weggeklickt: alle Karten sichtbar", all(s.is_visible(f'#ei-schritte > [data-schritt="{k}"]') for k in ("obs", "discord", "x", "meta", "twitch", "youtube", "kick", "stream", "an", "neu")))
     pruefe("Pop-up weggeklickt: Hinweis im Tutorial mit Knopf zu den Fragen", s.is_visible("#tf-ohne-antworten") and "Beantworte die Fragen" in s.inner_text("#tf-ohne-antworten"))
     karte(s, "obs")
-    pruefe("Anleitung für OBS sichtbar (Karte offen)", "WebSocket-Servereinstellungen" in s.inner_text('#ei-lb-inhalt [data-schritt="obs"]'))
+    kf = '#ei-lb-inhalt [data-schritt="obs"] details.kurzfassung'
+    pruefe("Kurzfassung der OBS-Anleitung da und zugeklappt (Karte offen, Tutorial sichtbar)", s.locator(kf).count() == 1 and s.get_attribute(kf, "open") is None
+           and "WebSocket-Servereinstellungen" in s.text_content(kf))
+    lb = s.evaluate("({lb: document.querySelector('#ei-lightbox').getBoundingClientRect().right, tf: document.querySelector('#tf').getBoundingClientRect().left})")
+    pruefe("Lightbox deckt nur die Kartenfläche ab, Tutorial bleibt sichtbar", lb["lb"] <= lb["tf"] and s.is_visible("#tf"), lb)
+    s.click("#tf-ausblenden"); s.wait_for_selector("#tf", state="hidden"); s.wait_for_timeout(200)
+    pruefe("Tutorial ausgeblendet: Kurzfassung klappt auf", s.get_attribute(kf, "open") is not None)
+    s.evaluate("tfMerken({aus: false})"); s.wait_for_selector("#tf", state="visible"); s.wait_for_timeout(200)
+    pruefe("Tutorial wieder eingeblendet (bei offener Karte): Kurzfassung wieder zu", s.get_attribute(kf, "open") is None)
+    karte_zu(s); s.click("#tf-ausblenden"); s.wait_for_selector("#tf", state="hidden"); karte(s, "obs")
+    pruefe("Karte bei ausgeblendetem Tutorial geöffnet: Kurzfassung offen", s.get_attribute(kf, "open") is not None)
+    karte_zu(s); s.click("#tf-einblenden"); s.wait_for_selector("#tf", state="visible"); karte(s, "obs")
+    pruefe("alle Karten mit Anleitung haben eine Kurzfassung", s.evaluate("""() => ['obs', 'discord', 'x', 'meta', 'twitch', 'youtube', 'kick'].every(k =>
+      document.querySelector(`[data-schritt="${k}"] > details.kurzfassung > ol.anleitung`) && !document.querySelector(`[data-schritt="${k}"] > ol.anleitung`))"""))
 
     # OBS
     s.fill("#ei-obs-port", str(OBS_PORT)); s.fill("#ei-obs-passwort", OBS_PW)
@@ -40,6 +147,8 @@ with sync_playwright() as pw:
     pruefe("Discord: Feld leer, Stand „vorhanden – bitte testen“", s.input_value("#ei-discord-webhook") == "" and "bitte testen" in s.inner_text("#ei-discord-stand"))
     s.click('[data-testen="discord"]'); s.wait_for_function("document.querySelector('#ei-discord-stand').textContent.includes('getestet')", timeout=15000)
     pruefe("Discord getestet", "Live-Bot" in s.inner_text("#ei-discord-ergebnis"))
+    kd = s.evaluate("kartenInfo('discord', Z)")
+    pruefe("Karten: Discord nach dem Test „ok“ mit Webhook-Namen", kd["punkt"] == "ok" and any("Live-Bot" in z for z in kd["zeilen"]) and len(kd["zeilen"]) <= 2, kd)
 
     # X
     karte(s, "x")
@@ -54,11 +163,48 @@ with sync_playwright() as pw:
     s.fill("#ei-kanal", "FXDE84"); s.fill('#ei-links input[data-link="twitch"]', "https://twitch.tv/fxde84")
     s.click("#ei-stream-speichern"); s.wait_for_timeout(2500)
     pruefe("alle Schritte erledigt: keine Zahl mehr am Menü", s.is_hidden("#ei-offen"))
+    karte_zu(s); breit = s.evaluate(KARTEN_JS)
+    karte(s, "stream"); s.fill("#ei-kanal", "K" * 100); s.click("#ei-stream-speichern"); s.wait_for_timeout(1500); karte_zu(s)
+    lang = s.evaluate(KARTEN_JS); st = next(k for k in lang if k["k"] == "stream")
+    pruefe("Karten: Kanalname mit 100 Zeichen – Karte gleich breit, nichts ragt heraus", "K" * 30 in s.inner_text('#ei-schritte > [data-schritt="stream"]')
+      and [k["b"] for k in lang] == [k["b"] for k in breit] and st["sw"] <= st["cw"], (st, breit[:1]))
+    karte(s, "stream"); s.fill("#ei-kanal", "FXDE84"); s.click("#ei-stream-speichern"); s.wait_for_timeout(1500)
     karte(s, "an")
     pruefe("Schalter jetzt aktivierbar", s.is_enabled('#ei-schalter [data-an="discord"]'))
 
     # Übersicht: Einschalten mit Rückfrage
     s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(300)
+    an8 = s.evaluate("""() => { const r = q => document.querySelector(q).getBoundingClientRect();
+      return {ns: r('#ns-titel'), x: r('#ue-plattformen [data-plattform="x"]'), sb: r('#ue-statusbereich')}; }""")
+    pruefe("Übersicht: „Nächster Stream“ links, Plattformen rechts, Statusbereich darüber",
+           an8["ns"]["right"] <= an8["x"]["left"] and an8["sb"]["bottom"] <= min(an8["ns"]["top"], an8["x"]["top"]), an8)
+    zl = s.evaluate("""() => [...document.querySelectorAll('#ue-plattformen > [data-plattform]')].map(z => [z.dataset.plattform,
+      !!z.querySelector('svg.symbol'), !!z.querySelector('input[data-an]'), !!z.querySelector('input[data-pause]'), !!z.querySelector('[data-zustand]')])""")
+    pruefe("Übersicht: jede Plattformzeile mit Symbol, Schalter An und Pause, Zustand", len(zl) == 4 and all(all(z[1:]) for z in zl), zl)
+    pruefe("Übersicht: YouTube-Bereich fehlt ohne Video-Erkennung", s.is_hidden("#ue-videos"))
+    kb = s.evaluate("""() => { const b = document.querySelector('#ue-statusbereich'), o = document.querySelector('#ue-obs-zeile');
+      return {art: b.dataset.art, hoch: b.getBoundingClientRect().height, text: document.querySelector('#ue-obs-text').offsetParent !== null, titel: o.title,
+        sitzung: document.querySelector('#ue-sitzung').offsetParent !== null, neu: document.querySelector('#ue-obs-neu').offsetParent !== null,
+        unter: document.querySelector('#ue-status-unter').offsetParent !== null}; }""")
+    pl = s.evaluate("""() => [...document.querySelectorAll('#ue-statusbereich .status-pille')].filter(e => e.offsetParent).map(e => e.querySelector('b').textContent)""")
+    pruefe("UI 0.12: ohne Einstiegsfragen alle Verbindungen – vier Quellen und vier Post-Plattformen", pl == ["OBS", "Twitch", "YouTube", "Kick", "Discord", "X", "Facebook", "Instagram"], pl)
+    pruefe("UI 0.12: nicht eingerichtete Quelle grau mit „nicht eingerichtet“", "nicht eingerichtet" in (s.get_attribute("#ue-kick-zeile", "title") or "")
+           and s.get_attribute("#ue-kick-punkt", "class").strip() == "punkt", s.get_attribute("#ue-kick-zeile", "title"))
+    pruefe("UI 0.12: Post-Plattform-Pille mit Zustand im Tooltip", "Discord:" in (s.get_attribute('[data-pille="discord"]', "title") or ""))
+    pruefe("Übersicht 0.10.1: „Bereit“ kompakt – nur Programm und LED, Text als Tooltip, ohne Sitzung und „Neu verbinden“",
+           kb["art"] == "bereit" and kb["hoch"] <= 110 and not kb["text"] and "verbunden" in kb["titel"] and not kb["sitzung"] and not kb["neu"] and not kb["unter"], kb)
+    mi = s.evaluate("""() => { const r = q => document.querySelector(q).getBoundingClientRect();
+      return {ns: r('#ue-ersatz'), pf: r('.ue-rechts'), vs: r('#ue-vorschau'), titel: document.querySelector('#ue-vorschau h2').textContent,
+        ers: document.querySelector('#ue-ersatz h2').textContent}; }""")
+    pruefe("Übersicht 0.10.1: die zwei Karten in der Mitte gleich hoch", abs(mi["ns"]["height"] - mi["pf"]["height"]) <= 1, mi)
+    pruefe("Übersicht 0.10.1: „Vorschau“ darunter, so breit wie beide Karten", mi["titel"] == "Vorschau" and mi["vs"]["top"] >= max(mi["ns"]["bottom"], mi["pf"]["bottom"])
+           and abs(mi["vs"]["left"] - mi["ns"]["left"]) <= 1 and abs(mi["vs"]["right"] - mi["pf"]["right"]) <= 1, mi)
+    pruefe("Übersicht 0.10.1: „Nächster Stream“ heißt jetzt „Titel und Kategorie (Ersatz)“", mi["ers"] == "Titel und Kategorie (Ersatz)", mi["ers"])
+    s.set_viewport_size({"width": 1920, "height": 1080}); s.wait_for_timeout(300)
+    gb = s.evaluate("""() => { const r = document.querySelector('#ue-statusbereich').getBoundingClientRect(), h = document.querySelector('.haupt').getBoundingClientRect();
+      return {breit: r.width, links: r.left - h.left, rechts: h.right - r.right}; }""")
+    s.set_viewport_size({"width": 1280, "height": 900}); s.wait_for_timeout(300)
+    pruefe("Übersicht 0.10.1: im Vollbild begrenzt breit (höchstens 1200 px) und mittig", gb["breit"] <= 1200 and abs(gb["links"] - gb["rechts"]) <= 20, gb)
     s.click('#ue-plattformen [data-an="discord"]'); s.wait_for_selector("#dialog:not([hidden])")
     pruefe("Einschalten fragt nach", "automatisch auf Discord" in s.inner_text("#dl-text"))
     s.click("#dl-nein"); s.wait_for_timeout(300)
@@ -74,16 +220,45 @@ with sync_playwright() as pw:
 
     # Nächster Stream + Trockenlauf
     s.fill("#ns-titel", "Großer Icon-Stream"); s.fill("#ns-spiel", "Art"); s.click("#ns-speichern"); s.wait_for_timeout(400)
+    api("einstellungen_speichern", {"plattformen": {"x": {"varianten": ["Zweite X-Variante {titel}"]}}})
     netz_leeren(); s.click("#trocken-knopf"); s.wait_for_selector('[data-trocken="x"]')
     pruefe("Trockenlauf zeigt beide Texte", "Großer Icon-Stream" in s.inner_text('[data-trocken="discord"]') and "würde posten" in s.inner_text('[data-trocken="x"]'))
     pruefe("Trockenlauf sendet nichts", netz() == [], netz())
+    pruefe("Vorschau: Hinweis auf weitere Textvariante bei X, nicht bei Discord", "1 weitere Variante" in s.inner_text('[data-trocken="x"]')
+           and "weitere Variante" not in s.inner_text('[data-trocken="discord"]'), s.inner_text('[data-trocken="x"]'))
+    pruefe("UI 0.12: Auswahl heißt „Ereignis“", s.inner_text('label[for="trocken-art"]') == "Ereignis")
+    pruefe("UI 0.12: Trockenlauf im Plattform-Look – je Plattform ein nachgebauter Post mit Symbol", all(s.locator(f'[data-trocken="{p}"] .vorschau.{p}').count() == 1
+           and s.locator(f'[data-trocken="{p}"] .trocken-kopf svg.symbol').count() == 1 for p in ("discord", "x", "facebook", "instagram")))
+    pruefe("UI 0.12: Live ohne eigenes Bild – kein Beispielbild, Instagram warnt", s.locator("#trocken-ergebnis .vorschau-beispielbild").count() == 0
+           and "Ohne Bild postet Instagram nicht" in s.inner_text('[data-trocken="instagram"]'))
+    api("einstellungen_speichern", {"plattformen": {"x": {"varianten": []}}})
+    tv = s.evaluate("""() => [...document.querySelectorAll('#trocken-ergebnis [data-trocken]')].map(e => Math.round(e.getBoundingClientRect().top))""")
+    pruefe("Vorschau: Ergebnisse der Plattformen nebeneinander (erste zwei auf einer Höhe)", len(tv) >= 2 and tv[0] == tv[1], tv)
 
     # Vorlagen
     s.click('[data-seite="vorlagen"]'); s.wait_for_timeout(800)
     pruefe("Vorlagen: Discord-Vorlage geladen", "{kanal}" in s.input_value("#vo-text"))
     pruefe("Vorschau Discord gefüllt", "FXDE84 ist jetzt live" in s.inner_text("#vo-vorschau") and "Großer Icon-Stream" in s.inner_text("#vo-vorschau"))
     pruefe("Fett (**…**) in der Discord-Vorschau als <b>", s.locator("#vo-vorschau b").count() >= 1)
-    s.fill("#vo-text", "Jetzt live: "); s.click('[data-ph="titel"]'); s.wait_for_timeout(600)
+    if s.get_attribute("#vo-discord-extra", "open") is None: s.click("#vo-discord-extra > summary")
+    pruefe("UI 0.12: Discord-Optionen – Karte aus, „nach dem Stream ändern“ aus mit Standardtext", not s.is_checked("#vo-karte") and not s.is_checked("#vo-ende-an")
+           and "{kanal}" in s.input_value("#vo-ende-text") and s.is_disabled("#vo-ende-text"))
+    s.check("#vo-karte"); s.wait_for_timeout(700)
+    pruefe("UI 0.12: Karte in der Vorschau – Titel, Kategorie, Fußzeile", s.locator("#vo-vorschau .vorschau-karte").count() == 1
+           and "Großer Icon-Stream" in s.inner_text("#vo-vorschau .vk-titel") and "Art" in s.inner_text("#vo-vorschau .vk-feld"), s.inner_text("#vo-vorschau"))
+    s.check("#vo-ende-an"); s.fill("#vo-ende-text", "Vorbei: {titel} ({dauer})"); s.wait_for_timeout(800)
+    pruefe("UI 0.12: Vorschau nach dem Stream mit Beispiel-Dauer, grau, ohne Ping", "Vorbei: Großer Icon-Stream (2 Std. 15 Min.)" in s.inner_text("#vo-ende-vorschau")
+           and s.locator("#vo-ende-vorschau .vorschau-karte.ende").count() == 1 and s.locator("#vo-ende-vorschau .ping").count() == 0, s.inner_text("#vo-ende-vorschau"))
+    s.click("#vo-speichern"); s.wait_for_timeout(700)
+    dc = api("einstellungen")["plattformen"]["discord"]
+    pruefe("UI 0.12: Karte und Text nach dem Stream gespeichert", dc["karte"] and dc["ende_aendern"] and dc["ende_text"] == "Vorbei: {titel} ({dauer})", dc)
+    api("einstellungen_speichern", {"plattformen": {"discord": {"karte": False, "ende_aendern": False}}})
+    s.click('.reiter-knopf[data-vorlage="x"]'); s.wait_for_timeout(300); s.click('.reiter-knopf[data-vorlage="discord"]'); s.wait_for_timeout(600)
+    pruefe("Vorlagen 0.11: Platzhalter stecken im Menü (zu)", s.is_hidden("#vo-ph-menue") and s.locator("#vo-ph-menue [data-ph]").count() >= 9)
+    s.fill("#vo-text", "Jetzt live: "); s.click("#vo-ph-knopf"); s.click('[data-ph="titel"]'); s.wait_for_timeout(600)
+    pruefe("Vorlagen 0.11: Menü schließt nach der Wahl", s.is_hidden("#vo-ph-menue"))
+    pruefe("Vorlagen 0.11: Reiter mit Symbol, Punkt bei ungespeicherter Änderung", s.locator(".reiter-knopf svg.symbol").count() == 4
+           and "ungespeichert" in s.get_attribute('.reiter-knopf[data-vorlage="discord"]', "class"))
     pruefe("Platzhalter-Knopf fügt {titel} ein", s.input_value("#vo-text") == "Jetzt live: {titel}", s.input_value("#vo-text"))
     pruefe("Vorschau folgt dem ungespeicherten Text", "Jetzt live: Großer Icon-Stream" in s.inner_text("#vo-vorschau"))
     pruefe("„nicht gespeichert“ angezeigt", "nicht gespeichert" in s.inner_text("#vo-meldung"))
@@ -91,8 +266,80 @@ with sync_playwright() as pw:
     pruefe("Reiterwechsel mit ungespeichertem Text fragt nach", "nicht gespeichert" in s.inner_text("#dl-text"))
     s.click("#dl-nein"); s.click("#vo-speichern"); s.wait_for_timeout(500)
     pruefe("Vorlage gespeichert", api("einstellungen")["plattformen"]["discord"]["text"] == "Jetzt live: {titel}")
+    pruefe("Vorlagen 0.11: nach dem Speichern kein Punkt mehr", "ungespeichert" not in s.get_attribute('.reiter-knopf[data-vorlage="discord"]', "class"))
+    s.fill("#vo-text", "Hi {titel} {tittel}"); s.wait_for_timeout(200)
+    pruefe("Vorlagen 0.11: Platzhalter im Textfeld farbig, unbekannte gelb", s.inner_text("#vo-hervor mark.ph") == "{titel}" and s.inner_text("#vo-hervor mark.fremd") == "{tittel}")
+    s.fill("#vo-text", "hallo welt"); s.evaluate("document.querySelector('#vo-text').setSelectionRange(0, 5)"); s.click('[data-format="fett"]')
+    pruefe("Vorlagen 0.11: Knopf B macht die Markierung fett", s.input_value("#vo-text") == "**hallo** welt", s.input_value("#vo-text"))
+    s.fill("#vo-text", "abc"); s.focus("#vo-text"); s.keyboard.press("Control+a"); s.keyboard.press("Control+i")
+    pruefe("Vorlagen 0.11: Strg+I macht kursiv", s.input_value("#vo-text") == "*abc*", s.input_value("#vo-text"))
+    s.click("#vo-variante-neu"); s.wait_for_timeout(200)
+    pruefe("Vorlagen 0.11: „+ Variante“ öffnet eine leere Variante 2", s.locator("#vo-varianten [data-variante]").count() == 2 and s.input_value("#vo-text") == ""
+           and "aktiv" in s.get_attribute('#vo-varianten [data-variante="2"]', "class"))
+    s.fill("#vo-text", "Zweite {titel}"); s.click('#vo-varianten [data-variante="1"]'); s.wait_for_timeout(200)
+    pruefe("Vorlagen 0.11: Variante 1 behält ihren (ungespeicherten) Text", s.input_value("#vo-text") == "*abc*")
+    s.fill("#vo-text", "Jetzt live: {titel}"); s.click("#vo-speichern"); s.wait_for_timeout(600)
+    pruefe("Vorlagen 0.11: zwei Varianten gespeichert", api("einstellungen")["plattformen"]["discord"]["text"] == "Jetzt live: {titel}"
+           and api("einstellungen")["plattformen"]["discord"]["varianten"] == ["Zweite {titel}"], api("einstellungen")["plattformen"]["discord"])
+    for _ in range(3): s.click("#vo-variante-neu"); s.fill("#vo-text", "mehr")
+    pruefe("Vorlagen 0.11: höchstens 5 Varianten („+ Variante“ verschwindet)", s.locator("#vo-varianten [data-variante]").count() == 5 and s.is_hidden("#vo-variante-neu"))
+    s.click("#vo-zuruecksetzen"); s.wait_for_timeout(300)
+    pruefe("Vorlagen 0.11: Verwerfen stellt die gespeicherten zwei Varianten wieder her", s.locator("#vo-varianten [data-variante]").count() == 2)
+    s.click('#vo-varianten [data-variante="2"]'); s.click("#vo-variante-weg"); s.wait_for_selector("#dialog:not([hidden])"); s.click("#dl-ja"); s.wait_for_timeout(200)
+    s.click("#vo-speichern"); s.wait_for_timeout(600)
+    pruefe("Vorlagen 0.11: Variante gelöscht und gespeichert", api("einstellungen")["plattformen"]["discord"]["varianten"] == [] and s.locator("#vo-varianten [data-variante]").count() == 1)
+    # Emoji-Auswahl
+    s.fill("#vo-text", "Hallo "); s.click("#vo-emoji-knopf"); s.wait_for_selector("#emoji-auswahl:not([hidden]) .emoji-knopf", timeout=5000)
+    s.fill("#emoji-suche", "feuer"); s.wait_for_timeout(200)
+    pruefe("Emoji: Suche „feuer“ zeigt 🔥 zuerst, alle Knöpfe mit deutschem Namen", s.get_attribute("#emoji-auswahl .emoji-knopf", "data-emoji") == "🔥"
+           and s.evaluate("[...document.querySelectorAll('#emoji-auswahl .emoji-knopf')].every(k => k.getAttribute('aria-label'))"))
+    s.click("#emoji-auswahl .emoji-knopf")
+    pruefe("Emoji: Klick fügt an der Schreibmarke ein, Auswahl bleibt offen", s.input_value("#vo-text") == "Hallo 🔥" and s.is_visible("#emoji-auswahl"), s.input_value("#vo-text"))
+    zweit = s.evaluate("document.querySelectorAll('#emoji-auswahl .emoji-knopf')[1].dataset.emoji")
+    s.focus("#emoji-auswahl .emoji-knopf"); s.keyboard.press("ArrowRight"); s.keyboard.press("Enter")
+    pruefe("Emoji: Pfeil rechts + Enter fügt das nächste Emoji ein", s.input_value("#vo-text") == "Hallo 🔥" + zweit, s.input_value("#vo-text"))
+    s.keyboard.press("Escape"); s.wait_for_timeout(200)
+    pruefe("Emoji: Esc schließt die Auswahl", s.is_hidden("#emoji-auswahl"))
+    s.wait_for_timeout(600)
+    pruefe("Emoji: zuletzt benutzt gespeichert", api("einstellungen")["emoji"]["zuletzt"][:2] == [zweit, "🔥"], api("einstellungen")["emoji"]["zuletzt"][:3])
+    s.click("#vo-emoji-knopf"); s.wait_for_selector("#emoji-auswahl:not([hidden]) .emoji-knopf")
+    pruefe("Emoji: beim Öffnen zuerst „Zuletzt benutzt“", "aktiv" in (s.get_attribute('#emoji-auswahl [data-gruppe="zuletzt"]', "class") or "")
+           and s.get_attribute("#emoji-auswahl .emoji-knopf", "data-emoji") == zweit)
+    s.click('#emoji-haut [data-haut="3"]'); s.fill("#emoji-suche", "erhobene Hand"); s.wait_for_timeout(300)
+    pruefe("Emoji: Hautfarbe 3 – ✋ erscheint als ✋🏽", s.get_attribute("#emoji-auswahl .emoji-knopf", "data-emoji") == "✋🏽", s.get_attribute("#emoji-auswahl .emoji-knopf", "data-emoji"))
+    s.keyboard.press("Escape"); s.wait_for_timeout(600)
+    pruefe("Emoji: Hautfarbe gemerkt", api("einstellungen")["emoji"]["hautfarbe"] == 3)
+    # Discord-Vorschau mit Formatierung
+    s.fill("#vo-text", "*k* __u__ ~~d~~ ||s||\n> z"); s.wait_for_timeout(700)
+    pruefe("Discord-Vorschau: kursiv, unterstrichen, durchgestrichen, Spoiler, Zitat", all(s.locator(f"#vo-vorschau {q}").count() >= 1 for q in ("i", "u", "s", ".spoiler", "blockquote")),
+           s.inner_html("#vo-vorschau")[:300])
+    # In andere Plattform kopieren
+    s.click("#vo-zuruecksetzen"); s.wait_for_timeout(300); dtext = s.input_value("#vo-text")
+    s.click("#vo-kopieren-knopf")
+    pruefe("Kopieren: Menü mit den drei anderen Plattformen", s.locator("#vo-kopieren-menue [data-kopieren]").count() == 3 and s.locator('#vo-kopieren-menue [data-kopieren="discord"]').count() == 0)
+    s.click('#vo-kopieren-menue [data-kopieren="x"]'); s.wait_for_selector("#dialog:not([hidden])"); s.click("#dl-ja"); s.wait_for_timeout(300)
+    pruefe("Kopieren: X-Reiter bekommt den Punkt (ungespeichert)", "ungespeichert" in s.get_attribute('.reiter-knopf[data-vorlage="x"]', "class"))
+    s.click('.reiter-knopf[data-vorlage="x"]'); s.wait_for_timeout(700)
+    pruefe("Kopieren: auf X steht jetzt der Discord-Text", s.input_value("#vo-text") == dtext, s.input_value("#vo-text"))
+    s.fill("#vo-text", "🔥"); s.wait_for_timeout(700)
+    pruefe("X zählt ein Emoji doppelt", s.inner_text("#vo-zaehler").startswith("2 / 280"), s.inner_text("#vo-zaehler"))
+    s.click("#vo-zuruecksetzen"); s.click('.reiter-knopf[data-vorlage="discord"]'); s.wait_for_timeout(600)
+    s.fill("#vo-text", "\n".join(f"Zeile {i} {{titel}}" for i in range(40))); s.wait_for_timeout(200)
+    sc = s.evaluate("(() => { const t = document.querySelector('#vo-text'); t.scrollTop = t.scrollHeight; t.dispatchEvent(new Event('scroll')); return [t.scrollTop, document.querySelector('#vo-hervor').scrollTop]; })()")
+    pruefe("Vorlagen 0.11: langer Text – farbige Ebene scrollt mit", sc[0] > 0 and sc[0] == sc[1], sc)
+    s.click("#vo-zuruecksetzen"); s.wait_for_timeout(300)
+    s.set_viewport_size({"width": 1920, "height": 1080}); s.wait_for_timeout(300)
+    vb = s.evaluate("document.querySelector('#s-vorlagen').getBoundingClientRect().width")
+    s.set_viewport_size({"width": 1280, "height": 900}); s.wait_for_timeout(300)
+    pruefe("Vorlagen 0.11: im Vollbild höchstens 1200 px breit", vb <= 1200, vb)
     s.click('.reiter-knopf[data-vorlage="x"]'); s.wait_for_timeout(800)
     pruefe("X-Reiter: Discord-Kasten ausgeblendet", s.is_hidden("#vo-discord-extra"))
+    pruefe("Vorlagen 0.11: Formatierung bei X ausgegraut", s.locator('[data-format]').count() == 6 and s.locator('[data-format]:disabled').count() == 6
+           and "keine Formatierung" in (s.get_attribute('[data-format="fett"]', "title") or ""))
+    s.fill("#vo-text", "a" * 260); s.wait_for_timeout(700); b1 = s.get_attribute("#vo-balken", "class")
+    s.fill("#vo-text", "a" * 300); s.wait_for_timeout(700); b2 = s.get_attribute("#vo-balken", "class")
+    pruefe("Vorlagen 0.11: Zeichenbalken X gelb ab 90 %, rot über 280", "warn" in b1 and "zu-lang" in b2, (b1, b2))
+    s.click("#vo-zuruecksetzen"); s.wait_for_timeout(700)
     pruefe("X: Zähler und Kosten", "/ 280 Zeichen" in s.inner_text("#vo-zaehler") and "0,200 $" in s.inner_text("#vo-hinweise"), s.inner_text("#vo-hinweise"))
     s.fill("#vo-text", "x " * 200 + "https://twitch.tv/fxde84"); s.wait_for_timeout(700)
     pruefe("X: zu langer Text -> Hinweis „gekürzt“", "gekürzt" in s.inner_text("#vo-hinweise"))
@@ -101,6 +348,7 @@ with sync_playwright() as pw:
     import io
     from PIL import Image
     pfad = AUS / "test.png"; Image.new("RGB", (120, 80), (200, 0, 0)).save(pfad)
+    s.click("#vo-bild-kasten > summary")
     s.set_input_files("#vo-bild-datei", str(pfad)); s.wait_for_function("!document.querySelector('#vo-bild-mini').hidden", timeout=5000)
     try: s.wait_for_function("document.querySelectorAll('#vo-vorschau img').length === 1", timeout=5000)   # Vorschau lädt nach dem Mini-Bild neu
     except Exception: pass
@@ -115,22 +363,65 @@ with sync_playwright() as pw:
     s.wait_for_function("document.querySelector('#live-marke').textContent === 'LIVE'", timeout=10000)
     s.wait_for_selector('[data-post="x"]', timeout=10000); s.wait_for_timeout(2200)
     pruefe("Übersicht zeigt die Posts", "gepostet" in s.inner_text("#ue-sitzung"), s.inner_text("#ue-sitzung"))
+    pruefe("Statusbereich im Live-Zustand: „Du bist live“", s.get_attribute("#ue-statusbereich", "data-art") == "live" and "Du bist live" in s.inner_text("#ue-statusbereich")
+           and s.locator("#ue-statusbereich [data-post]").count() >= 1 and s.locator("#ue-statusbereich #ue-status").count() == 1, s.inner_text("#ue-statusbereich"))
     obs("stop"); s.wait_for_timeout(2500)
     pruefe("nach dem Ende: „nicht live“", s.inner_text("#live-marke").lower() == "nicht live")
+    pruefe("Statusbereich nach dem Ende: „Bereit“", s.get_attribute("#ue-statusbereich", "data-art") == "bereit" and "Bereit" in s.inner_text("#ue-status-titel"))
+    lp = s.evaluate("""() => { const z = document.querySelector('#ue-twitch-zeile'), b = document.querySelector('#ue-statusbereich');
+      z.hidden = false; document.querySelector('#ue-twitch-text').textContent = 'T'.repeat(100);
+      const r = z.getBoundingClientRect(), rb = b.getBoundingClientRect(); const e = {sw: b.scrollWidth, cw: b.clientWidth, rechts: r.right, rand: rb.right, quer: document.documentElement.scrollWidth};
+      z.hidden = true; return e; }""")
+    pruefe("Statusbereich: Pille mit 100 Zeichen sprengt den Bereich nicht", lp["sw"] <= lp["cw"] and lp["rechts"] <= lp["rand"] and lp["quer"] <= 1280, lp)
+    # Live mit Fehlern: X ohne Guthaben (Fehler → „Jetzt posten“), Discord 500 (unklar → „ist angekommen“ / „fehlt“)
+    api("einstellungen_speichern", {"neustart_fenster": 0}); time.sleep(1.1); schalter("x-402"); schalter("discord-500"); obs("start")
+    s.wait_for_selector('#ue-statusbereich [data-post="discord"] button:has-text("fehlt")', timeout=15000); s.wait_for_timeout(500)
+    schalter("x-402", False); schalter("discord-500", False)
+    kn = s.evaluate("""() => ['ist angekommen', 'fehlt'].map(t => [...document.querySelectorAll('#ue-statusbereich [data-post="discord"] button')].find(b => b.textContent === t))
+      .concat([document.querySelector('#ue-statusbereich [data-jetzt="x"]')]).map(b => { if (!b) return null; b.scrollIntoView(); const r = b.getBoundingClientRect();
+        const oben = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !b.disabled && r.width > 0 && (oben === b || b.contains(oben)); })""")
+    pruefe("Live mit unklarem Post: „ist angekommen“, „fehlt“ und „Jetzt posten“ sichtbar und klickbar", kn == [True, True, True], kn)
+    s.click('#ue-statusbereich [data-jetzt="x"]'); s.wait_for_selector("#dialog:not([hidden])"); s.click("#dl-nein")
+    s.click('#ue-statusbereich [data-post="discord"] button:has-text("fehlt")'); s.wait_for_timeout(1200)
+    pruefe("… „fehlt“ markiert den Discord-Post als Fehler", api("zustand")["sitzung"]["posts"]["discord"]["s"] == "fehler")
+    obs("stop"); s.wait_for_timeout(2500); api("einstellungen_speichern", {"neustart_fenster": 20})
 
     # Protokoll, Verlauf, Einstellungen
     pruefe("Zahl neuer Protokollzeilen am Menü", s.is_visible("#pr-neu"))
     s.click('[data-seite="protokoll"]'); s.wait_for_timeout(500)
     pruefe("Protokoll zeigt Posts", "Discord: gepostet" in s.inner_text("#pr-inhalt") and s.is_hidden("#pr-neu"))
     s.check("#pr-nur-fehler"); pruefe("Filter blendet Info-Zeilen aus", s.locator('#pr-inhalt div[data-art="info"]:visible').count() == 0); s.uncheck("#pr-nur-fehler")
-    s.click('[data-seite="verlauf"]'); s.wait_for_timeout(500)
-    pruefe("Verlauf zeigt Live-Start und Posts", "Live-Start" in s.inner_text("#vl-inhalt") and "X: gepostet" in s.inner_text("#vl-inhalt"))
+    # 0.12.0: Protokoll und Verlauf hinter einem Knopf, zwei Reiter
+    pruefe("nur noch ein Menüknopf für Protokoll und Verlauf", s.locator('[data-seite="verlauf"]').count() == 0 and s.locator('#s-verlauf').count() == 0)
+    pruefe("Reiter Protokoll aktiv, Verlauf verborgen", "aktiv" in (s.get_attribute('[data-pr="protokoll"]', "class") or "") and s.is_hidden("#pr-teil-verlauf") and s.is_visible("#pr-teil-protokoll"))
+    pruefe("Reiter mit Rollen für Bildschirmleser", s.get_attribute('[data-pr="verlauf"]', "role") == "tab" and s.get_attribute('[data-pr="protokoll"]', "aria-selected") == "true")
+    s.click('[data-pr="verlauf"]'); s.wait_for_timeout(500)
+    pruefe("Reiter Verlauf zeigt Live-Start und Posts", s.is_visible("#vl-inhalt") and s.is_hidden("#pr-teil-protokoll")
+           and "Live-Start" in s.inner_text("#vl-inhalt") and "X: gepostet" in s.inner_text("#vl-inhalt"))
+    pruefe("… Filter und Ordner-Knopf nur beim Protokoll", s.is_hidden("#pr-ordner") and s.is_hidden("#pr-nur-fehler"))
+    pruefe("… Menüknopf bleibt markiert", "aktiv" in (s.get_attribute('[data-seite="protokoll"]', "class") or ""))
+    s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(200); s.click("#protokoll-leiste"); s.wait_for_timeout(300)
+    pruefe("Leiste unten öffnet den Reiter Protokoll", s.is_visible("#pr-teil-protokoll") and s.is_hidden("#pr-teil-verlauf"))
+    s.click('[data-pr="verlauf"]'); s.wait_for_timeout(200); s.click('[data-seite="protokoll"]'); s.wait_for_timeout(300)
+    pruefe("Menüknopf merkt sich den zuletzt gewählten Reiter nicht – öffnet das Protokoll", s.is_visible("#pr-teil-protokoll"))
     s.click('[data-seite="einstellungen"]'); s.wait_for_timeout(500)
     pruefe("Einstellungen geladen", s.input_value("#es-wartezeit") == "2" and "Version" in s.inner_text("#es-info"))
     s.fill("#es-wartezeit", "-5"); s.click("#es-speichern"); s.wait_for_timeout(400)
     pruefe("ungültige Wartezeit: Fehlermeldung", "erlaubt" in s.inner_text("#es-meldung"))
     s.fill("#es-wartezeit", "90"); s.check("#es-autostart"); s.click("#es-speichern"); s.wait_for_timeout(600)
     pruefe("Einstellungen gespeichert, Autostart an", api("einstellungen")["wartezeit"] == 90 and api("zustand")["autostart"])
+    ek = s.evaluate("""() => [...document.querySelectorAll('#s-einstellungen .raster > .karte')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; })""")
+    pruefe("UI 0.12: Einstellungen – Karten untereinander", len(ek) == 3 and len({x for x, _ in ek}) == 1 and ek[0][1] < ek[1][1] < ek[2][1], ek)
+    pruefe("UI 0.12: Benachrichtigung – Standard: bei Fehlern an, bei Erfolg aus", s.is_checked("#es-bn-fehler") and not s.is_checked("#es-bn-erfolg"))
+    s.check("#es-bn-erfolg"); s.click("#es-speichern"); s.wait_for_timeout(600)
+    pruefe("UI 0.12: Benachrichtigung „auch bei Erfolg“ gespeichert", api("einstellungen")["benachrichtigung"] == {"fehler": True, "erfolg": True})
+    api("einstellungen_speichern", {"benachrichtigung": {"erfolg": False}})
+    s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(300)
+    pf = s.evaluate("""() => { Z = {...Z, anzeigen: {quellen: ['obs', 'twitch'], plattformen: ['discord']}}; uebersicht();
+      return {pillen: [...document.querySelectorAll('#ue-statusbereich .status-pille')].filter(e => e.offsetParent).map(e => e.querySelector('b').textContent),
+              zeilen: [...document.querySelectorAll('#ue-plattformen [data-plattform]')].map(e => e.dataset.plattform)}; }""")
+    pruefe("UI 0.12: nur gewählte Verbindungen – Pillen und Plattformzeilen folgen „anzeigen“", pf == {"pillen": ["OBS", "Twitch", "Discord"], "zeilen": ["discord"]}, pf)
+    s.click('[data-seite="einstellungen"]'); s.wait_for_timeout(500)
 
     s.click("#es-verknuepfung"); s.wait_for_function("document.querySelector('#es-vk-meldung').textContent.includes('angelegt')", timeout=10000)
     pruefe("Knopf „Desktop-Verknüpfung erstellen“ legt an", (AUS / "verknuepfung.json").is_file())
@@ -143,6 +434,40 @@ with sync_playwright() as pw:
     s.wait_for_function("document.querySelector('#es-daten-meldung').textContent.includes('Gelöscht')", timeout=5000)
     pruefe("… Ja löscht Verlauf und Protokoll", api("verlauf", 5) == [])
     pruefe("„GEHEIM“ nie im Fenster", "GEHEIM" not in s.content())
+    s2 = b.new_page(viewport={"width": 1280, "height": 900}); f2 = []
+    s2.on("pageerror", lambda e: f2.append(str(e))); s2.route("**/fonts/**", lambda r: r.abort())
+    s2.goto(URL); s2.wait_for_timeout(1200)
+    pruefe("Ohne Schriftdatei: Seite bleibt bedienbar, kein Skriptfehler", s2.is_visible(".kopf") and not f2, f2)
+    s2.close()
+    s4 = b.new_page(viewport={"width": 1280, "height": 900}); f4 = []
+    s4.on("pageerror", lambda e: f4.append(str(e))); s4.route("**/emoji-de.json", lambda r: r.abort())
+    s4.goto(URL); s4.wait_for_timeout(1200); popup_zu(s4); s4.click('[data-seite="vorlagen"]'); s4.wait_for_timeout(800)
+    s4.click("#vo-emoji-knopf"); s4.wait_for_selector("#emoji-fehler:not([hidden])", timeout=5000)
+    s4.keyboard.press("Escape"); s4.fill("#vo-text", "weiter tippen geht")
+    pruefe("Emoji-Datei lädt nicht: Meldung, kein Skriptfehler, Tippen geht weiter", not f4 and s4.input_value("#vo-text") == "weiter tippen geht", f4)
+    s4.close()
+    s3 = b.new_page(viewport={"width": 900, "height": 600}); s3.goto(URL); s3.wait_for_timeout(1200); popup_zu(s3)
+    k3 = s3.evaluate("""() => { document.querySelector('#live-marke').textContent = 'OBS nicht verbunden';
+      return {hoch: document.querySelector('.kopf').offsetHeight, quer: document.documentElement.scrollWidth}; }""")
+    pruefe("Fenster 900×600: Kopfzeile einzeilig, kein waagerechtes Scrollen", k3["hoch"] <= 60 and k3["quer"] <= 900, k3)
+    s3.click('[data-seite="uebersicht"]'); s3.wait_for_timeout(500)
+    u3 = s3.evaluate("""() => { const r = q => document.querySelector(q).getBoundingClientRect(), h = document.querySelector('.haupt');
+      return {ns: r('#ns-titel'), x: r('#ue-plattformen [data-plattform="x"]'), sw: h.scrollWidth, cw: h.clientWidth, quer: document.documentElement.scrollWidth}; }""")
+    pruefe("Fenster 900×600: Übersicht ohne waagerechtes Scrollen, Spalten untereinander", u3["sw"] <= u3["cw"] and u3["quer"] <= 900
+           and (u3["x"]["top"] >= u3["ns"]["bottom"] or u3["ns"]["top"] >= u3["x"]["bottom"]), u3)
+    s3.click('[data-seite="vorlagen"]'); s3.wait_for_timeout(600)
+    v3 = s3.evaluate("(() => { const h = document.querySelector('.haupt'); return {sw: h.scrollWidth, cw: h.clientWidth, quer: document.documentElement.scrollWidth}; })()")
+    pruefe("Fenster 900×600: Vorlagen ohne waagerechtes Scrollen", v3["sw"] <= v3["cw"] and v3["quer"] <= 900, v3)
+    s3.click('[data-seite="einrichtung"]'); s3.wait_for_timeout(500); popup_zu(s3)
+    e3 = s3.evaluate("(() => { const b = document.querySelector('#ei-bereich'); return {sw: b.scrollWidth, cw: b.clientWidth, quer: document.documentElement.scrollWidth}; })()")
+    pruefe("Fenster 900×600: Kartenfläche ohne waagerechtes Scrollen", e3["sw"] <= e3["cw"] and e3["quer"] <= 900, e3)
+    karte(s3, "x")
+    x3 = s3.evaluate("""() => { const i = document.querySelector('.ei-lightbox-innen'), r = i.getBoundingClientRect();
+      const f = ['api_key', 'api_secret', 'access_token', 'access_secret'].map(k => document.querySelector('#ei-x-' + k).getBoundingClientRect());
+      return {xs: f.map(q => Math.round(q.left)), drin: f.every(q => q.left >= r.left && q.right <= r.right), sw: i.scrollWidth, cw: i.clientWidth}; }""")
+    pruefe("Fenster 900×600: X-Karte offen – vier Felder einspaltig, im Rahmen, kein waagerechtes Scrollen", len(set(x3["xs"])) == 1 and x3["drin"] and x3["sw"] <= x3["cw"], x3)
+    s3.fill("#ei-x-access_secret", "nur-test"); pruefe("… letztes Feld erreichbar und bedienbar", s3.input_value("#ei-x-access_secret") == "nur-test"); s3.fill("#ei-x-access_secret", "")
+    s3.close()
     b.close()
 pruefe("keine Fehler in der Browser-Konsole", not fehler, fehler)
 pruefe("„GEHEIM“ in keiner Datei der App-Daten", not geheim_suchen(), geheim_suchen())

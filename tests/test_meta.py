@@ -177,7 +177,7 @@ with sync_playwright() as pw:
     s.on("console", lambda m: fehler.append(m.text) if m.type == "error" else None); s.on("pageerror", lambda e: fehler.append(str(e)))
     s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_timeout(1200)
     karte(s, "meta")
-    pruefe("UI: Karte Facebook & Instagram mit Anleitung", "instagram_content_publish" in s.inner_text('#ei-lb-inhalt [data-schritt="meta"]'))
+    pruefe("UI: Karte Facebook & Instagram mit Anleitung", "instagram_content_publish" in s.text_content('#ei-lb-inhalt [data-schritt="meta"]'))
     s.fill("#ei-meta-token", META_TOKEN); s.click("#ei-meta-suchen"); s.wait_for_selector("#ei-meta-uebernehmen")
     pruefe("UI: Token-Feld nach der Suche leer", s.input_value("#ei-meta-token") == "")
     pruefe("UI: beide Seiten zur Auswahl, Instagram-Name angezeigt", "FXDE84 Testseite" in s.inner_text("#ei-meta-liste") and "@fxde84_ig" in s.inner_text("#ei-meta-liste"))

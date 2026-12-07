@@ -51,7 +51,20 @@ def _zahl(v, a, b, name):
     if not a <= v <= b: raise ValueError(f"{name}: erlaubt sind {a} bis {b}.")
     return v
 
+def _kartenwerte(w):
+    """Nur, was die Discord-Karte in der Vorschau braucht (Titel, Link, Kategorie, Plattform, Kanal)."""
+    return {k: w.get(k, "") for k in ("titel", "link", "spiel", "plattform", "kanal")}
+
 _GEFUNDEN = {}   # Ergebnis der letzten Seitensuche (mit Seiten-Tokens) – nur im Speicher, nie an die Oberfläche
+
+
+def _varianten(liste):
+    """Weitere Textvarianten (2–5) prüfen: Liste von Texten, leere entfallen, höchstens 4, je höchstens 4000 Zeichen."""
+    if not isinstance(liste, list): raise ValueError("Varianten: Liste erwartet.")
+    aus = [str(t) for t in liste if str(t or "").strip()]
+    if len(aus) > vorlagen.MAX_VARIANTEN - 1: raise ValueError(f"Höchstens {vorlagen.MAX_VARIANTEN} Varianten je Vorlage.")
+    if any(len(t) > 4000 for t in aus): raise ValueError("Vorlage zu lang.")
+    return aus
 
 class _Teile:   # Verweise auf die laufenden Teile. Absichtlich NICHT als Attribute von Api: pywebview gibt alle Attribute an JavaScript weiter.
     ablauf = waechter = tray = twitch = youtube = kick = videos = beenden = None
@@ -61,6 +74,19 @@ class Api:
 
     # ---------- Übersicht ----------
     def zustand(self):
+        z = self._zustand(); z["anzeigen"] = self._anzeigen(z, einstellungen.lesen()); return z
+    def _anzeigen(self, z, e):
+        """Was die Übersicht zeigt (0.12.0): Quellen und Post-Plattformen aus den Einstiegsfragen, dazu alles Eingerichtete
+        und alles Eingeschaltete (wie die Karten der Einrichtung). Ohne beantwortete Fragen: alles."""
+        quellen, alle_p = ["obs", "twitch", "youtube", "kick"], list(PLATTFORMEN)
+        a = tutorial.bereinigt(e["tutorial"].get("antworten") or {}); start = tutorial.fragen_fuer(a, "start")
+        if not (start and all(a.get(f) for f in start)): return {"quellen": quellen, "plattformen": alle_p}
+        ein = self._eingerichtet(z)
+        q = set(a.get("streamen") or []) | (ein & set(quellen))
+        if a.get("programm") in ("obs", "weiss-nicht") or (z.get("obs") or {}).get("verbunden"): q.add("obs")
+        pl = set(a.get("posten") or []) | (ein & set(alle_p)) | {p for p in alle_p if z["plattformen"][p]["an"]}
+        return {"quellen": [x for x in quellen if x in q], "plattformen": [x for x in alle_p if x in pl]}
+    def _zustand(self):
         e = einstellungen.lesen(); platt = {}
         for p in PLATTFORMEN:
             c = e["plattformen"][p]; st = tresor.stand(p); ok, code = ablauf_mod.bereit(p, e)
@@ -69,7 +95,7 @@ class Api:
         o = tresor.stand("obs")
         return {"version": pfade.VERSION, "obs": dict(K.waechter.zustand) if K.waechter else {}, "obs_passwort": o["felder"].get("passwort", False),
                 "obs_geprueft": e["obs"]["geprueft"], "sitzung": K.ablauf.sitzung(), "plattformen": platt, "aufgabe": self.aufgabe_status(),
-                "autostart": autostart.stand(), "autostart_moeglich": autostart.moeglich(), "verknuepfung_moeglich": verknuepfung.moeglich(), "daten": str(pfade.DATEN), "portabel": pfade.PORTABEL,
+                "autostart": autostart.stand(), "autostart_moeglich": autostart.moeglich(), "verknuepfung_moeglich": verknuepfung.moeglich(), "daten": str(pfade.fuer_explorer(pfade.DATEN)), "portabel": pfade.PORTABEL, "testprofil": pfade.TESTPROFIL,
                 "update": {"status": updates.STAND["status"], "neu": updates.STAND["neu"], "laden": updates.LADEN["status"]},
                 "tray": bool(K.tray and K.tray.da), "tresor_fehler": o.get("fehler"),
                 "twitch": {**(dict(K.twitch.zustand) if K.twitch else {}), "angemeldet": tresor.stand("twitch")["da"], "login": e["twitch"]["login"],
@@ -264,6 +290,18 @@ class Api:
                 if t.get("an") and q == "youtube" and not d["youtube"]["kanal_id"]: raise ValueError("YouTube: erst anmelden.")
                 if t.get("an") and q == "kick" and not d["kick"]["geprueft"]: raise ValueError("Kick: erst eintragen und erfolgreich testen.")
                 neu_quelle.add(q); geaendert.append(NAMEN[q])
+            if "emoji" in teil:
+                em = teil["emoji"] or {}
+                if "zuletzt" in em:
+                    d["emoji"]["zuletzt"] = [str(z)[:32] for z in (em["zuletzt"] or []) if str(z).strip()][:24]
+                if "hautfarbe" in em:
+                    h = em["hautfarbe"]
+                    if not isinstance(h, int) or isinstance(h, bool) or not 0 <= h <= 5: raise ValueError("Hautfarbe: erlaubt sind 0 bis 5.")
+                    d["emoji"]["hautfarbe"] = h
+            if "benachrichtigung" in teil:
+                for k in ("fehler", "erfolg"):
+                    if k in (teil["benachrichtigung"] or {}): d["benachrichtigung"][k] = bool(teil["benachrichtigung"][k])
+                geaendert.append("Benachrichtigung")
             if "fenster" in teil and "in_leiste" in (teil["fenster"] or {}): d["fenster"]["in_leiste"] = bool(teil["fenster"]["in_leiste"])
             if "updates" in teil and "pruefen" in (teil["updates"] or {}):
                 d["updates"]["pruefen"] = bool(teil["updates"]["pruefen"]); geaendert.append("Update-Suche")
@@ -273,8 +311,17 @@ class Api:
                     t = str(c["text"] or "")
                     if len(t) > 4000: raise ValueError("Vorlage zu lang.")
                     d["plattformen"][p]["text"] = t; geaendert.append(f"Vorlage {NAMEN[p]}")
+                if "varianten" in c:
+                    d["plattformen"][p]["varianten"] = _varianten(c["varianten"]); geaendert.append(f"Varianten {NAMEN[p]}")
                 if p == "discord" and "rolle" in c: d["plattformen"][p]["rolle"] = discord.rolle_pruefen(c["rolle"])
                 if p == "discord" and "ping" in c: d["plattformen"][p]["ping"] = bool(c["ping"])
+                if p == "discord":   # 0.12.0: Karte (Embed), Nachricht nach dem Stream-Ende ändern
+                    for k in ("karte", "ende_aendern"):
+                        if k in c: d["plattformen"][p][k] = bool(c[k]); geaendert.append("Discord " + {"karte": "Karte", "ende_aendern": "nach dem Stream"}[k])
+                    if "ende_text" in c:
+                        t = str(c["ende_text"] or "")
+                        if len(t) > 2000: raise ValueError("Text nach dem Stream zu lang (höchstens 2000 Zeichen).")
+                        d["plattformen"][p]["ende_text"] = t; geaendert.append("Discord-Text nach dem Stream")
                 if p == "discord" and "ziel" in c:
                     if str(c["ziel"]) not in d["discord_ziele"]: raise ValueError("Diesen Discord-Kanal gibt es nicht.")
                     d["plattformen"]["discord"]["ziel"] = str(c["ziel"]); geaendert.append("Discord-Kanal Live-Start")
@@ -286,8 +333,12 @@ class Api:
                     t = str(t or "")
                     if len(t) > 4000: raise ValueError("Vorlage zu lang.")
                     ziel["texte"][p] = t; geaendert.append(f"Vorlage {einstellungen.ARTEN[art]} {NAMEN[p]}")
+                for p, vl in (m.get("varianten") or {}).items():
+                    if p not in PLATTFORMEN: continue
+                    ziel.setdefault("varianten", {})[p] = _varianten(vl); geaendert.append(f"Varianten {einstellungen.ARTEN[art]} {NAMEN[p]}")
                 if "rolle" in m: ziel["rolle"] = discord.rolle_pruefen(m["rolle"])
                 if "ping" in m: ziel["ping"] = bool(m["ping"])
+                if "karte" in m: ziel["karte"] = bool(m["karte"]); geaendert.append(f"Discord-Karte {einstellungen.ARTEN[art]}")
                 if "discord_ziel" in m:
                     if str(m["discord_ziel"]) not in d["discord_ziele"]: raise ValueError("Diesen Discord-Kanal gibt es nicht.")
                     ziel["discord_ziel"] = str(m["discord_ziel"]); geaendert.append(f"Discord-Kanal {einstellungen.ARTEN[art]}")
@@ -362,16 +413,23 @@ class Api:
             m = e["meldungen"][art]
             v = K.videos.beispiel(art) if K.videos else dict(videos.BEISPIEL[art])
             r = vorlagen.bauen(p, m["texte"][p] if text is None else text, videos.werte(e, v))
+            w = videos.werte(e, v)
             r["bild"] = ""; r["vorschaubild"] = p == "instagram"; r["beispiel"] = v.get("titel", "")
-            if p == "discord": r["ping"] = bool(m.get("ping") and m.get("rolle"))
+            if p == "discord": r.update(ping=bool(m.get("ping") and m.get("rolle")), karte=bool(m.get("karte")), werte=_kartenwerte(w), vorschaubild=bool(m.get("karte")))
             return r
         s = {**e["stream"], **(stream or {})} if stream else e["stream"]
-        r = vorlagen.bauen(p, e["plattformen"][p]["text"] if text is None else text, vorlagen.werte(s, extra=quellen.daten()))
+        w = vorlagen.werte(s, extra=quellen.daten())
+        r = vorlagen.bauen(p, e["plattformen"][p]["text"] if text is None else text, w)
         b = e["plattformen"][p].get("bild")
         r["bild"] = b if bilder.laden(b) else ""
         if p == "discord":
-            c = e["plattformen"]["discord"]; r["ping"] = bool(c.get("ping") and c.get("rolle"))
+            c = e["plattformen"]["discord"]; r.update(ping=bool(c.get("ping") and c.get("rolle")), karte=bool(c.get("karte")), werte=_kartenwerte(w))
         return r
+    def ende_vorschau(self, text=None):
+        """Vorschau des Discord-Textes nach dem Stream-Ende (0.12.0) – mit Beispiel-Dauer."""
+        e = einstellungen.lesen(); w = {**vorlagen.werte(e["stream"], extra=quellen.daten()), "dauer": discord.dauer_text(2 * 3600 + 15 * 60)}
+        r = vorlagen.bauen("discord", e["plattformen"]["discord"].get("ende_text", "") if text is None else text, w)
+        r.update(karte=bool(e["plattformen"]["discord"].get("karte")), werte=_kartenwerte(w)); return r
 
     def bild_hochladen(self, p, daten_url):
         if p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")
@@ -847,7 +905,7 @@ class Api:
     # ---------- Sonstiges ----------
     def ordner_oeffnen(self, was):
         ziel = {"daten": pfade.DATEN, "protokolle": pfade.PROTOKOLLE}.get(was)
-        if ziel and ziel.exists() and hasattr(os, "startfile"): os.startfile(str(ziel)); return {"ok": True}
+        if ziel and ziel.exists() and hasattr(os, "startfile"): os.startfile(str(pfade.fuer_explorer(ziel))); return {"ok": True}
         return {"ok": False, "fehler": f"Ordner: {ziel}"}
     def link_oeffnen(self, name):
         u = LINKS.get(name)

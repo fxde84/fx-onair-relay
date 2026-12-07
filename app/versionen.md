@@ -2,6 +2,50 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben).
 
+## 0.12.0 – 07.12.2026
+- Neu: Discord-Nachrichten als Karte – Titel mit Link, dein Text, Kategorie, großes Bild, violette Leiste. Einzeln einschaltbar für Live-Start, Videos, Shorts und Premieren (Vorlagen → Discord-Optionen).
+- Neu: Nach dem Stream ändert die App die Discord-Nachricht vom Live-Start, z. B. „war live – Aufzeichnung“, ohne den Rollen-Ping. Das passiert erst, wenn das Neustart-Fenster vorbei ist. Neuer Platzhalter {dauer}.
+- Neu: Windows-Benachrichtigung, wenn ein Post nicht klappt (auf Wunsch auch, wenn alles gepostet wurde). Einstellungen → Programm.
+- Neu: „So würde gepostet“ zeigt jede Plattform wie einen echten Post. Bei Videos steht ein gekennzeichnetes Beispielbild für das Vorschaubild. Die Auswahl heißt jetzt „Ereignis“.
+- Neu: Die Übersicht zeigt alle Verbindungen – Quellen und Plattformen, die du in den Einstiegsfragen gewählt oder schon eingerichtet hast.
+- Geändert: Protokoll und Verlauf liegen unter einem Knopf, mit zwei Reitern. Die Einstellungen stehen untereinander.
+- Behoben: „Daten-Ordner öffnen“ meldete mit Python aus dem Microsoft Store „Pfad nicht verfügbar“. Die App öffnet jetzt den Ordner, in dem Windows die Daten wirklich ablegt.
+
+## 0.11.2 – 06.12.2026
+- Neu: Testprofil zum Ausprobieren – „Testprofil-Start.bat“ startet die App wie bei einem neuen Nutzer, mit eigenem Datenordner und eigenen Zugangsdaten. Die echte Einrichtung bleibt unberührt, beide können gleichzeitig laufen. Oben steht „Testprofil“; Autostart, Desktop-Verknüpfung und Update-Installation sind dort gesperrt.
+- Neu: „Testprofil-zuruecksetzen.bat“ setzt das Testprofil wieder auf „neu“.
+
+## 0.11.1 – 03.12.2026
+- Behoben: Nach dem Schließen ins Symbol neben der Uhr blieb das Fenster beim Zurückholen grau und reagierte nicht (Fehler seit 0.1.0, Ursache in pywebview unter Windows). Das Fenster wird jetzt anders ausgeblendet.
+
+## 0.11.0 – 03.12.2026
+- Neu: Vorlagen-Seite neu gestaltet – Editor mit Werkzeugleiste, Platzhalter-Menü, farbig hinterlegte Platzhalter (vertippte gelb), Zeichenbalken und Vorschau, die beim Scrollen stehen bleibt.
+- Neu: Emoji-Auswahl mit allen Emojis, Suche auf Deutsch („feuer“ → 🔥), „Zuletzt benutzt“ und Hautfarbe. Funktioniert ohne Internet.
+- Neu: Formatierung für Discord per Knopf oder Strg+B/I/U: fett, kursiv, unterstrichen, durchgestrichen, Spoiler, Zitat – die Vorschau zeigt sie.
+- Neu: Bis zu fünf Textvarianten je Vorlage. Die App nimmt bei jedem Stream (und jedem Video) zufällig eine, nie zweimal hintereinander dieselbe.
+- Neu: Vorlage mit einem Klick in eine andere Plattform kopieren; ein Punkt am Reiter zeigt ungespeicherte Änderungen.
+- Behoben: Ein sehr langer X-Text ohne Leerzeichen ließ die Vorschau (und das Posten) hängen.
+
+## 0.10.1 – 02.12.2026
+- Geändert: Die Übersicht ist auf großen Bildschirmen begrenzt breit und mittig, mit mehr Luft zwischen den Karten.
+- Geändert: „Bereit“ ist eine kompakte Zeile; die Pillen zeigen nur Programm und Status-LED (Details beim Darüberfahren). „Neu verbinden“ erscheint nur, wenn OBS nicht verbunden ist.
+- Geändert: „Nächster Stream“ heißt jetzt „Titel und Kategorie (Ersatz)“ – die Felder gelten nur, wenn Twitch, YouTube oder Kick keinen Titel liefern.
+- Geändert: „Probe“ heißt jetzt „Vorschau“, steht unter den beiden Karten und zeigt die Plattformen nebeneinander.
+
+## 0.10.0 – 02.12.2026
+- Neu: Die Übersicht beginnt mit einem großen Statusbereich: „Bereit“, „Live erkannt – Post in … s“ oder „Du bist live“ mit Dauer, dazu je Quelle (OBS, Twitch, YouTube, Kick) eine Pille mit Verbindungsstand. Die Posts des laufenden Streams stehen direkt darunter.
+- Geändert: Links „Nächster Stream“ und „Probe“, rechts „Posten beim Live-Start“ als Liste mit einer Zeile je Plattform (Symbol, Zustand, Schalter Pause und An). Die Karte „Einschalten“ in der Einrichtung nutzt dieselben Zeilen.
+
+## 0.9.3 – 02.12.2026
+- Geändert: Einrichtung neu aufgeteilt – links die Karten (40 %), rechts das Tutorial (60 %). Die Karten sind gleich groß, drei pro Reihe, mit Symbol, farbigem Stand-Punkt (grün eingerichtet, gelb angefangen, grau offen) und kurzen Infos, z. B. Webhook-Name oder Kanal.
+- Geändert: Im Tutorial steht der Screenshot neben dem Text; im schmalen Fenster darunter. Ein Klick vergrößert ihn wie bisher.
+- Geändert: In einer geöffneten Karte steht die Anleitung als zugeklappte „Kurzfassung“. Ist das Tutorial ausgeblendet, ist sie gleich aufgeklappt.
+
+## 0.9.2 – 02.12.2026
+- Geändert: Neuer Look – Nachtblau und Violett, runde Ecken, Schrift Sora (liegt der App bei, sonst Segoe UI), keine Großbuchstaben-Überschriften mehr.
+- Geändert: Menü und Reiter als Pillen, der aktive Eintrag ist violett hinterlegt. Rot gibt es nur noch für „live“.
+- Geändert: In schmalen Fenstern (ab 900 Pixel Breite) bleibt die Kopfzeile einzeilig.
+
 ## 0.9.1 – 02.12.2026
 - Geändert: Die Erklär-Kästchen im Tutorial zeigen den Namen des Begriffs als Überschrift (z. B. „Business-Portfolio“).
 

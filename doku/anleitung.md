@@ -22,16 +22,24 @@ Sonst: Doppelklick auf **`app\Start.bat`**. Das Fenster öffnet sich. Beim erste
 - Farbe des Symbols: grau = nicht live, rot = live, gelb = alles pausiert.
 - Ein zweiter Doppelklick startet keine zweite App, sondern holt das Fenster nach vorn. Wichtig, sonst würde doppelt gepostet.
 
+## 2b. Übersicht (Startseite, ab 0.10.0)
+
+- **Oben der Statusbereich:** ein Satz, was gerade los ist: **„Bereit“** (die App wartet auf deinen Live-Start; kompakt in einer Zeile), **„Keine Live-Erkennung“** (OBS und die anderen Quellen sind nicht verbunden), **„Live erkannt – Post in … s“** (Wartezeit läuft) oder **„Du bist live“** (mit Dauer, rot umrandet). Daneben eine Pille mit Name und Status-LED je Verbindung (ab 0.12.0 alle): erst die Quellen (OBS, Twitch, YouTube, Kick), nach einem Strich die Plattformen, auf denen gepostet wird (Discord, X, Facebook, Instagram). Gezeigt wird, was du in den Einstiegsfragen gewählt hast, dazu alles, was schon eingerichtet oder eingeschaltet ist. Ohne beantwortete Fragen erscheinen alle. Grau heißt „nicht eingerichtet“ oder „aus“. Beim Darüberfahren steht der genaue Stand. Während eines Streams stehen hier die Posts je Plattform mit Stand und, falls nötig, **ist angekommen / fehlt** und **Jetzt posten**. **Neu verbinden** (nur sichtbar, wenn OBS nicht verbunden ist) baut die Verbindung zu OBS neu auf.
+- **Links: Titel und Kategorie (Ersatz)** – nur nötig, wenn Twitch, YouTube oder Kick keinen Titel liefern. **Rechts:** siehe nächster Punkt. **Darunter: Vorschau** („So würde gepostet“), die Plattformen nebeneinander.
+- **Rechts: Posten beim Live-Start**, eine Zeile je Plattform (dieselbe Auswahl wie bei den Pillen) mit Zustand und zwei Schaltern: **Pause** (sendet garantiert nichts) und **An** (postet beim Live-Start; fragt beim Einschalten nach). Mit der Maus über der Zeile steht, wann der Zugang zuletzt getestet wurde.
+- **Darunter:** YouTube-Videos, Shorts und Premieren, nur wenn die Video-Erkennung eingeschaltet ist.
+- Auf großen Bildschirmen ist die Übersicht begrenzt breit und mittig. Im schmalen Fenster (unter etwa 1000 Pixel) stehen die Spalten untereinander.
+
 ## 3. Einrichtung (Seite „Einrichtung“)
 
 **Aufbau (ab 0.9.0):**
 - **Erstes Öffnen:** Ein Fenster stellt drei Fragen: womit und wo du streamst und wo gepostet werden soll. Danach zeigt die Einrichtung nur die passenden **Karten**. „Später“ schließt das Fenster, dann siehst du alle Karten.
-- **Links stehen die Karten**, eine je Plattform, dazu „Dein Kanal“, „Einschalten“ und „+ Plattform hinzufügen“. Ein Klick auf eine Karte öffnet ihre Felder und Knöpfe. Schließen mit ✕ oder Esc. Die rot umrandete Karte ist die nächste Pflicht.
-- **Rechts steht das Tutorial**, freiwillig. Es erklärt Schritt für Schritt, was du tust und warum, mit Knöpfen „Zurück“, „Hab ich schon“, „Weiter“ und „Karte öffnen“.
+- **Links stehen die Karten** (ab 0.9.3 auf 40 % der Breite, drei pro Reihe, alle gleich groß), eine je Plattform, dazu „Dein Kanal“, „Einschalten“ und „Plattform hinzufügen“. Jede Karte zeigt ein Symbol, einen **Stand-Punkt** (grün = eingerichtet, gelb = angefangen, grau = offen) und kurze Infos, z. B. den Webhook-Namen oder deinen Kanal. Ein Klick auf eine Karte öffnet ihre Felder und Knöpfe; die Anleitung steht darin als zugeklappte **Kurzfassung** (aufgeklappt, wenn das Tutorial ausgeblendet ist). Schließen mit ✕ oder Esc. Die violett umrandete Karte ist die nächste Pflicht.
+- **Rechts steht das Tutorial** (60 % der Breite), freiwillig. Screenshots stehen neben dem Text, im schmalen Fenster darunter. Es erklärt Schritt für Schritt, was du tust und warum, mit Knöpfen „Zurück“, „Hab ich schon“, „Weiter“ und „Karte öffnen“.
   - **Fragen zu einer Plattform** stellt es erst, wenn du mit ihr anfängst (z. B. zu Instagram und Facebook).
   - **Test geklappt:** Klappt der Test einer Karte, gilt die ganze Plattform im Tutorial als erledigt.
   - **Ausblenden:** „Tutorial ausblenden“ schaltet es ab, die App merkt sich das.
-- **Weitere Plattform:** „+ Plattform hinzufügen“ oder „Fragen neu beantworten“ öffnet die Fragen mit deinen bisherigen Antworten. Abwählen löscht keinen Zugang. Eingerichtete Plattformen behalten ihre Karte.
+- **Weitere Plattform:** „Plattform hinzufügen“ oder „Fragen neu beantworten“ öffnet die Fragen mit deinen bisherigen Antworten. Abwählen löscht keinen Zugang. Eingerichtete Plattformen behalten ihre Karte.
 - **Datenschutzerklärung (Meta, YouTube):** Das Tutorial bietet ein **Formular**. Daraus entsteht dein Text zum Kopieren. Danach prüft „Seitenprüfung öffnen“ die veröffentlichte Seite. Dabei ruft die App die Adresse einmal lesend ab. Name und E-Mail aus dem Formular bleiben auf diesem PC, in den Einstellungen.
 
 Die Karten im Einzelnen:
@@ -53,18 +61,24 @@ Die Zugangsdaten landen in der **Windows-Anmeldeinformationsverwaltung** (System
 
 ## 4. Vorlagen
 
-Seite **Vorlagen**: oben die **Meldung** wählen (Live-Start, Neues Video, Neuer Short), darunter die Plattform (Discord, X, Facebook, Instagram):
-- Text mit Platzhaltern. Ein Klick auf einen Platzhalter fügt ihn an der Schreibmarke ein.
-- Rechts die **Vorschau**. Bei X siehst du auch den Zähler (wie X zählt, ein Link zählt immer 23) und die Kosten (mit Link ca. 0,20 $, ohne ca. 0,015 $).
+Seite **Vorlagen** (ab 0.11.0 neu gestaltet): oben rechts die **Meldung** wählen (Live-Start, Neues Video, Neuer Short, Premiere), darunter die Plattform (Discord, X, Facebook, Instagram). Ein gelber Punkt am Reiter heißt: dort gibt es ungespeicherte Änderungen.
+- **Werkzeugleiste** über dem Text: **Emoji** (alle Emojis, Suche auf Deutsch, z. B. „feuer“; „Zuletzt benutzt“ und Hautfarbe merkt sich die App), **Platzhalter** (Menü, fügt an der Schreibmarke ein) und – nur bei Discord – **B I U S Spoiler Zitat** (auch Strg+B, Strg+I, Strg+U). X, Facebook und Instagram können keine Formatierung; die Knöpfe sind dort grau.
+- Im Text sind Platzhalter farbig hinterlegt, ein vertippter (unbekannter) Platzhalter ist gelb.
+- **Textvarianten:** Mit **„+ Variante“** schreibst du bis zu fünf Fassungen. Beim Posten nimmt die App je Stream (bzw. je Video) zufällig eine, nie zweimal hintereinander dieselbe; innerhalb eines Streams bleibt es bei derselben, auch bei „Jetzt posten“. Protokoll und Verlauf nennen die Variante. „So würde gepostet“ zeigt Variante 1 und wie viele weitere es gibt.
+- **In andere Plattform kopieren:** übernimmt alle Varianten in eine andere Plattform derselben Meldung (dort prüfen und speichern).
+- Rechts die **Vorschau** (bleibt beim Scrollen stehen). Darunter der **Zeichenbalken**: grün, ab 90 % gelb, über dem Limit rot. Bei X zählt er wie X (ein Link zählt immer 23, ein Emoji 2) und zeigt die Kosten (mit Link ca. 0,20 $, ohne ca. 0,015 $).
+- **Bild** und **Discord-Optionen** sind aufklappbare Bereiche (bei Instagram ist „Bild“ gleich offen, weil es Pflicht ist).
 - Leere Platzhalter: Eine Zeile wie „🎮 {spiel}“ fällt ganz weg, wenn kein Spiel eingetragen ist.
 - **Bild** (optional), je Plattform eigenes. Es wird sofort gespeichert. Bei X ersetzt ein Bild die Linkkarte.
 - **Instagram braucht immer ein Bild** (JPEG oder PNG, Seitenverhältnis 4:5 bis 1,91:1, am besten quadratisch 1080 × 1080). Ohne Bild steht Instagram auf „kein Bild“ und postet nicht. Links sind auf Instagram nicht anklickbar, deshalb „Link in der Bio“.
 - **Facebook:** mit Bild ein Foto-Beitrag, ohne Bild ein Beitrag mit Linkkarte.
 - Discord: Rollen-ID und „Rolle anpingen“, je Meldung eigene. Gepingt wird nur genau diese Rolle, nie @everyone. Darunter steht, in welchen Discord-Kanal die Meldung geht.
+- **Discord als Karte (ab 0.12.0):** Haken **„Als Karte senden“** in den Discord-Optionen, je Meldung eigens. Die Karte zeigt den Titel als Link, deinen Text, die Kategorie, ein großes Bild (dein Discord-Bild bzw. bei Videos das Vorschaubild) und eine violette Leiste. Der Ping steht über der Karte, weil er in der Karte niemanden benachrichtigen würde. Die Vorschau zeigt die Karte.
+- **Nach dem Stream (ab 0.12.0, nur Live-Start):** Haken **„Nach dem Stream die Nachricht ändern“** und darunter der Text, z. B. „⚫ {kanal} war live … Aufzeichnung: {link}“. Neuer Platzhalter `{dauer}` (z. B. „2 Std. 15 Min.“). Die App ändert die Discord-Nachricht vom Live-Start, es kommt keine neue Nachricht dazu und der Ping fällt weg. Sie wartet damit, bis das Neustart-Fenster (Standard 20 Min.) ohne Neustart vorbei ist. War die App in dem Moment zu, holt sie es beim nächsten Start nach (bis 24 Stunden später). Klappt es nicht (z. B. Nachricht gelöscht), steht das in Protokoll und Verlauf, ein zweiter Versuch folgt nicht. X, Facebook und Instagram bleiben unverändert.
 - Videos/Shorts/Premieren: zusätzlicher Platzhalter `{beschreibung}` (erste Zeile der Videobeschreibung). `{link}` ist der Link zum Video, Short bzw. zur Premiere. Bilder: Instagram nimmt automatisch das Vorschaubild des Videos, die anderen zeigen die Vorschau über den Link.
 - **Speichern** nicht vergessen. „nicht gespeichert“ steht rot daneben.
 
-**Nächster Stream** (Übersicht): Titel und Spiel für `{titel}` und `{spiel}`. Sind Twitch, YouTube oder Kick angemeldet, kommen sie automatisch von dort. Zuerst zählt die Plattform, deren Link `{link}` ist. Die Felder gelten nur, wenn keine Plattform etwas liefert.
+**Titel und Kategorie (Ersatz)** (Übersicht, bis 0.10.0 „Nächster Stream“): Titel und Spiel für `{titel}` und `{spiel}`. Sind Twitch, YouTube oder Kick angemeldet, kommen sie automatisch von dort. Zuerst zählt die Plattform, deren Link `{link}` ist. Die Felder gelten nur, wenn keine Plattform etwas liefert.
 
 ## 5. Was beim Live-Gehen passiert
 
@@ -92,15 +106,24 @@ Alle Zeiten kannst du unter **Einstellungen** ändern.
 Schritt für Schritt für Twitch, YouTube und Kick: `doku/pruefliste-twitch-youtube-kick.md`.
 
 
-- **So würde gepostet** (Übersicht): zeigt die fertigen Texte und ob jede Plattform posten würde. Es wird nichts gesendet. Daneben die Meldung wählen: Live-Start, Neues Video (mit dem zuletzt erkannten Video bzw. einem Beispiel) oder Neuer Short.
+- **So würde gepostet** (Übersicht → Vorschau): zeigt jede Plattform wie einen echten Post (ab 0.12.0) und darüber, ob sie posten würde. Es wird nichts gesendet. Daneben unter **„Ereignis“** wählen: Live-Start, Neues Video (mit dem zuletzt erkannten Video bzw. einem Beispiel), Neuer Short oder Premiere. Beim Live-Start siehst du dein eigenes Bild. Bei Videos kennt die App das Vorschaubild erst beim Posten. Wo eins hinkommt (Instagram, Discord-Karte), steht deshalb ein gestreifter Platzhalter mit der gelben Marke **„Beispielbild“**.
 - **Pausieren** je Plattform (Übersicht) oder **Alles pausieren** (Symbol neben der Uhr): Es geht garantiert nichts an diese Plattform. Die Pause wird direkt vor dem Senden noch einmal geprüft. Hebst du „Alles pausieren“ wieder auf, bleiben Plattformen pausiert, die du vorher schon einzeln pausiert hattest.
 - Zum echten Probelauf: In OBS einen kurzen Test-Stream starten und vor Ablauf der Wartezeit beenden. Die App zeigt „abgebrochen – nichts gepostet“.
 
+### Testprofil: die App wie ein neuer Nutzer sehen (ab 0.11.2)
+
+- **Starten:** Doppelklick auf `app\Testprofil-Start.bat`. Die App startet mit leerer Einrichtung, Tutorial und Standard-Vorlagen. Oben neben dem Namen steht **„Testprofil“**, die Fensterleiste sagt „FXDE84 Live-Posting – Testprofil“.
+- **Getrennt von deiner echten Einrichtung:** eigener Datenordner (`app\_testprofil\daten`) und eigene Zugangsdaten (in der Anmeldeinformationsverwaltung unter „FXDE84 Live-Posting (Test)“). Deine echten Zugänge sieht das Testprofil nicht und ändert sie nicht. Es kann neben der normalen App laufen.
+- **Gesperrt im Testprofil:** „Mit Windows starten“, „Desktop-Verknüpfung“ und „Update installieren“ – die würden sonst deine echte App ändern.
+- **Achtung:** Verbindest du im Testprofil eine echte Plattform (zum Beispiel deinen Discord-Webhook) und gehst live, postet auch das Testprofil. Zum reinen Anschauen nichts verbinden oder die Plattform pausieren.
+- **Wieder auf „neu“:** Test-App beenden (Symbol neben der Uhr → Beenden), dann Doppelklick auf `app\Testprofil-zuruecksetzen.bat`. Das löscht nur den Ordner `_testprofil` und die Test-Zugangsdaten.
+
 ## 7. Wenn etwas schiefgeht
 
-- **Übersicht → Aktueller Stream** zeigt je Plattform „gepostet“, „Fehler“ (mit Grund) oder „unklar“.
+- **Übersicht → Statusbereich** (oben) zeigt je Plattform „gepostet“, „Fehler“ (mit Grund) oder „unklar“.
 - **Unklar** heißt: Die Verbindung brach beim Senden ab. Die Nachricht ist vielleicht angekommen. Die App sendet absichtlich nicht nochmal. Schau im Kanal nach und klick **ist angekommen** oder **fehlt**. Danach kannst du mit **Jetzt posten** nachholen.
-- **Protokoll** zeigt jede Zeile. Unter Einstellungen → Daten-Ordner liegen die Tagesdateien.
+- **Protokoll** (Knopf oben; ab 0.12.0 mit zwei Reitern **Protokoll | Verlauf**) zeigt jede Zeile, der Reiter „Verlauf“ die Ereignisse als Tabelle. Unter Einstellungen → Daten-Ordner liegen die Tagesdateien.
+- **Windows-Benachrichtigung (ab 0.12.0):** Klappt ein Post nicht (Fehler, unklar, kein Zugang), zeigt Windows nach der Post-Runde eine Meldung, z. B. „Live-Start: bitte nachsehen – X: Fehler · gepostet: Discord“. Eine Meldung je Runde, nicht je Plattform. Einstellungen → Programm: abschaltbar, auf Wunsch auch, wenn alles gepostet wurde. Die Meldung braucht das Symbol neben der Uhr. Ein Klick darauf öffnet das Fenster nicht.
 - Typische Meldungen: „OBS-WebSocket-Passwort stimmt nicht“, „X: Fehler 402 (kein Guthaben)“, „X: Fehler 403 (Rechte? … Access Token NEU erzeugen)“, „Discord kennt diesen Webhook nicht“.
 
 ## 8. Autostart
@@ -120,5 +143,6 @@ Einstellungen → **Mit Windows starten**. Die App startet dann unsichtbar, nur 
 
 - Programm: `Live-Posting\app\`
 - Daten (Einstellungen, Protokolle, Verlauf, Bilder, Stream-Stand, `videos.json` = bekannte und gemeldete Videos): `%APPDATA%\FXDE84 Live-Posting\`. Liegt neben dem Programm eine Datei `portable.txt`, stattdessen im Unterordner `daten\` (portable Version).
+- **Python aus dem Microsoft Store:** Windows legt die Daten dann heimlich in `%LOCALAPPDATA%\Packages\PythonSoftwareFoundation.Python…\LocalCache\Roaming\FXDE84 Live-Posting\`. Einstellungen zeigt ab 0.12.0 diesen echten Ort, und **„Daten-Ordner öffnen“** öffnet ihn. Mit der fertigen .exe (MVP 4) entfällt die Umleitung.
 - **Aufbewahrung und Löschen (ab 0.7.2):** Protokoll, Verlauf und gemerkte YouTube-Videos löscht die App nach **30 Tagen** von selbst. Den YouTube-Kanalnamen liest sie täglich neu. Sofort löschen: Einstellungen → **„Verlauf und Protokoll jetzt löschen“**. Zugänge ganz löschen: Einrichtung → **„Zugang löschen“**, bei YouTube und Twitch **„Zugang ganz entfernen“** (widerruft die Anmeldung und löscht auch Client-ID und Clientschlüssel), bei Kick **„Entfernen“**.
-- Zugangsdaten: nur in der Windows-Anmeldeinformationsverwaltung.
+- Zugangsdaten: nur in der Windows-Anmeldeinformationsverwaltung. Das Testprofil hat eigene Einträge („FXDE84 Live-Posting (Test)“) und eigene Daten in `app\_testprofil\`.

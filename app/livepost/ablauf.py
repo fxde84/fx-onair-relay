@@ -11,7 +11,7 @@ Regeln
   Die Pause wird direkt vor dem Senden noch einmal frisch gelesen (letzte Sperre).
 """
 import datetime, json, os, threading, time
-from . import bilder, discord, einstellungen, meta, netz, pfade, tresor, vorlagen, x
+from . import bilder, discord, einstellungen, hinweis, meta, netz, pfade, tresor, vorlagen, x
 from .einstellungen import NAMEN, PLATTFORMEN
 from .protokoll import LOG, verlauf
 
@@ -54,21 +54,27 @@ def bereit(p, e=None, art="live"):
         if e["plattformen"]["facebook"].get("pause"): return False, "facebook_pause"
     return True, ""
 
-def senden(p, text, bild, art="live", e=None):
-    """Eine Meldung an eine Plattform senden. Rückgabe {"s": ok/fehler/unklar/pause/…, …}. Für Live-Start und Videos gleich."""
+def senden(p, text, bild, art="live", e=None, variante=None, w=None, bild_url=None):
+    """Eine Meldung an eine Plattform senden. Rückgabe {"s": ok/fehler/unklar/pause/…, …}. Für Live-Start und Videos gleich.
+    variante: Nummer der Textvariante (nur, wenn es mehrere gibt) – steht dann in Protokoll, Verlauf und Ergebnis.
+    w: Platzhalter-Werte (für die Discord-Karte), bild_url: Bild-Adresse für die Karte (Videos: Vorschaubild)."""
     e = e or einstellungen.lesen(); zeit = time.strftime("%H:%M:%S")
-    was = "" if art == "live" else f" ({einstellungen.ARTEN[art]})"
+    was = ("" if art == "live" else f" ({einstellungen.ARTEN[art]})") + (f" (Variante {variante})" if variante else "")
     if not text: return {"s": "fehler", "fehler": "Text ist leer", "zeit": zeit}
     frisch = einstellungen.lesen()["plattformen"]
     if frisch[p].get("pause"):   # letzte Sperre: Pause frisch lesen
         return {"s": "pause", "zeit": zeit}
     if p == "instagram" and frisch["facebook"].get("pause"): return {"s": "facebook_pause", "zeit": zeit}
+    mehr = {}
     try:
         if p == "discord":
             c = e["plattformen"]["discord"] if art == "live" else e["meldungen"][art]
-            hook = tresor.webhook_lesen(ziel_fuer(e, art))
+            zid = ziel_fuer(e, art); hook = tresor.webhook_lesen(zid)
             if not hook: raise RuntimeError("Für diesen Discord-Kanal ist kein Webhook gespeichert.")
-            pid = discord.senden(hook, text, c.get("rolle", "") if c.get("ping") else "", bild)
+            karte = discord.karte_bauen(w or {}, text, art, bild_name=bild[0] if bild else None, bild_url=None if bild else bild_url) if c.get("karte") else None
+            info = {}
+            pid = discord.senden(hook, text, c.get("rolle", "") if c.get("ping") else "", bild, karte=karte, info=info)
+            mehr = {"ziel": zid, **({"karte": True, "bild_url": info.get("bild_url") or (bild_url if not bild else "")} if karte else {})}
         elif p == "x":
             pid = x.posten(tresor.lesen("x"), text, bild[1] if bild else None)
         elif p == "facebook":
@@ -77,7 +83,7 @@ def senden(p, text, bild, art="live", e=None):
             pid = meta.ig_posten(tresor.lesen("instagram"), tresor.lesen("facebook"), text, bild, melden=LOG.schreiben)
         LOG.schreiben(f"✔ {NAMEN[p]}{was}: gepostet (ID {pid})", "ok")
         verlauf("post", f"{NAMEN[p]}{was}: gepostet", plattform=p, id=pid, inhalt=text, meldung=art)
-        return {"s": "ok", "id": pid, "zeit": zeit, "text": text}
+        return {"s": "ok", "id": pid, "zeit": zeit, "text": text, **mehr, **({"variante": variante} if variante else {})}
     except netz.Unklar as f:
         LOG.schreiben(f"{NAMEN[p]}{was}: {f} – vielleicht angekommen. Bitte nachsehen; die App sendet nicht automatisch nochmal.", "fehler")
         verlauf("post", f"{NAMEN[p]}{was}: unklar – {f}", ok=False, plattform=p, meldung=art)
@@ -87,12 +93,37 @@ def senden(p, text, bild, art="live", e=None):
         verlauf("post", f"{NAMEN[p]}{was}: {f}", ok=False, plattform=p, meldung=art)
         return {"s": "fehler", "fehler": str(f), "zeit": zeit}
 
-def text_fuer(p, e, w=None):
-    return vorlagen.bauen(p, e["plattformen"][p]["text"], w or vorlagen.werte(e["stream"]))
+def ansicht(p, e, w, art="live"):
+    """Für die Vorschau im Plattform-Look (0.12.0): Ping, Karte und Kartenwerte bei Discord."""
+    if p != "discord": return {}
+    c = e["plattformen"]["discord"] if art == "live" else e["meldungen"][art]
+    return {"ping": bool(c.get("ping") and c.get("rolle")), "karte": bool(c.get("karte")),
+            "werte": {k: w.get(k, "") for k in ("titel", "link", "spiel", "plattform", "kanal")}}
+
+def liste_fuer(p, e, art="live"):
+    """Alle Textvarianten der Vorlage (Variante 1 = bisheriger Text)."""
+    if art == "live": c = e["plattformen"][p]; return vorlagen.varianten(c["text"], c.get("varianten"))
+    m = e["meldungen"][art]; return vorlagen.varianten(m["texte"][p], (m.get("varianten") or {}).get(p))
+
+def text_fuer(p, e, w=None, nr=1, art="live"):
+    liste = liste_fuer(p, e, art)
+    return vorlagen.bauen(p, liste[nr - 1] if isinstance(nr, int) and 1 <= nr <= len(liste) else liste[0], w or vorlagen.werte(e["stream"]))
+
+def variante_merken(gemerkt, p, liste, e, art, merken):
+    """Nummer der Variante für Plattform p: die schon gemerkte (gleicher Stream/gleiches Video), sonst neu gewählt –
+    nie die zuletzt benutzte. gemerkt: dict der Sitzung/des Videos; merken(): speichert die Sitzung/die Videos."""
+    if len(liste) <= 1: return 1   # nur eine Variante: nichts zu wählen, nichts zu speichern
+    nr = gemerkt.get(p)
+    if isinstance(nr, int) and 1 <= nr <= len(liste): return nr
+    schluessel = f"{art}:{p}"
+    nr = vorlagen.variante_waehlen(len(liste), (e.get("zuletzt_variante") or {}).get(schluessel))
+    gemerkt[p] = nr; merken()
+    einstellungen.aendern(lambda d: d.setdefault("zuletzt_variante", {}).__setitem__(schluessel, nr))
+    return nr
 
 class Ablauf:
     def __init__(self):
-        self.lock = threading.RLock(); self.post_lock = threading.Lock(); self.timer = None
+        self.lock = threading.RLock(); self.post_lock = threading.Lock(); self.timer = None; self.ende_timer = None
         self.stand = self._lesen()
 
     # ---------- Stand (Datei) ----------
@@ -208,9 +239,63 @@ class Ablauf:
                 verlauf("stop", "Stream vor Ablauf der Wartezeit beendet – nichts gepostet", sitzung=s["id"])
             elif not getrennt:
                 LOG.schreiben("⏹ Stream beendet."); verlauf("stop", "Stream beendet", sitzung=s["id"])
+                self._ende_planen(s)
             else:
                 LOG.schreiben("Verbindung zu OBS getrennt, während der Stream lief.", "warn")
             self._speichern()
+
+    # ---------- Nach dem Stream-Ende: Discord-Nachricht ändern (0.12.0) ----------
+    def _ende_offen(self, s, e):
+        """Gesendete Discord-Nachricht, die nach dem Ende geändert werden soll – oder None."""
+        d = (s.get("posts") or {}).get("discord") or {}
+        if not e["plattformen"]["discord"].get("ende_aendern") or s.get("ende_geaendert"): return None
+        if s.get("ende") is None or s.get("ende_grund") != "Stream beendet": return None
+        if d.get("s") != "ok" or not str(d.get("id") or "").isdigit(): return None
+        if time.time() - s["ende"] > 24 * 3600: return None   # zu alt: nicht mehr anfassen
+        return d
+
+    def _ende_planen(self, s):
+        """Erst ändern, wenn das Neustart-Fenster ohne Neustart vorbei ist (sonst stünde nach einem OBS-Absturz kurz „war live“ da)."""
+        e = einstellungen.lesen()
+        if not self._ende_offen(s, e): return
+        if self.ende_timer: self.ende_timer.cancel()
+        warte = max(0.0, s["ende"] + e["neustart_fenster"] * 60 - time.time())
+        self.ende_timer = threading.Timer(warte, self._ende_faellig, [s["id"]]); self.ende_timer.daemon = True; self.ende_timer.start()
+
+    def ende_nachholen(self):
+        """Beim Start der App: war die App zu, als das Fenster ablief, jetzt nachholen bzw. neu planen."""
+        with self.lock:
+            s = self.stand["sitzung"]
+            if s: self._ende_planen(s)
+
+    def _ende_faellig(self, sid):
+        e = einstellungen.lesen()
+        with self.lock:
+            self.ende_timer = None; s = self.stand["sitzung"]
+            if not s or s["id"] != sid: return
+            d = self._ende_offen(s, e)
+            if not d: return
+            if time.time() < s["ende"] + e["neustart_fenster"] * 60 - 1:   # Fenster inzwischen länger eingestellt
+                self._ende_planen(s); return
+            s["ende_geaendert"] = {"zeit": time.strftime("%H:%M:%S"), "ok": False}; self._speichern()   # nur ein Versuch
+            werte = dict(s.get("werte") or vorlagen.werte(e["stream"])); start, ende = s["start"], s["ende"]
+        if e["plattformen"]["discord"].get("pause"):
+            LOG.schreiben("Discord ist pausiert – die Nachricht vom Live-Start wird nach dem Stream nicht geändert.", "warn"); return
+        try:
+            werte["dauer"] = discord.dauer_text(ende - start)
+            text = vorlagen.bauen("discord", e["plattformen"]["discord"].get("ende_text") or "", werte)["text"]
+            if not text.strip(): raise RuntimeError("Der Text für nach dem Stream ist leer.")
+            hook = tresor.webhook_lesen(d.get("ziel") or ziel_fuer(e))
+            if not hook: raise RuntimeError("Für diesen Discord-Kanal ist kein Webhook mehr gespeichert.")
+            karte = discord.karte_bauen(werte, text, "live", bild_url=d.get("bild_url") or None, ende=True) if d.get("karte") else None
+            discord.aendern(hook, d["id"], text, karte)
+        except (RuntimeError, ValueError, netz.Unklar, tresor.TresorFehler) as f:
+            LOG.schreiben(f"✖ Discord: Nachricht nach dem Stream-Ende nicht geändert: {f}", "fehler")
+            verlauf("post", f"Discord: Nachricht nach dem Stream-Ende nicht geändert – {f}", ok=False, plattform="discord", sitzung=sid); return
+        with self.lock:
+            if s is self.stand["sitzung"]: s["ende_geaendert"]["ok"] = True; self._speichern()
+        LOG.schreiben("✔ Discord: Nachricht vom Live-Start nach dem Stream-Ende geändert (ohne Ping).", "ok")
+        verlauf("post", "Discord: Nachricht nach dem Stream-Ende geändert", plattform="discord", sitzung=sid, inhalt=text)
 
     def _faellig(self, sid):
         with self.lock:
@@ -230,7 +315,8 @@ class Ablauf:
             with self.lock:
                 s = self.stand["sitzung"]
                 if not s or s["id"] != sid: return
-                s["status"] = "postet"; self._speichern()
+                s["status"] = "postet"; s["werte"] = w; self._speichern()   # Werte für die Nachricht nach dem Ende
+            runde = {}
             for p in (nur or PLATTFORMEN):
                 with self.lock:
                     alt = s["posts"].get(p) or {}
@@ -241,19 +327,24 @@ class Ablauf:
                 if not ok:
                     with self.lock: s["posts"][p] = {"s": code, "zeit": time.strftime("%H:%M:%S")}
                     if code not in ("aus",): LOG.schreiben(f"{NAMEN[p]}: {ZUSTAND_TEXT[code]} – nicht gepostet.", "warn")
+                    if code != "aus": runde[p] = s["posts"][p]
                     continue
-                try: erg = self._senden(p, e, w)
+                liste = liste_fuer(p, e)
+                with self.lock: nr = variante_merken(s.setdefault("varianten", {}), p, liste, e, "live", self._speichern)
+                try: erg = self._senden(p, e, w, nr, len(liste))
                 except Exception as f:   # unerwarteter Fehler: festhalten, die anderen Plattformen trotzdem versuchen
                     LOG.schreiben(f"✖ {NAMEN[p]}: unerwarteter Fehler: {f}", "fehler"); erg = {"s": "fehler", "fehler": str(f), "zeit": time.strftime("%H:%M:%S")}
                 with self.lock: s["posts"][p] = erg; self._speichern()
+                runde[p] = erg
             with self.lock:
                 st = [v.get("s") for v in s["posts"].values()]
                 s["status"] = "gepostet" if "ok" in st and not any(x in ("fehler", "unklar") for x in st) else "teilweise" if "ok" in st else "fehler" if any(x in ("fehler", "unklar") for x in st) else "nichts"
                 self._speichern()
+        hinweis.runde("Jetzt posten" if von_hand else "Live-Start", runde)
 
-    def _senden(self, p, e, w):
-        t = text_fuer(p, e, w)
-        return senden(p, t["text"], bilder.laden(e["plattformen"][p].get("bild")), "live", e)
+    def _senden(self, p, e, w, nr=1, anzahl=1):
+        t = text_fuer(p, e, w, nr)
+        return senden(p, t["text"], bilder.laden(e["plattformen"][p].get("bild")), "live", e, variante=nr if anzahl > 1 else None, w=w)
 
     def trockenlauf(self):
         """Zeigt, was jetzt gepostet würde – sendet nichts."""
@@ -261,7 +352,8 @@ class Ablauf:
         LOG.schreiben("▶ Trockenlauf – so würde gepostet (nichts wird gesendet):", "titel")
         for p in PLATTFORMEN:
             ok, code = bereit(p, e); t = text_fuer(p, e, w); b = e["plattformen"][p].get("bild")
-            eintrag = {"plattform": p, "name": NAMEN[p], "bereit": ok, "grund": ZUSTAND_TEXT.get(code, ""), "bild": b if bilder.laden(b) else "", **t}
+            eintrag = {"plattform": p, "name": NAMEN[p], "bereit": ok, "grund": ZUSTAND_TEXT.get(code, ""), "bild": b if bilder.laden(b) else "", **t,
+                       "varianten": len(liste_fuer(p, e)), **ansicht(p, e, w)}
             aus.append(eintrag)
             LOG.schreiben(f"— {NAMEN[p]}: {'würde posten' if ok else 'würde NICHT posten (' + ZUSTAND_TEXT[code] + ')'}" + (f", mit Bild" if eintrag["bild"] else ""))
             for z in (t["text"] or "(leer)").split("\n"): LOG.schreiben("   " + z)

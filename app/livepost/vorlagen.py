@@ -4,7 +4,7 @@ Platzhalter: {titel} {spiel} {kanal} {link} {plattform} {datum} {uhrzeit} {twitc
 Leere Platzhalter: Eine Zeile, die nur aus leeren Platzhaltern (plus Satzzeichen/Emoji) besteht, fällt weg;
 ein übrig gebliebener Trenner am Zeilenende („ – “, „|“, „:“) wird entfernt.
 """
-import datetime, re
+import datetime, random, re
 from .einstellungen import STREAM_PLATTFORMEN
 
 PLATZHALTER = ("titel", "spiel", "kanal", "link", "plattform", "datum", "uhrzeit", "twitch", "youtube", "kick", "beschreibung")
@@ -20,6 +20,17 @@ BESCHREIBUNG_VIDEO = {"titel": "Titel des Videos", "link": "Link zum Video, Shor
 _RE = re.compile(r"\{(\w+)\}")
 NAMEN_KURZ = {"discord": "Discord", "x": "X", "facebook": "Facebook", "instagram": "Instagram"}
 MAX = {"discord": 2000, "x": 280, "facebook": 5000, "instagram": 2200}
+MAX_VARIANTEN = 5   # Textvarianten je Vorlage: „text“ ist Variante 1, „varianten“ die weiteren
+
+def varianten(haupt, weitere):
+    """Alle Varianten einer Vorlage: der Haupttext zuerst, dann die nicht-leeren weiteren – höchstens MAX_VARIANTEN."""
+    return ([haupt or ""] + [t for t in (weitere or []) if isinstance(t, str) and t.strip()])[:MAX_VARIANTEN]
+
+def variante_waehlen(anzahl, zuletzt, zufall=random):
+    """Nummer (ab 1) der Variante für den nächsten Post: zufällig, aber nicht die zuletzt benutzte (bei nur einer immer 1)."""
+    if anzahl <= 1: return 1
+    moeglich = [n for n in range(1, anzahl + 1) if n != zuletzt]
+    return zufall.choice(moeglich)
 
 def aufzaehlen(namen):
     namen = [n for n in namen if n]
@@ -86,7 +97,7 @@ def x_kuerzen(text, grenze=280):
     for i in range(len(teile) - 1, -1, -1):
         if i % 2 == 1 or not teile[i].strip(): continue   # ungerade = Link
         while x_laenge("".join(teile)) > grenze and teile[i].strip():
-            t = teile[i].rstrip()
+            t = teile[i].rstrip().removesuffix("…")   # das „…“ vom letzten Schnitt nicht mitzählen, sonst endlos
             schnitt = t.rsplit(" ", 1)[0] if " " in t.strip() else t[:-1]
             ende = teile[i][len(teile[i].rstrip()):]
             teile[i] = schnitt.rstrip(" ,;:–-") + "…" + (ende if ende else (" " if i + 1 < len(teile) else ""))

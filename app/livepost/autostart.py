@@ -18,16 +18,17 @@ def befehl():
     ziel, args = startziel()
     return f'"{ziel}" {args + " " if args else ""}--versteckt'
 
-def moeglich(): return _winreg() is not None
+def moeglich(): return not pfade.TESTPROFIL and _winreg() is not None   # Testprofil: echten Autostart-Eintrag nie anfassen
 
 def stand():
     wr = _winreg()
-    if not wr: return False
+    if not wr or pfade.TESTPROFIL: return False
     try:
         with wr.OpenKey(wr.HKEY_CURRENT_USER, SCHLUESSEL) as k: return bool(wr.QueryValueEx(k, NAME)[0])
     except OSError: return False
 
 def setzen(an):
+    if pfade.TESTPROFIL: raise RuntimeError("Autostart: Im Testprofil gesperrt – das würde deine echte Einrichtung ändern.")
     wr = _winreg()
     if not wr: raise RuntimeError("Autostart gibt es nur unter Windows.")
     with wr.OpenKey(wr.HKEY_CURRENT_USER, SCHLUESSEL, 0, wr.KEY_SET_VALUE) as k:

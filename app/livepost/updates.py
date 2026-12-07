@@ -117,7 +117,7 @@ def pruefen():
 def status_fuer_ui():
     with _lock:
         return {**STAND, "version": pfade.VERSION, "art": art(), "an": an(), "laden": dict(LADEN),
-                "installieren": art() == "installiert" and STAND["status"] == "neu" and SETUP in _DATEIEN and SUMMEN in _DATEIEN}
+                "installieren": not pfade.TESTPROFIL and art() == "installiert" and STAND["status"] == "neu" and SETUP in _DATEIEN and SUMMEN in _DATEIEN}
 
 
 # ---------- Herunterladen und installieren ----------
@@ -131,6 +131,7 @@ def summe_fuer(text, name):
 def installieren(beenden):
     """Startet Download + Prüfung + Installer im Hintergrund. beenden(): beendet die App, sobald der Installer läuft."""
     with _lock:
+        if pfade.TESTPROFIL: raise ValueError("Update installieren: Im Testprofil gesperrt – das würde deine echte App ändern. Bitte in der normalen App installieren.")
         if LADEN["status"] in ("laedt", "startet"): raise ValueError("Das Update wird schon geladen.")
         if art() != "installiert":
             raise ValueError("Automatisch installieren geht nur mit der installierten Version. Bitte die Download-Seite öffnen.")

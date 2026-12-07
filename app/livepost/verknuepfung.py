@@ -27,10 +27,11 @@ def _powershell():
     if os.name == "nt": return ["powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command"]
     return None
 
-def moeglich(): return _powershell() is not None
+def moeglich(): return not pfade.TESTPROFIL and _powershell() is not None   # Testprofil: echte Verknüpfung nie überschreiben
 
 def erstellen():
     """Legt die Verknüpfung auf dem Desktop an (überschreibt eine vorhandene). Rückgabe: Pfad der .lnk-Datei."""
+    if pfade.TESTPROFIL: raise RuntimeError("Desktop-Verknüpfung: Im Testprofil gesperrt – das würde deine echte Einrichtung ändern.")
     ps = _powershell()
     if not ps: raise RuntimeError("Desktop-Verknüpfungen gibt es nur unter Windows.")
     ziel, args = startziel()

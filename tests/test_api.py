@@ -76,6 +76,16 @@ z = api("zugang_loeschen", "obs"); pruefe("OBS-Passwort gelöscht", not z["obs_p
 pruefe("Wartezeit -1 abgelehnt", "erlaubt" in (api_fehler("einstellungen_speichern", {"wartezeit": -1}) or ""))
 pruefe("Wartezeit Text abgelehnt", "ganze Zahl" in (api_fehler("einstellungen_speichern", {"wartezeit": "bald"}) or ""))
 pruefe("Link ohne https abgelehnt", "https://" in (api_fehler("einstellungen_speichern", {"stream": {"links": {"twitch": "http://twitch.tv/x"}}}) or ""))
+api("einstellungen_speichern", {"plattformen": {"x": {"text": "A", "varianten": ["B", "", "C"]}}})
+pruefe("Varianten gespeichert, leere entfernt", api("einstellungen")["plattformen"]["x"]["text"] == "A" and api("einstellungen")["plattformen"]["x"]["varianten"] == ["B", "C"])
+pruefe("mehr als 5 Varianten abgelehnt", "Höchstens 5 Varianten" in (api_fehler("einstellungen_speichern", {"plattformen": {"x": {"varianten": ["1", "2", "3", "4", "5"]}}}) or ""))
+api("einstellungen_speichern", {"meldungen": {"video": {"varianten": {"discord": ["V2"]}}}})
+pruefe("Video-Varianten gespeichert", api("einstellungen")["meldungen"]["video"]["varianten"]["discord"] == ["V2"])
+api("einstellungen_speichern", {"emoji": {"zuletzt": ["🔥"] * 30, "hautfarbe": 3}})
+_em = api("einstellungen")["emoji"]
+pruefe("Emoji: höchstens 24 zuletzt benutzt, Hautfarbe gemerkt", len(_em["zuletzt"]) == 24 and _em["hautfarbe"] == 3, _em)
+pruefe("Emoji: Hautfarbe 9 abgelehnt", api_fehler("einstellungen_speichern", {"emoji": {"hautfarbe": 9}}) is not None)
+api("einstellungen_speichern", {"plattformen": {"x": {"varianten": []}}})
 pruefe("OBS-Port 70000 abgelehnt", "OBS-Port" in (api_fehler("einstellungen_speichern", {"obs": {"port": 70000}}) or ""))
 pruefe("OBS-Adresse mit Leerzeichen abgelehnt", api_fehler("einstellungen_speichern", {"obs": {"host": "a b"}}) is not None)
 pruefe("Rollen-ID mit Buchstaben abgelehnt", api_fehler("einstellungen_speichern", {"plattformen": {"discord": {"rolle": "abc"}}}) is not None)
@@ -176,4 +186,13 @@ pruefe("Verlauf gelöscht", api("verlauf", 50) == [])
 pruefe("Protokoll im Fenster nur noch mit der Löschmeldung", [z["t"] for z in api("protokoll", 0)] == ["Verlauf und Protokoll gelöscht (Knopf in den Einstellungen)."], api("protokoll", 0))
 pruefe("Protokoll-Dateien gelöscht (neu nur die Löschmeldung)", all("Verlauf und Protokoll gelöscht" in p.read_text(encoding="utf-8") and len(p.read_text(encoding="utf-8").splitlines()) == 1
        for p in (DATEN / "protokolle").glob("*.log")))
+# 0.12.0: Übersicht zeigt nur gewählte Verbindungen (Einstiegsfragen) plus Eingerichtetes
+z0 = api("zustand")
+pruefe("ohne Einstiegsfragen: alle Quellen und Plattformen", z0["anzeigen"] == {"quellen": ["obs", "twitch", "youtube", "kick"], "plattformen": ["discord", "x", "facebook", "instagram"]}, z0["anzeigen"])
+api("tutorial_antworten", {"programm": "anderes", "streamen": ["kick"], "posten": ["instagram"]}, "start")
+z1 = api("zustand"); an = z1["anzeigen"]
+ein_p = [p for p in ("discord", "x", "facebook", "instagram") if z1["plattformen"][p]["zugang"] or z1["plattformen"][p]["an"] or p == "instagram"]
+pruefe("mit Antworten: Kick dabei, YouTube nur wenn eingerichtet, Plattformen = gewählt + eingerichtet", "kick" in an["quellen"]
+       and ("youtube" in an["quellen"]) == bool(z1["youtube"]["angemeldet"] or z1["youtube"]["client_id"] or z1["youtube"]["unvollstaendig"])
+       and an["plattformen"] == ein_p, (an, ein_p))
 fertig()

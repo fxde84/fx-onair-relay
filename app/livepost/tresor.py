@@ -3,9 +3,9 @@
 Nie in Dateien, nie im Protokoll, nie an die Oberfläche: Die Oberfläche bekommt nur „vorhanden/fehlt“.
 Jeder gelesene Wert wird dem Protokoll als „geheim“ gemeldet und dort verborgen, falls er in einem Fehlertext auftaucht.
 """
-from . import protokoll
+from . import pfade, protokoll
 
-DIENST = "FXDE84 Live-Posting"
+DIENST = pfade.NAME + (" (Test)" if pfade.TESTPROFIL else "")   # Testprofil: eigene Einträge, die echten bleiben unsichtbar
 FELDER = {
     "obs": ("passwort",),
     "discord": ("webhook",),

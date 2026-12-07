@@ -1,15 +1,16 @@
 """Start der App: eigenes Fenster (pywebview) oder – ohne pywebview bzw. mit --browser – als Seite im Browser.
 
 Optionen: --versteckt   ohne Fenster starten (Autostart; nur Symbol neben der Uhr)
+          --testprofil-zuruecksetzen   nur mit LP_TESTPROFIL=1: Testprofil löschen (Ordner _testprofil + Test-Tresor)
           --browser     Browser-Modus erzwingen (Tests), --port <n> fester Port, --kein-browser öffnet keinen Tab
 Es läuft immer nur EINE Instanz (sonst würde doppelt gepostet). Ein zweiter Start holt die laufende nach vorn.
 """
 import http.server, io, json, os, secrets, socket, sys, threading, time, webbrowser
-from . import ablauf, api as api_mod, einstellungen, kick, obs, pfade, protokoll, quellen, tray as tray_mod, twitch, updates, videos, youtube
+from . import ablauf, api as api_mod, einstellungen, hinweis, kick, obs, pfade, protokoll, quellen, tray as tray_mod, twitch, updates, videos, youtube
 from .protokoll import LOG
 
 ARG = sys.argv[1:]
-EINZEL_PORT = int(os.environ.get("LP_EINZEL_PORT") or 42084)
+EINZEL_PORT = int(os.environ.get("LP_EINZEL_PORT") or (42085 if pfade.TESTPROFIL else 42084))   # Testprofil läuft neben der echten App
 GRUSS, ANTWORT = b"FXDE84-Live-Posting: zeigen\n", b"FXDE84-Live-Posting: ok\n"
 
 class LogStrom(io.TextIOBase):   # print() und Fehlermeldungen landen im Protokoll (pythonw hat keine Konsole)
@@ -97,8 +98,43 @@ def einzelinstanz():
     threading.Thread(target=lauschen, daemon=True).start()
     return True
 
+def fenster_schliessen(fenster, darf_zu, in_leiste, beschaeftigt):
+    """Entscheidet beim Klick auf ✕: True = Fenster darf zu, False = bleibt.
+    Ausblenden (Symbol neben der Uhr) geschieht in einem eigenen Thread, NICHT im Schließ-Ereignis selbst: pywebview unter
+    Windows hängt sonst (pywebview-Fehler #1103) – danach blieb das Fenster beim Zurückholen grau."""
+    if darf_zu: return True
+    if in_leiste:
+        threading.Thread(target=fenster.hide, daemon=True, name="Fenster-ausblenden").start()
+        LOG.schreiben("Fenster geschlossen – die App läuft im Hintergrund weiter (Symbol neben der Uhr)."); return False
+    if beschaeftigt:
+        LOG.schreiben("Bitte warten: Es wird gerade gepostet. Danach lässt sich das Fenster schließen.", "warn"); return False
+    return True
+
+def testprofil_zuruecksetzen():
+    """Löscht das Testprofil: alle Einträge des Test-Tresors und den Ordner _testprofil. Rückgabe (Fehlercode, Text).
+    Nie im normalen Profil, nie solange die Test-App läuft. Echte Daten und der echte Tresor bleiben unberührt."""
+    import shutil
+    from . import tresor
+    if not pfade.TESTPROFIL or not tresor.DIENST.endswith(" (Test)"):
+        return 2, "Zurücksetzen geht nur im Testprofil (bitte „Testprofil-zuruecksetzen.bat“ benutzen)."
+    with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:
+        try: s.bind(("127.0.0.1", EINZEL_PORT))
+        except OSError: return 1, "Das Testprofil läuft noch. Bitte die Test-App beenden (Symbol neben der Uhr → Beenden) und dann noch einmal."
+    ziele = set(map(str, range(1, 21)))
+    try: ziele |= {z for z in json.loads((pfade.EINST).read_text(encoding="utf-8")).get("discord_ziele", {}) if str(z).isdigit()}
+    except (OSError, ValueError, AttributeError): pass
+    try:
+        for p in tresor.FELDER: tresor.loeschen(p)
+        for z in ziele: tresor.webhook_loeschen(z)
+    except tresor.TresorFehler as f: return 1, f"Fehler: {f}"
+    ordner = pfade.TESTPROFIL_ORDNER
+    if ordner.name == "_testprofil" and ordner.is_dir(): shutil.rmtree(ordner)
+    return 0, "Testprofil zurückgesetzt. Beim nächsten Start von „Testprofil-Start.bat“ siehst du die App wie ein neuer Nutzer."
+
 def main():
     global API
+    if "--testprofil-zuruecksetzen" in ARG:   # Testprofil-zuruecksetzen.bat: nur löschen, App nicht starten
+        rc, text = testprofil_zuruecksetzen(); print(text, file=sys.__stdout__ or sys.stdout); sys.exit(rc)
     pfade.anlegen()
     if sys.stdout is None or "--browser" in ARG or not sys.stdout.isatty(): sys.stdout = sys.stderr = LogStrom()
     if "--verknuepfung" in ARG:   # Desktop-Verknüpfung-erstellen.bat: nur Verknüpfung anlegen, App nicht starten
@@ -114,7 +150,8 @@ def main():
     if "--browser" not in ARG:
         try: import webview
         except ImportError: LOG.schreiben("pywebview fehlt – die App öffnet sich im Browser. Für ein eigenes Fenster: pip install pywebview", "warn")
-    LOG.schreiben(f"{pfade.NAME} {pfade.VERSION} gestartet · Daten: {pfade.DATEN}{' (portabel)' if pfade.PORTABEL else ''}")
+    LOG.schreiben(f"{pfade.NAME} {pfade.VERSION} gestartet · Daten: {pfade.DATEN}{' (portabel)' if pfade.PORTABEL else ''}"
+                  + (" · Testprofil: eigene Daten und Zugänge, Autostart/Verknüpfung/Update gesperrt" if pfade.TESTPROFIL else ""))
     lauf = ablauf.Ablauf(); waechter = obs.Waechter(lauf.melden); tw = twitch.Waechter(lauf.melden)
     yt = youtube.Waechter(lauf.melden); kk = kick.Waechter(lauf.melden)
     stream_quellen = {"twitch": tw, "youtube": yt, "kick": kk}
@@ -135,7 +172,9 @@ def main():
     vid = videos.Videos(); vid.stream_ids = lambda: set(yt.ids)
     api_mod.K.youtube, api_mod.K.kick, api_mod.K.videos = yt, kk, vid
     API = api_mod.Api()
+    hinweis.zeigen = tray.melden   # Windows-Benachrichtigung über das Symbol neben der Uhr (0.12.0)
     waechter.start(); tw.start(); yt.start(); kk.start(); vid.start(); tray.starten()
+    lauf.ende_nachholen()          # Discord-Nachricht nach dem Stream-Ende ändern, falls die App dabei zu war
     def pflege():   # beim Start und dann alle 24 Stunden: alte Daten löschen, YouTube-Kanalname auffrischen, nach Updates suchen
         time.sleep(30)
         while True:
@@ -145,16 +184,12 @@ def main():
     threading.Thread(target=pflege, daemon=True, name="Pflege").start()
     versteckt = "--versteckt" in ARG
     if webview:
-        fenster = webview.create_window(pfade.NAME, str(pfade.UI / "index.html"), js_api=API, width=1180, height=820, min_size=(900, 600),
+        fenster = webview.create_window(pfade.ANZEIGE, str(pfade.UI / "index.html"), js_api=API, width=1180, height=820, min_size=(900, 600),
                                         background_color="#0b0b0b", hidden=versteckt)
         FENSTER[0] = fenster
         def schliessen():
-            if DARF_ZU[0]: return True
-            if tray.da and einstellungen.lesen()["fenster"]["in_leiste"]:
-                fenster.hide(); LOG.schreiben("Fenster geschlossen – die App läuft im Hintergrund weiter (Symbol neben der Uhr)."); return False
-            if api_mod.laeuft() or lauf.post_lock.locked():
-                LOG.schreiben("Bitte warten: Es wird gerade gepostet. Danach lässt sich das Fenster schließen.", "warn"); return False
-            return True
+            return fenster_schliessen(fenster, darf_zu=DARF_ZU[0], in_leiste=tray.da and einstellungen.lesen()["fenster"]["in_leiste"],
+                                      beschaeftigt=api_mod.laeuft() or lauf.post_lock.locked())
         try: fenster.events.closing += schliessen
         except Exception: pass
         symbol = pfade.RESSOURCEN / "live-posting.ico"

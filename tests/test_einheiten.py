@@ -21,6 +21,29 @@ pruefe("leere Platzhalter werden gemeldet", leer == ["spiel"])
 t, unb, leer = v.fuellen("Hallo {gibtsnicht}", w)
 pruefe("unbekannter Platzhalter bleibt stehen und wird gemeldet", t == "Hallo {gibtsnicht}" and unb == ["gibtsnicht"])
 pruefe("{datum} im deutschen Format", len(w["datum"]) == 10 and w["datum"][2] == ".")
+# X kürzen: langer Text ohne Leerzeichen darf nicht hängen (Fehler bis 0.10.1: „…“ wurde endlos ab- und wieder angehängt)
+import signal
+def _zu_lange(*_): raise TimeoutError("x_kuerzen hängt")
+signal.signal(signal.SIGALRM, _zu_lange); signal.alarm(5)
+try: _xk = v.x_kuerzen("a" * 300); _xh = None
+except TimeoutError as f: _xk, _xh = ("", False), str(f)
+finally: signal.alarm(0)
+pruefe("X kürzen: 300 Zeichen ohne Leerzeichen → gekürzt, endet mit „…“, passt", _xh is None and _xk[1] and _xk[0].endswith("…") and v.x_laenge(_xk[0]) <= 280, _xh or (len(_xk[0]), _xk[0][-3:]))
+_xk2 = v.x_kuerzen("b" * 300 + " https://twitch.tv/fxde84")
+pruefe("X kürzen: ohne Leerzeichen vor dem Link – Link bleibt, passt", _xk2[0].endswith("https://twitch.tv/fxde84") and v.x_laenge(_xk2[0]) <= 280, _xk2[0][-40:])
+# Textvarianten (0.11.0)
+import random
+pruefe("Varianten: leere fallen weg", v.varianten("A", ["", " ", "B"]) == ["A", "B"], v.varianten("A", ["", " ", "B"]))
+pruefe("Varianten: ohne Liste nur der Haupttext", v.varianten("A", None) == ["A"])
+pruefe("Varianten: höchstens 5", len(v.varianten("A", ["x"] * 9)) == 5 and v.MAX_VARIANTEN == 5)
+pruefe("Variante wählen: bei einer immer 1", v.variante_waehlen(1, 1) == 1 and v.variante_waehlen(1, None) == 1)
+_r = random.Random(1); _z = [v.variante_waehlen(3, 2, _r) for _ in range(200)]
+pruefe("Variante wählen: nie die zuletzt benutzte, alle anderen kommen vor", 2 not in _z and {1, 3} <= set(_z), sorted(set(_z)))
+pruefe("Variante wählen: gemerkte Nummer außerhalb zählt nicht", all(v.variante_waehlen(2, 7) in (1, 2) for _ in range(20)))
+_m = einstellungen._mischen(einstellungen.STANDARD, {"plattformen": {"discord": {"text": "alt"}}})
+pruefe("alte Einstellungen ohne Varianten: text bleibt, varianten leer, emoji/zuletzt_variante da",
+       _m["plattformen"]["discord"]["text"] == "alt" and _m["plattformen"]["discord"]["varianten"] == [] and _m["meldungen"]["video"]["varianten"]["x"] == []
+       and _m["zuletzt_variante"] == {} and _m["emoji"] == {"zuletzt": [], "hautfarbe": 0})
 pruefe("drei Leerzeilen werden zu einer", v.fuellen("a\n\n\n\nb", w)[0] == "a\n\nb")
 
 # X
@@ -85,6 +108,22 @@ from livepost import start
 pruefe("freier_port(): Port vom Betriebssystem, nie 42001/42002/42102", all(start.freier_port() not in (42001, 42002, 42102) for _ in range(20)))
 pruefe("Doppelstart-Schutz: eigener Port und Gruß, nicht die der Werkzeuge-App",
        start.EINZEL_PORT not in (42001, 42002, 42102) and b"Live-Posting" in start.GRUSS and b"Werkzeuge" not in start.GRUSS + start.ANTWORT)
+# Fenster schließen → in den Hintergrund: hide() NICHT im Schließ-Ereignis selbst (pywebview-Fehler #1103 unter Windows:
+# Ausblenden während des Schließvorgangs bringt die App zum Hängen, danach bleibt das Fenster grau)
+import threading as _th, time as _t
+class _Fenster:
+    def __init__(self): self.versteckt_in = None; self.fertig = _th.Event()
+    def hide(self): self.versteckt_in = _th.current_thread(); self.fertig.set()
+_f = _Fenster(); _hier = _th.current_thread()
+_erg = start.fenster_schliessen(_f, darf_zu=False, in_leiste=True, beschaeftigt=False) if hasattr(start, "fenster_schliessen") else None
+_f.fertig.wait(2)
+pruefe("Schließen mit Symbol neben der Uhr: Fenster bleibt (False), ausgeblendet in eigenem Thread, nicht im Schließ-Ereignis",
+       _erg is False and _f.versteckt_in is not None and _f.versteckt_in is not _hier, (_erg, _f.versteckt_in))
+_g = _Fenster()
+pruefe("Schließen ohne Hintergrund: Fenster darf zu (True), nichts ausgeblendet", start.fenster_schliessen(_g, darf_zu=False, in_leiste=False, beschaeftigt=False) is True
+       and _g.versteckt_in is None if hasattr(start, "fenster_schliessen") else False)
+pruefe("Schließen während gepostet wird: bleibt offen (False)", hasattr(start, "fenster_schliessen") and start.fenster_schliessen(_Fenster(), darf_zu=False, in_leiste=False, beschaeftigt=True) is False)
+pruefe("Beenden über das Symbol: darf immer zu (True)", hasattr(start, "fenster_schliessen") and start.fenster_schliessen(_Fenster(), darf_zu=True, in_leiste=True, beschaeftigt=True) is True)
 
 # MVP 3b: YouTube/Kick-Hilfen (ohne Netz)
 from livepost import abfrager, kick, youtube
@@ -190,4 +229,108 @@ pruefe("Videos aufräumen: ID „a“ (30 Tage nicht geliefert), alter Listenein
        and [x["id"] for x in V.stand["videos"]] == ["b"] and V.stand["premieren"] == {}, V.stand)
 pruefe("… und gespeichert", json.loads((_pf.DATEN / "videos.json").read_text())["bekannt"] == ["b"])
 V.vergessen(); pruefe("„vergessen“: Datei weg, nichts gemerkt", not (_pf.DATEN / "videos.json").exists() and V.stand["bekannt"] == [])
+# 0.12.0: „Daten-Ordner öffnen“ unter Microsoft-Store-Python (App-Paket): Windows leitet %APPDATA% in den Paket-Ordner um,
+# der Explorer sieht nur den echten Pfad. Die App zeigt und öffnet deshalb den Paket-Pfad.
+_U = {"APPDATA": "/u/fx/AppData/Roaming", "LOCALAPPDATA": "/u/fx/AppData/Local"}
+_FAM = "PythonSoftwareFoundation.Python.3.13_qbz5n2kfra8p0"
+_ep = _pf.explorer_pfad(_pl.Path("/u/fx/AppData/Roaming/FXDE84 Live-Posting/protokolle"), _FAM, _U)
+pruefe("Explorer-Pfad: Roaming im App-Paket → …\\Packages\\<Familie>\\LocalCache\\Roaming",
+       _ep == _pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Roaming/FXDE84 Live-Posting/protokolle"), _ep)
+pruefe("Explorer-Pfad: Local im App-Paket → …\\LocalCache\\Local",
+       _pf.explorer_pfad(_pl.Path("/u/fx/AppData/Local/x"), _FAM, _U) == _pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Local/x"))
+pruefe("Explorer-Pfad: ohne App-Paket unverändert", _pf.explorer_pfad(_pl.Path("/u/fx/AppData/Roaming/FXDE84 Live-Posting"), None, _U) == _pl.Path("/u/fx/AppData/Roaming/FXDE84 Live-Posting"))
+pruefe("Explorer-Pfad: portable/Testprofil (nicht unter AppData) unverändert", _pf.explorer_pfad(_pl.Path("/d/app/daten"), _FAM, _U) == _pl.Path("/d/app/daten"))
+pruefe("Explorer-Pfad: schon im Packages-Ordner unverändert",
+       _pf.explorer_pfad(_pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Roaming/a"), _FAM, _U) == _pl.Path(f"/u/fx/AppData/Local/Packages/{_FAM}/LocalCache/Roaming/a"))
+pruefe("Paket-Familie unter Linux: keine", _pf.paket_familie() is None)
+_wurzel = _pl.Path(tempfile.mkdtemp(prefix="lp-paket-")); _U2 = {"APPDATA": str(_wurzel / "Roaming"), "LOCALAPPDATA": str(_wurzel / "Local")}
+_echt = _wurzel / "Local" / "Packages" / _FAM / "LocalCache" / "Roaming" / "FXDE84 Live-Posting"
+_alt_fam = _pf.paket_familie; _pf.paket_familie = lambda: _FAM
+try:
+    _ziel = _wurzel / "Roaming" / "FXDE84 Live-Posting"
+    pruefe("fuer_explorer: Paket-Pfad fehlt → bisheriger Pfad", _pf.fuer_explorer(_ziel, _U2) == _ziel)
+    _echt.mkdir(parents=True)
+    pruefe("fuer_explorer: Paket-Pfad vorhanden → Paket-Pfad", _pf.fuer_explorer(_ziel, _U2) == _echt)
+    from livepost import api as _am
+    _geoeffnet = []; _am.os.startfile = lambda p: _geoeffnet.append(p)
+    _alt_d = _pf.DATEN; _pf.DATEN = _ziel; _ziel.mkdir(parents=True)
+    _alt_env = dict(os.environ); os.environ.update(_U2)
+    try: _r = _am.Api().ordner_oeffnen("daten")
+    finally: os.environ.clear(); os.environ.update(_alt_env); _pf.DATEN = _alt_d; del _am.os.startfile
+    pruefe("„Daten-Ordner öffnen“ öffnet im App-Paket den Paket-Pfad", _r.get("ok") and _geoeffnet == [str(_echt)], (_r, _geoeffnet))
+finally: _pf.paket_familie = _alt_fam
+# 0.12.0: Discord als Karte (Embed) und Ändern der Nachricht nach dem Stream-Ende
+from livepost import netz as _nz
+_W = {**v.werte(S), "kanal": "FXDE84", "titel": "Icons bauen", "spiel": "Just Chatting", "link": "https://twitch.tv/fxde84", "plattform": "Twitch"}
+_k = discord.karte_bauen(_W, "Text der Vorlage", "live", bild_name="bild.png")
+pruefe("Karte: Titel = Stream-Titel, Link, Text, violett", _k["title"] == "Icons bauen" and _k["url"] == "https://twitch.tv/fxde84"
+       and _k["description"] == "Text der Vorlage" and _k["color"] == discord.FARBE, _k)
+pruefe("Karte: Feld Kategorie, Bild als Anhang, Fußzeile mit Zeitstempel", _k["fields"] == [{"name": "Kategorie", "value": "Just Chatting", "inline": True}]
+       and _k["image"] == {"url": "attachment://bild.png"} and _k["footer"]["text"] and _k["timestamp"].endswith("Z"), _k)
+_k2 = discord.karte_bauen({**_W, "spiel": "", "titel": "", "link": "javascript:x"}, "x" * 5000, "video", bild_url="https://i.ytimg.com/vi/abc/hqdefault.jpg")
+pruefe("Karte ohne Spiel/Titel: kein Feld, Titel aus Kanal, kein unsicherer Link, Text auf 4096 gekürzt, Bild als Adresse",
+       "fields" not in _k2 and _k2["title"] and "url" not in _k2 and len(_k2["description"]) == 4096 and _k2["image"]["url"].startswith("https://i.ytimg.com/"), {k: str(v)[:40] for k, v in _k2.items()})
+pruefe("Karte: Titel höchstens 256 Zeichen", len(discord.karte_bauen({**_W, "titel": "t" * 400}, "x", "live")["title"]) == 256)
+_gesendet = []
+def _anfrage(url, methode="GET", daten=None, kopf=None, timeout=30):
+    _gesendet.append((url, methode, daten, kopf))
+    if methode == "PATCH": return 200, {"id": url.rsplit("/", 1)[-1]}, {}
+    return 200, {"id": "555", "embeds": [{"image": {"url": "https://cdn.discordapp.com/attachments/1/2/bild.png"}}]}, {}
+_alt_anf = _nz.anfrage; _nz.anfrage = _anfrage
+try:
+    _info = {}
+    _id = discord.senden("https://discord.com/api/webhooks/1/GEHEIM", "Hallo", "123", ("bild.png", b"\x89PNG" + b"0" * 10, "image/png"), karte=_k, info=_info)
+    _url, _m, _d, _kf = _gesendet[-1]
+    _pl = json.loads(_d.split(b'name="payload_json"', 1)[1].split(b"\r\n\r\n", 1)[1].split(b"\r\n--", 1)[0])
+    pruefe("Senden mit Karte: Ping steht außerhalb der Karte, Text in der Karte, Rolle erlaubt", _id == "555" and _pl["content"] == "<@&123>"
+           and _pl["embeds"][0]["description"] == "Text der Vorlage" and _pl["allowed_mentions"] == {"parse": [], "roles": ["123"]}, _pl)
+    pruefe("… Bild-Adresse der Karte für später gemerkt", _info.get("bild_url") == "https://cdn.discordapp.com/attachments/1/2/bild.png", _info)
+    discord.senden("https://discord.com/api/webhooks/1/GEHEIM", "Hallo", "", None, karte=discord.karte_bauen(_W, "Hallo", "live"))
+    _pl2 = json.loads(_gesendet[-1][2])
+    pruefe("Senden mit Karte ohne Ping: kein Text außerhalb", _pl2["content"] == "" and _pl2["embeds"][0]["description"] == "Hallo", _pl2)
+    discord.aendern("https://discord.com/api/webhooks/1/GEHEIM?x=1", "555", "war live")
+    _url, _m, _d, _kf = _gesendet[-1]; _pl3 = json.loads(_d)
+    pruefe("Ändern: PATCH an …/messages/<id>, Text neu, keine Pings", _m == "PATCH" and _url == "https://discord.com/api/webhooks/1/GEHEIM/messages/555"
+           and _pl3 == {"content": "war live", "allowed_mentions": {"parse": []}}, (_url, _pl3))
+    discord.aendern("https://discord.com/api/webhooks/1/GEHEIM", "555", "war live", karte={"title": "t", "description": "war live"})
+    _pl4 = json.loads(_gesendet[-1][2])
+    pruefe("Ändern mit Karte: Text außerhalb leer (Ping weg), Karte neu", _pl4["content"] == "" and _pl4["embeds"] == [{"title": "t", "description": "war live"}], _pl4)
+    def _anf404(*a, **k): return 404, {"message": "Unknown Message"}, {}
+    _nz.anfrage = _anf404
+    try: discord.aendern("https://discord.com/api/webhooks/1/GEHEIM", "555", "x"); _f = None
+    except RuntimeError as f: _f = str(f)
+    pruefe("Ändern: gelöschte Nachricht → verständlicher Fehler", _f and "gelöscht" in _f, _f)
+finally: _nz.anfrage = _alt_anf
+pruefe("Dauer: 45 Min. / 2 Std. 15 Min. / unter einer Minute", discord.dauer_text(45 * 60) == "45 Min." and discord.dauer_text(2 * 3600 + 15 * 60 + 20) == "2 Std. 15 Min."
+       and discord.dauer_text(20) == "unter einer Minute" and discord.dauer_text(3600) == "1 Std.")
+_m = einstellungen._mischen(einstellungen.STANDARD, {})
+pruefe("neue Einstellungen: Karte aus, Ende-Ändern aus mit Standardtext, Benachrichtigung bei Fehlern an",
+       _m["plattformen"]["discord"]["karte"] is False and _m["plattformen"]["discord"]["ende_aendern"] is False and "{kanal}" in _m["plattformen"]["discord"]["ende_text"]
+       and all(_m["meldungen"][a]["karte"] is False for a in einstellungen.VIDEO_ARTEN) and _m["benachrichtigung"] == {"fehler": True, "erfolg": False})
+# 0.12.0: Windows-Benachrichtigung (eine je Post-Runde)
+from livepost import hinweis as _hw, tray as _tr
+_E = einstellungen._mischen(einstellungen.STANDARD, {})
+_r = _hw.bauen("Live-Start", {"discord": {"s": "ok"}, "x": {"s": "fehler"}, "facebook": {"s": "unklar"}}, _E)
+pruefe("Benachrichtigung: Titel und Text nennen die Probleme in Plattform-Reihenfolge und was geklappt hat",
+       _r == ("Live-Start: bitte nachsehen", "X: Fehler · Facebook: unklar – bitte nachsehen · gepostet: Discord"), _r)
+pruefe("Benachrichtigung: alles gepostet → keine (Standard)", _hw.bauen("Live-Start", {"discord": {"s": "ok"}}, _E) is None)
+pruefe("Benachrichtigung: Pause und kein Zugang", _hw.bauen("x", {"discord": {"s": "pause"}}, _E) is None and "kein Zugang" in _hw.bauen("x", {"x": {"s": "ohne_zugang"}}, _E)[1])
+_E2 = einstellungen._mischen(einstellungen.STANDARD, {"benachrichtigung": {"fehler": False, "erfolg": True}})
+pruefe("Benachrichtigung: nur bei Erfolg eingestellt", _hw.bauen("Live-Start", {"x": {"s": "fehler"}}, _E2) is None
+       and _hw.bauen("Live-Start", {"discord": {"s": "ok"}, "x": {"s": "ok"}}, _E2) == ("Live-Start: gepostet", "Discord, X"))
+class _Icon:
+    HAS_NOTIFICATION = True
+    def __init__(self): self.n = []
+    def remove_notification(self): self.n.append("weg")
+    def notify(self, text, titel): self.n.append((titel, text))
+_t = _tr.Tray.__new__(_tr.Tray); _t.da = True; _t.icon = _Icon()
+pruefe("Symbol: alte Meldung weg, neue gezeigt", _t.melden("T", "Text") is True and _t.icon.n == ["weg", ("T", "Text")], _t.icon.n)
+_t.da = False; pruefe("ohne Symbol: False (dann Hinweis im Protokoll)", _t.melden("T", "Text") is False)
+_gezeigt = []; _hw.zeigen = lambda t, x: _gezeigt.append((t, x)) or True
+pruefe("runde(): ruft die Anzeige einmal auf", _hw.runde("Live-Start", {"x": {"s": "fehler"}}, _E) is True and _gezeigt == [("Live-Start: bitte nachsehen", "X: Fehler")], _gezeigt)
+_hw.zeigen = lambda t, x: 1 / 0
+pruefe("runde(): Fehler der Anzeige stört nicht", _hw.runde("Live-Start", {"x": {"s": "fehler"}}, _E) is False)
+_hw.zeigen = None
+from livepost import videos as _vds
+pruefe("Vorschaubild-Adresse für die Karte", _vds.vorschaubild_url("ab_c-1") == "https://i.ytimg.com/vi/ab_c-1/hqdefault.jpg" and _vds.vorschaubild_url("a/b") is None)
 fertig()

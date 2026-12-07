@@ -9,6 +9,10 @@ dist/
 # Daten der App (portable Version) – nie ins Repo
 app/daten/
 app/portable.txt
+# Testprofil (Testprofil-Start.bat) – eigene Daten, nie ins Repo
+app/_testprofil/
+# Sicherungen am PC
+_sicherung/
 
 # Interne Arbeitsnotizen und Vorlagen aus anderen Projekten – bleiben nur lokal
 vorlagen/

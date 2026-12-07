@@ -17,7 +17,7 @@ Regeln, damit nichts Falsches rausgeht:
 - Jedes Video wird vor dem Posten gemerkt → nie doppelt. „Unklar“ wird nie automatisch wiederholt; Fehler kann man von Hand nachsenden.
 """
 import datetime, json, os, threading, time
-from . import abfrager, ablauf, bilder, einstellungen, netz, pfade, tresor, vorlagen, youtube
+from . import abfrager, ablauf, bilder, einstellungen, hinweis, netz, pfade, tresor, vorlagen, youtube
 from .einstellungen import ARTEN, NAMEN, PLATTFORMEN
 from .protokoll import LOG, verlauf
 
@@ -52,6 +52,11 @@ def intervall(e):
     try: n = int(e["youtube"].get("video_intervall") or 300)
     except (TypeError, ValueError): n = 300
     return max(GRENZEN[0], min(GRENZEN[1], n))
+
+def vorschaubild_url(vid):
+    """Adresse des Vorschaubilds für die Discord-Karte (Discord lädt es selbst; „hqdefault“ gibt es immer)."""
+    vid = str(vid or "")
+    return f"https://i.ytimg.com/vi/{vid}/hqdefault.jpg" if vid.replace("-", "").replace("_", "").isalnum() else None
 
 def vorschaubild(vid):
     """Vorschaubild des Videos als JPEG (für Instagram). Große Fassung, sonst die mittlere. None, wenn nicht ladbar."""
@@ -290,7 +295,7 @@ class Videos(threading.Thread):
         with self.post_lock:
             e = einstellungen.lesen(); v = self.eintrag(vid)
             if not v: raise RuntimeError("Dieses Video kennt die App nicht (mehr).")
-            art = v["art"]; w = werte(e, v); bild = None
+            art = v["art"]; w = werte(e, v); bild = None; runde = {}
             for p in (nur or PLATTFORMEN):
                 alt = v["posts"].get(p) or {}
                 if alt.get("s") in ("ok", "unklar"):
@@ -299,21 +304,24 @@ class Videos(threading.Thread):
                 ok, code = ablauf.bereit(p, e, art)
                 if not ok:
                     with self.lock: v["posts"][p] = {"s": code, "zeit": time.strftime("%H:%M:%S")}
-                    if code != "aus": LOG.schreiben(f"{NAMEN[p]} ({ARTEN[art]}): {ablauf.ZUSTAND_TEXT[code]} – nicht gepostet.", "warn")
+                    if code != "aus": LOG.schreiben(f"{NAMEN[p]} ({ARTEN[art]}): {ablauf.ZUSTAND_TEXT[code]} – nicht gepostet.", "warn"); runde[p] = v["posts"][p]
                     continue
-                t = vorlagen.bauen(p, e["meldungen"][art]["texte"][p], w)
+                liste = ablauf.liste_fuer(p, e, art)
+                with self.lock: nr = ablauf.variante_merken(v.setdefault("varianten", {}), p, liste, e, art, self._speichern)
+                t = ablauf.text_fuer(p, e, w, nr, art)
                 b = None
                 if p == "instagram":
                     bild = bild or vorschaubild(vid); b = bild
                     if not b:
                         LOG.schreiben(f"✖ Instagram ({ARTEN[art]}): Vorschaubild des Videos nicht ladbar – nicht gepostet.", "fehler")
                         with self.lock: v["posts"][p] = {"s": "fehler", "fehler": "Vorschaubild nicht ladbar", "zeit": time.strftime("%H:%M:%S")}
-                        self._speichern(); continue
-                try: erg = ablauf.senden(p, t["text"], b, art, e)
+                        runde[p] = v["posts"][p]; self._speichern(); continue
+                try: erg = ablauf.senden(p, t["text"], b, art, e, variante=nr if len(liste) > 1 else None, w=w, bild_url=vorschaubild_url(vid))
                 except Exception as f:
                     LOG.schreiben(f"✖ {NAMEN[p]} ({ARTEN[art]}): unerwarteter Fehler: {f}", "fehler"); erg = {"s": "fehler", "fehler": str(f), "zeit": time.strftime("%H:%M:%S")}
                 with self.lock: v["posts"][p] = erg
-                self._speichern()
+                runde[p] = erg; self._speichern()
+        hinweis.runde(f"{ARTEN[art]} „{v.get('titel', '')[:60]}“", runde)
 
     def nachposten(self, vid):
         """Von Hand: Plattformen, die beim Video einen Fehler hatten oder nicht bereit waren, nochmal versuchen (nie „ok“ oder „unklar“)."""
@@ -342,9 +350,10 @@ class Videos(threading.Thread):
         e = einstellungen.lesen(); v = self.beispiel(art); w = werte(e, v); aus = []
         LOG.schreiben(f"▶ Trockenlauf „{ARTEN[art]}“ mit „{v['titel']}“ – so würde gepostet (nichts wird gesendet):", "titel")
         for p in PLATTFORMEN:
-            ok, code = ablauf.bereit(p, e, art); t = vorlagen.bauen(p, e["meldungen"][art]["texte"][p], w)
-            aus.append({"plattform": p, "name": NAMEN[p], "bereit": ok, "grund": ablauf.ZUSTAND_TEXT.get(code, ""),
-                        "bild": "Vorschaubild des Videos" if p == "instagram" else "", **t})
+            ok, code = ablauf.bereit(p, e, art); t = ablauf.text_fuer(p, e, w, 1, art)
+            an = ablauf.ansicht(p, e, w, art)
+            aus.append({"plattform": p, "name": NAMEN[p], "bereit": ok, "grund": ablauf.ZUSTAND_TEXT.get(code, ""), "varianten": len(ablauf.liste_fuer(p, e, art)),
+                        "bild": "Vorschaubild des Videos" if p == "instagram" or an.get("karte") else "", "beispielbild": p == "instagram" or bool(an.get("karte")), **an, **t})
             LOG.schreiben(f"— {NAMEN[p]}: {'würde posten' if ok else 'würde NICHT posten (' + ablauf.ZUSTAND_TEXT[code] + ')'}")
             for z in (t["text"] or "(leer)").split("\n"): LOG.schreiben("   " + z)
             for h in t["hinweise"]: LOG.schreiben("   ⚠ " + h, "warn")

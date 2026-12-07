@@ -117,6 +117,16 @@ netz_leeren(); hochladen("video", "vid002", titel="Zweites Video", beschreibung=
 pruefe("{beschreibung} = erste nicht leere Zeile, Rolle angepingt",
        warten_bis(lambda: len(dposts()) == 1, 10) and "Kurz gesagt: so gehts" in dposts()[0] and "mehr dazu" not in dposts()[0] and '"roles": ["4242"]' in dposts()[0], dposts())
 
+# 0.12.0: Video als Discord-Karte mit Vorschaubild (Adresse, kein Upload)
+api("einstellungen_speichern", {"meldungen": {"video": {"karte": True}}})
+pruefe("Karte für Videos gespeichert", api("einstellungen")["meldungen"]["video"]["karte"] is True)
+netz_leeren(); hochladen("video", "karte01", titel="Drittes Video")
+pruefe("Video als Karte: Titel, Link auf das Video, Vorschaubild hqdefault, Ping außerhalb",
+       warten_bis(lambda: len(dposts()) == 1, 10) and '"title": "Drittes Video"' in dposts()[0] and '"url": "https://youtu.be/karte01"' in dposts()[0]
+       and '"image": {"url": "https://i.ytimg.com/vi/karte01/hqdefault.jpg"}' in dposts()[0] and '"content": "<@&4242>"' in dposts()[0], dposts())
+pruefe("… Fußzeile „Neues Video“, keine Kategorie", '"footer": {"text": "Neues Video"}' in dposts()[0] and "Kategorie" not in dposts()[0], dposts())
+api("einstellungen_speichern", {"meldungen": {"video": {"karte": False}}})
+
 # ================= Neuer Short =================
 netz_leeren(); hochladen("short", "sh001", titel="Mein Short")
 pruefe("Short erkannt: Discord-Hauptkanal, Short-Link, kein X", warten_bis(lambda: len(dposts()) == 1, 10) and "hook=123456789" in dposts()[0]
@@ -150,6 +160,18 @@ v = video("vid003")
 pruefe("Nochmal senden: Discord und X jetzt gepostet", v["posts"]["discord"]["s"] == "ok" and v["posts"]["x"]["s"] == "ok" and len(dposts()) == 1 and len(xposts()) == 1, v)
 netz_leeren(); api("video_nachposten", "vid003"); warten_aufgabe()
 pruefe("Nochmal senden bei allem ok: nichts doppelt", not dposts() and not xposts())
+# Textvarianten bei Videos (0.11.0)
+api("einstellungen_speichern", {"meldungen": {"video": {"texte": {"x": "XV1 {titel}"}, "varianten": {"x": ["XV2 {titel}"]}}}})
+netz_leeren(); hochladen("video", "var01", titel="Var eins"); warten_bis(lambda: len(xposts()) == 1, 10)
+hochladen("video", "var02", titel="Var zwei"); warten_bis(lambda: len(xposts()) == 2, 10)
+xv = ["XV1" if "XV1 Var" in l else "XV2" if "XV2 Var" in l else None for l in xposts()]
+pruefe("Videos: zwei neue Videos nehmen zwei verschiedene Varianten", len(xv) == 2 and None not in xv and xv[0] != xv[1], xv)
+schalter("x-402"); netz_leeren(); hochladen("video", "var03", titel="Var drei")
+warten_bis(lambda: (video("var03") or {}).get("posts", {}).get("x", {}).get("s") == "fehler", 10)
+nrv = (video("var03") or {}).get("varianten", {}).get("x"); schalter("x-402", False); netz_leeren()
+api("video_nachposten", "var03"); warten_aufgabe()
+pruefe("Videos: „Nochmal senden“ nimmt dieselbe Variante", nrv in (1, 2) and len(xposts()) == 1 and f"XV{nrv} Var drei" in xposts()[0], (nrv, xposts()))
+api("einstellungen_speichern", {"meldungen": {"video": {"texte": {"x": "🎬 Neues Video: {titel}\n\n{link}"}, "varianten": {"x": []}}}})
 schalter("discord-500"); netz_leeren(); hochladen("short", "sh002", titel="Short bei Serverfehler")
 pruefe("Discord-Serverfehler → „unklar“, nie automatisch wiederholt", warten_bis(lambda: (video("sh002") or {}).get("posts", {}).get("discord", {}).get("s") == "unklar", 10))
 schalter("discord-500", False); n = len(dposts()); time.sleep(2.5)
@@ -271,6 +293,9 @@ with sync_playwright() as pw:
     pruefe("UI: Übersicht zeigt die Video-Karte mit dem letzten Video", s.is_visible("#ue-videos") and "Nach dem Löschen" in s.inner_text("#ue-videos-liste"))
     s.select_option("#trocken-art", "video"); netz_leeren(); s.click("#trocken-knopf"); s.wait_for_selector('[data-trocken="discord"]')
     pruefe("UI: Trockenlauf „Neues Video“ zeigt Beispiel, sendet nichts", "Nach dem Löschen" in s.inner_text("#trocken-ergebnis") and not dposts())
+    pruefe("UI 0.12: Trockenlauf Video – Instagram mit gekennzeichnetem Beispielbild, X ohne Bild",
+           s.locator('[data-trocken="instagram"] .vorschau-beispielbild .vorschau-marke').inner_text().lower() == "beispielbild"
+           and s.locator('[data-trocken="x"] .vorschau-beispielbild').count() == 0 and s.locator('[data-trocken="x"] .vorschau.x').count() == 1)
     karte(s, "discord")
     pruefe("UI: Kanal-Liste mit Hauptkanal und „Social Media“ (bitte testen)", "Hauptkanal" in s.inner_text("#ei-dz-liste") and "Social Media" in s.inner_text('[data-ziel="2"]')
            and "bitte testen" in s.inner_text('[data-ziel="2"]'), s.inner_text("#ei-dz-liste"))
@@ -297,6 +322,7 @@ with sync_playwright() as pw:
     s.click('.art-knopf[data-art="video"]'); s.wait_for_timeout(700)
     pruefe("UI: Vorlage „Neues Video“ geladen, {beschreibung} angeboten, Bild-Kasten weg", "{beschreibung}" in s.input_value("#vo-text")
            and s.locator('[data-ph="beschreibung"]').count() == 1 and s.is_hidden("#vo-bild-kasten") and s.is_visible("#vo-video-hinweis"))
+    if s.get_attribute("#vo-discord-extra", "open") is None: s.click("#vo-discord-extra > summary")
     pruefe("UI: Discord-Kasten zeigt Rolle (Video) und Ziel-Kanal", s.input_value("#vo-rolle") == "4242" and "Hauptkanal" in s.inner_text("#vo-discord-ziel")
            and "neuen Videos" in s.inner_text("#vo-ping-text"))
     s.fill("#vo-text", "🎬 Neu: {titel}\n{link}"); s.click("#vo-speichern"); s.wait_for_timeout(700)
@@ -306,6 +332,15 @@ with sync_playwright() as pw:
     pruefe("UI: Short-Vorlage, Kanal „Social Media“", "Neuer Short" in s.input_value("#vo-text") and "Social Media" in s.inner_text("#vo-discord-ziel"))
     s.click('.reiter-knopf[data-vorlage="instagram"]'); s.wait_for_timeout(800)
     pruefe("UI: Instagram-Vorschau mit Platzhalter für das Vorschaubild", "Vorschaubild des Videos" in s.inner_text("#vo-vorschau"))
+    s.click('.reiter-knopf[data-vorlage="discord"]'); s.wait_for_timeout(600)
+    if s.get_attribute("#vo-discord-extra", "open") is None: s.click("#vo-discord-extra > summary")
+    pruefe("UI 0.12: bei Videos kein „nach dem Stream ändern“", s.is_hidden("#vo-ende") and s.is_visible("#vo-karte"))
+    s.check("#vo-karte"); s.wait_for_timeout(700)
+    pruefe("UI 0.12: Short als Karte – Vorschau mit Karte und Beispielbild", s.locator("#vo-vorschau .vorschau-karte").count() == 1
+           and s.locator("#vo-vorschau .vorschau-karte .vorschau-beispielbild").count() == 1 and "Neuer Short" in s.inner_text("#vo-vorschau .vk-fuss"))
+    s.click("#vo-speichern"); s.wait_for_timeout(600)
+    pruefe("UI 0.12: Karte für Shorts gespeichert, Videos unverändert", api("einstellungen")["meldungen"]["short"]["karte"] is True and api("einstellungen")["meldungen"]["video"]["karte"] is False)
+    api("einstellungen_speichern", {"meldungen": {"short": {"karte": False}}})
     s.click('.reiter-knopf[data-vorlage="discord"]'); s.wait_for_timeout(400); s.click('.art-knopf[data-art="premiere"]'); s.wait_for_timeout(600)
     pruefe("UI: Vorlage „Premiere“ geladen, Ping-Text für Premieren", "Premiere bei {kanal}" in s.input_value("#vo-text") and "Premieren" in s.inner_text("#vo-ping-text"))
     s.click('.art-knopf[data-art="live"]'); s.wait_for_timeout(500)

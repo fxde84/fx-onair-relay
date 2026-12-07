@@ -3,7 +3,7 @@
 Grau = nicht live, Rot = live, Gelb = alles pausiert. Menü: Fenster öffnen · Alles pausieren · Beenden.
 """
 import threading, time
-from . import einstellungen
+from . import einstellungen, pfade
 from .einstellungen import NAMEN, PLATTFORMEN
 from .protokoll import LOG, verlauf
 
@@ -43,7 +43,7 @@ class Tray:
             pystray.MenuItem("Alles pausieren", lambda *_: self._alles_pausieren(), checked=lambda _: self._alles_pausiert()),
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("Beenden", lambda *_: self.beenden()))
-        self.icon = pystray.Icon("fxde84-live-posting", self.bilder["aus"], "FXDE84 Live-Posting", menue)
+        self.icon = pystray.Icon("fxde84-live-posting" + ("-test" if pfade.TESTPROFIL else ""), self.bilder["aus"], pfade.ANZEIGE, menue)
         self.da = True
 
     def _alles_pausiert(self): return alles_pausiert()
@@ -56,9 +56,19 @@ class Tray:
         art = "pause" if self._alles_pausiert() else "live" if self.live() else "aus"
         if art != self._art:
             self._art = art; self.icon.icon = self.bilder[art]
-            self.icon.title = {"aus": "FXDE84 Live-Posting – nicht live", "live": "FXDE84 Live-Posting – LIVE", "pause": "FXDE84 Live-Posting – alles pausiert"}[art]
+            self.icon.title = pfade.ANZEIGE + {"aus": " – nicht live", "live": " – LIVE", "pause": " – alles pausiert"}[art]
             try: self.icon.update_menu()
             except Exception: pass
+
+    def melden(self, titel, text):
+        """Windows-Benachrichtigung (0.12.0). Rückgabe False, wenn es kein Symbol gibt oder Windows sie nicht zeigt."""
+        if not self.da or not getattr(self.icon, "HAS_NOTIFICATION", False): return False
+        try:
+            try: self.icon.remove_notification()   # alte Meldung weg, sonst bleibt sie stehen
+            except Exception: pass
+            self.icon.notify(str(text)[:250], str(titel)[:60]); return True
+        except Exception as f:
+            LOG.schreiben(f"Windows-Benachrichtigung ging nicht: {f}", "warn"); return False
 
     def starten(self):
         if not self.da: return

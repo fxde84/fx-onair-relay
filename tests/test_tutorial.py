@@ -283,6 +283,13 @@ with sync_playwright() as pw:
     pruefe("UI: YouTube startet direkt mit dem ersten Schritt", s.locator("#tf-bfragen").count() == 0 and s.locator('.tf-schritt[data-schritt="yt-ueberblick"]').count() == 1)
     s.click('#tf-liste [data-zu="yt-projekt"]'); s.wait_for_selector('.tf-bild img[src^="data:image/png"]', timeout=5000)
     pruefe("UI: Screenshot klein im Tutorial", True)
+    BILD_JS = """() => { const z = document.querySelector('.tf-zwei'), b = z && z.querySelector('.tf-bild'), t = z && z.querySelector('.tf-text');
+      if (!b || !t) return null; const rb = b.getBoundingClientRect(), rt = t.getBoundingClientRect(); return {bx: rb.left, by: rb.top, tx: rt.left, ty: rt.top, tr: rt.right, tu: rt.bottom}; }"""
+    lage = s.evaluate(BILD_JS)
+    pruefe("UI Neugestaltung: bei 1280 px steht der Screenshot rechts neben dem Text", lage is not None and lage["bx"] >= lage["tr"] - 1 and abs(lage["by"] - lage["ty"]) <= 40, lage)
+    s.set_viewport_size({"width": 900, "height": 600}); s.wait_for_timeout(300); lage9 = s.evaluate(BILD_JS)
+    pruefe("UI Neugestaltung: bei 900×600 steht der Screenshot unter dem Text", lage9 is not None and lage9["by"] >= lage9["tu"] - 1, lage9)
+    s.set_viewport_size({"width": 1280, "height": 900}); s.wait_for_timeout(300)
     s.click(".tf-bild"); s.wait_for_selector("#tf-zoom:not([hidden])")
     pruefe("UI: Klick vergrößert den Screenshot, Esc schließt", True); s.keyboard.press("Escape"); s.wait_for_timeout(200)
     pruefe("… geschlossen", s.is_hidden("#tf-zoom"))

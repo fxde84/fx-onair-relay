@@ -1,0 +1,29 @@
+/* Symbole der Oberfläche (FXDE84 Live-Posting)
+   Quelle: Tabler Icons 3.55.0, Stil „outline“ (https://tabler.io/icons), Lizenz MIT, Copyright (c) 2020-2026 Paweł Kuna.
+   Nur die Pfade sind hier eingebettet, damit die App offline bleibt. Für OBS gibt es bei Tabler kein Zeichen: „broadcast“ (Sendemast).
+   symbol(name) liefert ein neues <svg> (20 px, Strichfarbe = Textfarbe, für Screenreader verborgen) oder null. */
+const SYMBOLE = {
+  obs: ["M18.364 19.364a9 9 0 1 0 -12.728 0", "M15.536 16.536a5 5 0 1 0 -7.072 0", "M11 13a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"],   // broadcast
+  discord: ["M8 12a1 1 0 1 0 2 0a1 1 0 0 0 -2 0", "M14 12a1 1 0 1 0 2 0a1 1 0 0 0 -2 0", "M15.5 17c0 1 1.5 3 2 3c1.5 0 2.833 -1.667 3.5 -3c.667 -1.667 .5 -5.833 -1.5 -11.5c-1.457 -1.015 -3 -1.34 -4.5 -1.5l-.972 1.923a11.913 11.913 0 0 0 -4.053 0l-.975 -1.923c-1.5 .16 -3.043 .485 -4.5 1.5c-2 5.667 -2.167 9.833 -1.5 11.5c.667 1.333 2 3 3.5 3c.5 0 2 -2 2 -3", "M7 16.5c3.5 1 6.5 1 10 0"],   // brand-discord
+  x: ["M4 4l11.733 16h4.267l-11.733 -16l-4.267 0", "M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"],   // brand-x
+  facebook: ["M7 10v4h3v7h4v-7h3l1 -4h-4v-2a1 1 0 0 1 1 -1h3v-4h-3a5 5 0 0 0 -5 5v2h-3"],   // brand-facebook
+  instagram: ["M3 7a4 4 0 0 1 4 -4h10a4 4 0 0 1 4 4v10a4 4 0 0 1 -4 4h-10a4 4 0 0 1 -4 -4l0 -10", "M8.5 12a3.5 3.5 0 1 0 7 0a3.5 3.5 0 0 0 -7 0", "M17 7v.01"],   // brand-instagram
+  twitch: ["M4 5v11a1 1 0 0 0 1 1h2v4l4 -4h5.584c.266 0 .52 -.105 .707 -.293l2.415 -2.414c.187 -.188 .293 -.442 .293 -.708v-8.585a1 1 0 0 0 -1 -1h-14a1 1 0 0 0 -1 1l.001 0", "M16 8l0 4", "M12 8l0 4"],   // brand-twitch
+  youtube: ["M2 8a4 4 0 0 1 4 -4h12a4 4 0 0 1 4 4v8a4 4 0 0 1 -4 4h-12a4 4 0 0 1 -4 -4v-8", "M10 9l5 3l-5 3l0 -6"],   // brand-youtube
+  kick: ["M4 4h5v4h3v-2h2v-2h6v4h-2v2h-2v4h2v2h2v4h-6v-2h-2v-2h-3v4h-5l0 -16"],   // brand-kick
+  kanal: ["M3 12a9 9 0 1 0 18 0a9 9 0 1 0 -18 0", "M9 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0", "M6.168 18.849a4 4 0 0 1 3.832 -2.849h4a4 4 0 0 1 3.834 2.855"],   // user-circle
+  einschalten: ["M14 12a2 2 0 1 0 4 0a2 2 0 1 0 -4 0", "M2 12a6 6 0 0 1 6 -6h8a6 6 0 0 1 6 6a6 6 0 0 1 -6 6h-8a6 6 0 0 1 -6 -6"],   // toggle-right
+  plus: ["M12 5l0 14", "M5 12l14 0"],   // plus
+  haken: ["M5 12l5 5l10 -10"],   // check
+  uhr: ["M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0", "M12 7v5l3 3"],   // clock
+  getrennt: ["M20 16l-4 4", "M7 12l5 5l-1.5 1.5a3.536 3.536 0 1 1 -5 -5l1.5 -1.5", "M17 12l-5 -5l1.5 -1.5a3.536 3.536 0 1 1 5 5l-1.5 1.5", "M3 21l2.5 -2.5", "M18.5 5.5l2.5 -2.5", "M10 11l-2 2", "M13 14l-2 2", "M16 16l4 4"],   // plug-connected-x
+};
+function symbol(name) {
+  const pfade = Object.prototype.hasOwnProperty.call(SYMBOLE, name) ? SYMBOLE[name] : null;
+  if (!pfade) return null;
+  const ns = 'http://www.w3.org/2000/svg', svg = document.createElementNS(ns, 'svg');
+  for (const [k, v] of Object.entries({ width: '20', height: '20', viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': '1.75',
+    'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', focusable: 'false', class: 'symbol symbol-' + name })) svg.setAttribute(k, v);
+  for (const d of pfade) { const p = document.createElementNS(ns, 'path'); p.setAttribute('d', d); svg.append(p); }
+  return svg;
+}
