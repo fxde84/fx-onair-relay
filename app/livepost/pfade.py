@@ -11,7 +11,7 @@ Zugangsdaten liegen NICHT hier, sondern in der Windows-Anmeldeinformationsverwal
 import functools, os, pathlib, sys
 
 NAME = "FXDE84 Live-Posting"
-VERSION = "0.12.0"
+VERSION = "0.13.0"
 GEFROREN = bool(getattr(sys, "frozen", False))            # als .exe gebaut (PyInstaller/Nuitka)
 PROGRAMM = pathlib.Path(sys.executable).resolve().parent if GEFROREN else pathlib.Path(__file__).resolve().parent.parent
 # Testprofil: die App wie bei einem neuen Nutzer – eigener Datenordner, eigener Tresor-Name (tresor.py), eigener Port (start.py);

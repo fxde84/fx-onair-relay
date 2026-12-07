@@ -351,9 +351,9 @@ class Videos(threading.Thread):
         LOG.schreiben(f"▶ Trockenlauf „{ARTEN[art]}“ mit „{v['titel']}“ – so würde gepostet (nichts wird gesendet):", "titel")
         for p in PLATTFORMEN:
             ok, code = ablauf.bereit(p, e, art); t = ablauf.text_fuer(p, e, w, 1, art)
-            an = ablauf.ansicht(p, e, w, art)
+            an = ablauf.ansicht(p, e, w, art, text=t.get("text", ""))
             aus.append({"plattform": p, "name": NAMEN[p], "bereit": ok, "grund": ablauf.ZUSTAND_TEXT.get(code, ""), "varianten": len(ablauf.liste_fuer(p, e, art)),
-                        "bild": "Vorschaubild des Videos" if p == "instagram" or an.get("karte") else "", "beispielbild": p == "instagram" or bool(an.get("karte")), **an, **t})
+                        "bild": "Vorschaubild des Videos" if p == "instagram" else "", "beispielbild": p == "instagram", **an, **t})
             LOG.schreiben(f"— {NAMEN[p]}: {'würde posten' if ok else 'würde NICHT posten (' + ablauf.ZUSTAND_TEXT[code] + ')'}")
             for z in (t["text"] or "(leer)").split("\n"): LOG.schreiben("   " + z)
             for h in t["hinweise"]: LOG.schreiben("   ⚠ " + h, "warn")

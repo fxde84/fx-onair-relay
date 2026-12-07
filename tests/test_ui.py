@@ -19,10 +19,22 @@ with sync_playwright() as pw:
     pruefe("ohne Zugänge öffnet sich die Einrichtung", s.is_visible("#s-einrichtung"))
     pruefe("Look: Hintergrund Nachtblau", s.evaluate("getComputedStyle(document.body).backgroundColor") == "rgb(15, 16, 32)")
     pruefe("Look: Schrift Sora ist geladen", s.evaluate("document.fonts.check('500 14px Sora')") is True)
+    pruefe("beim ersten Öffnen kommt das Fragen-Pop-up", s.is_visible("#tf-popup"))
+    popup_zu(s); s.wait_for_timeout(300)
+    k0 = s.evaluate("() => [...document.querySelectorAll('#ei-schritte > .schritt')].filter(e => e.offsetParent).map(e => e.dataset.schritt)")
+    pruefe("0.13: Fragen übersprungen → Einrichtung zeigt nur „Plattform hinzufügen“", k0 == ["neu"], k0)
+    pruefe("0.13: … Tutorial zeigt nur den Hinweis (kein Plan, kein Fuß)", s.is_visible("#tf-ohne-antworten") and s.locator("#tf-plan").count() == 0 and s.locator("#tf-plattform").count() == 0)
+    s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(600)
+    pruefe("0.13: … Übersicht ohne Pillen und Plattformzeilen, mit Hinweis", s.is_visible("#ue-keine-plattform")
+           and s.evaluate("() => [...document.querySelectorAll('#ue-statusbereich .status-pille')].filter(e => e.offsetParent).length") == 0)
+    s.click("#ue-keine-plattform a"); s.wait_for_timeout(300)
+    pruefe("0.13: Hinweis öffnet die Einrichtung", s.is_visible("#s-einrichtung"))
+    s.click('#ei-schritte > [data-schritt="neu"]'); s.wait_for_timeout(300)
+    pruefe("0.13: „Plattform hinzufügen“ öffnet die Fragen", s.is_visible("#tf-popup")); popup_zu(s)
+    api("tutorial_antworten", {"programm": "obs", "streamen": ["twitch", "youtube", "kick"], "posten": ["discord", "x", "facebook", "instagram"]}, "start")
+    s.reload(); s.wait_for_timeout(1500); popup_zu(s)
     pruefe("Schritt 1 (OBS) ist als Nächstes markiert", s.get_attribute('[data-schritt="obs"]', "class").count("naechster") == 1)
     pruefe("Menü zeigt 3 offene Pflicht-Schritte (OBS, eine Plattform, Kanal)", s.inner_text("#ei-offen") == "3")
-    pruefe("beim ersten Öffnen kommt das Fragen-Pop-up", s.is_visible("#tf-popup"))
-    popup_zu(s)
     bs = s.evaluate("""() => {
       const cs = (sel, p) => { const e = document.querySelector(sel); return e ? getComputedStyle(e)[p] : null; };
       const lm = document.querySelector('#live-marke'); const alt = lm.className;
@@ -111,8 +123,8 @@ with sync_playwright() as pw:
     pruefe("Statusbereich: alle bisherigen Kennungen stecken im neuen Bereich", ids == [], ids)
     pruefe("Statusbereich: OBS-Pille ist eine .status-pille, Rundung 16 px am Bereich", s.evaluate("""() => !!document.querySelector('#ue-obs-punkt').closest('.status-pille')
       && getComputedStyle(document.querySelector('#ue-statusbereich')).borderTopLeftRadius === '16px'"""))
-    pruefe("Pop-up weggeklickt: alle Karten sichtbar", all(s.is_visible(f'#ei-schritte > [data-schritt="{k}"]') for k in ("obs", "discord", "x", "meta", "twitch", "youtube", "kick", "stream", "an", "neu")))
-    pruefe("Pop-up weggeklickt: Hinweis im Tutorial mit Knopf zu den Fragen", s.is_visible("#tf-ohne-antworten") and "Beantworte die Fragen" in s.inner_text("#tf-ohne-antworten"))
+    pruefe("alle Plattformen gewählt: alle Karten sichtbar", all(s.is_visible(f'#ei-schritte > [data-schritt="{k}"]') for k in ("obs", "discord", "x", "meta", "twitch", "youtube", "kick", "stream", "an", "neu")))
+    pruefe("alle Plattformen gewählt: kein Hinweis mehr, Tutorial mit Plan", not s.is_visible("#tf-ohne-antworten") and s.locator("#tf-plan > li").count() > 0)
     karte(s, "obs")
     kf = '#ei-lb-inhalt [data-schritt="obs"] details.kurzfassung'
     pruefe("Kurzfassung der OBS-Anleitung da und zugeklappt (Karte offen, Tutorial sichtbar)", s.locator(kf).count() == 1 and s.get_attribute(kf, "open") is None
@@ -252,6 +264,51 @@ with sync_playwright() as pw:
     s.click("#vo-speichern"); s.wait_for_timeout(700)
     dc = api("einstellungen")["plattformen"]["discord"]
     pruefe("UI 0.12: Karte und Text nach dem Stream gespeichert", dc["karte"] and dc["ende_aendern"] and dc["ende_text"] == "Vorbei: {titel} ({dauer})", dc)
+    # 0.13.0: Embed-Editor
+    pruefe("UI 0.13: Bereich heißt „Embed-Nachrichten“, Editor sichtbar bei Embed", "Embed-Nachrichten" in s.inner_text("#vo-discord-extra > summary") and s.is_visible("#vo-embed-bereich")
+           and s.locator("#vo-embed .eb-embed").count() == 1 and s.inner_text("#vo-embed-tab-haupt") == "Live-Start" and s.is_visible('[data-embed="ende"]'))
+    pruefe("UI 0.13: Standard-Design im Editor (Titel {titel}, Beschreibung {text}, Feld Kategorie, großes Bild = eigenes)", s.input_value("#vo-embed .eb-titel") == "{titel}"
+           and s.input_value("#vo-embed .eb-beschreibung") == "{text}" and s.input_value("#vo-embed .eb-feld-name") == "Kategorie"
+           and s.input_value('#vo-embed .eb-bildwahl.gross select') == "eigenes")
+    s.fill("#vo-embed .eb-titel", "Mein {titel}"); s.fill("#vo-embed .eb-name", "{kanal} Bot"); s.wait_for_timeout(900)
+    pruefe("UI 0.13: Titel und Absender sofort in der Vorschau (Platzhalter gefüllt)", "Mein Großer Icon-Stream" in s.inner_text("#vo-vorschau .vk-titel")
+           and "FXDE84 Bot" in s.inner_text("#vo-vorschau .absender"), s.inner_text("#vo-vorschau"))
+    pruefe("UI 0.13: Änderung im Editor = „nicht gespeichert“", "nicht gespeichert" in s.inner_text("#vo-meldung"))
+    s.click("#vo-embed .eb-plus"); s.locator("#vo-embed .eb-feld-name").nth(1).fill("Kanal"); s.locator("#vo-embed .eb-feld-wert").nth(1).fill("{kanal}"); s.wait_for_timeout(900)
+    pruefe("UI 0.13: neues Feld in der Vorschau", s.locator("#vo-vorschau .vk-feld").count() == 2 and "FXDE84" in s.locator("#vo-vorschau .vk-feld").nth(1).inner_text())
+    s.select_option("#vo-embed .eb-bildwahl.mittel select", "url"); s.locator("#vo-embed .eb-bildwahl.mittel .eb-url").fill("https://example.org/{kanal}.png"); s.wait_for_timeout(900)
+    pruefe("UI 0.13: Vorschaubild per Adresse – gekennzeichneter Platzhalter, keine Fremdanfrage", s.locator("#vo-vorschau .vk-thumb .vorschau-beispielbild.adresse").count() == 1
+           and s.get_attribute("#vo-vorschau .vk-thumb .vorschau-beispielbild", "title") == "https://example.org/FXDE84.png")
+    s.click("#eb-embed-neu"); s.locator("#vo-embed .eb-embed").nth(1).locator(".eb-beschreibung").fill("Zweites Embed"); s.wait_for_timeout(900)
+    pruefe("UI 0.13: zweites Embed in Editor und Vorschau", s.locator("#vo-embed .eb-embed").count() == 2 and s.locator("#vo-vorschau .vorschau-karte").count() == 2)
+    s.click("#eb-knopf-neu"); s.fill("#vo-embed .eb-knopf-text", "Zum Stream"); s.wait_for_timeout(900)
+    pruefe("UI 0.13: Link-Button in der Vorschau", "Zum Stream" in s.inner_text("#vo-vorschau .vk-knoepfe"))
+    s.locator("#vo-embed .eb-embed").nth(1).locator('[aria-label="Embed nach oben"]').click(); s.wait_for_timeout(900)
+    pruefe("UI 0.13: Embed nach oben verschoben", s.locator("#vo-embed .eb-embed").nth(0).locator(".eb-beschreibung").input_value() == "Zweites Embed")
+    s.locator("#vo-embed .eb-embed").nth(0).locator('[aria-label="Embed löschen"]').click(); s.wait_for_timeout(900)
+    pruefe("UI 0.13: Embed gelöscht", s.locator("#vo-embed .eb-embed").count() == 1 and s.locator("#vo-vorschau .vorschau-karte").count() == 1)
+    s.fill("#vo-embed .eb-titel", "t" * 300); s.wait_for_timeout(900)
+    pruefe("UI 0.13: zu langer Titel – Hinweis", "Titel zu lang" in s.inner_text("#vo-embed-hinweise"))
+    s.fill("#vo-embed .eb-titel", "Mein {titel}"); s.wait_for_timeout(400)
+    s.click('[data-embed="ende"]'); s.wait_for_timeout(900)
+    pruefe("UI 0.13: Reiter „Nach dem Stream“ – Kopie des Live-Designs, grau, Fußzeile „Stream beendet“", s.input_value("#vo-embed .eb-titel") == "Mein {titel}"
+           and s.input_value("#vo-embed .eb-fuss-text") == "Stream beendet" and s.locator("#vo-embed .eb-knopf").count() == 0)
+    s.fill("#vo-embed .eb-titel", "War live: {titel}"); s.wait_for_timeout(900)
+    pruefe("UI 0.13: Vorschau nach dem Stream nutzt das eigene Design", "War live: Großer Icon-Stream" in s.inner_text("#vo-ende-vorschau"), s.inner_text("#vo-ende-vorschau"))
+    s.click('[data-embed="haupt"]'); s.wait_for_timeout(500)
+    pruefe("UI 0.13: zurück zum Live-Design, Eingaben erhalten", s.input_value("#vo-embed .eb-titel") == "Mein {titel}")
+    s.click("#vo-speichern"); s.wait_for_timeout(800)
+    dc = api("einstellungen")["plattformen"]["discord"]
+    pruefe("UI 0.13: Designs gespeichert", dc["nachricht"]["embeds"][0]["titel"] == "Mein {titel}" and dc["nachricht"]["name"] == "{kanal} Bot"
+           and dc["nachricht"]["knoepfe"][0]["text"] == "Zum Stream" and dc["ende_nachricht"]["embeds"][0]["titel"] == "War live: {titel}", dc.get("nachricht"))
+    s.click("#vo-embed-standard"); s.wait_for_timeout(700)
+    pruefe("UI 0.13: Standard-Design wiederherstellen", s.input_value("#vo-embed .eb-titel") == "{titel}" and "nicht gespeichert" in s.inner_text("#vo-meldung"))
+    s.click("#vo-zuruecksetzen"); s.wait_for_timeout(900)
+    pruefe("UI 0.13: Änderungen verwerfen lädt das gespeicherte Design", s.input_value("#vo-embed .eb-titel") == "Mein {titel}")
+    s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(300); s.select_option("#trocken-art", "live"); s.click("#trocken-knopf"); s.wait_for_timeout(1200)
+    pruefe("UI 0.13: „So würde gepostet“ zeigt das Embed-Design", "Mein Großer Icon-Stream" in s.inner_text('[data-trocken="discord"]') and "Zum Stream" in s.inner_text('[data-trocken="discord"]'))
+    api("einstellungen_speichern", {"plattformen": {"discord": {"nachricht": None, "ende_nachricht": None}}})
+    s.click('[data-seite="vorlagen"]'); s.wait_for_timeout(500)
     api("einstellungen_speichern", {"plattformen": {"discord": {"karte": False, "ende_aendern": False}}})
     s.click('.reiter-knopf[data-vorlage="x"]'); s.wait_for_timeout(300); s.click('.reiter-knopf[data-vorlage="discord"]'); s.wait_for_timeout(600)
     pruefe("Vorlagen 0.11: Platzhalter stecken im Menü (zu)", s.is_hidden("#vo-ph-menue") and s.locator("#vo-ph-menue [data-ph]").count() >= 9)
@@ -412,6 +469,32 @@ with sync_playwright() as pw:
     pruefe("Einstellungen gespeichert, Autostart an", api("einstellungen")["wartezeit"] == 90 and api("zustand")["autostart"])
     ek = s.evaluate("""() => [...document.querySelectorAll('#s-einstellungen .raster > .karte')].map(e => { const r = e.getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; })""")
     pruefe("UI 0.12: Einstellungen – Karten untereinander", len(ek) == 3 and len({x for x, _ in ek}) == 1 and ek[0][1] < ek[1][1] < ek[2][1], ek)
+    mi = s.evaluate("""() => { const r = document.querySelector('#s-einstellungen .raster').getBoundingClientRect(), h = document.querySelector('main.haupt').getBoundingClientRect();
+      return [r.left - h.left, h.right - r.right]; }""")
+    pruefe("UI 0.13: Einstellungen mittig", abs(mi[0] - mi[1]) <= 24, mi)
+    pruefe("UI 0.13: Navigation – Standard oben, Auswahl in den Einstellungen", s.input_value("#es-navigation") == "oben" and s.is_hidden("#seitenleiste")
+           and s.locator("header.kopf .nav").count() == 1)
+    s.select_option("#es-navigation", "seite"); s.click("#es-speichern"); s.wait_for_timeout(600)
+    sl = s.evaluate("""() => { const kn = [...document.querySelectorAll('#seitenleiste .nav-knopf')].map(k => k.getBoundingClientRect());
+      return {n: kn.length, untereinander: kn.every((r, i) => i === 0 || r.top > kn[i - 1].top), symbole: document.querySelectorAll('#seitenleiste .nav-knopf svg.symbol').length,
+        breite: document.querySelector('#seitenleiste').getBoundingClientRect().width, imKopf: document.querySelectorAll('header.kopf .nav').length}; }""")
+    pruefe("UI 0.13: Seitenleiste – fünf Seiten untereinander mit Symbol, nicht mehr im Kopf", sl["n"] == 5 and sl["untereinander"] and sl["symbole"] == 5 and sl["imKopf"] == 0 and sl["breite"] > 140, sl)
+    pruefe("UI 0.13: gespeichert", api("einstellungen")["fenster"]["navigation"] == "seite")
+    s.click('#seitenleiste [data-seite="vorlagen"]'); s.wait_for_timeout(300)
+    pruefe("UI 0.13: Seitenleiste wechselt die Seite", s.is_visible("#s-vorlagen") and "aktiv" in s.get_attribute('#seitenleiste [data-seite="vorlagen"]', "class"))
+    s.click("#seite-klappen"); s.wait_for_timeout(400)
+    zu = s.evaluate("""() => ({breite: document.querySelector('#seitenleiste').getBoundingClientRect().width,
+      namen: [...document.querySelectorAll('#seitenleiste .nav-name')].filter(e => e.offsetParent).length,
+      titel: document.querySelector('#seitenleiste [data-seite="vorlagen"]').title})""")
+    pruefe("UI 0.13: eingeklappt nur Symbole (Name als Tooltip), gemerkt", zu["breite"] < 80 and zu["namen"] == 0 and zu["titel"] == "Vorlagen"
+           and api("einstellungen")["fenster"]["seite_zu"] is True, zu)
+    s.reload(); s.wait_for_timeout(1500); popup_zu(s)
+    pruefe("UI 0.13: nach Neuladen weiter seitlich und eingeklappt", s.is_visible("#seitenleiste") and "zu" in (s.get_attribute("#seitenleiste", "class") or ""))
+    s.click("#seite-klappen"); s.wait_for_timeout(300)
+    pruefe("UI 0.13: wieder aufgeklappt", api("einstellungen")["fenster"]["seite_zu"] is False)
+    s.click('#seitenleiste [data-seite="einstellungen"]'); s.wait_for_timeout(400)
+    s.select_option("#es-navigation", "oben"); s.click("#es-speichern"); s.wait_for_timeout(600)
+    pruefe("UI 0.13: zurück nach oben", s.is_hidden("#seitenleiste") and s.locator("header.kopf .nav .nav-knopf").count() == 5)
     pruefe("UI 0.12: Benachrichtigung – Standard: bei Fehlern an, bei Erfolg aus", s.is_checked("#es-bn-fehler") and not s.is_checked("#es-bn-erfolg"))
     s.check("#es-bn-erfolg"); s.click("#es-speichern"); s.wait_for_timeout(600)
     pruefe("UI 0.12: Benachrichtigung „auch bei Erfolg“ gespeichert", api("einstellungen")["benachrichtigung"] == {"fehler": True, "erfolg": True})
@@ -447,9 +530,12 @@ with sync_playwright() as pw:
     pruefe("Emoji-Datei lädt nicht: Meldung, kein Skriptfehler, Tippen geht weiter", not f4 and s4.input_value("#vo-text") == "weiter tippen geht", f4)
     s4.close()
     s3 = b.new_page(viewport={"width": 900, "height": 600}); s3.goto(URL); s3.wait_for_timeout(1200); popup_zu(s3)
+    kz = s3.evaluate("""() => { const m = document.querySelector('.marke').getBoundingClientRect(), kn = [...document.querySelectorAll('header .nav-knopf')].map(k => k.getBoundingClientRect());
+      return {unter: kn.every(r => r.top >= m.bottom - 1), eineZeile: new Set(kn.map(r => Math.round(r.top))).size === 1}; }""")
+    pruefe("UI 0.13: schmales Fenster – Navigation in eigener Zeile unter dem Titel, in einer Reihe", kz["unter"] and kz["eineZeile"], kz)
     k3 = s3.evaluate("""() => { document.querySelector('#live-marke').textContent = 'OBS nicht verbunden';
       return {hoch: document.querySelector('.kopf').offsetHeight, quer: document.documentElement.scrollWidth}; }""")
-    pruefe("Fenster 900×600: Kopfzeile einzeilig, kein waagerechtes Scrollen", k3["hoch"] <= 60 and k3["quer"] <= 900, k3)
+    pruefe("Fenster 900×600: Kopf zweizeilig (Titel, darunter Navigation) und flach, kein waagerechtes Scrollen", k3["hoch"] <= 100 and k3["quer"] <= 900, k3)
     s3.click('[data-seite="uebersicht"]'); s3.wait_for_timeout(500)
     u3 = s3.evaluate("""() => { const r = q => document.querySelector(q).getBoundingClientRect(), h = document.querySelector('.haupt');
       return {ns: r('#ns-titel'), x: r('#ue-plattformen [data-plattform="x"]'), sw: h.scrollWidth, cw: h.clientWidth, quer: document.documentElement.scrollWidth}; }""")

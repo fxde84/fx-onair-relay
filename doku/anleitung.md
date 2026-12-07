@@ -32,6 +32,8 @@ Sonst: Doppelklick auf **`app\Start.bat`**. Das Fenster öffnet sich. Beim erste
 
 ## 3. Einrichtung (Seite „Einrichtung“)
 
+> Ab 0.13.0: Solange die Einstiegsfragen nicht beantwortet sind (z. B. „Später“ geklickt), zeigt die Einrichtung nur die Karte **„Plattform hinzufügen“**. Schon eingerichtete Plattformen bleiben sichtbar. Das Tutorial zeigt dann nur den Hinweis mit **„Fragen beantworten“**. Die Übersicht zeigt nur Eingerichtetes, sonst „Noch keine Plattform gewählt – Einrichtung öffnen“.
+
 **Aufbau (ab 0.9.0):**
 - **Erstes Öffnen:** Ein Fenster stellt drei Fragen: womit und wo du streamst und wo gepostet werden soll. Danach zeigt die Einrichtung nur die passenden **Karten**. „Später“ schließt das Fenster, dann siehst du alle Karten.
 - **Links stehen die Karten** (ab 0.9.3 auf 40 % der Breite, drei pro Reihe, alle gleich groß), eine je Plattform, dazu „Dein Kanal“, „Einschalten“ und „Plattform hinzufügen“. Jede Karte zeigt ein Symbol, einen **Stand-Punkt** (grün = eingerichtet, gelb = angefangen, grau = offen) und kurze Infos, z. B. den Webhook-Namen oder deinen Kanal. Ein Klick auf eine Karte öffnet ihre Felder und Knöpfe; die Anleitung steht darin als zugeklappte **Kurzfassung** (aufgeklappt, wenn das Tutorial ausgeblendet ist). Schließen mit ✕ oder Esc. Die violett umrandete Karte ist die nächste Pflicht.
@@ -73,8 +75,16 @@ Seite **Vorlagen** (ab 0.11.0 neu gestaltet): oben rechts die **Meldung** wähle
 - **Instagram braucht immer ein Bild** (JPEG oder PNG, Seitenverhältnis 4:5 bis 1,91:1, am besten quadratisch 1080 × 1080). Ohne Bild steht Instagram auf „kein Bild“ und postet nicht. Links sind auf Instagram nicht anklickbar, deshalb „Link in der Bio“.
 - **Facebook:** mit Bild ein Foto-Beitrag, ohne Bild ein Beitrag mit Linkkarte.
 - Discord: Rollen-ID und „Rolle anpingen“, je Meldung eigene. Gepingt wird nur genau diese Rolle, nie @everyone. Darunter steht, in welchen Discord-Kanal die Meldung geht.
-- **Discord als Karte (ab 0.12.0):** Haken **„Als Karte senden“** in den Discord-Optionen, je Meldung eigens. Die Karte zeigt den Titel als Link, deinen Text, die Kategorie, ein großes Bild (dein Discord-Bild bzw. bei Videos das Vorschaubild) und eine violette Leiste. Der Ping steht über der Karte, weil er in der Karte niemanden benachrichtigen würde. Die Vorschau zeigt die Karte.
-- **Nach dem Stream (ab 0.12.0, nur Live-Start):** Haken **„Nach dem Stream die Nachricht ändern“** und darunter der Text, z. B. „⚫ {kanal} war live … Aufzeichnung: {link}“. Neuer Platzhalter `{dauer}` (z. B. „2 Std. 15 Min.“). Die App ändert die Discord-Nachricht vom Live-Start, es kommt keine neue Nachricht dazu und der Ping fällt weg. Sie wartet damit, bis das Neustart-Fenster (Standard 20 Min.) ohne Neustart vorbei ist. War die App in dem Moment zu, holt sie es beim nächsten Start nach (bis 24 Stunden später). Klappt es nicht (z. B. Nachricht gelöscht), steht das in Protokoll und Verlauf, ein zweiter Versuch folgt nicht. X, Facebook und Instagram bleiben unverändert.
+- **Embed-Nachrichten (ab 0.13.0, vorher „Discord als Karte“):** Bereich **„Embed-Nachrichten“** bei Discord, Haken **„Als Embed-Nachricht senden“**, je Meldung eigens. Darunter ein Editor, der aussieht wie die Nachricht in Discord:
+  - **Absender:** Name und Bild-Adresse. Leer = wie im Webhook eingestellt.
+  - **Text über den Embeds** (optional). Der Rollen-Ping steht immer davor, weil er in einem Embed niemanden benachrichtigt.
+  - **Bis zu 10 Embeds**, je Embed: Farbe, Autor (Name, Link, Bild), Titel und Titel-Link, Beschreibung, bis zu 25 Felder („nebeneinander“ stellt sie in eine Reihe), Vorschaubild oben rechts, großes Bild, Fußzeile mit Bild, Zeitstempel. Mit den Knöpfen rechts oben kannst du ein Embed verschieben, kopieren oder löschen.
+  - **Bis zu 5 Link-Buttons** unter der Nachricht (Beschriftung und Adresse).
+  - **Bilder:** kein Bild, dein eigenes Discord-Bild, bei Videos das Vorschaubild des Videos, oder eine Adresse.
+  - **Platzhalter** gehen in jedes Feld, auch in Adressen (z. B. `{link}`). `{text}` setzt deine Textvariante ein, im Standard steht es in der Beschreibung. Felder, deren Platzhalter alle leer sind, fallen beim Senden weg.
+  - Die Vorschau rechts zeigt genau, was gesendet würde. Bilder von Adressen zeigt sie nur als gekennzeichneten Platzhalter. Zu lange Teile werden darunter gemeldet und beim Senden gekürzt.
+  - **„Standard-Design wiederherstellen“** setzt das Design auf die frühere Karte zurück.
+- **Nach dem Stream (ab 0.12.0, nur Live-Start):** Haken **„Nach dem Stream die Nachricht ändern“** und darunter der Text, z. B. „⚫ {kanal} war live … Aufzeichnung: {link}“. Als Embed-Nachricht gibt es dafür ab 0.13.0 einen eigenen Reiter **„Nach dem Stream“** im Editor. Er startet als graue Kopie des Live-Designs, `{text}` ist dort der Text nach dem Stream. Neuer Platzhalter `{dauer}` (z. B. „2 Std. 15 Min.“). Die App ändert die Discord-Nachricht vom Live-Start, es kommt keine neue Nachricht dazu und der Ping fällt weg. Sie wartet damit, bis das Neustart-Fenster (Standard 20 Min.) ohne Neustart vorbei ist. War die App in dem Moment zu, holt sie es beim nächsten Start nach (bis 24 Stunden später). Klappt es nicht (z. B. Nachricht gelöscht), steht das in Protokoll und Verlauf, ein zweiter Versuch folgt nicht. X, Facebook und Instagram bleiben unverändert.
 - Videos/Shorts/Premieren: zusätzlicher Platzhalter `{beschreibung}` (erste Zeile der Videobeschreibung). `{link}` ist der Link zum Video, Short bzw. zur Premiere. Bilder: Instagram nimmt automatisch das Vorschaubild des Videos, die anderen zeigen die Vorschau über den Link.
 - **Speichern** nicht vergessen. „nicht gespeichert“ steht rot daneben.
 
@@ -127,6 +137,8 @@ Schritt für Schritt für Twitch, YouTube und Kick: `doku/pruefliste-twitch-yout
 - Typische Meldungen: „OBS-WebSocket-Passwort stimmt nicht“, „X: Fehler 402 (kein Guthaben)“, „X: Fehler 403 (Rechte? … Access Token NEU erzeugen)“, „Discord kennt diesen Webhook nicht“.
 
 ## 8. Autostart
+
+> **Navigation (ab 0.13.0):** Einstellungen → Programm → **„Navigation: oben | seitlich“**. Seitlich steht links eine Leiste mit Symbol und Name. Der Knopf « klappt sie auf Symbole ein, der Name steht dann im Tooltip. Die App merkt sich beides. Im schmalen Fenster (unter etwa 1050 Pixel) ist die Seitenleiste immer eingeklappt. Oben steht die Navigation dann in einer eigenen Zeile unter dem Titel.
 
 Einstellungen → **Mit Windows starten**. Die App startet dann unsichtbar, nur mit dem Symbol neben der Uhr.
 

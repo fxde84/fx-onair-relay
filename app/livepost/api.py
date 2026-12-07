@@ -51,10 +51,6 @@ def _zahl(v, a, b, name):
     if not a <= v <= b: raise ValueError(f"{name}: erlaubt sind {a} bis {b}.")
     return v
 
-def _kartenwerte(w):
-    """Nur, was die Discord-Karte in der Vorschau braucht (Titel, Link, Kategorie, Plattform, Kanal)."""
-    return {k: w.get(k, "") for k in ("titel", "link", "spiel", "plattform", "kanal")}
-
 _GEFUNDEN = {}   # Ergebnis der letzten Seitensuche (mit Seiten-Tokens) – nur im Speicher, nie an die Oberfläche
 
 
@@ -77,10 +73,10 @@ class Api:
         z = self._zustand(); z["anzeigen"] = self._anzeigen(z, einstellungen.lesen()); return z
     def _anzeigen(self, z, e):
         """Was die Übersicht zeigt (0.12.0): Quellen und Post-Plattformen aus den Einstiegsfragen, dazu alles Eingerichtete
-        und alles Eingeschaltete (wie die Karten der Einrichtung). Ohne beantwortete Fragen: alles."""
+        und alles Eingeschaltete (wie die Karten der Einrichtung). Ohne beantwortete Fragen (0.13.0): nur Eingerichtetes/Eingeschaltetes."""
         quellen, alle_p = ["obs", "twitch", "youtube", "kick"], list(PLATTFORMEN)
         a = tutorial.bereinigt(e["tutorial"].get("antworten") or {}); start = tutorial.fragen_fuer(a, "start")
-        if not (start and all(a.get(f) for f in start)): return {"quellen": quellen, "plattformen": alle_p}
+        if not (start and all(a.get(f) for f in start)): a = {}
         ein = self._eingerichtet(z)
         q = set(a.get("streamen") or []) | (ein & set(quellen))
         if a.get("programm") in ("obs", "weiss-nicht") or (z.get("obs") or {}).get("verbunden"): q.add("obs")
@@ -174,7 +170,15 @@ class Api:
     def tutorial_stand(self):
         z = self.zustand()
         kp = {k: v["erledigt"] for k, v in self.kontrollpunkte_stand().items()}
-        return tutorial.stand(einstellungen.lesen()["tutorial"], kp, self._eingerichtet(z))
+        ein = self._eingerichtet(z)
+        s = tutorial.stand(einstellungen.lesen()["tutorial"], kp, ein)
+        if not s["start_fertig"]:
+            # 0.13.0: Fragen noch offen (z. B. „Später“) → nur Karten schon eingerichteter Plattformen (dann auch Kanal und Einschalten),
+            # sonst nur „Plattform hinzufügen“; Tutorial ohne Schritt-Plan (nur der Hinweis). tutorial.py bleibt unverändert (Tutorial-Chat).
+            k = {"meta" if x in ("facebook", "instagram") else x for x in ein}
+            if k: k |= {"stream", "an"}
+            s["karten"] = [x for x in tutorial.KARTEN if x in k]; s["plan"] = []
+        return s
     def tutorial_antworten(self, antworten, wann="start"):
         if wann != "start" and wann not in {b["id"] for b in tutorial.inhalt()["bausteine"]}: raise ValueError("Unbekannter Baustein.")
         alt = einstellungen.lesen()["tutorial"]["antworten"]
@@ -303,6 +307,12 @@ class Api:
                     if k in (teil["benachrichtigung"] or {}): d["benachrichtigung"][k] = bool(teil["benachrichtigung"][k])
                 geaendert.append("Benachrichtigung")
             if "fenster" in teil and "in_leiste" in (teil["fenster"] or {}): d["fenster"]["in_leiste"] = bool(teil["fenster"]["in_leiste"])
+            if "fenster" in teil:   # 0.13.0: Navigation oben oder seitlich, Seitenleiste eingeklappt
+                f = teil["fenster"] or {}
+                if "navigation" in f:
+                    if f["navigation"] not in ("oben", "seite"): raise ValueError("Navigation: oben oder seite.")
+                    d["fenster"]["navigation"] = f["navigation"]; geaendert.append("Navigation")
+                if "seite_zu" in f: d["fenster"]["seite_zu"] = bool(f["seite_zu"])
             if "updates" in teil and "pruefen" in (teil["updates"] or {}):
                 d["updates"]["pruefen"] = bool(teil["updates"]["pruefen"]); geaendert.append("Update-Suche")
             for p, c in (teil.get("plattformen") or {}).items():
@@ -322,6 +332,8 @@ class Api:
                         t = str(c["ende_text"] or "")
                         if len(t) > 2000: raise ValueError("Text nach dem Stream zu lang (höchstens 2000 Zeichen).")
                         d["plattformen"][p]["ende_text"] = t; geaendert.append("Discord-Text nach dem Stream")
+                    for k, was in (("nachricht", "Embed-Design Live-Start"), ("ende_nachricht", "Embed-Design nach dem Stream")):   # 0.13.0; None = Standard
+                        if k in c: d["plattformen"][p][k] = None if c[k] is None else discord.nachricht_pruefen(c[k]); geaendert.append(was)
                 if p == "discord" and "ziel" in c:
                     if str(c["ziel"]) not in d["discord_ziele"]: raise ValueError("Diesen Discord-Kanal gibt es nicht.")
                     d["plattformen"]["discord"]["ziel"] = str(c["ziel"]); geaendert.append("Discord-Kanal Live-Start")
@@ -338,7 +350,8 @@ class Api:
                     ziel.setdefault("varianten", {})[p] = _varianten(vl); geaendert.append(f"Varianten {einstellungen.ARTEN[art]} {NAMEN[p]}")
                 if "rolle" in m: ziel["rolle"] = discord.rolle_pruefen(m["rolle"])
                 if "ping" in m: ziel["ping"] = bool(m["ping"])
-                if "karte" in m: ziel["karte"] = bool(m["karte"]); geaendert.append(f"Discord-Karte {einstellungen.ARTEN[art]}")
+                if "karte" in m: ziel["karte"] = bool(m["karte"]); geaendert.append(f"Discord-Embed {einstellungen.ARTEN[art]}")
+                if "nachricht" in m: ziel["nachricht"] = None if m["nachricht"] is None else discord.nachricht_pruefen(m["nachricht"]); geaendert.append(f"Embed-Design {einstellungen.ARTEN[art]}")
                 if "discord_ziel" in m:
                     if str(m["discord_ziel"]) not in d["discord_ziele"]: raise ValueError("Diesen Discord-Kanal gibt es nicht.")
                     ziel["discord_ziel"] = str(m["discord_ziel"]); geaendert.append(f"Discord-Kanal {einstellungen.ARTEN[art]}")
@@ -406,7 +419,18 @@ class Api:
         LOG.schreiben(f"Autostart mit Windows {'an' if r else 'aus'}."); return r
 
     # ---------- Vorlagen ----------
-    def vorschau(self, p, text=None, stream=None, art="live"):
+    def vorschau(self, p, text=None, stream=None, art="live", nachricht=None):
+        """Vorschau einer Vorlage. Discord + nachricht (Embed-Design aus dem Editor, auch ungespeichert): fertig gebaute Embed-Nachricht dazu."""
+        r = self._vorschau(p, text, stream, art)
+        if p == "discord" and nachricht is not None:
+            r["nachricht"] = discord.nachricht_bauen(nachricht, {**r.pop("_werte"), "text": r["text"]}, art, vorschau=True)
+        r.pop("_werte", None); return r
+    def embed_standard(self, art="live", ende=False, live=None):
+        """Startwert eines Embed-Designs (0.13.0). ende: „Nach dem Stream“ als Kopie von live (oder dem gespeicherten Live-Design)."""
+        if art not in ("live",) + tuple(einstellungen.VIDEO_ARTEN): raise ValueError("Unbekannte Meldung.")
+        if not ende: return discord.standard(art)
+        return discord.standard_ende(live or einstellungen.lesen()["plattformen"]["discord"].get("nachricht") or discord.standard("live"))
+    def _vorschau(self, p, text=None, stream=None, art="live"):
         if p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")
         e = einstellungen.lesen()
         if art in einstellungen.VIDEO_ARTEN:
@@ -415,7 +439,7 @@ class Api:
             r = vorlagen.bauen(p, m["texte"][p] if text is None else text, videos.werte(e, v))
             w = videos.werte(e, v)
             r["bild"] = ""; r["vorschaubild"] = p == "instagram"; r["beispiel"] = v.get("titel", "")
-            if p == "discord": r.update(ping=bool(m.get("ping") and m.get("rolle")), karte=bool(m.get("karte")), werte=_kartenwerte(w), vorschaubild=bool(m.get("karte")))
+            if p == "discord": r.update(ping=bool(m.get("ping") and m.get("rolle")), karte=bool(m.get("karte")), _werte=w)
             return r
         s = {**e["stream"], **(stream or {})} if stream else e["stream"]
         w = vorlagen.werte(s, extra=quellen.daten())
@@ -423,13 +447,14 @@ class Api:
         b = e["plattformen"][p].get("bild")
         r["bild"] = b if bilder.laden(b) else ""
         if p == "discord":
-            c = e["plattformen"]["discord"]; r.update(ping=bool(c.get("ping") and c.get("rolle")), karte=bool(c.get("karte")), werte=_kartenwerte(w))
+            c = e["plattformen"]["discord"]; r.update(ping=bool(c.get("ping") and c.get("rolle")), karte=bool(c.get("karte")), _werte=w)
         return r
-    def ende_vorschau(self, text=None):
-        """Vorschau des Discord-Textes nach dem Stream-Ende (0.12.0) – mit Beispiel-Dauer."""
+    def ende_vorschau(self, text=None, nachricht=None):
+        """Vorschau der Discord-Nachricht nach dem Stream-Ende – mit Beispiel-Dauer; mit nachricht (Design „Nach dem Stream“) als Embed-Nachricht."""
         e = einstellungen.lesen(); w = {**vorlagen.werte(e["stream"], extra=quellen.daten()), "dauer": discord.dauer_text(2 * 3600 + 15 * 60)}
         r = vorlagen.bauen("discord", e["plattformen"]["discord"].get("ende_text", "") if text is None else text, w)
-        r.update(karte=bool(e["plattformen"]["discord"].get("karte")), werte=_kartenwerte(w)); return r
+        if nachricht is not None: r["nachricht"] = discord.nachricht_bauen(nachricht, {**w, "text": r["text"]}, "live", vorschau=True)
+        return r
 
     def bild_hochladen(self, p, daten_url):
         if p not in PLATTFORMEN: raise ValueError("Unbekannte Plattform.")

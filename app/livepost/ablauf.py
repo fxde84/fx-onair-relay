@@ -57,7 +57,7 @@ def bereit(p, e=None, art="live"):
 def senden(p, text, bild, art="live", e=None, variante=None, w=None, bild_url=None):
     """Eine Meldung an eine Plattform senden. Rückgabe {"s": ok/fehler/unklar/pause/…, …}. Für Live-Start und Videos gleich.
     variante: Nummer der Textvariante (nur, wenn es mehrere gibt) – steht dann in Protokoll, Verlauf und Ergebnis.
-    w: Platzhalter-Werte (für die Discord-Karte), bild_url: Bild-Adresse für die Karte (Videos: Vorschaubild)."""
+    w: Platzhalter-Werte (für die Embed-Nachricht), bild_url: Vorschaubild des Videos (Bildquelle „vorschaubild“)."""
     e = e or einstellungen.lesen(); zeit = time.strftime("%H:%M:%S")
     was = ("" if art == "live" else f" ({einstellungen.ARTEN[art]})") + (f" (Variante {variante})" if variante else "")
     if not text: return {"s": "fehler", "fehler": "Text ist leer", "zeit": zeit}
@@ -71,10 +71,15 @@ def senden(p, text, bild, art="live", e=None, variante=None, w=None, bild_url=No
             c = e["plattformen"]["discord"] if art == "live" else e["meldungen"][art]
             zid = ziel_fuer(e, art); hook = tresor.webhook_lesen(zid)
             if not hook: raise RuntimeError("Für diesen Discord-Kanal ist kein Webhook gespeichert.")
-            karte = discord.karte_bauen(w or {}, text, art, bild_name=bild[0] if bild else None, bild_url=None if bild else bild_url) if c.get("karte") else None
+            nb = None
+            if c.get("karte"):   # Embed-Nachricht (0.13.0: frei gestaltetes Design, {text} = gewählte Textvariante)
+                design = c.get("nachricht") or discord.standard(art)
+                if not discord.nutzt_eigenes(design): bild = None   # eigenes Bild nur anhängen, wenn das Design es zeigt
+                nb = discord.nachricht_bauen(design, {**(w or {}), "text": text}, art, bild_name=bild[0] if bild else None, vorschaubild_url=bild_url)
+                for h in nb["hinweise"]: LOG.schreiben(f"Discord{was}: {h}", "warn")
             info = {}
-            pid = discord.senden(hook, text, c.get("rolle", "") if c.get("ping") else "", bild, karte=karte, info=info)
-            mehr = {"ziel": zid, **({"karte": True, "bild_url": info.get("bild_url") or (bild_url if not bild else "")} if karte else {})}
+            pid = discord.senden(hook, text, c.get("rolle", "") if c.get("ping") else "", bild, nachricht=nb, info=info)
+            mehr = {"ziel": zid, **({"karte": True, "anhang_url": info.get("anhang_url") or ""} if nb else {})}
         elif p == "x":
             pid = x.posten(tresor.lesen("x"), text, bild[1] if bild else None)
         elif p == "facebook":
@@ -93,12 +98,13 @@ def senden(p, text, bild, art="live", e=None, variante=None, w=None, bild_url=No
         verlauf("post", f"{NAMEN[p]}{was}: {f}", ok=False, plattform=p, meldung=art)
         return {"s": "fehler", "fehler": str(f), "zeit": zeit}
 
-def ansicht(p, e, w, art="live"):
-    """Für die Vorschau im Plattform-Look (0.12.0): Ping, Karte und Kartenwerte bei Discord."""
+def ansicht(p, e, w, art="live", text=""):
+    """Für die Vorschau im Plattform-Look: Ping und – als Embed-Nachricht – die fertig gebaute Nachricht (Bildplätze als Marken)."""
     if p != "discord": return {}
     c = e["plattformen"]["discord"] if art == "live" else e["meldungen"][art]
-    return {"ping": bool(c.get("ping") and c.get("rolle")), "karte": bool(c.get("karte")),
-            "werte": {k: w.get(k, "") for k in ("titel", "link", "spiel", "plattform", "kanal")}}
+    r = {"ping": bool(c.get("ping") and c.get("rolle")), "karte": bool(c.get("karte"))}
+    if r["karte"]: r["nachricht"] = discord.nachricht_bauen(c.get("nachricht") or discord.standard(art), {**w, "text": text}, art, vorschau=True)
+    return r
 
 def liste_fuer(p, e, art="live"):
     """Alle Textvarianten der Vorlage (Variante 1 = bisheriger Text)."""
@@ -283,12 +289,16 @@ class Ablauf:
             LOG.schreiben("Discord ist pausiert – die Nachricht vom Live-Start wird nach dem Stream nicht geändert.", "warn"); return
         try:
             werte["dauer"] = discord.dauer_text(ende - start)
-            text = vorlagen.bauen("discord", e["plattformen"]["discord"].get("ende_text") or "", werte)["text"]
+            dc = e["plattformen"]["discord"]
+            text = vorlagen.bauen("discord", dc.get("ende_text") or "", werte)["text"]
             if not text.strip(): raise RuntimeError("Der Text für nach dem Stream ist leer.")
             hook = tresor.webhook_lesen(d.get("ziel") or ziel_fuer(e))
             if not hook: raise RuntimeError("Für diesen Discord-Kanal ist kein Webhook mehr gespeichert.")
-            karte = discord.karte_bauen(werte, text, "live", bild_url=d.get("bild_url") or None, ende=True) if d.get("karte") else None
-            discord.aendern(hook, d["id"], text, karte)
+            nb = None
+            if d.get("karte"):   # als Embed gesendet → eigenes Design „Nach dem Stream“ (0.13.0); eigenes Bild über die gemerkte Anhang-Adresse
+                design = dc.get("ende_nachricht") or discord.standard_ende(dc.get("nachricht") or discord.standard("live"))
+                nb = discord.nachricht_bauen(design, {**werte, "text": text}, "live", anhang_url=d.get("anhang_url") or d.get("bild_url") or None)
+            discord.aendern(hook, d["id"], text, nachricht=nb)
         except (RuntimeError, ValueError, netz.Unklar, tresor.TresorFehler) as f:
             LOG.schreiben(f"✖ Discord: Nachricht nach dem Stream-Ende nicht geändert: {f}", "fehler")
             verlauf("post", f"Discord: Nachricht nach dem Stream-Ende nicht geändert – {f}", ok=False, plattform="discord", sitzung=sid); return
@@ -353,7 +363,7 @@ class Ablauf:
         for p in PLATTFORMEN:
             ok, code = bereit(p, e); t = text_fuer(p, e, w); b = e["plattformen"][p].get("bild")
             eintrag = {"plattform": p, "name": NAMEN[p], "bereit": ok, "grund": ZUSTAND_TEXT.get(code, ""), "bild": b if bilder.laden(b) else "", **t,
-                       "varianten": len(liste_fuer(p, e)), **ansicht(p, e, w)}
+                       "varianten": len(liste_fuer(p, e)), **ansicht(p, e, w, text=t.get("text", ""))}
             aus.append(eintrag)
             LOG.schreiben(f"— {NAMEN[p]}: {'würde posten' if ok else 'würde NICHT posten (' + ZUSTAND_TEXT[code] + ')'}" + (f", mit Bild" if eintrag["bild"] else ""))
             for z in (t["text"] or "(leer)").split("\n"): LOG.schreiben("   " + z)

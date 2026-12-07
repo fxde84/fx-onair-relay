@@ -213,6 +213,29 @@ pruefe("Einstellung „benachrichtigung“ gespeichert", api("einstellungen")["b
 obs("stop"); time.sleep(0.5)
 api("einstellungen_speichern", {"neustart_fenster": 20, "benachrichtigung": {"fehler": True}})
 
+# 15. 0.13.0: eigenes Embed-Design (Absender, Text, zwei Embeds, Link-Button) und eigenes Design „Nach dem Stream“
+design = {"inhalt": "Los gehts {kanal}", "name": "{kanal} Live", "embeds": [
+    {"titel": "{titel}", "url": "{link}", "beschreibung": "{text}", "bild": {"quelle": "eigenes"}, "farbe": "#ff8800"},
+    {"beschreibung": "Zweites Embed", "vorschaubild": {"quelle": "eigenes"}}], "knoepfe": [{"text": "Zuschauen", "url": "{link}"}]}
+ende = {"embeds": [{"titel": "War live: {titel}", "beschreibung": "{text}", "bild": {"quelle": "eigenes"}}], "knoepfe": [{"text": "Aufzeichnung", "url": "{link}"}]}
+api("einstellungen_speichern", {"neustart_fenster": 0, "plattformen": {"discord": {"karte": True, "ende_aendern": True, "ende_text": "Danke fuers Zuschauen", "rolle": "123", "ping": True,
+    "nachricht": design, "ende_nachricht": ende}}})
+pruefe("Embed-Designs gespeichert (vervollständigt)", api("einstellungen")["plattformen"]["discord"]["nachricht"]["embeds"][1]["felder"] == [])
+pruefe("kaputtes Design wird abgelehnt", "Höchstens 10" in (api_fehler("einstellungen_speichern", {"plattformen": {"discord": {"nachricht": {"embeds": [{}] * 11}}}}) or ""))
+a = sid(); time.sleep(1.1); netz_leeren(); obs("start"); bis_status("gepostet", neu_seit=a)
+d = [l for l in posts() if l.startswith("DISCORD")]
+pruefe("eigenes Design: Ping + Text, Absender, zwei Embeds, eigenes Bild im ersten als Anhang", len(d) == 1 and '"content": "<@&123>\\nLos gehts FXDE84"' in d[0] and '"username": "FXDE84 Live"' in d[0]
+       and d[0].count('"description"') == 2 and '"image": {"url": "attachment://' in d[0] and '"thumbnail": {"url": "attachment://' in d[0] and "datei=discord" in d[0], d)
+pruefe("eigenes Design: Link-Button als Komponente, with_components=true", '"style": 5' in d[0] and '"label": "Zuschauen"' in d[0] and "comp=True" in d[0], d)
+netz_leeren(); obs("stop")
+pruefe("nach dem Stream: eigenes Design per PATCH", warten_bis(lambda: patches(), 8), netz())
+pa = patches()
+pruefe("… Titel, Text nach dem Stream, eigenes Bild über die gemerkte Anhang-Adresse, neuer Button, ohne Ping",
+       len(pa) == 1 and "War live: Testtitel" in pa[0] and "Danke fuers Zuschauen" in pa[0] and "https://cdn.discordapp.com/attachments/42/1/discord" in pa[0]
+       and "Aufzeichnung" in pa[0] and '"label": "Zuschauen"' not in pa[0] and '"content": ""' in pa[0] and "comp=True" in pa[0], pa)
+api("einstellungen_speichern", {"neustart_fenster": 20, "plattformen": {"discord": {"karte": False, "ende_aendern": False, "nachricht": None, "ende_nachricht": None}}})
+pruefe("Design zurück auf Standard (None)", api("einstellungen")["plattformen"]["discord"]["nachricht"] is None)
+
 pruefe("„GEHEIM“ in keiner Datei der App-Daten", not geheim_suchen(), geheim_suchen())
 pruefe("„GEHEIM“ nicht im Protokoll", "GEHEIM" not in json.dumps(api("protokoll", 0)))
 pruefe("kein Netzzugriff auf unbekannte Adressen", not any("GESPERRT" in l for l in netz()))

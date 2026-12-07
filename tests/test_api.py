@@ -188,7 +188,12 @@ pruefe("Protokoll-Dateien gelöscht (neu nur die Löschmeldung)", all("Verlauf u
        for p in (DATEN / "protokolle").glob("*.log")))
 # 0.12.0: Übersicht zeigt nur gewählte Verbindungen (Einstiegsfragen) plus Eingerichtetes
 z0 = api("zustand")
-pruefe("ohne Einstiegsfragen: alle Quellen und Plattformen", z0["anzeigen"] == {"quellen": ["obs", "twitch", "youtube", "kick"], "plattformen": ["discord", "x", "facebook", "instagram"]}, z0["anzeigen"])
+_ein0 = [p for p in ("discord", "x", "facebook", "instagram") if z0["plattformen"][p]["zugang"] or z0["plattformen"][p]["an"]]
+pruefe("0.13 ohne Einstiegsfragen: nur Eingerichtetes/Eingeschaltetes", z0["anzeigen"]["plattformen"] == _ein0
+       and "youtube" not in z0["anzeigen"]["quellen"] and "kick" not in z0["anzeigen"]["quellen"], (z0["anzeigen"], _ein0))
+_ts = api("tutorial_stand")
+pruefe("0.13 ohne Einstiegsfragen: Einrichtung nur eingerichtete Karten (+ Kanal, Einschalten), Tutorial ohne Plan",
+       _ts["plan"] == [] and "youtube" not in _ts["karten"] and "kick" not in _ts["karten"] and (not _ts["karten"] or {"stream", "an"} <= set(_ts["karten"])), _ts["karten"])
 api("tutorial_antworten", {"programm": "anderes", "streamen": ["kick"], "posten": ["instagram"]}, "start")
 z1 = api("zustand"); an = z1["anzeigen"]
 ein_p = [p for p in ("discord", "x", "facebook", "instagram") if z1["plattformen"][p]["zugang"] or z1["plattformen"][p]["an"] or p == "instagram"]

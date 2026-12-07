@@ -38,16 +38,16 @@ def urlopen(req, *a, **k):
             if schalter("discord-404"): raise fehler(url, 404, b'{"message": "Unknown Webhook", "code": 10015}')
             return Antwort(json.dumps({"id": "1", "name": "Live-Bot", "channel_id": "42", "guild_id": "7"}).encode())
         if methode == "PATCH":   # Nachricht ändern (0.12.0): …/webhooks/<id>/<token>/messages/<msg>
-            log(f"DISCORD PATCH hook={u.path.split('/')[3]} msg={u.path.rsplit('/', 1)[-1]} body={daten.decode()}")
+            log(f"DISCORD PATCH hook={u.path.split('/')[3]} msg={u.path.rsplit('/', 1)[-1]} body={daten.decode()} comp={'with_components=true' in u.query}")
             if schalter("discord-404"): raise fehler(url, 404, b'{"message": "Unknown Message", "code": 10008}')
             return Antwort(json.dumps({"id": u.path.rsplit("/", 1)[-1], "channel_id": "42"}).encode())
         ct = req.get_header("Content-type") or ""
         payload = None
         if ct.startswith("multipart/"):
             payload, dateien = _multipart(daten, ct)
-            log(f"DISCORD POST wait={'wait=true' in u.query} hook={u.path.split('/')[3]} multipart datei={dateien[0][0] if dateien else '-'} bytes={dateien[0][1] if dateien else 0} body={json.dumps(payload, ensure_ascii=False)}")
+            log(f"DISCORD POST wait={'wait=true' in u.query} hook={u.path.split('/')[3]} multipart datei={dateien[0][0] if dateien else '-'} bytes={dateien[0][1] if dateien else 0} body={json.dumps(payload, ensure_ascii=False)} comp={'with_components=true' in u.query}")
         else:
-            log(f"DISCORD POST wait={'wait=true' in u.query} hook={u.path.split('/')[3]} body={daten.decode()}")
+            log(f"DISCORD POST wait={'wait=true' in u.query} hook={u.path.split('/')[3]} body={daten.decode()} comp={'with_components=true' in u.query}")
         if schalter("discord-404"): raise fehler(url, 404, b'{"message": "Unknown Webhook", "code": 10015}')
         if schalter("discord-500"): raise fehler(url, 500)
         if schalter("discord-429"):
@@ -57,7 +57,8 @@ def urlopen(req, *a, **k):
             except ValueError: payload = None
         eb = [{**k, "image": {"url": "https://cdn.discordapp.com/attachments/42/1/" + k["image"]["url"][13:]}} if (k.get("image") or {}).get("url", "").startswith("attachment://") else k
               for k in ((payload or {}).get("embeds") or [])]
-        return Antwort(json.dumps({"id": "777000111", "channel_id": "42", "embeds": eb}).encode())
+        anh = [{"id": "1", "filename": dateien[0][0], "url": "https://cdn.discordapp.com/attachments/42/1/" + dateien[0][0]}] if ct.startswith("multipart/") and dateien else []
+        return Antwort(json.dumps({"id": "777000111", "channel_id": "42", "embeds": eb, "attachments": anh}).encode())
     if u.netloc == "api.x.com":
         ok_auth = auth.startswith("OAuth ") and 'oauth_signature="' in auth
         if u.path == "/2/media/upload":

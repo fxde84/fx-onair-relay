@@ -262,39 +262,85 @@ finally: _pf.paket_familie = _alt_fam
 # 0.12.0: Discord als Karte (Embed) und Ändern der Nachricht nach dem Stream-Ende
 from livepost import netz as _nz
 _W = {**v.werte(S), "kanal": "FXDE84", "titel": "Icons bauen", "spiel": "Just Chatting", "link": "https://twitch.tv/fxde84", "plattform": "Twitch"}
-_k = discord.karte_bauen(_W, "Text der Vorlage", "live", bild_name="bild.png")
-pruefe("Karte: Titel = Stream-Titel, Link, Text, violett", _k["title"] == "Icons bauen" and _k["url"] == "https://twitch.tv/fxde84"
+# 0.13.0: Embed-Nachrichten – frei gestaltbar; Standard = die Karte aus 0.12.0
+_Wt = {**_W, "text": "Text der Vorlage"}
+_nb = discord.nachricht_bauen(discord.standard("live"), _Wt, "live", bild_name="bild.png"); _k = _nb["embeds"][0]
+pruefe("Standard-Embed: Titel = Stream-Titel, Link, {text}, violett", _k["title"] == "Icons bauen" and _k["url"] == "https://twitch.tv/fxde84"
        and _k["description"] == "Text der Vorlage" and _k["color"] == discord.FARBE, _k)
-pruefe("Karte: Feld Kategorie, Bild als Anhang, Fußzeile mit Zeitstempel", _k["fields"] == [{"name": "Kategorie", "value": "Just Chatting", "inline": True}]
-       and _k["image"] == {"url": "attachment://bild.png"} and _k["footer"]["text"] and _k["timestamp"].endswith("Z"), _k)
-_k2 = discord.karte_bauen({**_W, "spiel": "", "titel": "", "link": "javascript:x"}, "x" * 5000, "video", bild_url="https://i.ytimg.com/vi/abc/hqdefault.jpg")
-pruefe("Karte ohne Spiel/Titel: kein Feld, Titel aus Kanal, kein unsicherer Link, Text auf 4096 gekürzt, Bild als Adresse",
-       "fields" not in _k2 and _k2["title"] and "url" not in _k2 and len(_k2["description"]) == 4096 and _k2["image"]["url"].startswith("https://i.ytimg.com/"), {k: str(v)[:40] for k, v in _k2.items()})
-pruefe("Karte: Titel höchstens 256 Zeichen", len(discord.karte_bauen({**_W, "titel": "t" * 400}, "x", "live")["title"]) == 256)
+pruefe("Standard-Embed: Feld Kategorie, eigenes Bild als Anhang, Fußzeile „Live auf Twitch“, Zeitstempel", _k["fields"] == [{"name": "Kategorie", "value": "Just Chatting", "inline": True}]
+       and _k["image"] == {"url": "attachment://bild.png"} and _k["footer"] == {"text": "Live auf Twitch"} and _k["timestamp"].endswith("Z"), _k)
+_k2 = discord.nachricht_bauen(discord.standard("live"), {**_Wt, "spiel": "", "titel": "", "plattform": "", "link": "javascript:x", "text": "x" * 5000}, "live")["embeds"][0]
+pruefe("leere Platzhalter: Feld, Titel, Fußzeile fallen weg; unsicherer Link weg; Beschreibung auf 4096 gekürzt; ohne eigenes Bild kein Bild",
+       "fields" not in _k2 and "title" not in _k2 and "url" not in _k2 and "footer" not in _k2 and len(_k2["description"]) == 4096 and "image" not in _k2, {k: str(v)[:40] for k, v in _k2.items()})
+_kv = discord.nachricht_bauen(discord.standard("video"), {**_Wt, "titel": "Neues Video"}, "video", vorschaubild_url="https://i.ytimg.com/vi/abc/hqdefault.jpg")["embeds"][0]
+pruefe("Standard Video: Vorschaubild des Videos als großes Bild, Fußzeile „Neues Video“", _kv["image"] == {"url": "https://i.ytimg.com/vi/abc/hqdefault.jpg"} and _kv["footer"]["text"] == "Neues Video", _kv)
+_N = {"inhalt": "Hey {kanal}!", "name": "{kanal} Bot", "avatar": "https://x.example/a.png",
+      "embeds": [{"farbe": "#ff8800", "autor": {"name": "{kanal}", "url": "{link}", "bild": {"quelle": "url", "url": "https://x.example/{kanal}.png"}},
+                  "titel": "t" * 400, "url": "{link}", "beschreibung": "{text}", "felder": [{"name": "Spiel", "wert": "{spiel}", "inline": False}, {"name": "", "wert": "ohne Name", "inline": True},
+                  {"name": "leer", "wert": "{beschreibung}", "inline": True}],
+                  "vorschaubild": {"quelle": "eigenes", "url": ""}, "bild": {"quelle": "url", "url": "ftp://nein"}, "fuss": {"text": "Fuß {datum}", "bild": {"quelle": "url", "url": "https://x.example/f.png"}},
+                  "zeitstempel": False},
+                 {"farbe": "", "autor": {"name": "", "url": "", "bild": {"quelle": "keins", "url": ""}}, "titel": "", "url": "", "beschreibung": "", "felder": [],
+                  "vorschaubild": {"quelle": "keins", "url": ""}, "bild": {"quelle": "keins", "url": ""}, "fuss": {"text": "", "bild": {"quelle": "keins", "url": ""}}, "zeitstempel": False}],
+      "knoepfe": [{"text": "Zum Stream", "url": "{link}"}, {"text": "", "url": "https://x.example"}, {"text": "Kaputt", "url": "javascript:alert(1)"}]}
+_nn = discord.nachricht_bauen(discord.nachricht_pruefen(_N), {**_Wt, "beschreibung": ""}, "live", bild_name="bild.png"); _e = _nn["embeds"][0]
+pruefe("eigenes Design: Text über den Embeds, Absender-Name und -Bild mit Platzhaltern", _nn["inhalt"] == "Hey FXDE84!" and _nn["username"] == "FXDE84 Bot" and _nn["avatar_url"] == "https://x.example/a.png", _nn)
+pruefe("eigenes Design: Autor mit Link und Bild, Farbe, Titel auf 256 gekürzt mit Hinweis", _e["author"] == {"name": "FXDE84", "url": "https://twitch.tv/fxde84", "icon_url": "https://x.example/FXDE84.png"}
+       and _e["color"] == 0xFF8800 and len(_e["title"]) == 256 and any("Titel" in h for h in _nn["hinweise"]), (_e, _nn["hinweise"]))
+pruefe("eigenes Design: Felder – leerer Wert fällt weg, leerer Name wird unsichtbar ersetzt, nebeneinander", _e["fields"] == [{"name": "Spiel", "value": "Just Chatting", "inline": False},
+       {"name": "\u200b", "value": "ohne Name", "inline": True}], _e["fields"])
+pruefe("eigenes Design: Vorschaubild = eigenes Bild, großes Bild mit ftp-Adresse fällt weg (Hinweis), Fußzeile mit Bild, kein Zeitstempel",
+       _e["thumbnail"] == {"url": "attachment://bild.png"} and "image" not in _e and _e["footer"]["icon_url"] == "https://x.example/f.png" and "timestamp" not in _e
+       and any("Adresse" in h for h in _nn["hinweise"]), (_e, _nn["hinweise"]))
+pruefe("leeres zweites Embed fällt weg", len(_nn["embeds"]) == 1)
+pruefe("Link-Buttons: nur gültige mit Beschriftung, als Komponente (Typ 1/2, Stil 5)", _nn["components"] == [{"type": 1, "components": [{"type": 2, "style": 5, "label": "Zum Stream", "url": "https://twitch.tv/fxde84"}]}], _nn["components"])
+pruefe("nutzt eigenes Bild erkannt", discord.nutzt_eigenes(_N) and not discord.nutzt_eigenes(discord.standard("video")) and discord.nutzt_eigenes(discord.standard("live")))
+_vs = discord.nachricht_bauen(discord.standard("video"), _Wt, "video", vorschau=True)["embeds"][0]
+_vl = discord.nachricht_bauen(discord.standard("live"), _Wt, "live", vorschau=True)["embeds"][0]
+pruefe("Vorschau: Bildplätze als Marken (Beispielbild/eigenes Bild)", _vs["image"]["url"] == "lp:vorschaubild" and _vl["image"]["url"] == "lp:eigenes", (_vs.get("image"), _vl.get("image")))
+_viel = discord.nachricht_pruefen({"embeds": [{"beschreibung": "a" * 4000}] * 3})
+_nv = discord.nachricht_bauen(_viel, _Wt, "live")
+pruefe("zusammen höchstens 6000 Zeichen je Nachricht (wird gekürzt, Hinweis)", sum(len(e.get("description", "")) for e in _nv["embeds"]) <= 6000 and any("6000" in h for h in _nv["hinweise"]), _nv["hinweise"])
+def _fehler(n):
+    try: discord.nachricht_pruefen(n); return None
+    except ValueError as f: return str(f)
+pruefe("prüfen: höchstens 10 Embeds, 25 Felder, 5 Buttons; Farbe und Bildquelle geprüft", _fehler({"embeds": [{}] * 11}) and _fehler({"embeds": [{"felder": [{}] * 26}]})
+       and _fehler({"embeds": [{}], "knoepfe": [{}] * 6}) and _fehler({"embeds": [{"farbe": "rot"}]}) and _fehler({"embeds": [{"bild": {"quelle": "datei"}}]})
+       and _fehler("kaputt") and _fehler(None) is not None)
+_p = discord.nachricht_pruefen({"embeds": [{"titel": "x"}]})
+pruefe("prüfen ergänzt fehlende Teile mit Standardwerten", _p["embeds"][0]["felder"] == [] and _p["embeds"][0]["bild"] == {"quelle": "keins", "url": ""} and _p["knoepfe"] == [] and _p["inhalt"] == "")
+_en = discord.standard_ende(discord.standard("live"))
+pruefe("Nach dem Stream: Standard = Kopie des Live-Designs, grau, Fußzeile „Stream beendet“", _en["embeds"][0]["farbe"] == "#80848e" and _en["embeds"][0]["fuss"]["text"] == "Stream beendet"
+       and _en["embeds"][0]["titel"] == discord.standard("live")["embeds"][0]["titel"])
 _gesendet = []
 def _anfrage(url, methode="GET", daten=None, kopf=None, timeout=30):
     _gesendet.append((url, methode, daten, kopf))
     if methode == "PATCH": return 200, {"id": url.rsplit("/", 1)[-1]}, {}
-    return 200, {"id": "555", "embeds": [{"image": {"url": "https://cdn.discordapp.com/attachments/1/2/bild.png"}}]}, {}
+    return 200, {"id": "555", "attachments": [{"url": "https://cdn.discordapp.com/attachments/1/2/bild.png"}], "embeds": [{"image": {"url": "https://cdn.discordapp.com/attachments/1/2/bild.png"}}]}, {}
 _alt_anf = _nz.anfrage; _nz.anfrage = _anfrage
 try:
     _info = {}
-    _id = discord.senden("https://discord.com/api/webhooks/1/GEHEIM", "Hallo", "123", ("bild.png", b"\x89PNG" + b"0" * 10, "image/png"), karte=_k, info=_info)
+    _id = discord.senden("https://discord.com/api/webhooks/1/GEHEIM", "Hallo", "123", ("bild.png", b"\x89PNG" + b"0" * 10, "image/png"), nachricht=_nb, info=_info)
     _url, _m, _d, _kf = _gesendet[-1]
     _pl = json.loads(_d.split(b'name="payload_json"', 1)[1].split(b"\r\n\r\n", 1)[1].split(b"\r\n--", 1)[0])
     pruefe("Senden mit Karte: Ping steht außerhalb der Karte, Text in der Karte, Rolle erlaubt", _id == "555" and _pl["content"] == "<@&123>"
            and _pl["embeds"][0]["description"] == "Text der Vorlage" and _pl["allowed_mentions"] == {"parse": [], "roles": ["123"]}, _pl)
-    pruefe("… Bild-Adresse der Karte für später gemerkt", _info.get("bild_url") == "https://cdn.discordapp.com/attachments/1/2/bild.png", _info)
-    discord.senden("https://discord.com/api/webhooks/1/GEHEIM", "Hallo", "", None, karte=discord.karte_bauen(_W, "Hallo", "live"))
+    pruefe("… Adresse des Anhangs für später gemerkt", _info.get("anhang_url") == "https://cdn.discordapp.com/attachments/1/2/bild.png", _info)
+    discord.senden("https://discord.com/api/webhooks/1/GEHEIM", "Hallo", "", None, nachricht=discord.nachricht_bauen(discord.standard("live"), {**_W, "text": "Hallo"}, "live"))
     _pl2 = json.loads(_gesendet[-1][2])
     pruefe("Senden mit Karte ohne Ping: kein Text außerhalb", _pl2["content"] == "" and _pl2["embeds"][0]["description"] == "Hallo", _pl2)
+    discord.senden("https://discord.com/api/webhooks/1/GEHEIM?thread_id=9", "Hallo", "123", None, nachricht=_nn)
+    _url, _m, _d, _kf = _gesendet[-1]; _pl5 = json.loads(_d)
+    pruefe("Senden eigenes Design: Ping + Text über den Embeds, Absender, Buttons mit with_components=true", _pl5["content"] == "<@&123>\nHey FXDE84!" and _pl5["username"] == "FXDE84 Bot"
+           and _pl5["avatar_url"] == "https://x.example/a.png" and _pl5["components"] == _nn["components"] and "with_components=true" in _url and "wait=true" in _url, (_url, _pl5))
     discord.aendern("https://discord.com/api/webhooks/1/GEHEIM?x=1", "555", "war live")
     _url, _m, _d, _kf = _gesendet[-1]; _pl3 = json.loads(_d)
     pruefe("Ändern: PATCH an …/messages/<id>, Text neu, keine Pings", _m == "PATCH" and _url == "https://discord.com/api/webhooks/1/GEHEIM/messages/555"
            and _pl3 == {"content": "war live", "allowed_mentions": {"parse": []}}, (_url, _pl3))
-    discord.aendern("https://discord.com/api/webhooks/1/GEHEIM", "555", "war live", karte={"title": "t", "description": "war live"})
+    discord.aendern("https://discord.com/api/webhooks/1/GEHEIM", "555", "war live", nachricht={"inhalt": "", "embeds": [{"title": "t", "description": "war live"}], "components": [], "hinweise": []})
     _pl4 = json.loads(_gesendet[-1][2])
-    pruefe("Ändern mit Karte: Text außerhalb leer (Ping weg), Karte neu", _pl4["content"] == "" and _pl4["embeds"] == [{"title": "t", "description": "war live"}], _pl4)
+    pruefe("Ändern mit Embeds: Text außerhalb leer (Ping weg), Embeds neu, Buttons weg", _pl4["content"] == "" and _pl4["embeds"] == [{"title": "t", "description": "war live"}]
+           and _pl4["components"] == [] and "with_components=true" in _gesendet[-1][0], _pl4)
     def _anf404(*a, **k): return 404, {"message": "Unknown Message"}, {}
     _nz.anfrage = _anf404
     try: discord.aendern("https://discord.com/api/webhooks/1/GEHEIM", "555", "x"); _f = None

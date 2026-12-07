@@ -92,6 +92,19 @@ function zeigeSeite(s) {
   $('.haupt').classList.toggle('haupt-ei', s === 'einrichtung');
 }
 $$('.nav-knopf').forEach(k => k.addEventListener('click', () => zeigeSeite(k.dataset.seite)));
+// 0.13.0: Navigation oben (im Kopf) oder seitlich (Seitenleiste, einklappbar auf Symbole). Gleiche Knöpfe, sie wandern nur.
+$$('.nav-knopf').forEach(k => { if (!k.querySelector('svg.symbol')) { const sy = symbol(k.dataset.seite); if (sy) k.prepend(sy); } k.title = k.querySelector('.nav-name').textContent; });
+function navigationSetzen(f) {
+  const seite = f && f.navigation === 'seite', nav = $('.nav'), leiste = $('#seitenleiste');
+  if (seite && nav.parentElement !== leiste) leiste.append(nav);
+  if (!seite && nav.parentElement === leiste) $('.kopf .marke').after(nav);
+  leiste.hidden = !seite; const zu = seite && !!f.seite_zu; leiste.classList.toggle('zu', zu);
+  const kn = $('#seite-klappen'); leeren(kn, symbol(zu ? 'rechts' : 'links'));
+  kn.title = zu ? 'Navigation aufklappen' : 'Navigation einklappen'; kn.setAttribute('aria-label', kn.title); kn.setAttribute('aria-expanded', zu ? 'false' : 'true');
+}
+$('#seite-klappen').addEventListener('click', () => versuch(async () => {
+  E = await api('einstellungen_speichern', { fenster: { seite_zu: !$('#seitenleiste').classList.contains('zu') } }); navigationSetzen(E.fenster);
+}));
 $('#protokoll-leiste').addEventListener('click', () => zeigeSeite('protokoll'));
 
 // ---------- Zustand ----------
@@ -179,7 +192,8 @@ function uebersicht() {
       })) : null,
       live && ['zu_spaet', 'nichts', 'abgebrochen'].includes(s.status) ? el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rand', id: 'ue-jetzt', onclick: () => jetztPosten(null) }, 'Jetzt posten')) : null);
   }
-  const pl = $('#ue-plattformen'); leeren(pl, Object.entries(Z.plattformen).filter(([p]) => zeigP.includes(p)).map(([p, x]) => plattformZeile(p, x)));
+  const pl = $('#ue-plattformen'); leeren(pl, zeigP.length ? Object.entries(Z.plattformen).filter(([p]) => zeigP.includes(p)).map(([p, x]) => plattformZeile(p, x))
+    : el('p', { klasse: 'gedimmt', id: 'ue-keine-plattform' }, 'Noch keine Plattform gewählt – ', el('a', { href: '#', onclick: e => { e.preventDefault(); zeigeSeite('einrichtung'); } }, 'Einrichtung öffnen'), '.'));
   videosZeigen();
 }
 function pilleZustand(x) {
@@ -246,7 +260,7 @@ $('#trocken-knopf').addEventListener('click', () => versuch(async () => {
   if (art === 'live') await Promise.all(r.plattformen.filter(x => x.bild).map(async x => { try { bilder[x.plattform] = await api('bild', x.plattform); } catch (e) { /* ohne Bild zeigen */ } }));
   leeren($('#trocken-ergebnis'), el('div', { klasse: 'trocken' }, r.plattformen.map(x => el('div', { klasse: 'trocken-eintrag', 'data-trocken': x.plattform },
     el('div', { klasse: 'trocken-kopf' }, symbol(x.plattform), el('b', {}, x.name), el('span', { klasse: 'zustand ' + (x.bereit ? 'ok' : 'warn') }, x.bereit ? 'würde posten' : 'würde nicht posten – ' + x.grund)),
-    postAnsicht(x.plattform, { text: x.text, ping: x.ping, karte: x.karte, werte: x.werte, art, bildUrl: bilder[x.plattform] || null,
+    postAnsicht(x.plattform, { text: x.text, ping: x.ping, karte: x.karte, nachricht: x.nachricht, art, bildUrl: bilder[x.plattform] || null,
       beispielbild: art !== 'live' && !!x.beispielbild, ohneBildWarn: art === 'live' }),
     x.varianten > 1 ? el('p', { klasse: 'gedimmt klein trocken-varianten' }, `+ ${x.varianten - 1} weitere Variante${x.varianten > 2 ? 'n' : ''}, beim Posten zufällig`) : null,
     x.hinweise.map(h => el('div', { klasse: 'zustand warn klein' }, '⚠ ' + h)))),
@@ -774,8 +788,11 @@ function tfZeichnen() {
   $('#tf').hidden = aus; $('#ei-spalten').classList.toggle('ohne-tutorial', aus); $('#tf-einblenden').hidden = !TS || !aus;
   if (aus) return;
   const teile = [el('div', { klasse: 'tf-kopf' }, el('h2', {}, 'Tutorial'), el('button', { klasse: 'knopf-text', id: 'tf-ausblenden', onclick: () => tfMerken({ aus: true }) }, 'Tutorial ausblenden'))];
-  if (!TS.start_fertig) teile.push(el('div', { klasse: 'tf-hinweis', id: 'tf-ohne-antworten' }, el('p', {}, 'Beantworte die Fragen, dann zeige ich dir nur, was du brauchst.'),
-    el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-popup-oeffnen', onclick: tfPopupOeffnen }, 'Fragen beantworten')));
+  if (!TS.start_fertig) {   // 0.13.0: solange keine Plattform gewählt ist, nur der Hinweis für die Einrichtung
+    teile.push(el('div', { klasse: 'tf-hinweis', id: 'tf-ohne-antworten' }, el('p', {}, 'Noch keine Plattform gewählt. Beantworte die Fragen oder klick links auf „Plattform hinzufügen“ – dann zeige ich dir nur, was du brauchst.'),
+      el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-popup-oeffnen', onclick: tfPopupOeffnen }, 'Fragen beantworten')));
+    leeren($('#tf'), teile); return;
+  }
   teile.push(el('ol', { klasse: 'tf-plan', id: 'tf-plan' }, TS.plan.map(p => {
     const aktiv = p.id === TS.aktiv, [st, stk] = B_STATUS[p.status];
     return el('li', { klasse: 'tf-b' + (aktiv ? ' aktiv' : ''), 'data-baustein': p.id },
@@ -923,12 +940,39 @@ function voGespeichertFuer(p, art = voArt) {
 }
 function voText(p) { return voGespeichertFuer(p)[0]; }
 function voMerken() { voListe[voNr] = $('#vo-text').value; }
-function voUngespeichert() { voMerken(); return JSON.stringify(variantenOrdnen(voListe)) !== JSON.stringify(variantenOrdnen(voGespeicherteListe)); }
+function voUngespeichert() { voMerken(); return voEbGeaendert || JSON.stringify(variantenOrdnen(voListe)) !== JSON.stringify(variantenOrdnen(voGespeicherteListe)); }
+// ---------- Embed-Nachrichten im Vorlagen-Editor (0.13.0, embed.js) ----------
+let voEb = null, voEbDesign = { haupt: null, ende: null }, voEbTab = 'haupt', voEbGeaendert = false, voEbTimer = null;
+const EB_TAB_NAME = { live: 'Live-Start', video: 'Neues Video', short: 'Neuer Short', premiere: 'Premiere' };
+async function voEbLaden(c, video) {
+  voEbTab = 'haupt'; voEbGeaendert = false;
+  voEbDesign = { haupt: c.nachricht || await api('embed_standard', voArt), ende: video ? null : (c.ende_nachricht || null) };
+  $('#vo-embed-tab-haupt').textContent = EB_TAB_NAME[voArt]; $('[data-embed="ende"]').hidden = video;
+  voEbTabZeigen();
+}
+function voEbTabZeigen() {
+  $$('.eb-tab').forEach(k => { const an = k.dataset.embed === voEbTab; k.classList.toggle('aktiv', an); k.setAttribute('aria-selected', an ? 'true' : 'false'); });
+  voEb = embedEditor($('#vo-embed'), voEbDesign[voEbTab], { video: voArt !== 'live', aenderung: voEbAenderung });
+}
+function voEbAenderung() {
+  voEbDesign[voEbTab] = voEb.wert(); voEbGeaendert = true; geaendert();
+  clearTimeout(voEbTimer); voEbTimer = setTimeout(vorschauHolen, 300);
+}
+$$('.eb-tab').forEach(k => k.addEventListener('click', () => versuch(async () => {
+  if (voEb) voEbDesign[voEbTab] = voEb.wert();
+  voEbTab = k.dataset.embed;
+  if (voEbTab === 'ende' && !voEbDesign.ende) voEbDesign.ende = await api('embed_standard', 'live', true, voEbDesign.haupt);
+  voEbTabZeigen(); vorschauHolen();
+})));
+$('#vo-embed-standard').addEventListener('click', () => versuch(async () => {
+  voEbDesign[voEbTab] = voEbTab === 'ende' ? await api('embed_standard', 'live', true, voEbDesign.haupt) : await api('embed_standard', voArt);
+  voEb.setzen(voEbDesign[voEbTab]); voEbAenderung();
+}));
 function voPunkte() {
   $$('#s-vorlagen .reiter-knopf').forEach(k => k.classList.toggle('ungespeichert', k.dataset.vorlage === voP ? voUngespeichert() : !!voEntwurf[voArt + ':' + k.dataset.vorlage]));
 }
 function vorlageZeigen(p) {
-  voP = p; $$('#s-vorlagen .reiter-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.vorlage === p));
+  voP = p; voEbGeaendert = false; $$('#s-vorlagen .reiter-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.vorlage === p));
   $$('#s-vorlagen .reiter-knopf').forEach(k => { if (!k.querySelector('svg.symbol')) { const sy = symbol(k.dataset.vorlage); if (sy) k.prepend(sy); } });
   $$('.art-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.art === voArt));
   const video = voArt !== 'live';
@@ -948,9 +992,10 @@ function vorlageZeigen(p) {
     $('#vo-ping-text').textContent = { live: 'Rolle beim Live-Start anpingen', video: 'Rolle bei neuen Videos anpingen', short: 'Rolle bei neuen Shorts anpingen', premiere: 'Rolle bei Premieren anpingen' }[voArt];
     const zid = video ? E.meldungen[voArt].discord_ziel : (E.plattformen.discord.ziel || '1'), z = ((Z && Z.discord_ziele) || []).find(x => x.id === zid);
     $('#vo-discord-ziel').textContent = `Geht in den Kanal „${z ? z.name : 'Hauptkanal'}“ – ändern unter Einrichtung → Karte „Discord“.`;
-    $('#vo-karte').checked = !!c.karte; $('#vo-ende').hidden = video;
+    $('#vo-karte').checked = !!c.karte; $('#vo-ende').hidden = video; $('#vo-embed-bereich').hidden = !c.karte;
+    voEbLaden(c, video).then(() => vorschauHolen());
     if (!video) { $('#vo-ende-an').checked = !!c.ende_aendern; $('#vo-ende-text').value = c.ende_text || ''; $('#vo-ende-text').disabled = !c.ende_aendern; }
-    $('#vo-discord-stand').textContent = `· Ping ${c.ping && c.rolle ? 'an' : 'aus'} · ${c.karte ? 'Karte' : 'Text'}` + (!video && c.ende_aendern ? ' · nach dem Stream ändern' : '') + ` · ${z ? z.name : 'Hauptkanal'}`;
+    $('#vo-discord-stand').textContent = `· Ping ${c.ping && c.rolle ? 'an' : 'aus'} · ${c.karte ? 'Embed' : 'Text'}` + (!video && c.ende_aendern ? ' · nach dem Stream ändern' : '') + ` · ${z ? z.name : 'Hauptkanal'}`;
   }
   $('#vo-bild-hinweis').textContent = {
     x: 'PNG, JPEG, GIF oder WEBP, höchstens 5 MB. Mit Bild zeigt X keine Linkkarte – der Link bleibt im Text.',
@@ -1023,6 +1068,7 @@ function postAnsicht(p, d) {
     : d.beispielbild ? el('div', { klasse: 'vorschau-beispielbild', role: 'img', 'aria-label': 'Beispielbild – das echte Vorschaubild kommt beim Posten' },
         el('span', { klasse: 'vorschau-marke' }, 'Beispielbild'), el('small', {}, 'Vorschaubild des Videos – das echte kommt beim Posten')) : null;
   const text = d.text ? textMitLinks(d.text, p === 'discord') : el('span', { klasse: 'gedimmt' }, '(leer)');
+  if (p === 'discord' && d.karte && d.nachricht) return discordAnsicht(d.nachricht, { ping: d.ping, eigenes: d.bildUrl, ende: d.ende });
   const box = el('div', { klasse: 'vorschau ' + p });
   if (p === 'discord' && d.karte) {
     const titel = (w.titel || '').trim() || (art === 'live' ? `${w.kanal || 'Stream'} ist live` : ARTNAME[art]);
@@ -1041,10 +1087,12 @@ function postAnsicht(p, d) {
 }
 function ansichtSetzen(box, neu) { box.className = neu.className; leeren(box, ...neu.childNodes); }
 async function vorschauHolen() {
-  const p = voP, art = voArt, r = await versuch(() => api('vorschau', p, $('#vo-text').value, null, art)); if (!r || p !== voP || art !== voArt) return;
-  const bild = r.bild ? await api('bild', p) : null, karte = p === 'discord' && $('#vo-karte').checked;
-  ansichtSetzen($('#vo-vorschau'), postAnsicht(p, { text: r.text, ping: r.ping, karte, werte: r.werte, art, bildUrl: bild,
-    beispielbild: art !== 'live' && (p === 'instagram' || karte), ohneBildWarn: art === 'live' }));
+  const p = voP, art = voArt, karte = p === 'discord' && $('#vo-karte').checked && !!voEbDesign.haupt;
+  const r = await versuch(() => api('vorschau', p, $('#vo-text').value, null, art, karte ? voEbDesign.haupt : null)); if (!r || p !== voP || art !== voArt) return;
+  const bild = r.bild ? await api('bild', p) : null;
+  ansichtSetzen($('#vo-vorschau'), postAnsicht(p, { text: r.text, ping: r.ping, karte, nachricht: r.nachricht, art, bildUrl: bild,
+    beispielbild: art !== 'live' && p === 'instagram', ohneBildWarn: art === 'live' }));
+  leeren($('#vo-embed-hinweise'), (karte && r.nachricht ? r.nachricht.hinweise : []).map(h => el('li', {}, h)));
   if (p === 'discord' && art === 'live') endeVorschau();
   const stufe = r.gekuerzt ? 'zu-lang' : zeichenStufe(r.laenge, r.max), b = $('#vo-balken');
   b.className = 'vo-balken ' + stufe; b.firstElementChild.style.width = (r.gekuerzt ? 100 : Math.min(100, Math.round(r.laenge / r.max * 100))) + '%';
@@ -1057,18 +1105,22 @@ $('#vo-speichern').addEventListener('click', () => versuch(async () => {
   if (voArt === 'live') {
     const teil = { text: liste[0], varianten: weitere };
     if (voP === 'discord') { teil.rolle = $('#vo-rolle').value; teil.ping = $('#vo-ping').checked; teil.karte = $('#vo-karte').checked;
-      teil.ende_aendern = $('#vo-ende-an').checked; teil.ende_text = $('#vo-ende-text').value; }
+      teil.ende_aendern = $('#vo-ende-an').checked; teil.ende_text = $('#vo-ende-text').value;
+      if (voEbGeaendert) { if (voEb) voEbDesign[voEbTab] = voEb.wert(); teil.nachricht = voEbDesign.haupt; teil.ende_nachricht = voEbDesign.ende; } }
     E = await api('einstellungen_speichern', { plattformen: { [voP]: teil } });
   } else {
     const teil = { texte: { [voP]: liste[0] }, varianten: { [voP]: weitere } };
-    if (voP === 'discord') { teil.rolle = $('#vo-rolle').value; teil.ping = $('#vo-ping').checked; teil.karte = $('#vo-karte').checked; }
+    if (voP === 'discord') { teil.rolle = $('#vo-rolle').value; teil.ping = $('#vo-ping').checked; teil.karte = $('#vo-karte').checked;
+      if (voEbGeaendert) { if (voEb) voEbDesign[voEbTab] = voEb.wert(); teil.nachricht = voEbDesign.haupt; } }
     E = await api('einstellungen_speichern', { meldungen: { [voArt]: teil } });
   }
+  voEbGeaendert = false;
   voGespeicherteListe = voGespeichertFuer(voP); voListe = [...voGespeicherteListe]; voNr = Math.min(voNr, voListe.length - 1);
   $('#vo-text').value = voListe[voNr]; voVariantenZeigen(); voHervorheben(); voPunkte();
   meldung('#vo-meldung', 'Gespeichert', 'ok'); vorschauHolen();
 }, '#vo-meldung'));
 $('#vo-zuruecksetzen').addEventListener('click', () => {
+  if (voP === 'discord') { const c = voArt !== 'live' ? E.meldungen[voArt] : E.plattformen.discord; voEbLaden(c, voArt !== 'live').then(() => { geaendert(); vorschauHolen(); }); }
   voListe = [...voGespeicherteListe]; voNr = Math.min(voNr, voListe.length - 1); $('#vo-text').value = voListe[voNr];
   voVariantenZeigen(); voHervorheben(); geaendert(); vorschauHolen();
 });
@@ -1093,13 +1145,16 @@ async function voKopieren(ziel) {
   meldung('#vo-meldung', `In ${NAMEN[ziel]} kopiert – dort prüfen und speichern`, 'ok');
 }
 $('#vo-ping').addEventListener('change', () => meldung('#vo-meldung', 'nicht gespeichert', 'fehler'));
-$('#vo-karte').addEventListener('change', () => { meldung('#vo-meldung', 'nicht gespeichert', 'fehler'); vorschauHolen(); });
+$('#vo-karte').addEventListener('change', () => { $('#vo-embed-bereich').hidden = !$('#vo-karte').checked; meldung('#vo-meldung', 'nicht gespeichert', 'fehler'); vorschauHolen(); });
 $('#vo-ende-an').addEventListener('change', () => { $('#vo-ende-text').disabled = !$('#vo-ende-an').checked; meldung('#vo-meldung', 'nicht gespeichert', 'fehler'); });
 let endeTimer = null;
 $('#vo-ende-text').addEventListener('input', () => { meldung('#vo-meldung', 'nicht gespeichert', 'fehler'); clearTimeout(endeTimer); endeTimer = setTimeout(endeVorschau, 250); });
 async function endeVorschau() {
-  const r = await versuch(() => api('ende_vorschau', $('#vo-ende-text').value)); if (!r) return;
-  ansichtSetzen($('#vo-ende-vorschau'), postAnsicht('discord', { text: r.text, karte: $('#vo-karte').checked, werte: r.werte, art: 'live', ende: true }));
+  const karte = $('#vo-karte').checked && !!voEbDesign.haupt;
+  const en = karte ? (voEbDesign.ende || await versuch(() => api('embed_standard', 'live', true, voEbDesign.haupt))) : null;
+  const r = await versuch(() => api('ende_vorschau', $('#vo-ende-text').value, en)); if (!r) return;
+  const bild = karte && E.plattformen.discord.bild ? await versuch(() => api('bild', 'discord')) : null;
+  ansichtSetzen($('#vo-ende-vorschau'), postAnsicht('discord', { text: r.text, karte, nachricht: r.nachricht, art: 'live', ende: true, bildUrl: bild }));
 }
 $('#vo-rolle').addEventListener('input', () => meldung('#vo-meldung', 'nicht gespeichert', 'fehler'));
 async function bildZeigen() {
@@ -1162,6 +1217,7 @@ async function einstellungenLaden() {
   E = await versuch(() => api('einstellungen')); if (!E || !Z) return;
   $('#es-wartezeit').value = E.wartezeit; $('#es-neustart').value = E.neustart_fenster; $('#es-spaet').value = E.spaet_max;
   $('#es-obs-an').checked = E.obs.an; $('#es-leiste').checked = E.fenster.in_leiste; $('#es-updates').checked = E.updates.pruefen;
+  $('#es-navigation').value = E.fenster.navigation || 'oben';
   $('#es-bn-fehler').checked = E.benachrichtigung.fehler; $('#es-bn-erfolg').checked = E.benachrichtigung.erfolg;
   $('#es-autostart').checked = Z.autostart; $('#es-autostart').disabled = !Z.autostart_moeglich;
   $('#es-verknuepfung').disabled = !Z.verknuepfung_moeglich;
@@ -1170,8 +1226,9 @@ async function einstellungenLaden() {
 }
 $('#es-speichern').addEventListener('click', () => versuch(async () => {
   E = await api('einstellungen_speichern', { wartezeit: $('#es-wartezeit').value, neustart_fenster: $('#es-neustart').value, spaet_max: $('#es-spaet').value,
-    obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked }, updates: { pruefen: $('#es-updates').checked },
+    obs: { an: $('#es-obs-an').checked }, fenster: { in_leiste: $('#es-leiste').checked, navigation: $('#es-navigation').value }, updates: { pruefen: $('#es-updates').checked },
     benachrichtigung: { fehler: $('#es-bn-fehler').checked, erfolg: $('#es-bn-erfolg').checked } });
+  navigationSetzen(E.fenster);
   if (Z.autostart_moeglich && $('#es-autostart').checked !== Z.autostart) await api('autostart_setzen', $('#es-autostart').checked);
   meldung('#es-meldung', 'Gespeichert', 'ok'); zustandLaden();
 }, '#es-meldung'));
@@ -1253,7 +1310,7 @@ $('#versionen').addEventListener('click', e => { if (e.target.id === 'versionen'
 
 // ---------- Start ----------
 (async () => {
-  await bereit; await zustandLaden(); await einrichtungFuellen(true); await protokollHolen();
+  await bereit; await zustandLaden(); await einrichtungFuellen(true); if (E) navigationSetzen(E.fenster); await protokollHolen();
   TI = await versuch(() => api('tutorial_inhalt')); await tfLaden();
   const v = await versuch(() => api('versionen')); const neuVersion = v && v.neu && v.neu.length;
   if (neuVersion) { tfPopupSitzung = true; versionenOeffnen(v); }   // einmal nach einem Update (das Fragen-Pop-up kommt dann beim Klick auf „Einrichtung“)

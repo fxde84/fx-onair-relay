@@ -8,22 +8,27 @@
 <script src="symbole.js" defer></script>
 <script src="emoji.js" defer></script>
 <script src="editor.js" defer></script>
+<script src="embed.js" defer></script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <header class="kopf">
   <div class="marke">FXDE84 <span class="akzent">Live-Posting</span><span class="testprofil-marke" id="kopf-testprofil" title="Testprofil: eigene Daten und Zugänge – deine echte Einrichtung bleibt unberührt" hidden>Testprofil</span></div>
   <nav class="nav" aria-label="Bereiche">
-    <button class="nav-knopf aktiv" data-seite="uebersicht">Übersicht</button>
-    <button class="nav-knopf" data-seite="einrichtung">Einrichtung<span class="nav-zahl" id="ei-offen" hidden></span></button>
-    <button class="nav-knopf" data-seite="vorlagen">Vorlagen</button>
-    <button class="nav-knopf rechts" data-seite="protokoll">Protokoll<span class="nav-zahl" id="pr-neu" hidden></span></button>
-    <button class="nav-knopf" data-seite="einstellungen">Einstellungen</button>
+    <button class="nav-knopf aktiv" data-seite="uebersicht"><span class="nav-name">Übersicht</span></button>
+    <button class="nav-knopf" data-seite="einrichtung"><span class="nav-name">Einrichtung</span><span class="nav-zahl" id="ei-offen" hidden></span></button>
+    <button class="nav-knopf" data-seite="vorlagen"><span class="nav-name">Vorlagen</span></button>
+    <button class="nav-knopf rechts" data-seite="protokoll"><span class="nav-name">Protokoll</span><span class="nav-zahl" id="pr-neu" hidden></span></button>
+    <button class="nav-knopf" data-seite="einstellungen"><span class="nav-name">Einstellungen</span></button>
   </nav>
   <button class="version-knopf" id="kopf-version" title="Versionen und Updates"><span id="kopf-version-text">v…</span><span class="version-neu" id="kopf-update" hidden>Update</span></button>
   <div class="live-marke" id="live-marke" title="Zustand der Live-Erkennung">nicht live</div>
 </header>
 
+<div class="rumpf">
+<aside class="seitenleiste" id="seitenleiste" aria-label="Navigation" hidden>
+  <button class="seite-klappen" id="seite-klappen" title="Navigation einklappen" aria-label="Navigation einklappen" aria-expanded="true"></button>
+</aside>
 <main class="haupt">
   <!-- Übersicht -->
   <section class="seite" id="s-uebersicht">
@@ -392,14 +397,24 @@
           <p class="gedimmt klein" id="vo-bild-hinweis"></p>
         </details>
         <details class="vo-bereich" id="vo-discord-extra">
-          <summary>Discord-Optionen <span class="gedimmt" id="vo-discord-stand"></span></summary>
+          <summary>Embed-Nachrichten <span class="gedimmt" id="vo-discord-stand"></span></summary>
           <label class="feld">Rollen-ID zum Anpingen (optional) <input id="vo-rolle" inputmode="numeric" placeholder="nur Ziffern"></label>
           <label class="haken"><input type="checkbox" id="vo-ping"> <span id="vo-ping-text">Rolle beim Live-Start anpingen</span></label>
           <p class="gedimmt klein" id="vo-discord-ziel"></p>
-          <label class="haken"><input type="checkbox" id="vo-karte"> Als Karte senden (Titel mit Link, Kategorie, großes Bild)</label>
+          <label class="haken"><input type="checkbox" id="vo-karte"> Als Embed-Nachricht senden (Absender, Embeds mit Titel, Feldern, Bildern, Link-Buttons)</label>
+          <div id="vo-embed-bereich" hidden>
+            <div class="eb-reiter" id="vo-embed-reiter" role="tablist" aria-label="Embed-Design">
+              <button class="eb-tab aktiv" type="button" role="tab" data-embed="haupt" aria-selected="true" id="vo-embed-tab-haupt">Live-Start</button>
+              <button class="eb-tab" type="button" role="tab" data-embed="ende" aria-selected="false">Nach dem Stream</button>
+            </div>
+            <p class="gedimmt klein" id="vo-embed-hilfe">In alle Felder passen Platzhalter wie {titel} oder {link}; {text} setzt deine Textvariante ein. Leere Felder fallen beim Senden weg.</p>
+            <div class="eb-editor" id="vo-embed"></div>
+            <ul class="hinweise" id="vo-embed-hinweise"></ul>
+            <button class="knopf-text" type="button" id="vo-embed-standard">Standard-Design wiederherstellen</button>
+          </div>
           <div id="vo-ende">
             <label class="haken"><input type="checkbox" id="vo-ende-an"> Nach dem Stream die Nachricht ändern (ohne Ping)</label>
-            <label class="feld">Text nach dem Stream <textarea id="vo-ende-text" rows="3" spellcheck="true"></textarea></label>
+            <label class="feld">Text nach dem Stream <span class="gedimmt klein">(als Embed: steckt in {text} des Designs „Nach dem Stream“)</span> <textarea id="vo-ende-text" rows="3" spellcheck="true"></textarea></label>
             <p class="gedimmt klein" id="vo-ende-hinweis">Die App ändert die Nachricht erst, wenn das Neustart-Fenster ohne Neustart vorbei ist. Platzhalter wie oben, dazu {dauer} (z. B. „2 Std. 15 Min.“).</p>
             <div class="vorschau discord" id="vo-ende-vorschau" aria-label="Vorschau nach dem Stream"></div>
           </div>
@@ -454,6 +469,7 @@
         <label class="haken"><input type="checkbox" id="es-leiste"> Fenster schließen = im Hintergrund weiterlaufen (Symbol neben der Uhr)</label>
         <label class="haken"><input type="checkbox" id="es-autostart"> Mit Windows starten (unsichtbar, nur Symbol)</label>
         <label class="haken"><input type="checkbox" id="es-updates"> Einmal täglich nach Updates suchen (fragt bei GitHub nach der neuesten Version)</label>
+        <label class="feld">Navigation <select id="es-navigation"><option value="oben">oben (Leiste im Kopf)</option><option value="seite">seitlich (einklappbar auf Symbole)</option></select></label>
         <label class="haken"><input type="checkbox" id="es-bn-fehler"> Windows-Benachrichtigung, wenn ein Post nicht klappt (Fehler, unklar, kein Zugang)</label>
         <label class="haken"><input type="checkbox" id="es-bn-erfolg"> … auch, wenn alles gepostet wurde</label>
         <p class="gedimmt klein" id="es-info"></p>
@@ -470,6 +486,7 @@
     <div class="knopfreihe"><button class="knopf knopf-rot" id="es-speichern">Speichern</button><span class="meldung" id="es-meldung"></span></div>
   </section>
 </main>
+</div>
 
 <footer class="fuss"><button class="protokoll-leiste" id="protokoll-leiste" title="Protokoll öffnen"></button></footer>
 

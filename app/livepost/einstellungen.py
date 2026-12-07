@@ -22,7 +22,9 @@ STANDARD = {
     "plattformen": {
         "discord": {"an": False, "pause": False, "geprueft": None, "rolle": "", "ping": True, "bild": "",
                     "ziel": "1",       # Discord-Kanal (Ziel) für die Live-Meldung; Ziel „1“ = Hauptkanal (geprueft oben gilt für ihn)
-                    "karte": False,    # als Karte (Embed) senden (0.12.0)
+                    "karte": False,    # als Embed-Nachricht senden (0.12.0)
+                    "nachricht": None,       # Embed-Design (0.13.0, discord.nachricht_pruefen); None = Standard (discord.standard)
+                    "ende_nachricht": None,  # Embed-Design „Nach dem Stream“; None = Kopie des Live-Designs, grau (discord.standard_ende)
                     "ende_aendern": False,   # nach dem Stream-Ende die Nachricht ändern (erst nach dem Neustart-Fenster, ohne Ping)
                     "ende_text": "⚫ **{kanal} war live** – {titel}\n🎮 {spiel} · {dauer}\n📼 Aufzeichnung: {link}",
                     "varianten": [], "text": "🔴 **{kanal} ist jetzt live!**\n{titel}\n🎮 {spiel}\n👉 {link}"},
@@ -49,28 +51,28 @@ STANDARD = {
     # Meldungen außer dem Live-Start: wohin (an je Plattform, Standard alles aus), Texte, Discord-Kanal und -Rolle
     "meldungen": {
         "video": {"plattformen": {"discord": False, "x": False, "facebook": False, "instagram": False},
-                  "discord_ziel": "1", "rolle": "", "ping": False, "karte": False,
+                  "discord_ziel": "1", "rolle": "", "ping": False, "karte": False, "nachricht": None,
                   "varianten": {"discord": [], "x": [], "facebook": [], "instagram": []},
                   "texte": {"discord": "🎬 **Neues Video von {kanal}!**\n{titel}\n👉 {link}",
                             "x": "🎬 Neues Video: {titel}\n\n{link}",
                             "facebook": "🎬 Neues Video ist online!\n{titel}\n\n👉 {link}",
                             "instagram": "🎬 Neues Video ist online!\n{titel}\n\nLink in der Bio 🔗"}},
         "short": {"plattformen": {"discord": False, "x": False, "facebook": False, "instagram": False},
-                  "discord_ziel": "1", "rolle": "", "ping": False, "karte": False,
+                  "discord_ziel": "1", "rolle": "", "ping": False, "karte": False, "nachricht": None,
                   "varianten": {"discord": [], "x": [], "facebook": [], "instagram": []},
                   "texte": {"discord": "📱 **Neuer Short von {kanal}!**\n{titel}\n👉 {link}",
                             "x": "📱 Neuer Short: {titel}\n\n{link}",
                             "facebook": "📱 Neuer Short!\n{titel}\n\n👉 {link}",
                             "instagram": "📱 Neuer Short ist online!\n{titel}\n\nLink in der Bio 🔗"}},
         "premiere": {"plattformen": {"discord": False, "x": False, "facebook": False, "instagram": False},
-                     "discord_ziel": "1", "rolle": "", "ping": False, "karte": False,
+                     "discord_ziel": "1", "rolle": "", "ping": False, "karte": False, "nachricht": None,
                   "varianten": {"discord": [], "x": [], "facebook": [], "instagram": []},
                      "texte": {"discord": "🎞️ **Premiere bei {kanal} – jetzt gemeinsam schauen!**\n{titel}\n👉 {link}",
                                "x": "🎞️ Premiere läuft: {titel}\nJetzt mitschauen und im Chat dabei sein!\n\n{link}",
                                "facebook": "🎞️ Premiere läuft jetzt!\n{titel}\n\nSchau mit und schreib im Chat 👉 {link}",
                                "instagram": "🎞️ Premiere läuft jetzt auf YouTube!\n{titel}\n\nLink in der Bio 🔗"}},
     },
-    "fenster": {"in_leiste": True},   # Fenster schließen = weiter im Hintergrund (Symbol neben der Uhr)
+    "fenster": {"in_leiste": True, "navigation": "oben", "seite_zu": False},   # navigation: oben | seite (0.13.0), seite_zu = Seitenleiste nur Symbole   # Fenster schließen = weiter im Hintergrund (Symbol neben der Uhr)
     "updates": {"pruefen": True},
     "benachrichtigung": {"fehler": True, "erfolg": False},   # Windows-Benachrichtigung nach einer Post-Runde (0.12.0, hinweis.py)     # einmal täglich bei GitHub nach einer neuen Version fragen (updates.py)
     "zuletzt_variante": {},           # Textvarianten: zuletzt benutzte Nummer je Meldung und Plattform, z. B. {"live:discord": 2}

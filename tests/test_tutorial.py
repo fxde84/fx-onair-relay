@@ -87,8 +87,8 @@ pruefe("Screenshot als data:-Adresse, nur bekannte Kennungen", (T.bild_daten("yt
 # ================= API (laufende App) =================
 frisch()
 s = api("tutorial_stand")
-pruefe("frisch: keine Antworten, alle Karten, Plan nur OBS und Kanal", not s["start_fertig"] and s["karten"] == ["obs", "discord", "x", "meta", "twitch", "youtube", "kick", "stream", "an"]
-       and [p["id"] for p in s["plan"]] == ["obs", "kanal"] and not s["popup_weg"] and not s["aus"], s)
+pruefe("0.13 frisch: keine Antworten → keine Karten (nur „Plattform hinzufügen“), kein Plan", not s["start_fertig"] and s["karten"] == []
+       and s["plan"] == [] and not s["popup_weg"] and not s["aus"], s)
 pruefe("frisch: Vorbelegung leer (nichts eingerichtet)", s["vorbelegung"] == {"programm": "", "streamen": [], "posten": []}, s["vorbelegung"])
 pruefe("Wunsch 15: „posten“ ohne Antwort abgelehnt", "mindestens eine" in (api_fehler("tutorial_antworten", {"programm": "obs", "streamen": ["twitch"], "posten": []}, "start") or ""))
 pruefe("unbekannte Antwort abgelehnt", "Unbekannte" in (api_fehler("tutorial_antworten", {"programm": "vlc", "streamen": ["twitch"], "posten": ["x"]}, "start") or ""))

@@ -2,6 +2,17 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben).
 
+## 0.13.0 – 07.12.2026
+- Neu: Embed-Nachrichten für Discord (Vorlagen → Discord → „Embed-Nachrichten“) mit sichtbarem Editor im Discord-Look:
+  - Absender-Name und -Bild, Text über den Embeds.
+  - Bis zu 10 Embeds mit Farbe, Autor, Titel und Link, Beschreibung, bis zu 25 Feldern, Vorschaubild, großem Bild, Fußzeile und Zeitstempel.
+  - Bis zu 5 Link-Buttons.
+  - Platzhalter in allen Feldern, {text} setzt deine Textvariante ein.
+  - Beim Live-Start gibt es ein eigenes Design „Nach dem Stream“.
+- Neu: Navigation wahlweise seitlich und auf Symbole einklappbar (Einstellungen → Programm).
+- Geändert: Solange die Einstiegsfragen offen sind, zeigt die Einrichtung nur „Plattform hinzufügen“ und das Tutorial nur einen Hinweis. Übersicht und „Posten beim Live-Start“ zeigen dann nur schon Eingerichtetes.
+- Geändert: Einstellungen mittig. Im schmalen Fenster steht die Navigation in einer eigenen Zeile unter dem Titel.
+
 ## 0.12.0 – 07.12.2026
 - Neu: Discord-Nachrichten als Karte – Titel mit Link, dein Text, Kategorie, großes Bild, violette Leiste. Einzeln einschaltbar für Live-Start, Videos, Shorts und Premieren (Vorlagen → Discord-Optionen).
 - Neu: Nach dem Stream ändert die App die Discord-Nachricht vom Live-Start, z. B. „war live – Aufzeichnung“, ohne den Rollen-Ping. Das passiert erst, wenn das Neustart-Fenster vorbei ist. Neuer Platzhalter {dauer}.
