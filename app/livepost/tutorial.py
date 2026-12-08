@@ -366,12 +366,16 @@ def stand(tut, kp, eingerichtet):
         alle = all(s["erledigt"] for s in liste)
         if alle and liste: offen_fragen = []          # schon fertig (z. B. Test geklappt): nicht mehr nachfragen
         # „fast“: nur noch Schritte mit Kontrollpunkt offen – Grund „datenschutz“ (nur Pflicht offen, wie bisher), „test“ (Wunsch 39: nur der Test
-        # in der App fehlt) oder „beides“. Ohne irgendeinen erledigten Schritt nur bei offenen Pflicht-Schritten (wie bisher).
-        kps = {s["id"]: bool(s["kontrollpunkte"]) for s in schritte}
+        # in der App fehlt), „app“ (0.18.2: offen sind nur Schritte ohne Test, z. B. Kanal speichern, einschalten) oder „beides“ (Test und Pflicht).
+        # Ohne irgendeinen erledigten Schritt nur bei offenen Pflicht-Schritten (wie bisher).
+        kps = {s["id"]: s["kontrollpunkte"] for s in schritte}
         offen = [s for s in liste if not s["erledigt"]]
-        pflicht_offen, test_offen = any(s["pflicht"] for s in offen), any(not s["pflicht"] for s in offen)
+        pflicht_offen = any(s["pflicht"] for s in offen)
+        rest = [s for s in offen if not s["pflicht"]]
+        mit_test = any(k.startswith("testen:") for s in rest for k in kps[s["id"]])
         fast = bool(offen) and all(kps[s["id"]] for s in offen) and (pflicht_offen or any(s["erledigt"] for s in liste))
-        fast_grund = ("beides" if pflicht_offen and test_offen else "datenschutz" if pflicht_offen else "test") if fast else ""
+        fast_grund = ("" if not fast else "beides" if pflicht_offen and rest else "datenschutz" if pflicht_offen
+                      else "test" if mit_test else "app")
         status = "fertig" if alle else "fast" if fast else \
                  "angefangen" if any(s["erledigt"] for s in liste) or b["id"] in stellen or any(antworten.get(f) for f in eigene) else "offen"
         plan.append({"id": b["id"], "titel": b["titel"], "schritte": liste, "stelle": stelle, "fragen": offen_fragen, "status": status, "fast_grund": fast_grund,

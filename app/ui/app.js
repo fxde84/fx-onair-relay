@@ -587,7 +587,8 @@ const KP_NAME = { 'testen:obs': 'OBS-Test geklappt', 'testen:discord': 'Discord-
   'anmelden:youtube': 'Bei YouTube angemeldet', 'testen:youtube': 'YouTube-Test geklappt', 'speichern:kick': 'Kick gespeichert', 'testen:kick': 'Kick-Test geklappt',
   'datenschutz:ausfuellen': 'Datenschutz-Text erzeugt', 'datenschutz:ausfuellen-youtube': 'Datenschutz-Text (YouTube) erzeugt', 'datenschutz:pruefen': 'Datenschutz-Seite geprüft',
   'kanal:ausgefuellt': 'Kanal und Link gespeichert', 'einschalten:eine': 'Eine Plattform eingeschaltet' };
-const B_STATUS = { fertig: ['fertig ✔', 'ok'], fast: ['fast fertig – Datenschutzerklärung offen', 'fast'], angefangen: ['', ''], offen: ['', ''] };
+// 0.18.2: testen:obs gilt für das gewählte Programm (Streamlabs, Meld, PRISM, vMix …) – Name aus dem Zustand
+function kpName(k) { return k === 'testen:obs' ? `${progKurz(Z)}-Test geklappt` : KP_NAME[k] || k; }
 
 // Markdown aus den Tutorial-Dateien, sicher als DOM (nur Absätze, Listen, Tabellen, **fett**, `code`).
 // 0.18.0: Eine Zeile nur mit [[bild: kennung]] (Muster wie pruefen.BILDMARKE) wird zum Bild – direkt nach einem Listenpunkt
@@ -807,9 +808,16 @@ $('#tf-zoom').addEventListener('click', () => { $('#tf-zoom').hidden = true; });
 // im schmalen Tutorial (Container-Abfrage) steht die Leiste waagerecht oben. Ein Tab je Baustein im Plan, mit Symbol, Titel und Stand.
 const TAB_STAND = { fertig: 'fertig' };
 // 0.18.1 (Wunsch 39): „fast“ hat einen Grund – Datenschutzerklärung offen (wie bisher), Test in der App fehlt, oder beides
-const FAST_KURZ = { datenschutz: 'fast fertig – Datenschutzerklärung offen', test: 'fast fertig – Test in der App fehlt', beides: 'fast fertig – Test und Datenschutzerklärung offen' };
+// 0.18.2: „app“ = offen sind nur Schritte, die die App ohne Test prüft (z. B. Kanal speichern, Plattform einschalten)
+const FAST_KURZ = { datenschutz: 'fast fertig – Datenschutzerklärung offen', test: 'fast fertig – Test in der App fehlt', beides: 'fast fertig – Test und Datenschutzerklärung offen',
+  app: 'fast fertig – in der App fehlt noch etwas' };
 const FAST_SATZ = { datenschutz: 'Fast fertig – die Datenschutzerklärung ist noch offen.', test: 'Fast fertig – der Test in der App fehlt noch.',
   beides: 'Fast fertig – der Test in der App und die Datenschutzerklärung fehlen noch.' };
+function fastSatz(p) {
+  if (p.fast_grund !== 'app') return FAST_SATZ[p.fast_grund] || FAST_SATZ.datenschutz;
+  const o = p.schritte.find(x => !x.erledigt);
+  return `Fast fertig – in der App fehlt noch: ${o ? tfSchritt(o.id).titel : 'ein Schritt'}.`;
+}
 function tfTabStand(p) { return p.status === 'fertig' ? ['✔', 'ok'] : p.status === 'fast' ? ['●', 'fast'] : [`${p.erledigt}/${p.gesamt}`, '']; }
 function tfZeichnen() {
   const aus = !TS || TS.aus;
@@ -878,7 +886,7 @@ function tfBausteinInhalt(p) {
   const ids = p.schritte.map(s => s.id), pos = Math.max(0, ids.indexOf(p.stelle)), s = tfSchritt(ids[pos]), st = p.schritte[pos];
   const teile = [];
   if (p.status === 'fertig') teile.push(el('p', { klasse: 'tf-fertig' }, p.auto ? 'Erledigt ✔ – der Test hat geklappt.' : 'Alle Schritte erledigt ✔'));
-  if (p.status === 'fast') teile.push(el('p', { klasse: 'tf-frueh', id: 'tf-fast' }, FAST_SATZ[p.fast_grund] || FAST_SATZ.datenschutz));
+  if (p.status === 'fast') teile.push(el('p', { klasse: 'tf-frueh', id: 'tf-fast' }, fastSatz(p)));
   teile.push(el('details', { klasse: 'tf-auf' }, el('summary', {}, `Alle Schritte (${p.erledigt} von ${p.gesamt} erledigt)`),
     el('ol', { klasse: 'tf-liste', id: 'tf-liste' }, p.schritte.map((x, i) => el('li', {}, el('button', { klasse: (x.erledigt ? 'erledigt' : '') + (i === pos ? ' aktuell' : ''), 'data-zu': x.id,
       onclick: () => { tfFrueh = null; tfMerken({ stelle: { [p.id]: x.id } }); } }, el('span', {}, x.erledigt ? '✔' : i === pos ? '→' : '○'), el('span', {}, `${i + 1}. ${tfSchritt(x.id).titel}`)))))));
@@ -898,7 +906,7 @@ function tfSchrittAnsicht(p, s, st, pos) {
   const kps = s.kontrollpunkte || [];
   const weiterGeht = !s.pflicht || st.kp_ok;
   // 0.18.1 (Wunsch 39): Schritte mit Kontrollpunkt hakt nur der echte Test ab – „Weiter“ blättert dort nur, kein „Hab ich schon“
-  const mitTest = kps.length > 0;
+  const mitTest = kps.length > 0, echterTest = kps.some(k => k.startsWith('testen:'));
   const weiter = async (alsErledigt) => {
     const teil = {}; tfFrueh = null;
     if (alsErledigt && !mitTest && !st.erledigt) teil.erledigt = { [s.id]: true };
@@ -915,8 +923,10 @@ function tfSchrittAnsicht(p, s, st, pos) {
   if (kps.includes('datenschutz:pruefen')) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-seite', onclick: seiteOeffnen }, 'Seitenprüfung öffnen'));
   knoepfe.push(el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-weiter', disabled: !weiterGeht, title: weiterGeht ? '' : 'Pflicht-Schritt: erst, wenn die Prüfung geklappt hat',
     onclick: () => weiter(true) }, letzter ? 'Fertig' : 'Weiter'));
-  if (mitTest && !s.pflicht && !st.erledigt) knoepfe.push(el('span', { klasse: 'gedimmt klein', id: 'tf-selbst' }, 'Wird von selbst abgehakt, sobald der Test geklappt hat.'));
-  const WIE = { kontrollpunkt: kps.some(k => k.startsWith('testen:')) ? 'erledigt ✔ (Test geklappt)' : 'erledigt ✔ (Prüfung geklappt)', manuell: 'erledigt ✔', auto: 'erledigt ✔ (Test geklappt)' };
+  if (mitTest && !s.pflicht && !st.erledigt) knoepfe.push(el('span', { klasse: 'gedimmt klein', id: 'tf-selbst' },
+    echterTest ? 'Wird von selbst abgehakt, sobald der Test geklappt hat.' : 'Wird von selbst abgehakt, sobald es in der App erledigt ist.'));
+  const WIE = { kontrollpunkt: echterTest ? 'erledigt ✔ (Test geklappt)' : s.pflicht ? 'erledigt ✔ (Prüfung geklappt)' : 'erledigt ✔ (in der App erledigt)',
+    manuell: 'erledigt ✔', auto: 'erledigt ✔ (Test geklappt)' };
   return el('article', { klasse: 'tf-schritt', 'data-schritt': s.id },
     el('p', { klasse: 'tf-ort' }, [b.titel, s.abschnitt].filter(Boolean).join(' › ') + ` · Schritt ${pos + 1} von ${p.gesamt}` + (st.erledigt ? ' · ' + WIE[st.wie] : '')),
     el('h3', {}, s.titel),
@@ -929,7 +939,7 @@ function tfSchrittAnsicht(p, s, st, pos) {
     s.begriffe.filter(x => TI.begriffe[x]).map(x => el('details', { klasse: 'tf-begriff', 'data-begriff': x }, el('summary', {}, TI.begriffe[x].titel), md(TI.begriffe[x].text))),
     el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Woran erkenne ich, dass ich das schon habe?'), md(s.woran)),
     el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Typische Fehler'), md(s.fehler)),
-    kps.length ? el('ul', { klasse: 'tf-kp' }, kps.map(k => el('li', { klasse: TS.kontrollpunkte[k] ? 'ok' : '' }, (TS.kontrollpunkte[k] ? '✔ ' : '○ ') + (KP_NAME[k] || k)))) : null,
+    kps.length ? el('ul', { klasse: 'tf-kp' }, kps.map(k => el('li', { klasse: TS.kontrollpunkte[k] ? 'ok' : '' }, (TS.kontrollpunkte[k] ? '✔ ' : '○ ') + kpName(k)))) : null,
     st.wie === 'manuell' && !mitTest ? el('button', { klasse: 'knopf-text klein', id: 'tf-offen', onclick: () => tfMerken({ erledigt: { [s.id]: false } }) }, 'Doch nicht erledigt') : null,
     el('div', { klasse: 'knopfreihe' }, knoepfe));
 }

@@ -92,11 +92,23 @@ d = b39("meta", {"meta:seiten_suchen": True, "meta:seite_waehlen": True, "testen
 pruefe("Wunsch 39 Prüffall 8: Datenschutz offen, Tests geklappt → „fast“ mit eigenem Grund", d["status"] == "fast" and d["fast_grund"] == "datenschutz", d)
 d = b39("meta", {"datenschutz:ausfuellen": True}, ALLE39)
 pruefe("… Datenschutz und Test offen → „fast“, Grund „beides“", d["status"] == "fast" and d["fast_grund"] == "beides", d)
+# 0.18.2: „fast“ bei Schritten ohne Test (Kanal, sobald kanal.md die Kontrollpunkte trägt) – Texte hier nur im Speicher ergänzt
+kb = next(x for x in I["bausteine"] if x["id"] == "kanal"); kp_alt = {x["id"]: x["kontrollpunkte"] for x in kb["schritte"]}
+KP_KANAL = {"kanal-links": ["kanal:ausgefuellt"], "kanal-einschalten": ["einschalten:eine"]}
+for x in kb["schritte"]: x["kontrollpunkte"] = KP_KANAL.get(x["id"], x["kontrollpunkte"])
+try:
+    d = b39("kanal", {"kanal:ausgefuellt": True}, ALLE39)
+    pruefe("0.18.2: Kanal gespeichert, keine Plattform an → „fast“, Grund „app“ (kein Test)", d["status"] == "fast" and d["fast_grund"] == "app"
+           and not s39(d, "kanal-einschalten")["erledigt"] and s39(d, "kanal-links")["wie"] == "kontrollpunkt", d)
+    pruefe("… beides erfüllt → „fertig“", b39("kanal", {"kanal:ausgefuellt": True, "einschalten:eine": True})["status"] == "fertig")
+finally:
+    for x in kb["schritte"]: x["kontrollpunkte"] = kp_alt[x["id"]]
 kp_ids = {s["id"] for b in I["bausteine"] for s in b["schritte"] if s["kontrollpunkte"]}
 st = T.stand({"antworten": WEGE[1], "erledigt": {s: True for s in T.sichtbare_schritte(WEGE[1])}}, {}, set())
 pruefe("Wunsch 39: Regel allgemein – kein Schritt mit Kontrollpunkt zählt ohne Kontrollpunkt (alle Bausteine), keiner „fertig“ außer ohne Kontrollpunkt",
        all(not x["erledigt"] for p in st["plan"] for x in p["schritte"] if x["id"] in kp_ids)
-       and all(p["status"] == ("fast" if any(x["id"] in kp_ids for x in p["schritte"]) else "fertig") for p in st["plan"]), [(p["id"], p["status"]) for p in st["plan"]])
+       and all(p["status"] == ("fertig" if not any(x["id"] in kp_ids for x in p["schritte"]) else "fast" if any(x["id"] not in kp_ids for x in p["schritte"])
+                               else "offen") for p in st["plan"]), [(p["id"], p["status"]) for p in st["plan"]])   # nur Kontrollpunkt-Schritte, nichts erfüllt → nicht „fast“
 
 W = {"name": "Erika Beispiel", "email": "erika@example.org", "kanal": "ErikaLive", "app_name": "FX OnAir Relay", "anbieter": "Google Sites"}
 WY = {"name": "Erika Beispiel", "email": "erika@example.org", "youtube_kanal": "ErikaLive", "google_app_name": "FX OnAir Relay", "anbieter": "Google Sites", "anschrift": "Weg 1, 12345 Ort"}
@@ -310,6 +322,10 @@ with sync_playwright() as pw:
     s.click('#tf-tabs [data-baustein="obs"]'); s.wait_for_selector("#tf-fast")
     pruefe("UI Wunsch 39: Satz „Fast fertig – der Test in der App fehlt noch.“, kein „Doch nicht erledigt“", s.inner_text("#tf-fast") == "Fast fertig – der Test in der App fehlt noch."
            and s.locator("#tf-offen").count() == 0)
+    pruefe("UI 0.18.2: Kontrollpunkt heißt nach dem Programm („OBS-Test geklappt“)", "OBS-Test geklappt" in s.inner_text(".tf-kp"), s.inner_text(".tf-kp"))
+    api("einstellungen_speichern", {"programm": {"art": "streamlabs"}}); s.reload(); s.wait_for_selector(".tf-kp")
+    pruefe("… mit Streamlabs gewählt: „Streamlabs-Test geklappt“", "Streamlabs-Test geklappt" in s.inner_text(".tf-kp"), s.inner_text(".tf-kp"))
+    api("einstellungen_speichern", {"programm": {"art": ""}}); s.reload(); s.wait_for_selector(".tf-kp")
 
     # Meta: Fragen zu Beginn des Bausteins, dann „zu früh geklickt“ (Prüffall 3)
     s.click('#tf-tabs [data-baustein="meta"]'); s.wait_for_selector("#tf-bfragen")

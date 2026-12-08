@@ -2,6 +2,10 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
 
+## 0.18.2 – 08.12.2026
+- Einrichtung, Tutorial: Beim Schritt „Programm verbinden“ steht jetzt der Name deines Programms, z. B. „Streamlabs-Test geklappt“ statt immer „OBS-Test geklappt“.
+- Vorbereitet für den Baustein „Dein Kanal & Einschalten“: Fehlt dort nur noch etwas in der App (Kanal speichern oder eine Plattform einschalten), steht „Fast fertig – in der App fehlt noch: …“ mit dem offenen Schritt – nicht mehr „der Test fehlt“, denn da wird nichts getestet. Sichtbar, sobald die Tutorial-Texte dafür nachgezogen sind.
+
 ## 0.18.1 – 08.12.2026
 - Einrichtung, Tutorial: Ein Schritt, den die App selbst prüfen kann (z. B. „Zugang testen“), wird **nur noch abgehakt, wenn der Test wirklich geklappt hat**. Bisher reichte „Weiter“ – dann stand „Alle Schritte erledigt ✔“, obwohl z. B. kein Discord-Webhook eingetragen war.
   - Bei diesen Schritten gibt es kein „Hab ich schon“ mehr. „Weiter“ blättert nur weiter. Daneben steht: „Wird von selbst abgehakt, sobald der Test geklappt hat.“

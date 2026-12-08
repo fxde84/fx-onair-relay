@@ -40,8 +40,10 @@ api("tutorial_merken", {"aktiv": "twitch"})
 pruefe("… beim gemerkten Baustein", api("start_ziel")["baustein"] == "twitch")
 alle = {x["id"]: True for p in s["plan"] for x in p["schritte"]}
 s = api("tutorial_merken", {"erledigt": alle})
-pruefe("Wunsch 39: alles nur angeklickt → Bausteine mit Test „fast“, Kanal fertig, Einrichtung bleibt Ziel",
-       [p["status"] for p in s["plan"]] == ["fast", "fast", "fast", "fertig"] and api("start_ziel")["ziel"] == "einrichtung", [p["status"] for p in s["plan"]])
+# Kanal: „fertig“, solange kanal.md keinen Kontrollpunkt hat; mit kanal:ausgefuellt/einschalten:eine (Tutorial-Chat) ist dort nichts erledigt → nicht „fast“
+kanal_kp = any(x["kontrollpunkte"] for b in api("tutorial_inhalt")["bausteine"] if b["id"] == "kanal" for x in b["schritte"])
+pruefe("Wunsch 39: alles nur angeklickt → Bausteine mit Kontrollpunkt „fast“, Einrichtung bleibt Ziel",
+       [p["status"] for p in s["plan"]][:3] == ["fast", "fast", "fast"] and s["plan"][3]["status"] in (("offen", "angefangen") if kanal_kp else ("fertig",)) and api("start_ziel")["ziel"] == "einrichtung", [p["status"] for p in s["plan"]])
 alles_einrichten()   # OBS, Discord (und X) getestet – über die Attrappen
 api("twitch_anmelden_start", TWITCH_CID); warten_bis(lambda: api("twitch_anmelde_status")["status"] == "ok", 15)
 api("twitch_testen"); warten_aufgabe(); s = api("tutorial_stand")
