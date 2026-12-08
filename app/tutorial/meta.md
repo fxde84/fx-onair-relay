@@ -41,7 +41,7 @@ Dass es so viele Etappen sind, liegt an Meta: Die Werkzeuge sind eigentlich für
 ### So geht's
 1. Nimm dir Zeit und mach die Einrichtung am **PC im Browser** (nicht am Handy). Nur die Instagram-Schritte gehen am Handy leichter.
 2. Lies bei jedem Schritt kurz „Warum brauchst du das?“ – dann weißt du später, was du eingerichtet hast.
-3. Wenn du einen Schritt schon erledigt hast, tippe auf **„Hab ich schon“**.
+3. Wenn du einen Schritt schon erledigt hast, tippe auf **„Hab ich schon“**. Schritte mit einem Test in der App (z. B. „Schlüssel in die App eintragen und Facebook testen“) hakt die App selbst ab, sobald der Test geklappt hat – dort gibt es diesen Knopf nicht.
 4. Klemmt es bei Meta (z. B. Meta sperrt etwas oder ein Menüpunkt fehlt bei dir): Du kannst den Meta-Teil **unterbrechen** und erst die anderen Plattformen fertig einrichten. Die App postet dort trotzdem.
 
 ### Woran erkenne ich, dass ich das schon habe?

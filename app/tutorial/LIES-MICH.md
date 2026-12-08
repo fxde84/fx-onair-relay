@@ -54,7 +54,7 @@ hinweis: sicherheit
 | Schlüssel | Pflicht | Bedeutung |
 |---|---|---|
 | `titel` | ja | Überschrift des Schritts |
-| `kontrollpunkt` | ja | Prüfung der App nach dem Schritt, z. B. `testen:x`. `–` = keine. Mehrere mit Komma. Erlaubte Kennungen: `doku/tutorial-schnittstelle.md` |
+| `kontrollpunkt` | ja | Prüfung der App nach dem Schritt, z. B. `testen:x`. `–` = keine. Mehrere mit Komma. Erlaubte Kennungen: `doku/tutorial-schnittstelle.md`. Ein Schritt mit Kontrollpunkt wird **nur** über den echten Zustand abgehakt (kein „Hab ich schon“, „Weiter“ blättert nur; seit App 0.18.1). Ohne Kontrollpunkt haken „Weiter“ und „Hab ich schon“ ab. Daher nur Kontrollpunkte setzen, die der Nutzer in der App erfüllen **kann**. |
 | `abschnitt` | nein | Gruppiert Schritte (z. B. „Instagram vorbereiten“) |
 | `ueberspringen_wenn` | nein | Schritt wird **nicht** gezeigt, wenn die Bedingung zutrifft |
 | `zeigen_wenn` | nein | Schritt wird **nur** gezeigt, wenn die Bedingung zutrifft |
@@ -62,7 +62,16 @@ hinweis: sicherheit
 | `link` | nein | Kennung aus `links.md` oder ein vorhandener App-Link (z. B. `x-konsole`). Mehrere mit Komma |
 | `hinweis` | nein | `sicherheit` oder `kosten` → hervorgehobener Kasten |
 | `begriffe` | nein | Kennungen aus `begriffe.md`, mit Komma getrennt → Erklär-Kästchen zu diesem Schritt |
-| `pflicht` | nein | `ja` = kein „Hab ich schon“, weiter erst, wenn der Kontrollpunkt geklappt hat. Braucht einen Kontrollpunkt. Nur sparsam einsetzen (heute: Datenschutzerklärung) |
+| `pflicht` | nein | `ja` = „Weiter“ ist gesperrt, bis der Kontrollpunkt geklappt hat (abgehakt wird ohnehin nur über den Kontrollpunkt, siehe oben). Braucht einen Kontrollpunkt. Nur sparsam einsetzen (heute: Datenschutzerklärung) |
+
+**„Fast fertig“ in der App** (seit 0.18.1/0.18.2): Sind in einem Baustein nur noch Schritte mit Kontrollpunkt offen, zeigt die App oben einen dieser Sätze – Texte sollten nichts anderes versprechen:
+
+| Fall (`fast_grund`) | Satz in der App |
+|---|---|
+| nur `testen:`-Schritte offen (`test`) | „Fast fertig – der Test in der App fehlt noch.“ |
+| nur andere Kontrollpunkt-Schritte offen, z. B. Kanal (`app`) | „Fast fertig – in der App fehlt noch: ‹Titel des ersten offenen Schritts›.“ |
+| nur Pflicht-Schritte offen (`datenschutz`) | „Fast fertig – die Datenschutzerklärung ist noch offen.“ |
+| Pflicht- und andere Kontrollpunkt-Schritte offen (`beides`) | „Fast fertig – der Test in der App und die Datenschutzerklärung fehlen noch.“ |
 
 Andere Felder sind nicht erlaubt (das Prüfskript meldet Tippfehler wie `ueberspringen_wen`). Jedes Feld nur einmal pro Schritt. Eine Bedingung ohne Inhalt (`zeigen_wenn:` und dann nichts) ist ein Fehler – Zeile dann ganz löschen.
 

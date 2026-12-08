@@ -9,7 +9,7 @@ quellen:
 ## Schritt: kanal-links
 titel: Kanalname und Links eintragen
 abschnitt: Dein Kanal
-kontrollpunkt: –
+kontrollpunkt: kanal:ausgefuellt
 
 ### Was machst du gerade?
 Du trägst deinen **Kanalnamen** und die **Links** zu deinen Streams ein und wählst, welcher Link in den Posts erscheint.
@@ -28,7 +28,7 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 6. Unter „Vorlagen“ in der **Vorschau** prüfen, ob Plattform und Link stimmen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Auf der Karte „Dein Kanal“ steht **„ausgefüllt“** (Kanalname und mindestens ein Link gespeichert), und die Vorschau zeigt die richtige Plattform.
+Auf der Karte „Dein Kanal“ steht **„ausgefüllt“** (Kanalname und mindestens ein Link gespeichert) – dann hakt sich der Schritt von selbst ab. Prüfe zusätzlich, dass die Vorschau die richtige Plattform zeigt.
 
 ### Typische Fehler
 - **Link ohne `https://`:** Manche Plattformen machen daraus keinen klickbaren Link. Immer mit `https://` eintragen.
@@ -37,7 +37,7 @@ Auf der Karte „Dein Kanal“ steht **„ausgefüllt“** (Kanalname und mindes
 ## Schritt: kanal-einschalten
 titel: Plattformen einschalten
 abschnitt: Fertig machen
-kontrollpunkt: –
+kontrollpunkt: einschalten:eine
 
 ### Was machst du gerade?
 Du schaltest die Plattformen ein, auf denen die App posten soll.
@@ -62,7 +62,7 @@ Aus Sicherheitsgründen postet die App **nirgends**, bevor du es ausdrücklich e
 7. Nach dem ersten echten Post auf Facebook/Instagram prüfen, ob er für **alle** sichtbar ist (abgemeldet oder mit dem Konto eines Freundes).
 
 ### Woran erkenne ich, dass ich das schon habe?
-In der Übersicht steht bei den Plattformen **„bereit – postet beim nächsten Live-Start“**, und bei „So würde gepostet“ steht **„würde posten“**.
+Der Schritt hakt sich **von selbst** ab, sobald mindestens **eine** Plattform auf **„An“** steht – den Schalter findest du in der Übersicht und auf der Karte „Einschalten“. Ganz fertig bist du, wenn in der Übersicht bei jeder Plattform, die posten soll, **„bereit – postet beim nächsten Live-Start“** steht und bei „So würde gepostet“ **„würde posten“**.
 
 ### Typische Fehler
 - **Instagram steht auf „kein Bild“:** Instagram braucht immer ein Bild (JPEG oder PNG, am besten quadratisch 1080 × 1080).
