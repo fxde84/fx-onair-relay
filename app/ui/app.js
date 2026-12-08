@@ -585,7 +585,8 @@ const KP_NAME = { 'testen:obs': 'OBS-Test geklappt', 'testen:discord': 'Discord-
   'meta:seiten_suchen': 'Seiten gesucht', 'meta:seite_waehlen': 'Facebook-Seite übernommen', 'testen:facebook': 'Facebook-Test geklappt',
   'testen:instagram': 'Instagram-Test geklappt', 'anmelden:twitch': 'Bei Twitch angemeldet', 'testen:twitch': 'Twitch-Test geklappt',
   'anmelden:youtube': 'Bei YouTube angemeldet', 'testen:youtube': 'YouTube-Test geklappt', 'speichern:kick': 'Kick gespeichert', 'testen:kick': 'Kick-Test geklappt',
-  'datenschutz:ausfuellen': 'Datenschutz-Text erzeugt', 'datenschutz:ausfuellen-youtube': 'Datenschutz-Text (YouTube) erzeugt', 'datenschutz:pruefen': 'Datenschutz-Seite geprüft' };
+  'datenschutz:ausfuellen': 'Datenschutz-Text erzeugt', 'datenschutz:ausfuellen-youtube': 'Datenschutz-Text (YouTube) erzeugt', 'datenschutz:pruefen': 'Datenschutz-Seite geprüft',
+  'kanal:ausgefuellt': 'Kanal und Link gespeichert', 'einschalten:eine': 'Eine Plattform eingeschaltet' };
 const B_STATUS = { fertig: ['fertig ✔', 'ok'], fast: ['fast fertig – Datenschutzerklärung offen', 'fast'], angefangen: ['', ''], offen: ['', ''] };
 
 // Markdown aus den Tutorial-Dateien, sicher als DOM (nur Absätze, Listen, Tabellen, **fett**, `code`).
@@ -804,7 +805,11 @@ $('#tf-zoom').addEventListener('click', () => { $('#tf-zoom').hidden = true; });
 // ----- Tutorial (rechts) -----
 // 0.18.0: zwei Spalten – Lesespalte (role=tabpanel, scrollt) und Tab-Leiste rechts (role=tablist, bleibt stehen);
 // im schmalen Tutorial (Container-Abfrage) steht die Leiste waagerecht oben. Ein Tab je Baustein im Plan, mit Symbol, Titel und Stand.
-const TAB_STAND = { fertig: 'fertig', fast: 'fast fertig – Datenschutzerklärung offen' };
+const TAB_STAND = { fertig: 'fertig' };
+// 0.18.1 (Wunsch 39): „fast“ hat einen Grund – Datenschutzerklärung offen (wie bisher), Test in der App fehlt, oder beides
+const FAST_KURZ = { datenschutz: 'fast fertig – Datenschutzerklärung offen', test: 'fast fertig – Test in der App fehlt', beides: 'fast fertig – Test und Datenschutzerklärung offen' };
+const FAST_SATZ = { datenschutz: 'Fast fertig – die Datenschutzerklärung ist noch offen.', test: 'Fast fertig – der Test in der App fehlt noch.',
+  beides: 'Fast fertig – der Test in der App und die Datenschutzerklärung fehlen noch.' };
 function tfTabStand(p) { return p.status === 'fertig' ? ['✔', 'ok'] : p.status === 'fast' ? ['●', 'fast'] : [`${p.erledigt}/${p.gesamt}`, '']; }
 function tfZeichnen() {
   const aus = !TS || TS.aus;
@@ -822,7 +827,7 @@ function tfZeichnen() {
   const p = tfPlan(TS.aktiv);
   if (p) lesen.push(tfBausteinInhalt(p));
   const tabs = TS.plan.map(x => {
-    const an = x.id === TS.aktiv, [st, stk] = tfTabStand(x), info = TAB_STAND[x.status] || `${x.erledigt} von ${x.gesamt} erledigt`;
+    const an = x.id === TS.aktiv, [st, stk] = tfTabStand(x), info = x.status === 'fast' ? FAST_KURZ[x.fast_grund] || FAST_KURZ.datenschutz : TAB_STAND[x.status] || `${x.erledigt} von ${x.gesamt} erledigt`;
     return el('button', { type: 'button', role: 'tab', klasse: 'tf-tab', id: 'tf-tab-' + x.id, 'data-baustein': x.id, 'aria-selected': an ? 'true' : 'false',
       'aria-controls': 'tf-panel', tabindex: an ? '0' : '-1', title: `${x.titel} – ${info}`, 'aria-label': `${x.titel}, ${info}`,
       onclick: () => { if (x.id === TS.aktiv) return; tfFrueh = null; tfMerken({ aktiv: x.id }); } },
@@ -873,7 +878,7 @@ function tfBausteinInhalt(p) {
   const ids = p.schritte.map(s => s.id), pos = Math.max(0, ids.indexOf(p.stelle)), s = tfSchritt(ids[pos]), st = p.schritte[pos];
   const teile = [];
   if (p.status === 'fertig') teile.push(el('p', { klasse: 'tf-fertig' }, p.auto ? 'Erledigt ✔ – der Test hat geklappt.' : 'Alle Schritte erledigt ✔'));
-  if (p.status === 'fast') teile.push(el('p', { klasse: 'tf-frueh' }, 'Fast fertig – die Datenschutzerklärung ist noch offen.'));
+  if (p.status === 'fast') teile.push(el('p', { klasse: 'tf-frueh', id: 'tf-fast' }, FAST_SATZ[p.fast_grund] || FAST_SATZ.datenschutz));
   teile.push(el('details', { klasse: 'tf-auf' }, el('summary', {}, `Alle Schritte (${p.erledigt} von ${p.gesamt} erledigt)`),
     el('ol', { klasse: 'tf-liste', id: 'tf-liste' }, p.schritte.map((x, i) => el('li', {}, el('button', { klasse: (x.erledigt ? 'erledigt' : '') + (i === pos ? ' aktuell' : ''), 'data-zu': x.id,
       onclick: () => { tfFrueh = null; tfMerken({ stelle: { [p.id]: x.id } }); } }, el('span', {}, x.erledigt ? '✔' : i === pos ? '→' : '○'), el('span', {}, `${i + 1}. ${tfSchritt(x.id).titel}`)))))));
@@ -892,15 +897,17 @@ function tfSchrittAnsicht(p, s, st, pos) {
   const b = tfBaustein(p.id), letzter = pos === p.schritte.length - 1;
   const kps = s.kontrollpunkte || [];
   const weiterGeht = !s.pflicht || st.kp_ok;
+  // 0.18.1 (Wunsch 39): Schritte mit Kontrollpunkt hakt nur der echte Test ab – „Weiter“ blättert dort nur, kein „Hab ich schon“
+  const mitTest = kps.length > 0;
   const weiter = async (alsErledigt) => {
     const teil = {}; tfFrueh = null;
-    if (alsErledigt && !s.pflicht && !st.erledigt) teil.erledigt = { [s.id]: true };
+    if (alsErledigt && !mitTest && !st.erledigt) teil.erledigt = { [s.id]: true };
     if (!letzter) teil.stelle = { [p.id]: p.schritte[pos + 1].id };
     else { const n = TS.plan.find(x => x.id !== p.id && x.status !== 'fertig' && TS.plan.indexOf(x) > TS.plan.indexOf(p)); if (n) teil.aktiv = n.id; }
     await tfMerken(teil);
   };
   const knoepfe = [el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-zurueck', disabled: pos === 0, onclick: () => { tfFrueh = null; tfMerken({ stelle: { [p.id]: p.schritte[pos - 1].id } }); } }, 'Zurück')];
-  if (!s.pflicht && !st.erledigt) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-habich', onclick: () => weiter(true) }, 'Hab ich schon'));
+  if (!mitTest && !st.erledigt) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-habich', onclick: () => weiter(true) }, 'Hab ich schon'));
   const karte = kps.map(k => TI.kp_karte[k]).find(Boolean) || Object.keys(TI.karte_schritt).find(k => TI.karte_schritt[k] === s.id);
   if (karte) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-karte', onclick: () => karteOeffnen(karte) }, 'Karte öffnen'));
   const form = kps.find(k => TI.vorlagen[k]);
@@ -908,7 +915,8 @@ function tfSchrittAnsicht(p, s, st, pos) {
   if (kps.includes('datenschutz:pruefen')) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-seite', onclick: seiteOeffnen }, 'Seitenprüfung öffnen'));
   knoepfe.push(el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-weiter', disabled: !weiterGeht, title: weiterGeht ? '' : 'Pflicht-Schritt: erst, wenn die Prüfung geklappt hat',
     onclick: () => weiter(true) }, letzter ? 'Fertig' : 'Weiter'));
-  const WIE = { kontrollpunkt: 'erledigt ✔ (Prüfung geklappt)', manuell: 'erledigt ✔', auto: 'erledigt ✔ (Test geklappt)' };
+  if (mitTest && !s.pflicht && !st.erledigt) knoepfe.push(el('span', { klasse: 'gedimmt klein', id: 'tf-selbst' }, 'Wird von selbst abgehakt, sobald der Test geklappt hat.'));
+  const WIE = { kontrollpunkt: kps.some(k => k.startsWith('testen:')) ? 'erledigt ✔ (Test geklappt)' : 'erledigt ✔ (Prüfung geklappt)', manuell: 'erledigt ✔', auto: 'erledigt ✔ (Test geklappt)' };
   return el('article', { klasse: 'tf-schritt', 'data-schritt': s.id },
     el('p', { klasse: 'tf-ort' }, [b.titel, s.abschnitt].filter(Boolean).join(' › ') + ` · Schritt ${pos + 1} von ${p.gesamt}` + (st.erledigt ? ' · ' + WIE[st.wie] : '')),
     el('h3', {}, s.titel),
@@ -922,7 +930,7 @@ function tfSchrittAnsicht(p, s, st, pos) {
     el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Woran erkenne ich, dass ich das schon habe?'), md(s.woran)),
     el('details', { klasse: 'tf-auf' }, el('summary', {}, 'Typische Fehler'), md(s.fehler)),
     kps.length ? el('ul', { klasse: 'tf-kp' }, kps.map(k => el('li', { klasse: TS.kontrollpunkte[k] ? 'ok' : '' }, (TS.kontrollpunkte[k] ? '✔ ' : '○ ') + (KP_NAME[k] || k)))) : null,
-    st.wie === 'manuell' ? el('button', { klasse: 'knopf-text klein', id: 'tf-offen', onclick: () => tfMerken({ erledigt: { [s.id]: false } }) }, 'Doch nicht erledigt') : null,
+    st.wie === 'manuell' && !mitTest ? el('button', { klasse: 'knopf-text klein', id: 'tf-offen', onclick: () => tfMerken({ erledigt: { [s.id]: false } }) }, 'Doch nicht erledigt') : null,
     el('div', { klasse: 'knopfreihe' }, knoepfe));
 }
 function tfHatMarke(s) { return [s.was, s.warum, s.so, s.woran, s.fehler].some(t => String(t || '').split('\n').some(z => BILDMARKE.test(z))); }

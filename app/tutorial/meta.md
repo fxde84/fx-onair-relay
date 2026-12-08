@@ -137,7 +137,6 @@ zeigen_wenn: posten=instagram
 ueberspringen_wenn: ig_konto=professionell
 kontrollpunkt: –
 begriffe: professionelles-konto
-bild: ig-kontotyp
 link: ig-hilfe-professionell
 
 ### Was machst du gerade?
@@ -152,6 +151,7 @@ Instagram lässt Programme nur bei professionellen Konten posten. Bei normalen, 
 1. Instagram-App öffnen → unten rechts auf **dein Profilbild**.
 2. Oben rechts die **drei Striche (☰)** antippen.
 3. Unter **„Für Professionals“** auf **„Kontotyp und Tools“** → **„Zu professionellem Konto wechseln“**.
+   [[bild: ig-kontotyp]]
 4. Eine **Kategorie** wählen, z. B. „Gaming-Videocreator“ oder „Videocreator“. Die Kategorie kannst du später auf deinem Profil auch ausblenden.
 5. Als Kontotyp **„Creator“** wählen → „Weiter“.
 6. Fragt Instagram nach einer **Facebook-Seite**: Hast du schon eine eigene Seite, kannst du sie hier verbinden. Sonst **„Überspringen“** – das machen wir später.
@@ -206,7 +206,6 @@ abschnitt: Facebook-Seite
 ueberspringen_wenn: fb_seite=eigene
 kontrollpunkt: –
 begriffe: facebook-seite
-bild: fb-seite-anlegen
 link: fb-seite-erstellen
 
 ### Was machst du gerade?
@@ -221,6 +220,7 @@ Du willst gar nicht auf Facebook posten, nur auf Instagram? Dann brauchst du die
 1. Auf facebook.com anmelden und **facebook.com/pages/create** öffnen (Knopf unten).
 2. **Name der Seite:** dein Kanalname.
 3. **Kategorie:** anfangen zu tippen, z. B. „Gaming-Videocreator“ oder „Videocreator“, und aus der Liste wählen.
+   [[bild: fb-seite-anlegen]]
 4. Optional eine kurze Beschreibung („Bio“).
 5. Auf **„Seite erstellen“** klicken.
 6. Profilbild und Titelbild hinzufügen (z. B. dein Kanal-Logo). Die übrigen Angaben kannst du überspringen.
@@ -238,7 +238,6 @@ abschnitt: Instagram mit der Seite verbinden
 zeigen_wenn: posten=instagram
 ueberspringen_wenn: ig_verbunden=ja & fb_seite=eigene
 kontrollpunkt: –
-bild: fb-verknuepfte-konten
 link: meta-hilfe-ig-verbinden
 
 ### Was machst du gerade?
@@ -250,6 +249,7 @@ Der Schlüssel, den die App später bekommt, gehört zur Facebook-Seite. Nur wen
 ### So geht's
 1. Auf facebook.com oben rechts auf dein Profilbild → **zu deiner Seite wechseln**.
 2. **„Einstellungen“** → **„Verknüpfte Konten“** → **„Instagram“**.
+   [[bild: fb-verknuepfte-konten]]
 3. **„Konto verbinden“** klicken und dich mit deinem Instagram-Konto anmelden.
 4. Fragt Meta, ob Instagram-Nachrichten im Facebook-Postfach erscheinen dürfen: Das ist egal für die App – wähle, was dir lieber ist.
 
@@ -266,7 +266,6 @@ titel: Ein Business-Portfolio anlegen
 abschnitt: Business-Portfolio
 ueberspringen_wenn: meta_business=ja-seite-drin | meta_business=ja-seite-fehlt
 kontrollpunkt: –
-bild: meta-portfolio-anlegen
 link: meta-business
 
 ### Was machst du gerade?
@@ -281,6 +280,7 @@ Keine Sorge wegen des Wortes „Business“: Du brauchst kein Gewerbe und keine 
 1. **business.facebook.com** öffnen und mit deinem Facebook-Konto anmelden.
 2. Meta fragt, ob du ein Business-Portfolio erstellen möchtest → **„Erstellen“** (oder „Konto erstellen“).
 3. **Name des Portfolios:** dein Kanalname. **Dein Name** und eine **E-Mail-Adresse**, unter der du erreichbar bist.
+   [[bild: meta-portfolio-anlegen]]
 4. Bestätigen und die E-Mail-Adresse über den Link in der Mail bestätigen.
 5. Danach unter **„Einstellungen“** → **„Unternehmensinfo“** die Angaben möglichst vollständig ausfüllen (z. B. Website oder Kanal-Link).
 
@@ -297,7 +297,6 @@ titel: Deine Facebook-Seite ins Portfolio aufnehmen
 abschnitt: Business-Portfolio
 ueberspringen_wenn: meta_business=ja-seite-drin & fb_seite=eigene
 kontrollpunkt: –
-bild: meta-portfolio-seiten
 link: meta-business-einstellungen
 
 ### Was machst du gerade?
@@ -310,6 +309,7 @@ Der „Roboter-Mitarbeiter“ kann später nur auf Dinge zugreifen, die in deine
 1. **business.facebook.com/settings** öffnen (Knopf unten) – das sind die Einstellungen deines Portfolios.
 2. Links **„Konten“** → **„Seiten“**.
 3. **„+ Hinzufügen“** → **„Eine Facebook-Seite hinzufügen“** (nicht „Zugriff anfragen“).
+   [[bild: meta-portfolio-seiten]]
 4. Deine Seite auswählen oder ihren Namen eintippen → **„Seite hinzufügen“**.
 
 **Teilt eine Agentur die Seite als Partner** mit deinem Portfolio (statt sie abzugeben), kannst du sie hier nicht selbst hinzufügen – sie erscheint nach der Freigabe von allein in der Liste. Dann ist dieser Schritt erledigt, sobald du sie dort siehst.
@@ -327,7 +327,6 @@ titel: Dein Instagram-Konto ins Portfolio aufnehmen
 abschnitt: Business-Portfolio
 zeigen_wenn: posten=instagram
 kontrollpunkt: –
-bild: meta-portfolio-instagram
 link: meta-business-einstellungen
 
 ### Was machst du gerade?
@@ -339,6 +338,7 @@ Genau wie bei der Seite: Was nicht im Portfolio liegt, kann der „Roboter-Mitar
 ### So geht's
 1. **business.facebook.com/settings** öffnen.
 2. Links **„Konten“** → **„Instagram-Konten“**.
+   [[bild: meta-portfolio-instagram]]
 3. **„+ Hinzufügen“** → den Bedingungen zustimmen → **„Instagram-Konto hinzufügen“**.
 4. Mit deinem Instagram-Konto anmelden und bestätigen.
 
@@ -355,7 +355,6 @@ titel: Dich als Meta-Entwickler registrieren
 abschnitt: Deine Meta-App
 ueberspringen_wenn: meta_entwickler=ja
 kontrollpunkt: –
-bild: meta-entwickler-start
 link: meta-entwickler
 
 ### Was machst du gerade?
@@ -366,6 +365,7 @@ Nur registrierte Entwickler dürfen Apps anlegen. Meta will dafür wissen, dass 
 
 ### So geht's
 1. **developers.facebook.com** öffnen (mit deinem Facebook-Konto angemeldet) → **„Jetzt starten“** („Get Started“).
+   [[bild: meta-entwickler-start]]
 2. Den **Plattform-Nutzungsbedingungen** zustimmen → „Weiter“.
 3. **Handynummer** und **E-Mail-Adresse** eingeben. Meta schickt an beide einen Code – beide eingeben.
 4. Bei der Frage nach deinem **Beruf** etwas Passendes wählen (z. B. „Creator“ oder „Sonstiges“). Das hat keine Auswirkungen.
@@ -382,7 +382,6 @@ titel: Deine eigene Meta-App anlegen
 abschnitt: Deine Meta-App
 kontrollpunkt: –
 begriffe: entwickler-app
-bild: meta-app-anwendungsfaelle
 link: meta-app-erstellen
 
 ### Was machst du gerade?
@@ -398,6 +397,7 @@ Meta will wissen, **wer** da postet und **was** dieses Programm darf. Jeder Nutz
    - **Immer:** **„Manage everything on your Page“** (alles auf deiner Seite verwalten).
    - **Nur wenn du auch auf Instagram posten willst**, zusätzlich: **„Manage messaging & content on Instagram“** (Nachrichten und Inhalte auf Instagram verwalten). Nur Facebook? Dann diesen **nicht** ankreuzen. Anwendungsfälle lassen sich später nicht mehr entfernen; hinzufügen geht aber jederzeit.
    → „Weiter“.
+   [[bild: meta-app-anwendungsfaelle]]
 4. **Unternehmen** („Business“): **dein Business-Portfolio** auswählen → „Weiter“.
 5. **Anforderungen** („Requirements“): nur durchlesen → „Weiter“.
 6. **Übersicht** („Overview“): prüfen → **„Go to dashboard“** (zum Dashboard).
@@ -416,7 +416,6 @@ Unter „Meine Apps“ steht deine App „FX OnAir Relay“. Öffnest du sie, si
 titel: Deiner App die nötigen Rechte geben
 abschnitt: Deine Meta-App
 kontrollpunkt: –
-bild: meta-app-rechte
 
 ### Was machst du gerade?
 Du legst fest, **was** deine Meta-App darf: **auf deiner Seite posten** – und wenn du willst, **auf Instagram veröffentlichen**. Jedes Recht hat einen technischen Namen. Für Facebook brauchst du die ersten drei, für Instagram zusätzlich die letzten zwei:
@@ -438,6 +437,7 @@ Ein Schlüssel kann später nur, was die App darf. Wir nehmen **nur so viel wie 
 3. **Nur für Instagram:** Zurück zu „Use cases“ → bei **„Manage messaging & content on Instagram“** auf **„Customize“**.
 4. Links **„API setup with Facebook login“** wählen (nicht „with Instagram login“!).
 5. Bei `instagram_basic` und `instagram_content_publish` auf **„Add“**.
+   [[bild: meta-app-rechte]]
 
 Eine **App-Prüfung** („App Review“) durch Meta brauchst du **nicht**: Die ist nur nötig, wenn fremde Leute deine App benutzen. Du benutzt sie nur selbst.
 
@@ -491,7 +491,6 @@ titel: Die Datenschutzerklärung kostenlos veröffentlichen (Google Sites)
 abschnitt: Datenschutzerklärung
 ueberspringen_wenn: datenschutz_seite=eigene
 kontrollpunkt: –
-bild: google-sites-veroeffentlichen
 link: google-sites
 
 ### Was machst du gerade?
@@ -507,6 +506,7 @@ Meta braucht eine **Internetadresse**, die jeder ohne Anmeldung öffnen kann –
 4. Auf der Seite oben in den Titelbereich **„Datenschutzerklärung“** schreiben.
 5. Rechts unter **„Einfügen“** auf **„Textfeld“** klicken, ins Textfeld klicken und den kopierten Text einfügen (**Strg + V**).
 6. Oben auf **„Veröffentlichen“** → eine **Webadresse** wählen (z. B. `datenschutz-deinname`) → **„Veröffentlichen“**.
+   [[bild: google-sites-veroeffentlichen]]
 7. Im Fenster „Im Web veröffentlichen“ steht bei „Wer darf meine Website ansehen?“ schon **„Jeder“** – das ist richtig. Steht dort etwas anderes: auf **„Verwalten“** klicken, oder oben auf **„Teilen“** → neben **„Veröffentlichte Website“** **„Öffentlich“** wählen → **„Fertig“**.
 8. Die Adresse der veröffentlichten Seite kopieren (beginnt mit `https://sites.google.com/view/…`). Du brauchst sie im nächsten Schritt.
 
@@ -559,7 +559,6 @@ Unter diesem Schritt steht **„✔ Datenschutz-Seite geprüft“**. In der Seit
 titel: Deine App „live“ schalten
 abschnitt: Deine Meta-App
 kontrollpunkt: –
-bild: meta-app-veroeffentlichen
 
 ### Was machst du gerade?
 Du schaltest deine App vom **Entwicklungsmodus** in den **Live-Modus**.
@@ -575,6 +574,7 @@ Für den Live-Modus verlangt Meta ein paar Angaben, vor allem die Adresse einer 
 3. Falls verlangt: **„User data deletion“** (Datenlöschung) – dort „Instructions URL“ wählen und **dieselbe Adresse** eintragen. Der Mustertext erklärt im Abschnitt „Löschung beantragen“, wie man die Löschung per E-Mail anfordert. **Kategorie** wählen (z. B. „Business and pages“) und ein **App-Symbol** hochladen (z. B. dein Logo, 1024 × 1024).
 4. **„Save changes“** (Änderungen speichern).
 5. Links auf **„Publish“** (Veröffentlichen) → die Liste abarbeiten, was noch fehlt → **„Go live“**. Bei älteren App-Dashboards gibt es stattdessen oben einen Schalter **„App Mode: Development / Live“**.
+   [[bild: meta-app-veroeffentlichen]]
 
 ### Woran erkenne ich, dass ich das schon habe?
 Oben in deiner App steht **„Live“** (oft mit grünem Punkt) statt „Development“ bzw. „In development“.
@@ -589,7 +589,6 @@ Oben in deiner App steht **„Live“** (oft mit grünem Punkt) statt „Develop
 titel: Einen „Roboter-Mitarbeiter“ (Systemnutzer) anlegen
 abschnitt: Schlüssel für die App
 kontrollpunkt: –
-bild: meta-systemnutzer-anlegen
 link: meta-business-einstellungen
 
 ### Was machst du gerade?
@@ -603,6 +602,7 @@ Würde die App mit **deinem** persönlichen Login posten, liefe der Schlüssel n
 2. Links **„Nutzer“** → **„Systemnutzer“**.
 3. **„+ Hinzufügen“**. Den Nutzungsbedingungen zustimmen, falls gefragt.
 4. **Name:** z. B. „FX OnAir Relay“. **Rolle:** **„Mitarbeiter“** (Employee) – nicht Admin. Er bekommt nur Zugriff auf das, was du ihm gleich ausdrücklich gibst.
+   [[bild: meta-systemnutzer-anlegen]]
 5. **„Systemnutzer erstellen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
@@ -618,7 +618,6 @@ Unter „Nutzer“ → „Systemnutzer“ steht „FX OnAir Relay“ (oder der N
 titel: Dem Roboter-Mitarbeiter App und Seite (und ggf. Instagram) geben
 abschnitt: Schlüssel für die App
 kontrollpunkt: –
-bild: meta-systemnutzer-assets
 
 ### Was machst du gerade?
 Du gibst dem Systemnutzer Zugriff auf genau das, was er braucht:
@@ -635,6 +634,7 @@ Ein neuer Systemnutzer darf erst einmal gar nichts. Nur was du ihm hier zuweist,
 4. Noch einmal **„Assets zuweisen“** → **Seiten** → deine Seite → **„Inhalte“** (Inhalte erstellen/verwalten) einschalten → speichern. Mehr braucht es normalerweise nicht.
 5. **Nur bei Instagram:** noch einmal **„Assets zuweisen“** → **Instagram-Konten** → dein Konto → **„Inhalte“** einschalten → speichern. Nur Facebook? Diesen Punkt auslassen.
 6. Seite neu laden und prüfen, dass App und Seite (und bei Instagram das Instagram-Konto) beim Systemnutzer stehen.
+   [[bild: meta-systemnutzer-assets]]
 
 ### Woran erkenne ich, dass ich das schon habe?
 Klickst du auf den Systemnutzer, siehst du in seiner Liste die App (mit voller Kontrolle) und die Seite (mit „Inhalte“) – und, wenn du Instagram nutzt, auch das Instagram-Konto.
@@ -654,7 +654,6 @@ abschnitt: Schlüssel für die App
 kontrollpunkt: –
 begriffe: token, berechtigungen
 hinweis: sicherheit
-bild: meta-token-erzeugen
 
 ### Was machst du gerade?
 Du lässt Meta einen **Schlüssel** (Token) für deinen Systemnutzer erzeugen. Das ist eine lange Zeichenkette, die mit „EAA…“ beginnt.
@@ -669,6 +668,7 @@ Mit diesem Schlüssel meldet sich FX OnAir Relay bei Meta an. Er verbindet alles
 2. **App:** deine App „FX OnAir Relay“ wählen.
 3. **Ablaufdatum:** **„Nie“** („Never“). „Nie“ heißt: Es gibt kein festes Ablaufdatum. Ungültig wird der Schlüssel trotzdem, wenn du ihn löschst, Rechte entziehst oder Meta die App sperrt.
 4. **Berechtigungen:** `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` – und **nur wenn du Instagram nutzt** zusätzlich `instagram_basic`, `instagram_content_publish`.
+   [[bild: meta-token-erzeugen]]
 5. **„Token generieren“**.
 6. Den Schlüssel mit **„Kopieren“** in die Zwischenablage nehmen und **sofort** im nächsten Schritt in FX OnAir Relay einfügen. Meta zeigt ihn dir nur dieses eine Mal.
 

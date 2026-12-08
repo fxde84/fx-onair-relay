@@ -101,7 +101,6 @@ In der Konsole siehst du deine App in der Liste.
 titel: Der App das Recht zum Posten geben („Read and write“)
 abschnitt: Deine X-App
 kontrollpunkt: –
-bild: x-rechte
 
 ### Was machst du gerade?
 Du stellst die Rechte deiner App von „nur lesen“ auf **„Read and write“** (lesen und schreiben).
@@ -116,6 +115,7 @@ Das ist die **häufigste Falle** bei X: Die Schlüssel merken sich die Rechte vo
 2. Bei **„User authentication settings“** auf **„Set up“** bzw. **„Edit“**.
 3. **App permissions:** **„Read and write“** wählen (nicht „Read and write and Direct message“).
 4. **Type of App:** **„Web App, Automated App or Bot“**.
+   [[bild: x-rechte]]
 5. **Website URL:** deine Kanal-Adresse, z. B. `https://www.twitch.tv/deinname`.
 6. **Callback URI / Redirect URL:** `http://127.0.0.1` – eine Adresse auf deinem eigenen PC. Das Feld ist Pflicht, FX OnAir Relay benutzt es aber nicht. Trag hier keine fremde Website ein.
 7. **„Save“** und die Rückfrage bestätigen.
@@ -134,7 +134,6 @@ abschnitt: Deine X-App
 kontrollpunkt: –
 begriffe: token, secret
 hinweis: sicherheit
-bild: x-schluessel
 
 ### Was machst du gerade?
 Du erzeugst vier Werte, die FX OnAir Relay zum Posten braucht:
@@ -161,6 +160,7 @@ Mit diesen vier Werten darf die App auf deinem Konto posten – ohne dein X-Pass
 2. Bei **„API Key and Secret“** („Consumer Keys“) auf **„Generate“** → beide Werte kopieren und gleich in FX OnAir Relay einfügen.
 3. Bei **„Access Token and Secret“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte kopieren und einfügen. Das Access Token muss **nach** dem Umstellen auf „Read and write“ erzeugt sein.
 4. Prüfen: Beim Access Token steht **„Created with Read and Write permissions“** (mit Lese- und Schreibrechten erzeugt).
+   [[bild: x-schluessel]]
 
 X zeigt die Werte nur einmal. Hast du einen verpasst und benutzt **nur FX OnAir Relay** diese App: einfach neu erzeugen.
 
@@ -178,7 +178,6 @@ titel: Guthaben aufladen und ein Ausgabenlimit setzen
 abschnitt: Guthaben
 kontrollpunkt: –
 hinweis: kosten
-bild: x-guthaben
 link: x-konsole
 
 ### Was machst du gerade?
@@ -191,6 +190,7 @@ Ohne Guthaben postet X nichts. Die Obergrenze schützt dich: Selbst wenn etwas s
 1. In der Konsole den Bereich für **Guthaben/Abrechnung** öffnen („Billing“ → „Credits“).
 2. Eine Zahlungsmethode hinterlegen und einen kleinen Betrag kaufen, z. B. **5 $**. Laut X gibt es nach dem ersten Kauf zurzeit einen Bonus.
 3. Ein **Ausgabenlimit pro Abrechnungszeitraum** setzen („spending limit“), z. B. 5 $. Ist es erreicht, blockiert X weitere Anfragen bis zum nächsten Zeitraum.
+   [[bild: x-guthaben]]
 4. **Automatisches Aufladen** („auto-recharge“) nur einschalten, wenn du willst – sonst lädst du einfach von Hand nach.
 
 ### Woran erkenne ich, dass ich das schon habe?

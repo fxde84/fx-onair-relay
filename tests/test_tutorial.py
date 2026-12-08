@@ -63,6 +63,41 @@ pruefe("1500 zufällige Antworten: sichtbare_fragen, sichtbare_schritte, fragen_
 pruefe("Pop-up-Fragen: programm, streamen, posten", T.fragen_fuer({}, "start") == ["programm", "streamen", "posten"])
 pruefe("Antworten auf nicht mehr gestellte Fragen zählen nicht (Wunsch 16)", "ig_konto" not in T.bereinigt({"posten": ["discord"], "ig_konto": "privat"}))
 
+# Wunsch 39 (0.18.1, Auftrag doku/tutorial-an-technik-2026-12-07-erledigt-nur-mit-test.md): „erledigt“ nur mit echtem Test
+A39 = antw(programm="streamlabs", streamen="twitch", posten="discord,facebook,instagram", discord_server="eigener", ig_konto="professionell", fb_profil="ja",
+           fb_seite="eigene", ig_verbunden="ja", meta_business="ja-seite-drin", meta_entwickler="ja", datenschutz_seite="eigene")
+def b39(bid, kp=None, erledigt=None):
+    return next(p for p in T.stand({"antworten": A39, "erledigt": erledigt or {}}, kp or {}, set())["plan"] if p["id"] == bid)
+def s39(p, sid): return next(x for x in p["schritte"] if x["id"] == sid)
+ALLE39 = {s: True for s in T.sichtbare_schritte(A39)}   # alter Stand: jeder Schritt per „Weiter“ abgehakt (auch dc-in-app)
+d = b39("discord", erledigt=ALLE39)
+pruefe("Wunsch 39 Prüffall 1/5: Discord alles per „Weiter“, kein Test → dc-in-app offen, Baustein „fast“ (Test fehlt)",
+       not s39(d, "dc-in-app")["erledigt"] and s39(d, "dc-in-app")["wie"] == "" and d["status"] == "fast" and d["fast_grund"] == "test"
+       and all(x["erledigt"] for x in d["schritte"] if x["id"] != "dc-in-app"), d)
+pruefe("… Schritte ohne Kontrollpunkt (dc-webhook) bleiben manuell abgehakt", s39(d, "dc-webhook")["wie"] == "manuell")
+d = b39("discord", {"testen:discord": True}, ALLE39)
+pruefe("Wunsch 39 Prüffall 2: Test geklappt → dc-in-app ✔ (Kontrollpunkt), Baustein „fertig“", d["status"] == "fertig" and s39(d, "dc-in-app")["wie"] == "kontrollpunkt"
+       and d["fast_grund"] == "", d)
+d = b39("discord", {"testen:discord": True})
+pruefe("Wunsch 39 Prüffall 6: eingerichtet, nichts angeklickt → alles ✔, „fertig“", d["status"] == "fertig" and d["auto"] and s39(d, "dc-in-app")["wie"] == "kontrollpunkt")
+pruefe("nichts angeklickt, kein Test → nicht „fast“", b39("discord")["status"] in ("offen", "angefangen"))
+d = b39("obs", erledigt=ALLE39)
+pruefe("Wunsch 39 Prüffall 7: Streamlabs-Karte – streamlabs-in-app erst mit testen:obs", not s39(d, "streamlabs-in-app")["erledigt"] and d["status"] == "fast"
+       and b39("obs", {"testen:obs": True}, ALLE39)["status"] == "fertig")
+KP_META = {"meta:seiten_suchen": True, "meta:seite_waehlen": True, "testen:facebook": True, "datenschutz:ausfuellen": True, "datenschutz:pruefen": True}
+d = b39("meta", KP_META, ALLE39)
+pruefe("… Meta mit Instagram: meta-in-app-instagram erst nach „Instagram testen“", not s39(d, "meta-in-app-instagram")["erledigt"] and s39(d, "meta-in-app")["erledigt"]
+       and d["status"] == "fast" and d["fast_grund"] == "test" and b39("meta", {**KP_META, "testen:instagram": True}, ALLE39)["status"] == "fertig", d)
+d = b39("meta", {"meta:seiten_suchen": True, "meta:seite_waehlen": True, "testen:facebook": True, "testen:instagram": True})
+pruefe("Wunsch 39 Prüffall 8: Datenschutz offen, Tests geklappt → „fast“ mit eigenem Grund", d["status"] == "fast" and d["fast_grund"] == "datenschutz", d)
+d = b39("meta", {"datenschutz:ausfuellen": True}, ALLE39)
+pruefe("… Datenschutz und Test offen → „fast“, Grund „beides“", d["status"] == "fast" and d["fast_grund"] == "beides", d)
+kp_ids = {s["id"] for b in I["bausteine"] for s in b["schritte"] if s["kontrollpunkte"]}
+st = T.stand({"antworten": WEGE[1], "erledigt": {s: True for s in T.sichtbare_schritte(WEGE[1])}}, {}, set())
+pruefe("Wunsch 39: Regel allgemein – kein Schritt mit Kontrollpunkt zählt ohne Kontrollpunkt (alle Bausteine), keiner „fertig“ außer ohne Kontrollpunkt",
+       all(not x["erledigt"] for p in st["plan"] for x in p["schritte"] if x["id"] in kp_ids)
+       and all(p["status"] == ("fast" if any(x["id"] in kp_ids for x in p["schritte"]) else "fertig") for p in st["plan"]), [(p["id"], p["status"]) for p in st["plan"]])
+
 W = {"name": "Erika Beispiel", "email": "erika@example.org", "kanal": "ErikaLive", "app_name": "FX OnAir Relay", "anbieter": "Google Sites"}
 WY = {"name": "Erika Beispiel", "email": "erika@example.org", "youtube_kanal": "ErikaLive", "google_app_name": "FX OnAir Relay", "anbieter": "Google Sites", "anschrift": "Weg 1, 12345 Ort"}
 pruefe("Formular Meta: gleicher Text wie die Referenz", T.vorlage_fuellen("datenschutz:ausfuellen", W, "02.12.2026") == P.vorlage_fuellen(O, W, "02.12.2026"))
@@ -211,6 +246,25 @@ s = api("tutorial_antworten", {"programm": "obs", "streamen": ["twitch"], "poste
 dc = next(p for p in s["plan"] if p["id"] == "discord")
 pruefe("… nach dem Beantworten: Discord sofort erledigt (Kontrollpunkt), keine Frage mehr", dc["status"] == "fertig" and dc["fragen"] == [], dc)
 pruefe("… Zugänge unverändert", api("zustand")["plattformen"]["discord"]["geprueft"] and api("zustand")["plattformen"]["facebook"]["geprueft"])
+# Wunsch 39 über die API: alter Stand, Prüffall 3 (Zugang löschen), neue Kontrollpunkte kanal:ausgefuellt und einschalten:eine
+s = api("tutorial_merken", {"erledigt": {x["id"]: True for x in dc["schritte"]}}); dc = next(p for p in s["plan"] if p["id"] == "discord")
+pruefe("Wunsch 39: dc-in-app per API „erledigt“ gemerkt, zählt aber über den Test (Kontrollpunkt)", dc["status"] == "fertig"
+       and next(x for x in dc["schritte"] if x["id"] == "dc-in-app")["wie"] == "kontrollpunkt", dc)
+api("zugang_loeschen", "discord"); s = api("tutorial_stand"); dc = next(p for p in s["plan"] if p["id"] == "discord")
+x = next(x for x in dc["schritte"] if x["id"] == "dc-in-app")
+pruefe("Wunsch 39 Prüffall 3: Discord-Zugang gelöscht → dc-in-app wieder offen, Baustein „fast“ (Test fehlt)", not x["erledigt"] and dc["status"] == "fast"
+       and dc["fast_grund"] == "test", dc)
+kp = api("kontrollpunkte_stand")
+pruefe("neue Kontrollpunkte kanal:ausgefuellt und einschalten:eine da, beide offen", not kp["kanal:ausgefuellt"]["erledigt"] and not kp["einschalten:eine"]["erledigt"], kp)
+api("einstellungen_speichern", {"stream": {"kanal": "ErikaLive"}})
+pruefe("… nur Kanalname, kein Link → kanal:ausgefuellt offen", not api("kontrollpunkte_stand")["kanal:ausgefuellt"]["erledigt"])
+api("einstellungen_speichern", {"stream": {"links": {"twitch": "https://twitch.tv/erikalive"}}})
+kp = api("kontrollpunkte_stand")
+pruefe("… Kanalname und ein Link → kanal:ausgefuellt erledigt, Text nennt den Kanal", kp["kanal:ausgefuellt"]["erledigt"] and "ErikaLive" in kp["kanal:ausgefuellt"]["text"], kp)
+api("plattform_schalten", "facebook", True); kp = api("kontrollpunkte_stand")
+pruefe("… Facebook „An“ → einschalten:eine erledigt", kp["einschalten:eine"]["erledigt"] and "Facebook" in kp["einschalten:eine"]["text"], kp)
+api("plattform_schalten", "facebook", False)
+pruefe("… wieder aus → einschalten:eine offen", not api("kontrollpunkte_stand")["einschalten:eine"]["erledigt"])
 pruefe("tutorial_bild: Screenshot über die API", (api("tutorial_bild", "yt-projekt-neu") or "").startswith("data:image/png") and api("tutorial_bild", "../../x") is None)
 i = api("tutorial_inhalt")
 pruefe("tutorial_inhalt: jeder Link eines Schritts steht in LINKS (Wunsch 1)", all(l in i["links"] for b in i["bausteine"] for x in b["schritte"] for l in x["links"]))
@@ -245,6 +299,17 @@ with sync_playwright() as pw:
     pruefe("UI: „Karte öffnen“ öffnet die OBS-Karte links, Tutorial bleibt sichtbar", s.is_visible("#ei-obs-passwort") and s.is_visible("#tf"))
     s.keyboard.press("Escape"); s.wait_for_timeout(200)
     pruefe("UI: Esc schließt die Karte, sie steht wieder im Raster", s.is_hidden("#ei-lightbox") and sichtbar(s, "obs") and s.locator("#ei-schritte > [data-schritt=obs]").count() == 1)
+    # Wunsch 39 (0.18.1): Schritt mit Kontrollpunkt – nur der echte Test hakt ab
+    pruefe("UI Wunsch 39 Prüffall 4: Test-Schritt ohne „Hab ich schon“, Weiter frei, „Karte öffnen“, Satz „Wird von selbst abgehakt …“",
+           s.locator("#tf-habich").count() == 0 and s.is_enabled("#tf-weiter") and s.is_visible("#tf-karte")
+           and s.inner_text("#tf-selbst") == "Wird von selbst abgehakt, sobald der Test geklappt hat.")
+    s.click("#tf-weiter"); s.wait_for_timeout(400)
+    o = next(p for p in api("tutorial_stand")["plan"] if p["id"] == "obs")
+    pruefe("UI Wunsch 39 Prüffall 1: „Fertig“ beim Test-Schritt hakt nichts ab → OBS „fast“, Tab ohne ✔", not o["schritte"][1]["erledigt"] and o["status"] == "fast"
+           and s.inner_text('#tf-tabs [data-baustein="obs"] .tf-tab-stand').strip() == "●", o)
+    s.click('#tf-tabs [data-baustein="obs"]'); s.wait_for_selector("#tf-fast")
+    pruefe("UI Wunsch 39: Satz „Fast fertig – der Test in der App fehlt noch.“, kein „Doch nicht erledigt“", s.inner_text("#tf-fast") == "Fast fertig – der Test in der App fehlt noch."
+           and s.locator("#tf-offen").count() == 0)
 
     # Meta: Fragen zu Beginn des Bausteins, dann „zu früh geklickt“ (Prüffall 3)
     s.click('#tf-tabs [data-baustein="meta"]'); s.wait_for_selector("#tf-bfragen")
@@ -299,12 +364,13 @@ with sync_playwright() as pw:
     pruefe("UI: YouTube startet direkt mit dem ersten Schritt", s.locator("#tf-bfragen").count() == 0 and s.locator('.tf-schritt[data-schritt="yt-ueberblick"]').count() == 1)
     zu_schritt(s, "yt-projekt"); s.wait_for_selector('.tf-bild img[src^="data:image/png"]', timeout=5000)
     pruefe("UI: Screenshot klein im Tutorial", True)
-    BILD_JS = """() => { const b = document.querySelector('.tf-schritt .tf-bild'), k = b && b.parentElement; if (!b) return null;
-      const rb = b.getBoundingClientRect(), rk = k.getBoundingClientRect(); return {kasten: k.classList.contains('tf-kasten'), letzter: k.lastElementChild === b, bb: rb.width, kb: rk.width}; }"""
+    BILD_JS = """() => { const b = document.querySelector('.tf-schritt .tf-bild'), li = b && b.closest('li'); if (!b) return null;
+      const rb = b.getBoundingClientRect(), rl = li ? li.getBoundingClientRect() : rb;
+      return {kasten: !!b.closest('.tf-kasten'), punkt: li ? li.textContent : '', bb: rb.width, lb: rl.width}; }"""
     lage = s.evaluate(BILD_JS)
-    pruefe("UI 0.18.0: Screenshot (Feld „bild:“) am Ende von „So geht's“, volle Breite", lage is not None and lage["kasten"] and lage["letzter"] and lage["bb"] > lage["kb"] - 30, lage)
+    pruefe("UI 0.18.0: Screenshot (Bildmarke) im Punkt „Projektname“ von „So geht's“, Breite des Punkts", lage is not None and lage["kasten"] and "Projektname" in lage["punkt"] and abs(lage["bb"] - lage["lb"]) <= 2, lage)
     s.set_viewport_size({"width": 900, "height": 600}); s.wait_for_timeout(300); lage9 = s.evaluate(BILD_JS)
-    pruefe("UI 0.18.0: bei 900×600 ebenso, kein Text-Bild-Nebeneinander mehr", lage9 is not None and lage9["letzter"] and s.locator(".tf-zwei").count() == 0, lage9)
+    pruefe("UI 0.18.0: bei 900×600 ebenso, kein Text-Bild-Nebeneinander mehr", lage9 is not None and "Projektname" in lage9["punkt"] and s.locator(".tf-zwei").count() == 0, lage9)
     s.set_viewport_size({"width": 1280, "height": 900}); s.wait_for_timeout(300)
     s.click(".tf-bild"); s.wait_for_selector("#tf-zoom:not([hidden])")
     pruefe("UI: Klick vergrößert den Screenshot, Esc schließt", True); s.keyboard.press("Escape"); s.wait_for_timeout(200)

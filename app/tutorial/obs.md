@@ -1,19 +1,24 @@
 ---
 baustein: obs
-titel: OBS Studio
-geprueft: 2026-11-27
+titel: Programm verbinden
+geprueft: 2026-12-07
 quellen:
   - https://obsproject.com/kb/remote-control-guide
+  - https://stream-labs.github.io/streamlabs-desktop-api-docs/docs/index.html (Settings → Remote Control → QR-Code → Show details, Token)
+  - https://docs.streamer.bot/guide/broadcasters/streamlabs-desktop (Port 59650)
+  - https://docs.streamer.bot/guide/stream-apps/meld-studio („Allow remote connections“ unter Advanced)
+  - https://sdapi01.vmix.com/help/TCPAPI.html (TCP-Port 8099 fest)
+  - doku/technik-an-tutorial-2026-12-07-programme.md (Karte „Programm verbinden“, Meldungen, App 0.17.0)
+  - doku/tutorial-recherche-programme.md (PRISM-Menü und Meld-Menüpfad noch nicht am PC bestätigt)
 ---
 
 ## Schritt: obs-websocket
 titel: In OBS den WebSocket-Server einschalten
-abschnitt: Live-Erkennung über OBS
-ueberspringen_wenn: programm=streamlabs | programm=meld | programm=xsplit | programm=prism | programm=vmix | programm=browser | programm=konsole | programm=handy | programm=anderes
+abschnitt: OBS Studio
+zeigen_wenn: programm=obs | programm=weiss-nicht
 kontrollpunkt: –
 begriffe: obs-websocket
 hinweis: sicherheit
-bild: obs-websocket
 
 ### Was machst du gerade?
 Du schaltest in OBS Studio den eingebauten **WebSocket-Server** ein und kopierst sein Passwort.
@@ -27,6 +32,7 @@ Das Passwort verhindert, dass fremde Programme OBS fernsteuern. Lass es eingesch
 1. OBS Studio öffnen → Menü **„Werkzeuge“** → **„WebSocket-Servereinstellungen“**.
 2. Häkchen bei **„WebSocket-Server aktivieren“** setzen.
 3. Der **Server-Port** bleibt **4455**. **„Authentifizierung aktivieren“** angehakt lassen.
+   [[bild: obs-websocket]]
 4. **„Übernehmen“**.
 5. **Achtung, bevor du weiterklickst:** Das nächste Fenster zeigt das Passwort und einen **QR-Code**, der es enthält. Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören.
 6. **„Verbindungsinformationen anzeigen“** → beim **Server-Passwort** auf **„Kopieren“**.
@@ -41,8 +47,8 @@ In den WebSocket-Servereinstellungen ist „WebSocket-Server aktivieren“ angeh
 
 ## Schritt: obs-in-app
 titel: OBS in der App verbinden und testen
-abschnitt: Live-Erkennung über OBS
-ueberspringen_wenn: programm=streamlabs | programm=meld | programm=xsplit | programm=prism | programm=vmix | programm=browser | programm=konsole | programm=handy | programm=anderes
+abschnitt: OBS Studio
+zeigen_wenn: programm=obs | programm=weiss-nicht
 kontrollpunkt: testen:obs
 begriffe: test-knopf
 
@@ -53,41 +59,250 @@ Du trägst das OBS-Passwort in die App ein und prüfst die Verbindung.
 Erst mit dem Passwort darf FX OnAir Relay mit OBS sprechen. Sie hört dabei nur zu („Stream gestartet“, „Stream beendet“) und verändert in OBS nichts.
 
 ### So geht's
-Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„OBS verbinden“**.
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Programm verbinden“**.
 
-1. **Adresse** `127.0.0.1` und **Port** `4455` so lassen, wenn OBS auf demselben PC läuft.
-2. **Server-Passwort** einfügen → **„Speichern“**.
-3. OBS muss geöffnet sein → **„Verbindung testen“**.
+1. Bei **„Streaming-Programm“** muss **„OBS Studio“** stehen.
+2. **Adresse** `127.0.0.1` und **Port** `4455` so lassen, wenn OBS auf demselben PC läuft.
+3. **Server-Passwort** einfügen → **„Speichern“**.
+4. OBS muss geöffnet sein → **„Verbindung testen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die Karte „OBS verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung **OBS** mit grünem Punkt „verbunden mit OBS …“.
+Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit OBS …“.
 
 ### Typische Fehler
 - **„Passwort stimmt nicht“:** In OBS neu kopieren – auf Leerzeichen achten.
 - **„Keine Verbindung“:** OBS ist geschlossen, der WebSocket-Server ist aus, oder ein anderes Programm belegt den Port 4455.
 - **OBS läuft auf einem anderen PC:** Statt `127.0.0.1` die Adresse des **Streaming-PCs in deinem Heimnetz** eintragen (steht bei „Verbindungsinformationen anzeigen“ als Server-IP, meist `192.168.…`).
 
+## Schritt: prism-websocket
+titel: In PRISM den WebSocket-Server einschalten
+abschnitt: PRISM Live Studio
+zeigen_wenn: programm=prism
+kontrollpunkt: –
+begriffe: obs-websocket
+hinweis: sicherheit
+
+### Was machst du gerade?
+Du schaltest in PRISM Live Studio den **WebSocket-Server** ein und kopierst sein Passwort.
+
+### Warum brauchst du das?
+PRISM Live Studio ist auf OBS aufgebaut und hat denselben WebSocket-Server. Über ihn sagt PRISM der App sofort Bescheid, wenn du live gehst – du musst nicht warten, bis Twitch, YouTube oder Kick es melden.
+
+Das Passwort verhindert, dass fremde Programme PRISM fernsteuern. Lass es eingeschaltet.
+
+### So geht's
+1. PRISM Live Studio öffnen → Menü **„Werkzeuge“** → **„WebSocket-Servereinstellungen“** (englisch „Tools“ → „WebSocket Server Settings“).
+2. Häkchen bei **„WebSocket-Server aktivieren“** setzen, Authentifizierung angehakt lassen → **„Übernehmen“**.
+   [[bild: prism-websocket]]
+3. **Läuft OBS Studio auf demselben PC auch?** Dann in PRISM einen **anderen Port** eintragen, z. B. **4456** – beide können nicht denselben Port benutzen. Merk dir die Zahl.
+4. **Achtung, bevor du weiterklickst:** Das nächste Fenster zeigt das Passwort und einen QR-Code. Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören.
+5. **„Verbindungsinformationen anzeigen“** → das **Passwort** kopieren.
+
+### Woran erkenne ich, dass ich das schon habe?
+In den WebSocket-Servereinstellungen von PRISM ist der Server aktiviert, und du kennst Port und Passwort.
+
+### Typische Fehler
+- **Sieht bei dir anders aus?** Das Menü in PRISM ist noch nicht an einem echten PC nachgeprüft. Steht der Punkt nicht unter „Werkzeuge“, schau in den **Einstellungen** von PRISM nach „WebSocket“. Findest du ihn gar nicht, wähle in der Einstiegsfrage „Anderes Programm“ – dann erkennt die App deinen Start über deinen Kanal.
+
+## Schritt: prism-in-app
+titel: PRISM in der App verbinden und testen
+abschnitt: PRISM Live Studio
+zeigen_wenn: programm=prism
+kontrollpunkt: testen:obs
+begriffe: test-knopf
+
+### Was machst du gerade?
+Du trägst Port und Passwort von PRISM in die App ein und prüfst die Verbindung.
+
+### Warum brauchst du das?
+Erst mit dem Passwort darf FX OnAir Relay mit PRISM sprechen. Sie hört dabei nur zu („Stream gestartet“, „Stream beendet“) und verändert in PRISM nichts.
+
+### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Programm verbinden“**.
+
+1. Bei **„Streaming-Programm“** **„PRISM Live Studio“** wählen.
+2. **Adresse** `127.0.0.1` lassen. **Port** wie in PRISM (meist `4455`, mit OBS daneben z. B. `4456`).
+3. Das **Server-Passwort** einfügen → **„Speichern“**.
+4. PRISM muss geöffnet sein → **„Verbindung testen“**.
+
+### Woran erkenne ich, dass ich das schon habe?
+Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit PRISM …“.
+
+### Typische Fehler
+- **„Das PRISM-WebSocket-Passwort stimmt nicht.“:** In PRISM neu kopieren – auf Leerzeichen achten.
+- **„PRISM antwortet nicht …“:** PRISM ist geschlossen, der WebSocket-Server ist aus, oder der Port in der App passt nicht zu dem in PRISM.
+- **Die App verbindet sich mit OBS statt mit PRISM:** Beide laufen und benutzen denselben Port. In PRISM einen anderen Port wählen (Schritt davor) und ihn in der App eintragen.
+
+## Schritt: streamlabs-fernsteuerung
+titel: In Streamlabs die Fernsteuerung öffnen und den Token kopieren
+abschnitt: Streamlabs Desktop
+zeigen_wenn: programm=streamlabs
+kontrollpunkt: –
+begriffe: token
+hinweis: sicherheit
+
+### Was machst du gerade?
+Du holst dir in Streamlabs Desktop den **API-Token** – eine Art Passwort, mit dem andere Programme mit Streamlabs sprechen dürfen.
+
+### Warum brauchst du das?
+Über diese Fernsteuerung (englisch „Remote Control“) sagt Streamlabs der App sofort Bescheid, wenn du live gehst. Wer den Token kennt, kann Streamlabs fernsteuern – behandle ihn wie ein Passwort.
+
+### So geht's
+1. Streamlabs Desktop öffnen → unten links das **Zahnrad** (Einstellungen) → links **„Remote Control“** (Fernsteuerung).
+   [[bild: streamlabs-remote-control]]
+2. **Achtung, bevor du klickst:** Gleich erscheinen ein QR-Code und der Token. Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören.
+3. Auf den verschwommenen **QR-Code** klicken (bzw. „Show“/„Anzeigen“) → darunter **„Show details“** („Details anzeigen“).
+4. Den **API-Token** kopieren. Den **Port** merken (meist **59650**).
+5. Das Einstellungsfenster schließen.
+
+### Woran erkenne ich, dass ich das schon habe?
+Unter „Remote Control“ siehst du nach „Show details“ Port und API-Token.
+
+### Typische Fehler
+- **Dort gibt es einen Haken wie „Allow third party connections“** (Verbindungen von Drittanbietern erlauben): Er muss **angehakt** sein, sonst lässt Streamlabs die App nicht herein.
+- **Sieht bei dir anders aus?** Die Seite ist noch nicht an einem echten PC nachgeprüft. Die Menüs von Streamlabs sind oft englisch. Manche Fassungen haben den Bereich unter „Mobile“ → „Third Party Connections“.
+
+## Schritt: streamlabs-in-app
+titel: Streamlabs in der App verbinden und testen
+abschnitt: Streamlabs Desktop
+zeigen_wenn: programm=streamlabs
+kontrollpunkt: testen:obs
+begriffe: windows-tresor, test-knopf
+
+### Was machst du gerade?
+Du trägst den API-Token in die App ein und prüfst die Verbindung.
+
+### Warum brauchst du das?
+Mit dem Token darf FX OnAir Relay Streamlabs fragen, ob du live bist. Die App legt ihn im **Windows-Tresor** ab und zeigt ihn nie wieder an. Sie hört nur zu und verändert in Streamlabs nichts.
+
+### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Programm verbinden“**.
+
+1. Bei **„Streaming-Programm“** **„Streamlabs Desktop“** wählen.
+2. **Adresse** `127.0.0.1` und **Port** `59650` lassen (oder den Port aus Streamlabs eintragen).
+3. Den Token in das Feld **„API-Token“** einfügen → **„Speichern“**.
+4. Streamlabs muss geöffnet sein → **„Verbindung testen“**.
+
+### Woran erkenne ich, dass ich das schon habe?
+Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit Streamlabs …“.
+
+### Typische Fehler
+- **„Streamlabs hat den Token abgelehnt …“:** Den Token in Streamlabs neu kopieren (Schritt davor) und wieder einfügen.
+- **„Der Token sieht nicht richtig aus (zu kurz oder mit Leerzeichen)“:** Beim Kopieren fehlt etwas, oder ein Leerzeichen ist dabei. Neu kopieren.
+- **„Streamlabs antwortet nicht …“:** Streamlabs ist geschlossen, oder unter „Remote Control“ sind Verbindungen nicht erlaubt (Schritt davor).
+- **„Streamlabs braucht den API-Token …“:** Das Feld war leer. Token einfügen, dann „Speichern“.
+
+## Schritt: meld-fernsteuerung
+titel: In Meld die Verbindung von außen erlauben
+abschnitt: Meld Studio
+zeigen_wenn: programm=meld
+kontrollpunkt: –
+hinweis: sicherheit
+
+### Was machst du gerade?
+Du erlaubst in Meld Studio, dass andere Programme auf deinem PC mit Meld sprechen.
+
+### Warum brauchst du das?
+Dann sagt Meld der App sofort Bescheid, wenn du live gehst.
+
+**Wichtig zur Sicherheit:** Meld hat dafür **kein Passwort**. Solange der Schalter an ist, kann **jedes** Programm auf deinem PC Meld steuern – nicht nur FX OnAir Relay. Die App selbst liest nur, ob du live bist, und ändert nichts. Installiere deshalb nur Programme, denen du vertraust. Lass die Einstellung aus, wenn du die direkte Erkennung nicht brauchst.
+
+### So geht's
+1. Meld Studio öffnen → **„Datei“** → **„Einstellungen“** (englisch „File“ → „Preferences“).
+2. Links **„Erweitert“** („Advanced“) wählen.
+3. **„Allow remote connections“** (Verbindungen von außen erlauben) einschalten.
+   [[bild: meld-remote]]
+4. Meld Studio benutzt dafür den Port **13376**. Den brauchst du gleich in der App.
+
+### Woran erkenne ich, dass ich das schon habe?
+Unter „Advanced“ ist „Allow remote connections“ eingeschaltet.
+
+### Typische Fehler
+- **Sieht bei dir anders aus?** Der Menüpfad ist noch nicht an einem echten PC nachgeprüft. Gesucht ist der Schalter „Allow remote connections“ im Bereich „Advanced“ der Einstellungen.
+- **Meld ist veraltet:** Meldet die App später „Meld meldet keinen Stream-Zustand“, Meld Studio aktualisieren.
+
+## Schritt: meld-in-app
+titel: Meld in der App verbinden und testen
+abschnitt: Meld Studio
+zeigen_wenn: programm=meld
+kontrollpunkt: testen:obs
+begriffe: test-knopf
+
+### Was machst du gerade?
+Du wählst Meld Studio in der App und prüfst die Verbindung.
+
+### Warum brauchst du das?
+Erst nach dem Test weiß die App sicher, dass sie Meld erreicht. Sie hört nur zu („Stream gestartet“, „Stream beendet“) und verändert in Meld nichts.
+
+### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Programm verbinden“**.
+
+1. Bei **„Streaming-Programm“** **„Meld Studio“** wählen.
+2. **Adresse** `127.0.0.1` und **Port** `13376` lassen. Ein Passwort gibt es nicht – das Feld fehlt deshalb.
+3. Meld muss geöffnet sein → **„Verbindung testen“**.
+
+### Woran erkenne ich, dass ich das schon habe?
+Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit Meld …“.
+
+### Typische Fehler
+- **„Meld antwortet nicht …“:** Meld ist geschlossen, oder „Allow remote connections“ ist aus (Schritt davor).
+- **„Meld hat nicht wie erwartet geantwortet – ist das wirklich der Port von Meld Studio?“:** Im Feld „Port“ steht eine andere Zahl. `13376` eintragen.
+- **„Meld meldet keinen Stream-Zustand … Bitte Meld Studio aktualisieren.“:** Deine Meld-Version ist zu alt.
+
+## Schritt: vmix-in-app
+titel: vMix in der App verbinden und testen
+abschnitt: vMix
+zeigen_wenn: programm=vmix
+kontrollpunkt: testen:obs
+begriffe: test-knopf
+hinweis: sicherheit
+
+### Was machst du gerade?
+Du wählst vMix in der App und prüfst die Verbindung.
+
+### Warum brauchst du das?
+vMix hat eine eingebaute Schnittstelle, über die es anderen Programmen sagt, ob gerade gestreamt wird. In vMix musst du dafür **nichts einschalten**. So merkt die App deinen Start sofort.
+
+**Wichtig zur Sicherheit:** Diese Schnittstelle von vMix hat **kein Passwort** und ist immer an. Jedes Programm auf deinem PC – und je nach Firewall auch Geräte in deinem Heimnetz – kann vMix darüber steuern. Die App selbst liest nur, ob du live bist, und ändert nichts. Wenn Windows beim ersten Start von vMix fragt, ob es Verbindungen in **öffentlichen** Netzwerken erlauben soll: nein.
+
+### So geht's
+Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Programm verbinden“**.
+
+1. Bei **„Streaming-Programm“** **„vMix“** wählen.
+2. **Adresse** `127.0.0.1` und **Port** `8099` lassen. Ein Passwort gibt es nicht – das Feld fehlt deshalb.
+3. vMix muss geöffnet sein → **„Verbindung testen“**.
+
+### Woran erkenne ich, dass ich das schon habe?
+Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit vMix …“.
+
+### Typische Fehler
+- **„vMix antwortet nicht …“:** vMix ist geschlossen. Erst vMix starten, dann testen.
+- **Port geändert?** Den Port 8099 kann man in vMix nicht umstellen. Steht in der App etwas anderes, `8099` eintragen.
+
 ## Schritt: obs-anderes
-titel: Du streamst ohne OBS – so erkennt die App deinen Stream
-abschnitt: Live-Erkennung ohne OBS
-ueberspringen_wenn: programm=obs
+titel: Erkennung über deinen Kanal
+abschnitt: Live-Erkennung über deinen Kanal
+ueberspringen_wenn: programm=obs | programm=prism | programm=streamlabs | programm=meld | programm=vmix
 kontrollpunkt: –
 
 ### Was machst du gerade?
-Du erfährst, wie die App deinen Stream-Start ohne OBS bemerkt.
+Du erfährst, wie die App deinen Stream-Start bemerkt, wenn sie sich nicht direkt mit deinem Programm verbinden kann – zum Beispiel bei XSplit, beim Streamen im Browser, von der Konsole oder vom Handy.
 
 ### Warum brauchst du das?
-Ohne OBS fragt die App direkt bei **Twitch, YouTube oder Kick** nach. Dafür musst du **mindestens eine** dieser Plattformen einrichten – die passenden Bausteine zeigt dir das Tutorial anhand deiner Antwort „Wo streamst du?“.
+Dann fragt die App direkt bei **Twitch, YouTube oder Kick** nach. Dafür musst du **mindestens eine** dieser Plattformen einrichten – die passenden Bausteine zeigt dir das Tutorial anhand deiner Antwort „Wo streamst du?“.
 
-Unterschied zu OBS: Twitch meldet den Start nach Sekunden bis etwa einer Minute. YouTube und Kick werden regelmäßig abgefragt (Standard: jede Minute) – der Post kommt also etwas später.
+Unterschied zur direkten Verbindung: Twitch meldet den Start nach Sekunden bis etwa einer Minute. YouTube und Kick werden regelmäßig abgefragt (Standard: jede Minute) – der Post kommt also etwas später.
 
 ### So geht's
 1. Prüfe, dass bei „Wo streamst du?“ deine Plattform(en) angekreuzt sind.
-2. Richte bei Twitch, YouTube bzw. Kick jeweils **„Live-Start erkennen“** ein.
-3. Nutzt du **kein OBS**: In der App unter **„Einstellungen“ → „Programm“** das Häkchen **„Live-Erkennung über OBS eingeschaltet“** entfernen. Sonst wartet die App weiter auf OBS und meldet die Einrichtung als unvollständig.
+2. Auf den Karten Twitch, YouTube bzw. Kick bleibt der Haken **„Live-Start und -Ende … erkennen“** gesetzt (nach der Anmeldung ist er schon an).
+3. Verbindet sich die App mit **keinem** Streaming-Programm: In der App unter **„Einstellungen“** → **„Programm“** das Häkchen **„Live-Erkennung über das Streaming-Programm (OBS, Streamlabs …) eingeschaltet“** entfernen → **„Speichern“**. Dann versucht die App nicht weiter, ein Programm zu erreichen.
+
+Hast du bei der Einstiegsfrage „Weiß ich nicht“ gewählt? Dann zeigt dir das Tutorial auch die Schritte für OBS Studio. Streamst du doch mit einem anderen Programm, kannst du die Frage oben in der Einrichtung mit „Fragen neu beantworten“ ändern.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Bei mindestens einer Plattform ist „Live-Start und -Ende erkennen“ eingeschaltet, und – ohne OBS – die OBS-Erkennung ist ausgeschaltet.
+Bei mindestens einer Plattform ist „Live-Start und -Ende … erkennen“ angehakt, und in der Übersicht steht im Kasten „Status“ bei dieser Plattform ein grüner Punkt.
 
 ### Typische Fehler
 - **Keine Plattform eingerichtet:** Dann bemerkt die App deinen Stream nie und postet nicht.
+- **Konsole oder Handy:** Funktioniert genauso – die App schaut bei der Plattform nach, egal womit du streamst. Der PC mit FX OnAir Relay muss dabei an sein.

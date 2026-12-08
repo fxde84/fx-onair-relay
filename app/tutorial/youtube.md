@@ -123,7 +123,6 @@ titel: Eine öffentliche Seite für Datenschutz und Startseite
 abschnitt: Google-Projekt
 kontrollpunkt: –
 begriffe: datenschutzerklaerung
-bild: google-sites-veroeffentlichen
 link: google-sites
 
 ### Was machst du gerade?
@@ -145,6 +144,7 @@ Auf der Seite steht der Text aus dem letzten Schritt („Deine Datenschutzerklä
 4. Im großen Titelbereich auf „Seitentitel“ klicken und **„Datenschutzerklärung“** schreiben (oder wie die erste Zeile deines Textes heißt).
 5. Rechts im Reiter **„Einfügen“** auf **„Textfeld“** klicken, ins Textfeld klicken und deinen Text einfügen (**Strg + V**).
 6. Oben rechts auf **„Veröffentlichen“**. Im Fenster „Im Web veröffentlichen“ bei **„Webadresse“** einen Namen wählen, z. B. `datenschutz-deinname`, und auf **„Veröffentlichen“** klicken. Das Angebot „Google Workspace testen“ brauchst du nicht.
+   [[bild: google-sites-veroeffentlichen]]
 7. Bei „Wer darf meine Website ansehen?“ steht schon **„Jeder“**. Lass es so.
 8. Die Adresse der Seite notieren (beginnt mit `https://sites.google.com/view/…`).
 
@@ -160,7 +160,6 @@ Auf der Seite steht der Text aus dem letzten Schritt („Deine Datenschutzerklä
 titel: Ein Projekt in der Google Cloud Console anlegen
 abschnitt: Google-Projekt
 kontrollpunkt: –
-bild: yt-projekt-neu
 link: google-projekt-neu
 
 ### Was machst du gerade?
@@ -173,6 +172,7 @@ Google zählt, wie oft ein Programm bei YouTube nachfragt, und gibt jedem Projek
 1. **console.cloud.google.com/projectcreate** öffnen (Knopf unten). Hast du schon Projekte, leg trotzdem ein eigenes für FX OnAir Relay an – dann kommst du dir mit anderen Programmen nicht in die Quere.
 2. Beim ersten Besuch: Land wählen und den **Nutzungsbedingungen zustimmen**.
 3. **Projektname:** z. B. „FX OnAir Relay“. „Organisation“/„Speicherort“ kannst du so lassen („Keine Organisation“).
+   [[bild: yt-projekt-neu]]
 4. **„Erstellen“**.
 5. Oben links neben „Google Cloud“ prüfen, dass jetzt **„FX OnAir Relay“** ausgewählt ist.
 
@@ -189,7 +189,6 @@ Oben links neben „Google Cloud“ steht der Name eines Projekts, das **nur fü
 titel: Die YouTube Data API einschalten
 abschnitt: Google-Projekt
 kontrollpunkt: –
-bild: yt-api-aktivieren
 link: youtube-api
 
 ### Was machst du gerade?
@@ -201,6 +200,7 @@ Ein neues Projekt darf erst einmal mit keinem Google-Dienst reden. Du erlaubst i
 ### So geht's
 1. Den Knopf unten öffnen – oder in der Google Cloud Console oben in die Suche **„YouTube Data API v3“** tippen.
 2. Prüfen, dass oben dein Projekt „FX OnAir Relay“ ausgewählt ist. Falls nicht: oben auf den Projektnamen klicken und es wählen.
+   [[bild: yt-api-aktivieren]]
 3. **„Aktivieren“** klicken.
 
 ### Woran erkenne ich, dass ich das schon habe?
@@ -250,7 +250,6 @@ In der Google Auth Platform siehst du links die Punkte „Branding“, „Zielgr
 titel: Die App auf „In Produktion“ stellen
 abschnitt: Google-Projekt
 kontrollpunkt: –
-bild: yt-zielgruppe-veroeffentlichen
 link: google-zielgruppe
 
 ### Was machst du gerade?
@@ -262,6 +261,7 @@ Im Status „Test“ lässt Google jede Anmeldung **nach 7 Tagen** ablaufen. Dan
 ### So geht's
 1. In der Google Auth Platform links auf **„Zielgruppe“**.
 2. Unter „Veröffentlichungsstatus“ steht **„Test“**. Klick auf **„App veröffentlichen“** und die Rückfrage mit **„Bestätigen“** beantworten.
+   [[bild: yt-zielgruppe-veroeffentlichen]]
 3. Der Status springt auf **„In Produktion“**. Daneben steht jetzt „Zurück zum Test“ – den brauchst du nicht.
 
 ### Woran erkenne ich, dass ich das schon habe?
@@ -278,7 +278,6 @@ abschnitt: Google-Projekt
 kontrollpunkt: –
 begriffe: client-id, secret
 hinweis: sicherheit
-bild: yt-client-typ
 link: google-clients
 
 ### Was machst du gerade?
@@ -290,6 +289,7 @@ Die Client-ID sagt Google: „Diese Anfrage kommt von der App ‚FX OnAir Relay�
 ### So geht's
 1. In der Google Auth Platform links auf **„Clients“** → **„Client erstellen“** („OAuth-Client erstellen“).
 2. **Anwendungstyp:** **„Desktopanwendung“**. Nicht „Fernseher und Geräte mit begrenzter Eingabe“, das war der alte Weg.
+   [[bild: yt-client-typ]]
 3. **Name:** z. B. „FX OnAir Relay PC“. Das Kästchen **„Diesen Client für einen KI-basierten Agenten verwenden“** bleibt **leer**. Dann **„Erstellen“**.
 4. Es erscheint ein Fenster mit **Client-ID** und **Clientschlüssel**. Kopiere beide Werte und füge sie in FX OnAir Relay bei YouTube ein. **Schließ das Fenster erst, wenn beide in der App stehen:** Google warnt dort, dass du den Schlüssel danach nicht mehr ansehen oder herunterladen kannst. Schreib die Werte nicht in einen Chat und zeig sie nicht auf einem Stream. Danach „Ok“.
 
@@ -307,7 +307,6 @@ titel: In der App mit YouTube anmelden
 abschnitt: In der App eintragen
 kontrollpunkt: anmelden:youtube, testen:youtube
 begriffe: oauth-zustimmung, test-knopf
-bild: yt-nicht-ueberprueft
 
 ### Was machst du gerade?
 Du gibst FX OnAir Relay Client-ID und Clientschlüssel und meldest dich dann **im Browser** bei YouTube an.
@@ -326,6 +325,7 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 4. Prüfe, dass die Seite von Google kommt, und bestätige nur eine Anmeldung, die du gerade selbst in FX OnAir Relay gestartet hast.
 5. Google zeigt **„Konto oder Brand-Konto auswählen“**: oben dein persönliches Google-Konto (Name und E-Mail), darunter ein Eintrag mit dem Namen deines Kanals und dem Zusatz „YouTube“ (das Brand-Konto), außerdem „Anderes Konto verwenden“. **Wähle den Eintrag, zu dem dein YouTube-Kanal gehört:** hängt dein Kanal am Brand-Konto, das Brand-Konto; sonst dein persönliches Konto. Das Konto, mit dem du das Projekt angelegt hast, muss den Kanal verwalten.
 6. Google zeigt die Warnseite **„Google hat diese App nicht überprüft“**. Das ist bei deiner eigenen App normal. Klick auf **„Erweitert“** und dann auf **„FX OnAir Relay öffnen (unsicher)“**. Prüfe vorher, dass dort dein App-Name und deine eigene E-Mail-Adresse stehen und dass du die Anmeldung gerade selbst gestartet hast.
+   [[bild: yt-nicht-ueberprueft]]
 7. Die Zustimmungsseite zeigt „FX OnAir Relay möchte auf Ihr Google-Konto zugreifen“ mit **„YouTube-Konto abrufen“**. Ein oranger Kasten wiederholt die Warnung („nicht von Google überprüft“), ein blauer erklärt Links zur Datenschutzerklärung. Bestätige mit **„Weiter“** (nicht „Abbrechen“). Danach zeigt der Browser „FX OnAir Relay“ mit „✔ YouTube: angemeldet als @…“. Das Fenster kannst du schließen. Die App zeigt „Angemeldet als …“.
 8. In FX OnAir Relay auf **„Testen“**. Der Test zeigt meist den **@Namen** deines Kanals (nur wenn es keinen gibt, den Kanalnamen). Vergleiche ihn **genau** mit dem, was du dir in YouTube Studio notiert hast.
 

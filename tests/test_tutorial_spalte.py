@@ -16,11 +16,15 @@ def schritt_ersetzen(text, sid, f):
     return text[:m.start()] + f(m.group(0)) + text[m.end():]
 def yt_projekt(b):
     b = b.replace("bild: yt-projekt-neu\n", "")                                    # neu: nur Marken, kein Feld
+    b = re.sub(r"^\s*\[\[bild: [^\]]*\]\]\n", "", b, flags=re.M)                    # echte Marken (seit 07.12.) weg – der Test setzt eigene
     b = b.replace("### Was machst du gerade?\n", "### Was machst du gerade?\n[[bild: test-ohne-png]]\n[[bild: gibt-es-nicht]]\n", 1)   # PNG fehlt / unbekannt → nichts
     b = re.sub(r"(^3\. \*\*Projektname:\*\*.*\n)", r"\1[[bild: yt-projekt-neu]]\n", b, flags=re.M)                # nach Punkt 3, eingerückt
     b = b.replace("### Typische Fehler\n", "### Typische Fehler\n- Erst ein Bild:\n  [[bild: yt-client-typ]]\n", 1)   # zweite Marke, anderer Abschnitt
     return b
-YT.write_text(schritt_ersetzen(YT_ALT, "yt-projekt", yt_projekt), encoding="utf-8")
+def yt_client_alt(b):   # Übergang prüfen: alte Form mit Feld „bild:“ und ohne Marke (die echten Texte haben seit 07.12. nur Marken)
+    b = re.sub(r"^\s*\[\[bild: [^\]]*\]\]\n", "", b, flags=re.M)
+    return re.sub(r"^(kontrollpunkt:.*\n)", r"\1bild: yt-client-typ\n", b, count=1, flags=re.M)
+YT.write_text(schritt_ersetzen(schritt_ersetzen(YT_ALT, "yt-projekt", yt_projekt), "yt-client", yt_client_alt), encoding="utf-8")
 WI.write_text(re.sub(r"^ueberspringen_hinweis:.*$", "ueberspringen_hinweis: Testhinweis aus willkommen.md – alles später unter „Einrichtung“.", WI_ALT, flags=re.M), encoding="utf-8")
 BI.write_text(BI_ALT + "\n## Bild: test-ohne-png\nNur für den Test – zu dieser Kennung gibt es keine PNG.\n", encoding="utf-8")
 
@@ -68,18 +72,26 @@ with sync_playwright() as pw:
 
     # Stand im Tab: angefangen, fertig, fast
     obs_ids = [x["id"] for x in st["plan"][0]["schritte"]]
-    api("tutorial_merken", {"erledigt": {obs_ids[0]: True}}); s.click('[data-seite="uebersicht"]'); s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(300)
+    tw_ids = [x["id"] for x in next(p for p in st["plan"] if p["id"] == "twitch")["schritte"]]
+    api("tutorial_merken", {"erledigt": {tw_ids[0]: True}}); s.click('[data-seite="uebersicht"]'); s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(300)
     s.reload(); s.wait_for_timeout(1500); popup_zu(s)
     if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
-    pruefe("Stand angefangen: „1/2“", stand_text(s, "obs") == f"1/{len(obs_ids)}", stand_text(s, "obs"))
-    api("tutorial_antworten", META, "meta")
-    mp = next(p for p in api("tutorial_stand")["plan"] if p["id"] == "meta")
-    api("tutorial_merken", {"erledigt": {x["id"]: True for x in mp["schritte"] if not x["pflicht"]}})
+    pruefe("Stand angefangen: „1/3“ (Twitch)", stand_text(s, "twitch") == f"1/{len(tw_ids)}", stand_text(s, "twitch"))
+    # 0.18.1 (Wunsch 39): OBS-Schritte nur angeklickt → „fast“ (Test fehlt); erst der echte OBS-Test macht „fertig“
     api("tutorial_merken", {"erledigt": {i: True for i in obs_ids}})
     s.reload(); s.wait_for_timeout(1500); popup_zu(s)
     if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
+    pruefe("Wunsch 39: OBS nur angeklickt → Tab „fast“, Erklärung „Test in der App fehlt“, kein ✔", stand_text(s, "obs") == "●"
+           and "Test in der App fehlt" in (s.get_attribute('#tf-tabs [data-baustein="obs"]', "title") or ""), stand_text(s, "obs"))
+    api("einstellungen_speichern", {"obs": {"host": "127.0.0.1", "port": OBS_PORT}})
+    api("zugang_speichern", "obs", {"passwort": OBS_PW}); api("zugang_testen", "obs"); warten_aufgabe()
+    api("tutorial_antworten", META, "meta")
+    mp = next(p for p in api("tutorial_stand")["plan"] if p["id"] == "meta")
+    api("tutorial_merken", {"erledigt": {x["id"]: True for x in mp["schritte"] if not x["pflicht"]}})
+    s.reload(); s.wait_for_timeout(1500); popup_zu(s)
+    if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
     st = api("tutorial_stand"); stat = {p["id"]: p["status"] for p in st["plan"]}
-    pruefe("Ausgang: OBS fertig, Meta fast", stat["obs"] == "fertig" and stat["meta"] == "fast", stat)
+    pruefe("Ausgang: OBS fertig (Test geklappt), Meta fast", stat["obs"] == "fertig" and stat["meta"] == "fast", stat)
     pruefe("Stand fertig: ✔ (grün)", stand_text(s, "obs") == "✔" and "ok" in s.get_attribute('#tf-tabs [data-baustein="obs"] .tf-tab-stand', "class"))
     pruefe("Stand fast: gelber Punkt mit Erklärung", "fast" in s.get_attribute('#tf-tabs [data-baustein="meta"] .tf-tab-stand', "class")
            and "fast fertig" in (s.get_attribute('#tf-tabs [data-baustein="meta"]', "title") or ""))

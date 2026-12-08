@@ -2,6 +2,14 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
 
+## 0.18.1 – 08.12.2026
+- Einrichtung, Tutorial: Ein Schritt, den die App selbst prüfen kann (z. B. „Zugang testen“), wird **nur noch abgehakt, wenn der Test wirklich geklappt hat**. Bisher reichte „Weiter“ – dann stand „Alle Schritte erledigt ✔“, obwohl z. B. kein Discord-Webhook eingetragen war.
+  - Bei diesen Schritten gibt es kein „Hab ich schon“ mehr. „Weiter“ blättert nur weiter. Daneben steht: „Wird von selbst abgehakt, sobald der Test geklappt hat.“
+  - Fehlt nur noch der Test, zeigt der Tab den gelben Punkt und oben steht „Fast fertig – der Test in der App fehlt noch.“
+  - Schritte außerhalb der App (z. B. Webhook in Discord anlegen) hakst du wie bisher mit „Weiter“ oder „Hab ich schon“ ab.
+  - Ist eine Plattform schon eingerichtet und getestet, ist ihr Schritt sofort abgehakt – du musst nichts klicken.
+  - Löschst du einen Zugang, ist sein Schritt wieder offen.
+
 ## 0.18.0 – 07.12.2026
 - Einrichtung, Tutorial rechts neu:
   - Jede Plattform hat jetzt einen **Tab am rechten Rand**, mit Symbol, Namen und Stand: ✔ für fertig, „1/10“ für erledigte Schritte, ein gelber Punkt für „fast fertig“. Ein Klick wechselt, du landest wieder bei dem Schritt, an dem du warst.

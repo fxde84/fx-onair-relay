@@ -90,3 +90,12 @@ kick.com → Settings → Developer → App erstellen: Name, Redirect URL http:/
 
 ## Bild: obs-websocket
 OBS → Werkzeuge → WebSocket-Servereinstellungen: „WebSocket-Server aktivieren“ angehakt, Port 4455, Knopf „Verbindungsinformationen anzeigen“. Passwort und QR-Code NICHT zeigen (das Fenster „Verbindungsinformationen“ gar nicht aufnehmen).
+
+## Bild: prism-websocket
+PRISM Live Studio → Werkzeuge → WebSocket-Servereinstellungen: Server aktiviert, Port sichtbar (4455 oder z. B. 4456). Passwort und QR-Code NICHT zeigen. Dabei prüfen, ob Menü und Namen zum Tutorial passen (noch unbestätigt, siehe `doku/tutorial-recherche-programme.md`).
+
+## Bild: streamlabs-remote-control
+Streamlabs Desktop → Einstellungen → „Remote Control“ **vor** dem Klick auf den QR-Code (QR-Code noch verschwommen), mit dem Haken für Verbindungen von Drittanbietern, falls vorhanden. Token, Port-Details und scharfen QR-Code NICHT zeigen.
+
+## Bild: meld-remote
+Meld Studio → Einstellungen → „Advanced“: Schalter „Allow remote connections“ eingeschaltet. Dabei den Menüweg notieren (noch unbestätigt).

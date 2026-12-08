@@ -130,6 +130,7 @@ class Api:
             return {"erledigt": ok, "text": (f"getestet am {geprueft.get('zeit', '')}: {geprueft.get('info', '')}".strip(": ") if ok and isinstance(geprueft, dict) else "")}
         def da(ok, text): return {"erledigt": bool(ok), "text": text if ok else ""}
         tw, yt, ki = z["twitch"], z["youtube"], z["kick"]
+        st = einstellungen.lesen()["stream"]; an = [p for p in PLATTFORMEN if pl[p]["an"]]
         return {
             "testen:obs": g(z["obs_geprueft"]),
             "testen:discord": g(pl["discord"]["geprueft"], pl["discord"]["zugang"]),
@@ -144,6 +145,9 @@ class Api:
             "testen:youtube": g(yt["geprueft"], yt["angemeldet"]),
             "speichern:kick": da(ki["eingerichtet"], f"Kanal „{ki['slug']}“ eingetragen"),
             "testen:kick": g(ki["geprueft"], ki["eingerichtet"]),
+            # 0.18.1 (Wunsch 39): Baustein „Kanal“ – Karte „Dein Kanal“ ausgefüllt (Name und mindestens ein Link), mindestens eine Plattform „An“
+            "kanal:ausgefuellt": da(st["kanal"] and any(st["links"].values()), f"Kanal „{st['kanal']}“ mit Link gespeichert"),
+            "einschalten:eine": da(an, "An: " + ", ".join(NAMEN[p] for p in an)),
             **self._datenschutz_kp(),
         }
     def _datenschutz_kp(self):

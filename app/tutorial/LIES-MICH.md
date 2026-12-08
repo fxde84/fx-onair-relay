@@ -35,13 +35,14 @@ titel: Instagram auf „professionell“ umstellen
 abschnitt: Instagram vorbereiten
 ueberspringen_wenn: ig_konto=professionell
 kontrollpunkt: –
-bild: ig-kontotyp
 link: ig-hilfe-professionell
 hinweis: sicherheit
 
 ### Was machst du gerade?
 ### Warum brauchst du das?
 ### So geht's
+1. …
+   [[bild: ig-kontotyp]]
 ### Woran erkenne ich, dass ich das schon habe?
 ### Typische Fehler
 ```
@@ -57,7 +58,7 @@ hinweis: sicherheit
 | `abschnitt` | nein | Gruppiert Schritte (z. B. „Instagram vorbereiten“) |
 | `ueberspringen_wenn` | nein | Schritt wird **nicht** gezeigt, wenn die Bedingung zutrifft |
 | `zeigen_wenn` | nein | Schritt wird **nur** gezeigt, wenn die Bedingung zutrifft |
-| `bild` | nein | Kennung aus `bilder.md` |
+| ~~`bild`~~ | – | **Gibt es nicht mehr** (seit App 0.18.0). Bilder stehen als Marke im Text, siehe „Bilder im Text“. `pruefen.py` meldet das alte Feld als Fehler. |
 | `link` | nein | Kennung aus `links.md` oder ein vorhandener App-Link (z. B. `x-konsole`). Mehrere mit Komma |
 | `hinweis` | nein | `sicherheit` oder `kosten` → hervorgehobener Kasten |
 | `begriffe` | nein | Kennungen aus `begriffe.md`, mit Komma getrennt → Erklär-Kästchen zu diesem Schritt |
@@ -155,7 +156,7 @@ pflicht: ja
 ## So prüfst du
 
 In diesem Ordner: `python pruefen.py` → „alles in Ordnung“ oder eine Fehlerliste.
-Vor der Auslieferung: `python pruefen.py --auslieferung` (prüft zusätzlich, ob jedes Bild als `bilder/<kennung>.png` vorliegt, ob irgendwo noch „OFFEN (…)“ steht und ob noch erst geplante Kontrollpunkte benutzt werden).
+Vor der Auslieferung: `python pruefen.py --auslieferung` (prüft zusätzlich, ob jedes Bild als `bilder/<kennung>.png` vorliegt und als Marke im Text steht, ob irgendwo noch „OFFEN (…)“ steht und ob noch erst geplante Kontrollpunkte benutzt werden).
 Tests des Prüfskripts: `python -m unittest test_pruefen -v`
 
 Das Skript prüft: alle Bausteine und die drei Register (`bilder.md`, `begriffe.md`, `links.md`) vorhanden, Kopf vollständig und Datum gültig (`JJJJ-MM-TT`), nur bekannte Felder (bei Schritten, im Kopf und bei Fragen) und jedes nur einmal, Pflichtüberschriften vorhanden und nicht leer, Bedingungen passen zu `einstieg.md` (keine leeren Teile, keine leeren Bedingungen), Antworten eindeutig, Fragen hängen nur von früheren Fragen ab, `wann` passt (Pop-up/Baustein, siehe oben), Kontrollpunkte/Bilder/Links/Begriffe existieren und ihre Kennungen sind eindeutig, Links haben `https://` und einen Host, `pflicht: ja` nur mit Kontrollpunkt, Datenschutz-Vorlage passt (jeder Platzhalter hat ein Feld, jedes Feld wird benutzt, E-Mail-Pflichtfeld vorhanden), Schritt-Kennungen eindeutig, `weiss-nicht` bei Einfachfragen und nie zum Überspringen, Meta wird auch bei „nur Instagram“ gezeigt, nichts sieht aus wie ein echter Schlüssel oder eine Discord-Webhook-Adresse. Bei einem Fund nennt es Datei, Zeile und Schritt – nie den Wert selbst, auch nicht in anderen Meldungen.
@@ -178,8 +179,15 @@ Eine Zeile, die **nur** aus `[[bild: <kennung>]]` besteht, zeigt das Bild `bilde
 
 ```
 2. Projektname eintragen, z. B. „FX OnAir Relay“.
-[[bild: yt-projekt-neu]]
+   [[bild: yt-projekt-neu]]
 3. Auf „Erstellen“ klicken.
 ```
 
-`pruefen.py` prüft: Kennung steht in `bilder.md`, Marke allein auf ihrer Zeile, dasselbe Bild nicht zusätzlich als Feld `bild:`. **Noch nicht in die Texte setzen**, bis die App die Marke anzeigt (Auftrag `doku/tutorial-an-ui-2026-12-07-tutorial-spalte.md`); danach Marken setzen und `bild:` entfernen.
+So zeigt die App sie an (seit 0.18.0):
+- **Direkt unter einem Listenpunkt** (ohne Leerzeile): Das Bild steht **in** diesem Punkt, die Liste läuft danach weiter. Steht der Punkt in einer Unterliste oder hat er eingerückte Folgezeilen, kommt die Marke nach der letzten davon.
+- **Nach einem Absatz:** Das Bild steht als eigener Block in voller Breite.
+- Fehlt die PNG noch, zeigt die App an dieser Stelle **nichts**.
+
+Faustregel: Das Bild steht nach dem Punkt, an dem der Bildschirm so aussieht wie auf dem Bild.
+
+`pruefen.py` prüft: Kennung steht in `bilder.md`, Marke allein auf ihrer Zeile, kein altes Feld `bild:` mehr. Mit `--auslieferung` zusätzlich: Jedes Bild aus `bilder.md` steht mindestens einmal als Marke im Text. Gesetzt seit 07.12.2026 (30 Marken, 29 Bilder; Plan `doku/tutorial-bildmarken-2026-12-07.md`).

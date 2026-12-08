@@ -88,7 +88,6 @@ ueberspringen_wenn: discord_server=fremd-adresse
 kontrollpunkt: –
 begriffe: webhook
 hinweis: sicherheit
-bild: dc-webhook
 link: discord-webhooks
 
 ### Was machst du gerade?
@@ -104,6 +103,7 @@ Halte die Adresse trotzdem geheim: Wer sie kennt, kann in diesem einen Kanal Nac
 2. **„Integrationen“** → **„Webhooks“** → **„Neuer Webhook“**.
 3. Den neuen Webhook anklicken: **Name** (z. B. „Live“ oder dein Kanalname) und **Bild** wählen. So erscheinen deine Meldungen.
 4. Prüfen, dass oben der **richtige Kanal** ausgewählt ist.
+   [[bild: dc-webhook]]
 5. **„Webhook-URL kopieren“**.
 
 ### Woran erkenne ich, dass ich das schon habe?

@@ -40,7 +40,12 @@ api("tutorial_merken", {"aktiv": "twitch"})
 pruefe("… beim gemerkten Baustein", api("start_ziel")["baustein"] == "twitch")
 alle = {x["id"]: True for p in s["plan"] for x in p["schritte"]}
 s = api("tutorial_merken", {"erledigt": alle})
-pruefe("Regel 5 / Prüffall 7: alle Bausteine erledigt → Übersicht", all(p["status"] == "fertig" for p in s["plan"]) and api("start_ziel")["ziel"] == "uebersicht",
+pruefe("Wunsch 39: alles nur angeklickt → Bausteine mit Test „fast“, Kanal fertig, Einrichtung bleibt Ziel",
+       [p["status"] for p in s["plan"]] == ["fast", "fast", "fast", "fertig"] and api("start_ziel")["ziel"] == "einrichtung", [p["status"] for p in s["plan"]])
+alles_einrichten()   # OBS, Discord (und X) getestet – über die Attrappen
+api("twitch_anmelden_start", TWITCH_CID); warten_bis(lambda: api("twitch_anmelde_status")["status"] == "ok", 15)
+api("twitch_testen"); warten_aufgabe(); s = api("tutorial_stand")
+pruefe("Regel 5 / Prüffall 7: alle Bausteine erledigt (Tests geklappt) → Übersicht", all(p["status"] == "fertig" for p in s["plan"]) and api("start_ziel")["ziel"] == "uebersicht",
        [p["status"] for p in s["plan"]])
 api("tutorial_merken", {"aus": True})
 pruefe("„aus“ geht vor allem anderen", api("start_ziel")["ziel"] == "uebersicht")
@@ -55,8 +60,10 @@ for a in ({"programm": "obs", "streamen": ["twitch"], "posten": ["discord", "ins
            and all(p["titel"] for p in plan), (plan, zaehlen(a)))
 pruefe("Dein Setup speichert nichts", not api("tutorial_stand")["start_fertig"])
 pruefe("Dein Setup: unbekannte Antwort abgelehnt", "Unbekannte" in (api_fehler("tutorial_plan", {"programm": "vlc", "streamen": ["twitch"], "posten": ["x"]}) or ""))
-pruefe("Prüffall 12: streamlabs → obs-anderes statt der OBS-Schritte", "obs-anderes" in P.sichtbare_schritte(O, {"programm": "streamlabs", "streamen": ["twitch"], "posten": ["discord"]})
-       and "obs-websocket" not in P.sichtbare_schritte(O, {"programm": "streamlabs", "streamen": ["twitch"], "posten": ["discord"]})
+pruefe("Prüffall 12: streamlabs → eigene Schritte (0.17.0 direkt), weder OBS-Schritte noch obs-anderes",
+       {"streamlabs-fernsteuerung", "streamlabs-in-app"} <= set(P.sichtbare_schritte(O, {"programm": "streamlabs", "streamen": ["twitch"], "posten": ["discord"]}))
+       and not {"obs-anderes", "obs-websocket"} & set(P.sichtbare_schritte(O, {"programm": "streamlabs", "streamen": ["twitch"], "posten": ["discord"]}))
+       and "obs-anderes" in P.sichtbare_schritte(O, {"programm": "xsplit", "streamen": ["twitch"], "posten": ["discord"]})
        and {"obs-anderes", "obs-websocket"} <= set(P.sichtbare_schritte(O, {"programm": "weiss-nicht", "streamen": ["twitch"], "posten": ["discord"]})))
 
 # Umstellung älterer Stände

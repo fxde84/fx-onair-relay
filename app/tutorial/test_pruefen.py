@@ -27,7 +27,7 @@ BILDER = "# Bilder\n\n## Bild: b1\nZeigt etwas.\n"
 LINKS = "# Links\n\n- l1: https://example.com/seite\n"
 
 def schritt(sid="s1", kopf=None, weg=None, text="Ein Text."):
-    k = {"titel": "Etwas tun", "ueberspringen_wenn": "programm=obs", "kontrollpunkt": "testen:x", "bild": "b1", "link": "l1"}
+    k = {"titel": "Etwas tun", "ueberspringen_wenn": "programm=obs", "kontrollpunkt": "testen:x", "link": "l1"}
     k.update(kopf or {})
     zeilen = [f"## Schritt: {sid}"] + [f"{a}: {b}" for a, b in k.items() if b is not None] + [""]
     for u in ["Was machst du gerade?", "Warum brauchst du das?", "So geht's", "Woran erkenne ich, dass ich das schon habe?", "Typische Fehler"]:
@@ -78,8 +78,8 @@ class Pruefen(unittest.TestCase):
     def test_kontrollpunkt_strich_ok(self):
         self.assertEqual(self.ordner({"test.md": baustein(schritt(kopf={"kontrollpunkt": "–"}))}), [])
 
-    def test_unbekanntes_bild(self):
-        self.hat(self.ordner({"test.md": baustein(schritt(kopf={"bild": "b9"}))}), "b9")
+    def test_bildfeld_gibt_es_nicht_mehr(self):
+        self.hat(self.ordner({"test.md": baustein(schritt(kopf={"bild": "b1"}))}), "s1", "bild:", "Marke")
 
     def test_unbekannter_link(self):
         self.hat(self.ordner({"test.md": baustein(schritt(kopf={"link": "l9"}))}), "l9")
@@ -175,8 +175,8 @@ class Pruefen(unittest.TestCase):
         self.hat(self.ordner({"einstieg.md": e, "test.md": baustein(schritt())}), "posten", "art", "mehrfach gesetzt")
 
     def test_doppeltes_schrittfeld(self):
-        t = baustein(schritt()).replace("bild: b1\n", "bild: b1\nbild: b1\n")
-        self.hat(self.ordner({"test.md": t}), "s1", "bild", "mehrfach gesetzt")
+        t = baustein(schritt()).replace("link: l1\n", "link: l1\nlink: l1\n")
+        self.hat(self.ordner({"test.md": t}), "s1", "link", "mehrfach gesetzt")
 
     def test_doppeltes_kopffeld(self):
         t = baustein(schritt()).replace("titel: Test\n", "titel: Test\ntitel: Nochmal\n")
@@ -468,19 +468,40 @@ class Pfade(unittest.TestCase):
         s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="facebook", datenschutz_seite="eigene"))
         self.assertEqual([n for n in s if "datenschutz" in n], ["meta-datenschutz-pruefen"])
 
-    # --- Programmwahl im Assistenten (Design 07.12.2026): jede Kennung genau ein Weg ---
+    # --- Programmwahl (Design 07.12.2026; ab App 0.17.0 Baustein „Programm verbinden“): jede Kennung genau ein Weg ---
     OBS = {"obs-websocket", "obs-in-app"}
+    DIREKT = {"obs": OBS, "prism": {"prism-websocket", "prism-in-app"},
+              "streamlabs": {"streamlabs-fernsteuerung", "streamlabs-in-app"},
+              "meld": {"meld-fernsteuerung", "meld-in-app"}, "vmix": {"vmix-in-app"}}
+    UEBER_KANAL = {"xsplit", "browser", "konsole", "handy", "anderes"}
 
     def obs_schritte(self, programm):
-        return {s for s in sichtbare_schritte(HIER, self.antw(programm=programm, streamen="twitch", posten="discord")) if s.startswith("obs-")}
+        """Alle sichtbaren Schritte des Bausteins obs (Programm verbinden)."""
+        s = sichtbare_schritte(HIER, self.antw(programm=programm, streamen="twitch", posten="discord"))
+        return {n for n in s if n.split("-")[0] in ("obs", "prism", "streamlabs", "meld", "vmix")}
 
     def test_programm_jede_kennung_genau_ein_weg(self):
         kennungen = [a for a, _ in next(f for f in einstieg_lesen(HIER)["fragen"] if f["id"] == "programm")["antworten"]]
         self.assertIn("anderes", kennungen)   # alte gespeicherte Antwort bleibt gültig
+        self.assertEqual(set(kennungen), set(self.DIREKT) | self.UEBER_KANAL | {"weiss-nicht"})
         for k in kennungen:
-            if k in ("obs", "weiss-nicht"):
+            if k == "weiss-nicht":
                 continue
-            self.assertEqual(self.obs_schritte(k), {"obs-anderes"}, k)
+            self.assertEqual(self.obs_schritte(k), self.DIREKT.get(k, {"obs-anderes"}), k)
+
+    def test_programm_direkt_ein_test_in_der_app(self):
+        """Jedes direkt angebundene Programm endet mit genau einem App-Schritt mit testen:obs (Karte „Programm verbinden“)."""
+        for k in self.DIREKT:
+            s = [n for n in sichtbare_schritte(HIER, self.antw(programm=k, streamen="twitch", posten="discord"))
+                 if n in self.DIREKT[k]]
+            self.assertTrue(s[-1].endswith("-in-app"), (k, s))
+
+    def test_programm_setup_direkt_oder_kanal(self):
+        setup = einstieg_lesen(HIER)["setup"]["programm"]
+        for k in self.DIREKT:
+            self.assertTrue(setup[k].startswith("direkt"), k)
+        for k in self.UEBER_KANAL:
+            self.assertTrue(setup[k].startswith("über deinen Kanal"), k)
 
     def test_programm_obs(self):
         self.assertEqual(self.obs_schritte("obs"), self.OBS)
@@ -672,8 +693,16 @@ class Ansicht(unittest.TestCase):
     def test_bildmarke_mitten_in_zeile(self):
         self.hat(self.ordner({"test.md": self.mit_text("1. Etwas [[bild: b1]] weiter.")}), "s1", "eigenen Zeile")
 
-    def test_bildmarke_und_bildfeld_doppelt(self):
-        self.hat(self.ordner({"test.md": self.mit_text("1. Etwas.\n[[bild: b1]]", bild="b1")}), "s1", "b1", "doppelt")
+    def test_bildmarke_und_altes_bildfeld(self):
+        self.hat(self.ordner({"test.md": self.mit_text("1. Etwas.\n[[bild: b1]]", bild="b1")}), "s1", "bild:", "gibt es nicht mehr")
+
+    def test_auslieferung_bild_ohne_marke(self):
+        f = self.ordner({"test.md": self.mit_text("1. Etwas.")}, bilder_pruefen=True)
+        self.assertTrue([x for x in f if "b1" in x and "Marke" in x], f)
+
+    def test_auslieferung_bild_mit_marke(self):
+        f = self.ordner({"test.md": self.mit_text("1. Etwas.\n   [[bild: b1]]")}, bilder_pruefen=True)
+        self.assertFalse([x for x in f if "Marke" in x], f)
 
     def test_setup_ok(self):
         e = EINSTIEG.replace("- weiss-nicht: Weiß nicht\n", "- weiss-nicht: Weiß nicht\n\n### Setup\n- obs: direkt über OBS\n- weiss-nicht: über OBS oder deinen Kanal\n")

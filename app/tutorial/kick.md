@@ -41,7 +41,6 @@ abschnitt: Kick vorbereiten
 kontrollpunkt: –
 begriffe: entwickler-app, client-id, secret
 hinweis: sicherheit
-bild: kick-app
 link: kick-entwickler
 
 ### Was machst du gerade?
@@ -57,6 +56,7 @@ Das **Client-Secret** ist geheim – nicht weitergeben, nicht auf dem Stream zei
 2. **App erstellen** („Create App“).
 3. **Name:** z. B. „FX OnAir Relay“. **Redirect URL:** `http://localhost` (Pflichtfeld, wird nicht benutzt).
 4. **Keine Rechte (Scopes) ankreuzen** – die App braucht keine.
+   [[bild: kick-app]]
 5. Erstellen und **Client-ID** und **Client-Secret** kopieren.
 
 ### Woran erkenne ich, dass ich das schon habe?

@@ -38,7 +38,6 @@ titel: Eine Twitch-Anwendung registrieren
 abschnitt: Twitch vorbereiten
 kontrollpunkt: –
 begriffe: entwickler-app, client-id
-bild: tw-app
 link: twitch-konsole
 
 ### Was machst du gerade?
@@ -54,6 +53,7 @@ Twitch will wissen, welches Programm nach deinen Kanaldaten fragt. Mit der Anwen
 4. **OAuth-Umleitungs-URL:** `http://localhost` → „Hinzufügen“. Die App benutzt die Adresse nicht, aber das Feld ist Pflicht.
 5. **Kategorie:** „Application Integration“.
 6. **Client-Typ:** **„Öffentlich“** („Public“) – wichtig! FX OnAir Relay meldet sich per Code an und braucht dafür kein Client-Secret; ein „öffentlicher“ Client passt genau dazu.
+   [[bild: tw-app]]
 7. **„Erstellen“**. Danach bei deiner Anwendung auf **„Verwalten“** und die **Client-ID** kopieren.
 
 ### Woran erkenne ich, dass ich das schon habe?

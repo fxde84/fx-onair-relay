@@ -1,7 +1,8 @@
 """Prüft die Tutorial-Dateien in diesem Ordner (Format siehe LIES-MICH.md).
 
 Aufruf:  python pruefen.py                 (prüft diesen Ordner, inkl. Vollständigkeit)
-         python pruefen.py --auslieferung  (zusätzlich: liegt jedes Bild aus bilder.md als bilder/<kennung>.png vor?
+         python pruefen.py --auslieferung  (zusätzlich: liegt jedes Bild aus bilder.md als bilder/<kennung>.png vor
+                                            und steht es mindestens einmal als Marke [[bild: …]] im Text?
                                             Steht noch irgendwo „OFFEN (…)“?)
          python pruefen.py <ordner>
 Rückgabe: 0 = alles in Ordnung, 1 = Fehler gefunden (werden aufgelistet).
@@ -580,6 +581,12 @@ def pruefen(ordner, vollstaendig=False, bilder_pruefen=False):
         for b in sorted(bilder):
             if not os.path.exists(os.path.join(ordner, "bilder", f"{b}.png")):
                 fehler.append(f"bilder/{b}.png fehlt")
+        benutzt = set()
+        for name in sorted(os.listdir(ordner)):
+            if name.endswith(".md") and name.lower() != "lies-mich.md" and os.path.isfile(os.path.join(ordner, name)):
+                benutzt |= {m.group(1) for m in BILDMARKE.finditer(_lesen(os.path.join(ordner, name)))}
+        for b in sorted(set(bilder) - benutzt):
+            fehler.append(f"bilder.md: Bild '{b}' steht nirgends als Marke [[bild: {b}]] im Text")
         for name in sorted(os.listdir(ordner)):
             if name.endswith(".md") and name.lower() != "lies-mich.md" and os.path.isfile(os.path.join(ordner, name)):
                 for nr, z in enumerate(_lesen(os.path.join(ordner, name)).split("\n"), 1):
@@ -646,8 +653,8 @@ def pruefen(ordner, vollstaendig=False, bilder_pruefen=False):
                     _bedingung(felder[k], fragen, wo, fehler)
             if "=weiss-nicht" in felder.get("ueberspringen_wenn", "").replace(" ", ""):
                 fehler.append(f"{wo}: 'weiss-nicht' darf keinen Schritt überspringen lassen")
-            if felder.get("bild") and felder["bild"] not in bilder:
-                fehler.append(f"{wo}: Bild '{felder['bild']}' fehlt in bilder.md")
+            if "bild" in felder:   # seit App 0.18.0: Bilder nur noch als Marke im Text (Wunsch 37)
+                fehler.append(f"{wo}: Feld 'bild:' gibt es nicht mehr – das Bild als Marke [[bild: …]] auf eigener Zeile in den Text setzen (siehe LIES-MICH.md)")
             for u, text in abschnitte.items():   # Bildmarken im Text (Wunsch 37)
                 for z in text.split("\n"):
                     for m in BILDMARKE.finditer(z):
@@ -655,8 +662,6 @@ def pruefen(ordner, vollstaendig=False, bilder_pruefen=False):
                             fehler.append(f"{wo}, '### {u}': Bildmarke {m.group(0)} muss auf einer eigenen Zeile stehen")
                         if m.group(1) not in bilder:
                             fehler.append(f"{wo}, '### {u}': Bild '{m.group(1)}' (Bildmarke) fehlt in bilder.md")
-                        elif m.group(1) == felder.get("bild"):
-                            fehler.append(f"{wo}: Bild '{m.group(1)}' doppelt – als Feld 'bild:' und als Bildmarke")
             for l in [x.strip() for x in felder.get("link", "").split(",") if x.strip()]:
                 if l not in links:
                     fehler.append(f"{wo}: Link '{l}' fehlt in links.md")

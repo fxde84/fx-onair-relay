@@ -2,7 +2,7 @@
 
 ## Frage: programm
 text: Womit gehst du live?
-erklaerung: Wähl das Programm, mit dem du meistens streamst. Mit OBS Studio merkt die App deinen Start sofort. Bei allen anderen erkennt sie ihn über deinen Kanal bei Twitch, YouTube oder Kick – das klappt genauso, dauert aber meist bis zu einer Minute länger.
+erklaerung: Wähl das Programm, mit dem du meistens streamst. Mit OBS Studio, Streamlabs Desktop, Meld Studio, PRISM Live Studio und vMix verbindet sich die App direkt und merkt deinen Start sofort. Bei allen anderen erkennt sie ihn über deinen Kanal bei Twitch, YouTube oder Kick – das klappt genauso, dauert aber meist bis zu einer Minute länger.
 art: einfach
 wann: start
 
@@ -21,11 +21,11 @@ wann: start
 
 ### Karten
 - obs | obs | Start wird direkt erkannt
-- streamlabs | monitor | Erkennung über deinen Kanal
-- meld | monitor | Erkennung über deinen Kanal
+- streamlabs | monitor | Start wird direkt erkannt
+- meld | monitor | Start wird direkt erkannt
 - xsplit | monitor | Erkennung über deinen Kanal
-- prism | monitor | Erkennung über deinen Kanal
-- vmix | monitor | Erkennung über deinen Kanal
+- prism | monitor | Start wird direkt erkannt
+- vmix | monitor | Start wird direkt erkannt
 - browser | browser | z. B. StreamYard, Restream Studio
 - konsole | gamepad | PlayStation, Xbox
 - handy | smartphone | App von Twitch, YouTube oder Kick
@@ -34,11 +34,11 @@ wann: start
 
 ### Setup
 - obs: direkt über OBS Studio
-- streamlabs: über deinen Kanal (Streamlabs Desktop)
-- meld: über deinen Kanal (Meld Studio)
+- streamlabs: direkt über Streamlabs Desktop
+- meld: direkt über Meld Studio
 - xsplit: über deinen Kanal (XSplit Broadcaster)
-- prism: über deinen Kanal (PRISM Live Studio)
-- vmix: über deinen Kanal (vMix)
+- prism: direkt über PRISM Live Studio
+- vmix: direkt über vMix
 - browser: über deinen Kanal
 - konsole: über deinen Kanal
 - handy: über deinen Kanal
@@ -46,7 +46,7 @@ wann: start
 - weiss-nicht: über OBS Studio oder deinen Kanal
 
 ### Hilfe
-**Wofür?** Nur mit OBS Studio kann sich die App direkt mit deinem Streaming-Programm verbinden und merkt den Start in der Sekunde, in der du auf „Stream starten“ klickst. Bei allen anderen Programmen schaut sie bei Twitch, YouTube oder Kick nach, ob du live bist – das funktioniert genauso zuverlässig, nur etwas später.
+**Wofür?** Mit OBS Studio, Streamlabs Desktop, Meld Studio, PRISM Live Studio und vMix kann sich die App direkt verbinden und merkt den Start in der Sekunde, in der du auf „Stream starten“ klickst. Bei allen anderen Programmen (z. B. XSplit, im Browser, Konsole, Handy) schaut sie bei Twitch, YouTube oder Kick nach, ob du live bist – das funktioniert genauso zuverlässig, nur etwas später.
 
 **Woran erkennst du es?** Schau in die Titelleiste des Programms, in dem du deine Szenen baust. OBS Studio und Streamlabs Desktop sehen sich ähnlich, sind aber zwei verschiedene Programme. Unsicher? Nimm „Weiß ich nicht“ – dann zeigt dir das Tutorial beide Wege. „Weiß ich nicht“ ist bei jeder Frage in Ordnung.
 

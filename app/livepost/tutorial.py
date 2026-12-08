@@ -37,7 +37,7 @@ FORMULARE = {"datenschutz:ausfuellen": "datenschutz-vorlage.md", "datenschutz:au
 SEITE_KP = "datenschutz:pruefen"
 
 def letzter_test(baustein, antworten):
-    """Kontrollpunkte, nach denen ein Baustein automatisch als erledigt gilt (außer Pflicht-Schritten)."""
+    """Kontrollpunkte, nach denen ein Baustein automatisch als erledigt gilt (nur Schritte ohne eigenen Kontrollpunkt, Wunsch 39)."""
     if baustein == "meta":
         return ["testen:facebook"] + (["testen:instagram"] if "instagram" in (antworten.get("posten") or []) else [])
     return {"obs": ["testen:obs"], "discord": ["testen:discord"], "x": ["testen:x"], "twitch": ["testen:twitch"],
@@ -352,8 +352,9 @@ def stand(tut, kp, eingerichtet):
         liste = []
         for s in schritte:
             kp_ok = bool(s["kontrollpunkte"]) and all(kp.get(k) for k in s["kontrollpunkte"])
-            if s["pflicht"]: ok, wie = kp_ok, ("kontrollpunkt" if kp_ok else "")
-            elif kp_ok: ok, wie = True, "kontrollpunkt"
+            # Wunsch 39 (0.18.1): Schritt mit Kontrollpunkt (Pflicht oder nicht) nur erledigt, wenn alle Kontrollpunkte erfüllt sind –
+            # ein gemerktes „erledigt“ (alter Stand, „Weiter“) und „auto“ zählen hier nicht.
+            if s["kontrollpunkte"]: ok, wie = kp_ok, ("kontrollpunkt" if kp_ok else "")
             elif erledigt_m.get(s["id"]): ok, wie = True, "manuell"
             elif auto: ok, wie = True, "auto"
             else: ok, wie = False, ""
@@ -364,11 +365,16 @@ def stand(tut, kp, eingerichtet):
         stelle = stellen.get(b["id"]) if stellen.get(b["id"]) in ids else next((s["id"] for s in liste if not s["erledigt"]), ids[-1] if ids else "")
         alle = all(s["erledigt"] for s in liste)
         if alle and liste: offen_fragen = []          # schon fertig (z. B. Test geklappt): nicht mehr nachfragen
-        pflicht_offen = [s["id"] for s in liste if s["pflicht"] and not s["erledigt"]]
-        ohne_pflicht = all(s["erledigt"] for s in liste if not s["pflicht"])
-        status = "fertig" if alle else "fast" if pflicht_offen and ohne_pflicht else \
+        # „fast“: nur noch Schritte mit Kontrollpunkt offen – Grund „datenschutz“ (nur Pflicht offen, wie bisher), „test“ (Wunsch 39: nur der Test
+        # in der App fehlt) oder „beides“. Ohne irgendeinen erledigten Schritt nur bei offenen Pflicht-Schritten (wie bisher).
+        kps = {s["id"]: bool(s["kontrollpunkte"]) for s in schritte}
+        offen = [s for s in liste if not s["erledigt"]]
+        pflicht_offen, test_offen = any(s["pflicht"] for s in offen), any(not s["pflicht"] for s in offen)
+        fast = bool(offen) and all(kps[s["id"]] for s in offen) and (pflicht_offen or any(s["erledigt"] for s in liste))
+        fast_grund = ("beides" if pflicht_offen and test_offen else "datenschutz" if pflicht_offen else "test") if fast else ""
+        status = "fertig" if alle else "fast" if fast else \
                  "angefangen" if any(s["erledigt"] for s in liste) or b["id"] in stellen or any(antworten.get(f) for f in eigene) else "offen"
-        plan.append({"id": b["id"], "titel": b["titel"], "schritte": liste, "stelle": stelle, "fragen": offen_fragen, "status": status,
+        plan.append({"id": b["id"], "titel": b["titel"], "schritte": liste, "stelle": stelle, "fragen": offen_fragen, "status": status, "fast_grund": fast_grund,
                      "erledigt": sum(s["erledigt"] for s in liste), "gesamt": len(liste), "auto": auto})
     if start_fertig:
         karten = {"stream", "an"} | {("meta" if x in ("facebook", "instagram") else x) for x in eingerichtet}
