@@ -360,12 +360,12 @@ with sync_playwright() as pw:
     s.click("#ei-lb-x")
 
     # Ausblenden (bleibt gespeichert)
-    s.click("#tf-ausblenden"); s.wait_for_timeout(400)
-    pruefe("UI: Tutorial ausgeblendet, Karten breit, Knopf „Tutorial einblenden“", s.is_hidden("#tf") and s.is_visible("#tf-einblenden") and "ohne-tutorial" in s.get_attribute("#ei-spalten", "class"))
+    s.click("#ei-tutorial-knopf"); s.wait_for_timeout(400)
+    pruefe("UI: Tutorial ausgeblendet, Karten breit, Knopf „Tutorial“ zeigt aus", s.is_hidden("#tf") and s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and "ohne-tutorial" in s.get_attribute("#ei-spalten", "class"))
     s.reload(); s.wait_for_timeout(1500)
     if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
     pruefe("UI: nach dem Neuladen weiter ausgeblendet, kein Assistent", s.is_hidden("#tf") and s.is_hidden("#assistent"))
-    s.click("#tf-einblenden"); s.wait_for_timeout(400)
+    s.click("#ei-tutorial-knopf"); s.wait_for_timeout(400)
     pruefe("UI: wieder eingeblendet, Meta an der gemerkten Stelle", s.is_visible("#tf") and s.locator('.tf-schritt[data-schritt="meta-datenschutz-text"]').count() == 1)
 
     # Prüffall 4: Plattform hinzufügen über die Kachel, Pop-up vorbelegt

@@ -2,6 +2,19 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
 
+## 0.19.1 – 08.12.2026
+- Einrichtung: Öffnest du eine Karte, bleibt ihr Platz im Raster frei (gestrichelter Umriss). Die anderen Karten rutschen nicht mehr nach.
+
+## 0.19.0 – 08.12.2026
+- Einrichtung aufgeräumt:
+  - Die Karten sind schmaler und höher, immer drei nebeneinander und mittig – auch wenn das Tutorial ausgeblendet ist.
+  - Die Karten zeigen, ob eine Plattform beim Live-Start postet: **Eingeschaltet**, **Pausiert** oder **Nicht eingeschaltet**. Der Punkt oben rechts wird dann gelb.
+  - Die Karte „Einschalten“ zeigt je Plattform „an“, „pausiert“, „aus“ oder „kein Zugang“.
+  - Oben stehen zwei Knöpfe: **„Einrichtung“** (früher „Fragen neu beantworten“) und **„Tutorial“** zum Ein- und Ausblenden. „Tutorial ausblenden“ unten in der Tab-Leiste ist weg.
+  - Der Kopf mit Titel und Knöpfen bleibt beim Scrollen stehen.
+- Eine geöffnete Karte erscheint jetzt als kleineres, leicht durchscheinendes Fenster. Nur die Kartenfläche dahinter wird abgedunkelt; Tutorial, Knöpfe und Navigation bleiben bedienbar. Ein Klick daneben schließt das Fenster.
+- Übersicht: Das Symbol bei „Bereit“ hat jetzt die App-Farbe statt Grün.
+
 ## 0.18.2 – 08.12.2026
 - Einrichtung, Tutorial: Beim Schritt „Programm verbinden“ steht jetzt der Name deines Programms, z. B. „Streamlabs-Test geklappt“ statt immer „OBS-Test geklappt“.
 - Vorbereitet für den Baustein „Dein Kanal & Einschalten“: Fehlt dort nur noch etwas in der App (Kanal speichern oder eine Plattform einschalten), steht „Fast fertig – in der App fehlt noch: …“ mit dem offenen Schritt – nicht mehr „der Test fehlt“, denn da wird nichts getestet. Sichtbar, sobald die Tutorial-Texte dafür nachgezogen sind.

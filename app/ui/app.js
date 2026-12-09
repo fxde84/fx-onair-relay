@@ -674,8 +674,10 @@ function kartenInfo(k, Z, E) {
   const leer = { punkt: 'offen', zeilen: [] }; if (!Z) return leer;
   const P = Z.plattformen || {}, tag = g => g && g.zeit ? 'Getestet ' + String(g.zeit).split(' ')[0] : '';
   const raus = (punkt, ...z) => ({ punkt, zeilen: z.filter(Boolean).map(String).slice(0, 2) });
-  const post = p => { const x = P[p] || {};
-    return x.geprueft ? raus('ok', x.geprueft.info || tag(x.geprueft)) : x.zugang ? raus('warn', 'Gespeichert – bitte testen') : raus('offen', 'Noch kein Zugang'); };
+  // 0.19.0: getestete Plattformen zeigen, ob sie beim Live-Start posten – an, pausiert, aus oder warum nicht (Grund aus api.zustand)
+  const post = p => { const x = P[p] || {}, st = pfStand(x);
+    if (!x.geprueft) return x.zugang ? raus('warn', 'Gespeichert – bitte testen') : raus('offen', 'Noch kein Zugang');
+    return { ...raus(st.punkt, x.geprueft.info || tag(x.geprueft), st.lang), ...(st.titel ? { titel: st.titel } : {}) }; };
   if (k === 'obs') {
     const o = Z.obs || {}, adr = (/\(([^)]+)\)/.exec(o.text || '') || [])[1];
     return o.verbunden ? raus('ok', 'Verbunden', adr) : Z.obs_geprueft ? raus('warn', 'Getestet, gerade nicht verbunden')
@@ -683,9 +685,10 @@ function kartenInfo(k, Z, E) {
   }
   if (k === 'discord' || k === 'x') return post(k);
   if (k === 'meta') {
-    const z = ['facebook', 'instagram'].map(p => { const x = P[p] || {}; return NAMEN[p] + ': ' + (x.geprueft ? x.geprueft.info || 'getestet' : x.zugang ? 'bitte testen' : 'fehlt'); });
-    const g = ['facebook', 'instagram'].filter(p => P[p] && P[p].geprueft).length, z2 = ['facebook', 'instagram'].some(p => P[p] && P[p].zugang && !P[p].geprueft);
-    return raus(g && !z2 ? 'ok' : g || z2 ? 'warn' : 'offen', ...z);
+    const st = ['facebook', 'instagram'].map(p => { const x = P[p] || {}; return x.geprueft ? pfStand(x) : x.zugang ? { punkt: 'warn', kurz: 'bitte testen' } : { punkt: 'offen', kurz: 'fehlt' }; });
+    const z = ['facebook', 'instagram'].map((p, i) => NAMEN[p] + ': ' + (st[i].punkt === 'ok' ? 'eingeschaltet' : st[i].kurz));
+    const da = st.filter(x => x.punkt !== 'offen');   // eine fehlende Plattform zählt nicht, solange die andere eingerichtet ist
+    return raus(!da.length ? 'offen' : da.some(x => x.punkt === 'warn') ? 'warn' : 'ok', ...z);
   }
   if (k === 'twitch') { const t = Z.twitch || {};
     return t.angemeldet ? raus(t.dauerhaft ? 'warn' : 'ok', t.login, t.verbunden ? 'Verbunden' : t.an ? 'Angemeldet' : 'Angemeldet, aus')
@@ -701,11 +704,22 @@ function kartenInfo(k, Z, E) {
     const n = Object.values(s.links || {}).filter(Boolean).length;
     return s.kanal && n ? raus('ok', s.kanal, n === 1 ? '1 Link' : n + ' Links') : s.kanal || n ? raus('warn', s.kanal, n ? n + ' Link(s), Kanalname fehlt' : 'Noch kein Link') : raus('offen', 'Noch leer');
   }
-  if (k === 'an') {
-    const an = Object.values(P).filter(x => x.an).map(x => x.name);
-    return an.length ? raus('ok', an.length === 1 ? '1 Plattform an' : an.length + ' Plattformen an', an.join(', ')) : raus('offen', 'Noch nichts eingeschaltet');
+  if (k === 'an') {   // 0.19.0: je gewählter Plattform eine Zeile „Discord: an / pausiert / aus / kein Zugang …“
+    const liste = ((Z.anzeigen || {}).plattformen || Object.keys(P)).filter(p => P[p]);
+    if (!liste.length) return raus('offen', 'Noch nichts eingeschaltet');
+    const st = liste.map(p => { const x = P[p]; return x.geprueft ? pfStand(x) : { punkt: 'offen', kurz: x.zugang ? 'nicht getestet' : 'kein Zugang' }; });
+    const getestet = st.filter((x, i) => P[liste[i]].geprueft), an = st.filter(x => x.punkt === 'ok');
+    const punkt = !an.length ? 'offen' : getestet.every(x => x.punkt === 'ok') ? 'ok' : 'warn';
+    return { punkt, zeilen: liste.map((p, i) => `${P[p].name || NAMEN[p]}: ${st[i].kurz}`), ...(punkt === 'warn' ? { titel: 'eingerichtet, nicht alles eingeschaltet' } : {}) };
   }
   return leer;
+}
+// Zustand einer getesteten Post-Plattform beim Live-Start: lang (Karte der Plattform), kurz (Einschalten-Karte), Punkt und Erklärung
+function pfStand(x) {
+  if (!x.an) return { punkt: 'warn', lang: 'Nicht eingeschaltet', kurz: 'aus', titel: 'eingerichtet, nicht eingeschaltet' };
+  if (x.pause) return { punkt: 'warn', lang: 'Pausiert', kurz: 'pausiert', titel: 'eingerichtet, pausiert' };
+  if (x.bereit === false && x.grund) return { punkt: 'warn', lang: x.grund, kurz: x.grund, titel: 'eingeschaltet, postet aber nicht: ' + x.grund };
+  return { punkt: 'ok', lang: 'Eingeschaltet', kurz: 'an' };
 }
 const PUNKT_TEXT = { ok: 'eingerichtet', warn: 'angefangen', offen: 'offen' };
 function kartenZeigen() {
@@ -721,7 +735,7 @@ function kartenZeigen() {
       let pu = kopf.querySelector('.stand-punkt'), iz = kopf.querySelector('.karten-info');
       if (!pu) { pu = el('span', { klasse: 'stand-punkt', role: 'img' }); kopf.append(pu); }
       if (!iz) { iz = el('div', { klasse: 'karten-info' }); kopf.append(iz); }
-      pu.className = 'stand-punkt ' + info.punkt; pu.title = pu.ariaLabel = 'Stand: ' + PUNKT_TEXT[info.punkt];
+      pu.className = 'stand-punkt ' + info.punkt; pu.title = pu.ariaLabel = 'Stand: ' + (info.titel || PUNKT_TEXT[info.punkt]);
       leeren(iz, info.zeilen.map(z => el('span', { title: z }, z)));
     }
     let m = kopf.querySelector('.marke-tut');
@@ -741,13 +755,15 @@ function lbOeffnen(inhalt) {
   lbZu(); leeren($('#ei-lb-inhalt'), inhalt); $('#ei-lightbox').hidden = false; $('.ei-lightbox-innen').scrollTop = 0;
 }
 function lbZu() {
-  if (lbKarte) { lbKarte.classList.remove('offen'); $('#ei-schritte').insertBefore(lbKarte, lbPlatz); lbKarte = lbPlatz = null; }
+  if (lbKarte) { lbKarte.classList.remove('offen'); lbPlatz.replaceWith(lbKarte); lbKarte = lbPlatz = null; }
   leeren($('#ei-lb-inhalt')); $('#ei-lightbox').hidden = true;
 }
 $('#ei-lb-x').addEventListener('click', lbZu);
+$('#ei-lightbox').addEventListener('click', e => { if (e.target === e.currentTarget) lbZu(); });   // 0.19.0: Klick neben das Kartenfenster schließt
 function karteOeffnen(k) {
   const li = $(`#ei-schritte > [data-schritt="${k}"]`); if (!li) return;
-  lbZu(); lbPlatz = li.nextSibling; lbKarte = li; li.classList.add('offen');
+  // 0.19.1: Ein leerer Platzhalter in Kartengröße hält den Platz im Raster frei, sonst rutschen die anderen Karten nach
+  lbZu(); lbPlatz = el('li', { klasse: 'karte-platz', 'aria-hidden': 'true' }); li.replaceWith(lbPlatz); lbKarte = li; li.classList.add('offen');
   $('#ei-lb-inhalt').append(li); $('#ei-lightbox').hidden = false; $('.ei-lightbox-innen').scrollTop = 0;
   kurzfassungSetzen(); tfZurKarte(k);
 }
@@ -799,8 +815,10 @@ function fragenWerte(behaelter) {
   });
   return a;
 }
-$('#tf-fragen-neu').addEventListener('click', () => asOeffnen({ aendern: true }));
-$('#tf-einblenden').addEventListener('click', () => tfMerken({ aus: false }));
+// 0.19.0: zwei Knöpfe im festen Kopf – „Einrichtung“ (Einstiegsfragen) und „Tutorial“ (ein/aus, Zustand über aria-pressed)
+$('#ei-assistent-knopf').prepend(symbol('einrichtung')); $('#ei-tutorial-knopf').prepend(symbol('help'));
+$('#ei-assistent-knopf').addEventListener('click', () => asOeffnen({ aendern: true }));
+$('#ei-tutorial-knopf').addEventListener('click', () => { if (TS) tfMerken({ aus: !TS.aus }); });
 $('#tf-zoom').addEventListener('click', () => { $('#tf-zoom').hidden = true; });
 
 // ----- Tutorial (rechts) -----
@@ -821,15 +839,15 @@ function fastSatz(p) {
 function tfTabStand(p) { return p.status === 'fertig' ? ['✔', 'ok'] : p.status === 'fast' ? ['●', 'fast'] : [`${p.erledigt}/${p.gesamt}`, '']; }
 function tfZeichnen() {
   const aus = !TS || TS.aus;
-  $('#tf').hidden = aus; $('#ei-spalten').classList.toggle('ohne-tutorial', aus); $('#tf-einblenden').hidden = !TS || !aus;
+  $('#tf').hidden = aus; $('#ei-spalten').classList.toggle('ohne-tutorial', aus);
+  $('#ei-tutorial-knopf').hidden = !TS; $('#ei-tutorial-knopf').setAttribute('aria-pressed', aus ? 'false' : 'true');
   if (aus) return;
-  const ausblenden = el('button', { klasse: 'knopf-text klein', id: 'tf-ausblenden', onclick: () => tfMerken({ aus: true }) }, 'Tutorial ausblenden');
   const lesen = [];
   if (TS.eingerichtet && TS.eingerichtet.length && TI.hinweis_eingerichtet)   // 0.15.0: „Postet die App bei dir schon?“
     lesen.push(el('div', { klasse: 'tf-hinweis tf-text', id: 'tf-eingerichtet' }, md(TI.hinweis_eingerichtet)));
   if (!TS.start_fertig) {   // 0.13.0: solange keine Plattform gewählt ist, nur der Hinweis für die Einrichtung
     lesen.push(el('div', { klasse: 'tf-hinweis', id: 'tf-ohne-antworten' }, el('p', {}, 'Noch keine Plattform gewählt. Beantworte die Fragen oder klick links auf „Plattform hinzufügen“ – dann zeige ich dir nur, was du brauchst.'),
-      el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-popup-oeffnen', onclick: () => asOeffnen({ aendern: true }) }, 'Fragen beantworten')), el('div', { klasse: 'tf-fuss' }, ausblenden));
+      el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-popup-oeffnen', onclick: () => asOeffnen({ aendern: true }) }, 'Fragen beantworten')));
     leeren($('#tf'), el('div', { klasse: 'tf-rahmen ohne-tabs' }, el('div', { klasse: 'tf-panel', id: 'tf-panel' }, lesen))); return;
   }
   const p = tfPlan(TS.aktiv);
@@ -845,7 +863,7 @@ function tfZeichnen() {
   const liste = el('div', { role: 'tablist', id: 'tf-tabs', 'aria-label': 'Tutorials', 'aria-orientation': 'vertical', onkeydown: tfTabTaste }, tabs);
   const leiste = el('div', { klasse: 'tf-leiste', id: 'tf-leiste' }, liste,
     el('button', { klasse: 'knopf-text tf-neu', id: 'tf-plattform', title: 'Plattform hinzufügen oder Antworten ändern', onclick: () => asOeffnen({ aendern: true }) },
-      symbol('plus'), el('span', {}, 'Plattform hinzufügen')), ausblenden);
+      symbol('plus'), el('span', {}, 'Plattform hinzufügen')));
   const panel = el('div', { klasse: 'tf-panel', id: 'tf-panel', role: 'tabpanel', tabindex: '0', 'aria-labelledby': 'tf-tab-' + TS.aktiv }, lesen);
   const ort = TS.aktiv + '/' + (p ? p.stelle + '/' + p.fragen.length : '');
   const alt = $('#tf-panel') ? $('#tf-panel').scrollTop : 0, fokus = document.activeElement && document.activeElement.closest && document.activeElement.closest('#tf-tabs [role=tab]');

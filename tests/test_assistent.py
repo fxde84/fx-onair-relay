@@ -195,7 +195,7 @@ with sync_playwright() as pw:
     if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(300)
     s.click('#ei-schritte > [data-schritt="neu"] .schritt-kopf'); s.wait_for_timeout(300)
     pruefe("„Plattform hinzufügen“ geht auch bei ausgeschaltetem Tutorial", seite(s) == "frage-programm"); s.click("#as-ueberspringen")
-    s.click("#tf-einblenden"); s.wait_for_timeout(300); s.click('[data-seite="uebersicht"]'); s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(300)
+    s.click("#ei-tutorial-knopf"); s.wait_for_timeout(300); s.click('[data-seite="uebersicht"]'); s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(300)
     pruefe("Klick auf „Einrichtung“ öffnet den Assistenten nicht von selbst", s.is_hidden("#assistent"))
 
     # spätere Fragen im Tutorial: ?-Knopf statt „So siehst du es nach“

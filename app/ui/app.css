@@ -10,7 +10,7 @@
   --r-karte:16px;--r-flaeche:14px;--r-pille:20px;--r-knopf:12px;--r-feld:10px;
   --feld:#181f24;--schalter-bahn:#1f282e;--schalter-punkt:#a7b7bd;
   --flaeche-hoch:#1f282e;--feld-rand:#4a5960;--grau:#7d8e94;--info:#65e1cd;--info-flaeche:#203b38;
-  --hauch:rgba(237,244,243,.05);--hauch-stark:rgba(237,244,243,.09);--schleier:rgba(6,9,11,.78);
+  --hauch:rgba(237,244,243,.05);--hauch-stark:rgba(237,244,243,.09);--schleier:rgba(6,9,11,.78);--abdunkeln:rgba(6,9,11,.55);--flaeche-glas:rgba(24,31,36,.9);
   --akzent-hauch:rgba(101,225,205,.22);--puls-schatten:rgba(255,135,150,.45);
   --font:Sora,"Segoe UI",system-ui,sans-serif;
   color-scheme:dark;
@@ -23,7 +23,7 @@
   --fehler:#a33e0b;--fehler-flaeche:#fcebdf;
   --feld:#ffffff;--schalter-bahn:#c9d7d4;--schalter-punkt:#ffffff;
   --flaeche-hoch:#eef4f2;--feld-rand:#a9bcb8;--grau:#637572;--info:#07665d;--info-flaeche:#daf3ef;
-  --hauch:rgba(23,35,40,.04);--hauch-stark:rgba(23,35,40,.08);--schleier:rgba(23,35,40,.45);
+  --hauch:rgba(23,35,40,.04);--hauch-stark:rgba(23,35,40,.08);--schleier:rgba(23,35,40,.45);--abdunkeln:rgba(23,35,40,.3);--flaeche-glas:rgba(255,255,255,.9);
   --akzent-hauch:rgba(7,102,93,.16);--puls-schatten:rgba(175,41,61,.35);
   color-scheme:light;
 }
@@ -301,7 +301,7 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .sb-kopf{display:flex;flex-direction:column;align-items:center;text-align:center;gap:.6rem;padding:.6rem 0 .4rem;min-width:0}
 .sb-zeichen{width:4.25rem;height:4.25rem;border-radius:50%;display:grid;place-items:center;background:var(--flaeche-hoch);color:var(--gedimmt);flex:none}
 .sb-zeichen svg{width:2.1rem;height:2.1rem}
-[data-art=bereit] .sb-zeichen{color:var(--gruen);background:var(--gruen-flaeche)}[data-art=wartet] .sb-zeichen{color:var(--gelb);background:var(--gelb-flaeche)}[data-art=live] .sb-zeichen{color:var(--live);background:var(--live-flaeche)}
+[data-art=bereit] .sb-zeichen{color:var(--akzent);background:var(--info-flaeche)}[data-art=wartet] .sb-zeichen{color:var(--gelb);background:var(--gelb-flaeche)}[data-art=live] .sb-zeichen{color:var(--live);background:var(--live-flaeche)}
 .sb-text{min-width:0}
 .sb-titel{font:600 1.5rem/1.2 var(--font);margin:0 0 .2rem}
 .sb-unter{margin:0;color:var(--gedimmt);overflow-wrap:anywhere}
@@ -369,13 +369,23 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 /* 0.18.0: Tutorial höchstens 48rem (Lesespalte bis 39rem + Tab-Leiste 9rem) und höchstens 60 %, die Karten bekommen den Rest */
 .ei-spalten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(48rem,60%));gap:1.25rem;height:100%}
 .ei-spalten.ohne-tutorial{grid-template-columns:minmax(0,1fr)}
-.ei-rahmen{position:relative;min-height:0;height:100%}
-.ei-bereich{height:100%;overflow-y:auto;overflow-x:hidden;padding-right:.25rem;container:kartenflaeche/inline-size}
-.ei-kopf{display:flex;align-items:baseline;justify-content:space-between;gap:1rem;flex-wrap:wrap}
-.ei-kopf .knopfreihe{margin:0}
-.schritte.karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:9rem;gap:.75rem;max-width:none}
-.ohne-tutorial .schritte.karten{grid-template-columns:repeat(auto-fill,minmax(9rem,1fr))}
+/* 0.19.0: Kopf fest oben, darunter die Kartenfläche (scrollt); das Kartenfenster liegt in derselben Zelle wie die Kartenfläche.
+   Kopf und Fläche haben gleiche Ränder für die Bildlaufleiste, darum stehen Kopf und Kartenblock genau übereinander. */
+.ei-rahmen{position:relative;min-height:0;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
+.ei-kopfzeile,.ei-bereich{scrollbar-gutter:stable both-edges}
+.ei-kopfzeile{overflow:hidden;padding-bottom:.35rem}
+.ei-bereich{grid-area:2/1;min-height:0;overflow-y:auto;overflow-x:hidden;container:kartenflaeche/inline-size}
+.ei-mitte{max-width:40.5rem;margin-inline:auto}
+.ei-kopf{display:flex;align-items:center;justify-content:space-between;gap:.5rem 1rem;flex-wrap:wrap}
+.ei-kopf h1{margin:0}
+.ei-kopf .knopfreihe{margin:0;gap:.5rem}
+.ei-kopf .knopf .symbol{width:1.05rem;height:1.05rem}
+#ei-tutorial-knopf[aria-pressed="true"]{background:var(--auswahl);color:var(--auf-auswahl);border-color:var(--auswahl)}
+/* 0.19.0: immer drei pro Reihe, je höchstens 13rem breit (Block 40,5rem) und 11,5rem hoch – auch ohne Tutorial */
+.schritte.karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:11.5rem;gap:.75rem;max-width:none}
 @container kartenflaeche (max-width:22rem){.schritte.karten{grid-template-columns:repeat(2,minmax(0,1fr))}}
+/* 0.19.1: Platz der geöffneten Karte bleibt im Raster frei – als leerer, gestrichelter Kartenumriss */
+.karten > .karte-platz{border:1px dashed var(--feld-rand);border-radius:var(--r-karte);list-style:none}
 .karten > .schritt{cursor:pointer;padding:.8rem .9rem;overflow:hidden;min-width:0;transition:border-color .15s,background .15s}
 .karten > .schritt:hover{border-color:var(--feld-rand);background:var(--flaeche-hoch)}
 .karten > .schritt:not(.offen) > :not(.schritt-kopf){display:none}
@@ -391,7 +401,7 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .karten-info{grid-area:info;align-self:start;display:flex;flex-direction:column;min-width:0;max-height:100%;overflow:hidden;color:var(--gedimmt);font-size:.8125rem;line-height:1.35}
 .karten-info span{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:1;overflow:hidden;overflow-wrap:anywhere}
 .karten-info span:only-child{-webkit-line-clamp:2}
-.schritt-kopf:has(.marke-tut) .karten-info span{-webkit-line-clamp:1}.schritt-kopf:has(.marke-tut) .karten-info span + span{display:none}
+.schritt-kopf:has(.marke-tut) .karten-info span{-webkit-line-clamp:1}
 .karten > .schritt:not(.offen) .marke-tut{grid-area:tut;justify-self:start;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .schritt.offen .stand-punkt,.schritt.offen .karten-info{display:none}
 .karten > .karte-neu:not(.offen) .schritt-kopf{display:flex;flex-direction:column;flex-wrap:nowrap;height:100%;align-items:center;justify-content:center;gap:.4rem;text-align:center}
@@ -401,8 +411,9 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .karte-neu h2{text-align:center}
 .marke-tut{font:600 .75rem/1 var(--font);padding:.3rem .55rem;border-radius:var(--r-pille);background:var(--hauch-stark);color:var(--gedimmt);white-space:nowrap}
 .marke-tut.fast{color:var(--gelb)}
-.ei-lightbox{position:absolute;inset:0;z-index:5;display:flex}
-.ei-lightbox-innen{position:relative;flex:1;overflow:auto;background:var(--flaeche);border:1px solid var(--linie);border-radius:var(--r-flaeche);padding:1.25rem 1.5rem}
+/* 0.19.0: geöffnete Karte als kleineres, leicht durchscheinendes Fenster; nur die Kartenfläche wird abgedunkelt (Kopf, Tutorial, Navigation bleiben bedienbar) */
+.ei-lightbox{grid-area:2/1;position:relative;z-index:5;display:flex;align-items:center;justify-content:center;min-height:0;padding:1.5rem;background:var(--abdunkeln);border-radius:var(--r-flaeche)}
+.ei-lightbox-innen{position:relative;flex:0 1 36rem;min-width:0;max-height:100%;overflow:auto;background:var(--flaeche-glas);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);border:1px solid var(--feld-rand);border-radius:var(--r-karte);box-shadow:0 1.25rem 3rem var(--schleier);padding:1.25rem 1.5rem}
 .ei-lightbox-innen .schritt{background:none;border:0;padding:0;cursor:default}
 .ei-lightbox-innen .schritt-kopf{justify-content:flex-start;gap:.75rem;padding-right:2.5rem;margin-bottom:.6rem}
 .ei-lightbox-innen .schritt-kopf h2{margin:0}
@@ -434,8 +445,6 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .tf-tab[aria-selected="true"] .tf-tab-stand:not(.ok):not(.fast){color:var(--auf-auswahl)}
 .tf-neu{display:flex;align-items:center;gap:.45rem;padding:.45rem .5rem;margin-top:.2rem;border-top:1px solid var(--linie);border-radius:0;font-size:.8125rem;text-align:left}
 .tf-neu .symbol{width:1.125rem;height:1.125rem;flex:none}
-#tf-ausblenden{margin-top:auto;align-self:flex-start;padding:.3rem .5rem;font-size:.75rem;color:var(--gedimmt)}
-#tf-ausblenden:hover{color:var(--text)}
 @container tutorial (max-width:34rem){
   .tf-rahmen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
   .tf-leiste{grid-row:1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.15rem .5rem;overflow:visible;border-left:0;border-bottom:1px solid var(--linie);padding:.45rem .5rem .35rem}
@@ -444,7 +453,6 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
   .tf-tab{display:flex;flex:none;width:auto;gap:.4rem;white-space:nowrap;padding:.4rem .6rem}
   .tf-tab-name{overflow-wrap:normal}
   .tf-neu{border-top:0;margin-top:0;padding:.3rem .5rem}
-  #tf-ausblenden{margin:0 0 0 auto;align-self:center}
 }
 .tf-hinweis{background:var(--hauch);border-left:3px solid var(--gelb);border-radius:0 var(--r-feld) var(--r-feld) 0;padding:.6rem .8rem;margin:.6rem 0}
 .tf-liste{list-style:none;margin:.4rem 0;padding:0;max-height:11rem;overflow:auto;border-bottom:1px solid var(--linie)}
@@ -478,7 +486,6 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .tf-frage > p{font-weight:600;margin-bottom:.35rem}
 .tf-frage label{display:flex;gap:.5rem;align-items:flex-start;margin:.2rem 0;cursor:pointer}
 .tf-frage label input{margin-top:.25rem}
-.tf-fuss{border-top:1px solid var(--linie);padding-top:.6rem;margin-top:.6rem}
 #ei-lb-inhalt > .schritt{display:block;list-style:none}
 .tf-frage label{font-weight:400}
 

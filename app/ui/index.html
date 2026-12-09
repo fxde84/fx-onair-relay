@@ -95,9 +95,10 @@
   <section class="seite ei-seite" id="s-einrichtung" hidden>
    <div class="ei-spalten" id="ei-spalten">
     <div class="ei-rahmen">
-     <div class="ei-bereich" id="ei-bereich">
-    <div class="ei-kopf"><h1>Einrichtung</h1>
-      <div class="knopfreihe"><button class="knopf-text" id="tf-einblenden" hidden>Tutorial einblenden</button><button class="knopf-text" id="tf-fragen-neu">Fragen neu beantworten</button></div></div>
+     <!-- 0.19.0: Kopf steht fest über der Kartenfläche (bleibt beim Scrollen und bei offener Karte bedienbar); Kopf und Karten als mittiger Block -->
+     <div class="ei-kopfzeile"><div class="ei-kopf ei-mitte"><h1>Einrichtung</h1>
+      <div class="knopfreihe"><button class="knopf knopf-rand klein" id="ei-assistent-knopf" title="Einstiegsfragen: womit und wo du streamst, wohin gepostet wird">Einrichtung</button><button class="knopf knopf-rand klein" id="ei-tutorial-knopf" aria-pressed="true" title="Tutorial rechts ein- oder ausblenden">Tutorial</button></div></div></div>
+     <div class="ei-bereich" id="ei-bereich"><div class="ei-mitte">
     <p class="einleitung">Schritt für Schritt: Jeder Zugang wird hier eingetragen und getestet. Die Werte landen in der Windows-Anmeldeinformationsverwaltung – die App zeigt sie nie wieder an, nur „vorhanden“ oder „fehlt“. Eine Plattform postet erst, wenn ihr Test geklappt hat und du sie ausdrücklich einschaltest. Klick auf eine Karte öffnet sie.</p>
     <p class="warnung" id="ei-tresor-fehler" hidden></p>
     <ol class="schritte karten" id="ei-schritte">
@@ -364,7 +365,7 @@
         <div class="schritt-kopf"><h2>Plattform hinzufügen</h2></div>
       </li>
     </ol>
-     </div>
+     </div></div>
      <div class="ei-lightbox" id="ei-lightbox" hidden>
        <div class="ei-lightbox-innen" role="dialog" aria-label="Karte">
          <button class="knopf-text lb-x" id="ei-lb-x" title="Schließen (Esc)" aria-label="Schließen">✕</button>

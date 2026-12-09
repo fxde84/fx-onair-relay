@@ -128,10 +128,10 @@ with sync_playwright() as pw:
     nach = rechteck(s, "#tf-tabs"); gescrollt = s.eval_on_selector("#tf-panel", "e => e.scrollTop")
     pruefe("Tab-Leiste bleibt beim Scrollen stehen", gescrollt > 50 and abs(vor["o"] - nach["o"]) < 1, (gescrollt, vor, nach))
 
-    # Unter den Tabs: „+ Plattform hinzufügen“, ganz unten „Tutorial ausblenden“
-    lt, pl, ab, tf = rechteck(s, "#tf-tabs [role=tab]:last-child"), rechteck(s, "#tf-plattform"), rechteck(s, "#tf-ausblenden"), rechteck(s, "#tf")
-    pruefe("„+ Plattform hinzufügen“ unter den Tabs, „Tutorial ausblenden“ ganz unten", pl["o"] >= lt["u"] - 1 and ab["o"] >= pl["u"] - 1 and tf["u"] - ab["u"] < 40
-           and "Plattform hinzufügen" in s.inner_text("#tf-plattform"), (lt, pl, ab, tf))
+    # Unter den Tabs: „+ Plattform hinzufügen“ (0.19.0: „Tutorial ausblenden“ ist jetzt der Knopf „Tutorial“ im Kopf der Einrichtung)
+    lt, pl = rechteck(s, "#tf-tabs [role=tab]:last-child"), rechteck(s, "#tf-plattform")
+    pruefe("„+ Plattform hinzufügen“ unter den Tabs, kein „Tutorial ausblenden“ mehr in der Leiste", pl["o"] >= lt["u"] - 1 and s.locator("#tf-ausblenden").count() == 0
+           and "Plattform hinzufügen" in s.inner_text("#tf-plattform"), (lt, pl))
     s.click("#tf-plattform"); s.wait_for_selector("#assistent:not([hidden])")
     pruefe("… „+ Plattform hinzufügen“ öffnet den Assistenten", s.get_attribute("#assistent", "data-seite") == "frage-programm"); popup_zu(s)
 
@@ -205,9 +205,9 @@ with sync_playwright() as pw:
 
     # Ausblenden
     vor_aus = (gewaehlt(s), s.get_attribute(".tf-schritt", "data-schritt"))
-    s.click("#tf-ausblenden"); s.wait_for_selector("#tf", state="hidden")
-    pruefe("„Tutorial ausblenden“ blendet aus", s.is_visible("#tf-einblenden") and api("tutorial_stand")["aus"])
-    s.click("#tf-einblenden"); s.wait_for_selector("#tf-tabs [role=tab]")
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="hidden")
+    pruefe("Knopf „Tutorial“ blendet aus", s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and api("tutorial_stand")["aus"])
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-tabs [role=tab]")
     pruefe("… und wieder ein, gleicher Tab an der gemerkten Stelle", (gewaehlt(s), s.get_attribute(".tf-schritt", "data-schritt")) == vor_aus, vor_aus)
     pruefe("„GEHEIM“ nie im Fenster", "GEHEIM" not in s.content())
     s.close()
