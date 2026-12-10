@@ -105,10 +105,10 @@ with sync_playwright() as pw:
     pruefe("Karten: jede Karte mit Symbol, Stand-Punkt und Info", ki is True)
     vorher = [(k["k"], k["b"], k["h"]) for k in ks]; tut = []
     for _ in range(3):
-        s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="hidden"); aus = s.evaluate(KARTEN_JS)
-        s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="visible"); ein = s.evaluate(KARTEN_JS)
+        s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached"); aus = s.evaluate(KARTEN_JS)
+        s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel"); ein = s.evaluate(KARTEN_JS)
         tut.append((sum(1 for k in aus if k["y"] == aus[0]["y"]), gleich_gross(aus), [(k["k"], k["b"], k["h"]) for k in ein] == vorher))
-    pruefe("Karten: Tutorial dreimal aus/ein – Größe und Reihenfolge bleiben, auch ohne Tutorial drei pro Reihe (0.19.0)", all(n == 3 and g and same for n, g, same in tut), tut)
+    pruefe("Karten: Tutorial dreimal ein-/ausgeklappt – Größe und Reihenfolge bleiben, auch eingeklappt drei pro Reihe (0.20.0)", all(n == 3 and g and same for n, g, same in tut), tut)
     pruefe("Karten: Discord vor dem Test „offen“", s.evaluate("kartenInfo('discord', Z).punkt") == "offen")
     sk = s.evaluate("""() => { if (typeof statusKopf !== 'function') return null; const t = Math.floor(Date.now() / 1000);
       const leer = {twitch: {}, youtube: {}, kick: {}};
@@ -136,13 +136,13 @@ with sync_playwright() as pw:
            and "WebSocket-Servereinstellungen" in s.text_content(kf))
     lb = s.evaluate("({lb: document.querySelector('#ei-lightbox').getBoundingClientRect().right, tf: document.querySelector('#tf').getBoundingClientRect().left})")
     pruefe("Lightbox deckt nur die Kartenfläche ab, Tutorial bleibt sichtbar", lb["lb"] <= lb["tf"] and s.is_visible("#tf"), lb)
-    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="hidden"); s.wait_for_timeout(200)
-    pruefe("Tutorial ausgeblendet: Kurzfassung klappt auf", s.get_attribute(kf, "open") is not None)
-    s.evaluate("tfMerken({aus: false})"); s.wait_for_selector("#tf", state="visible"); s.wait_for_timeout(200)
-    pruefe("Tutorial wieder eingeblendet (bei offener Karte): Kurzfassung wieder zu", s.get_attribute(kf, "open") is None)
-    karte_zu(s); s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="hidden"); karte(s, "obs")
-    pruefe("Karte bei ausgeblendetem Tutorial geöffnet: Kurzfassung offen", s.get_attribute(kf, "open") is not None)
-    karte_zu(s); s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="visible"); karte(s, "obs")
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached"); s.wait_for_timeout(200)
+    pruefe("Tutorial eingeklappt: Kurzfassung klappt auf", s.get_attribute(kf, "open") is not None)
+    s.evaluate("tfMerken({zu: false})"); s.wait_for_selector("#tf-panel"); s.wait_for_timeout(200)
+    pruefe("Tutorial wieder aufgeklappt (bei offener Karte): Kurzfassung wieder zu", s.get_attribute(kf, "open") is None)
+    karte_zu(s); s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached"); karte(s, "obs")
+    pruefe("Karte bei eingeklapptem Tutorial geöffnet: Kurzfassung offen", s.get_attribute(kf, "open") is not None)
+    karte_zu(s); s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel"); karte(s, "obs")
     pruefe("alle Karten mit Anleitung haben eine Kurzfassung", s.evaluate("""() => ['obs', 'discord', 'x', 'meta', 'twitch', 'youtube', 'kick'].every(k =>
       document.querySelector(`[data-schritt="${k}"] > details.kurzfassung > ol.anleitung`) && !document.querySelector(`[data-schritt="${k}"] > ol.anleitung`))"""))
 

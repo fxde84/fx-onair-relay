@@ -394,7 +394,7 @@ def stand(tut, kp, eingerichtet):
         "posten": [p for p in ("discord", "x") if p in eingerichtet] + [p for p in ("facebook", "instagram") if p in eingerichtet] or antworten.get("posten") or []}
     ids = [p["id"] for p in plan]
     aktiv = tut.get("aktiv") if tut.get("aktiv") in ids else next((p["id"] for p in plan if p["status"] != "fertig"), ids[0] if ids else "")
-    return {"antworten": antworten, "start_fertig": start_fertig, "popup_weg": bool(tut.get("popup_weg")), "aus": bool(tut.get("aus")),
+    return {"antworten": antworten, "start_fertig": start_fertig, "popup_weg": bool(tut.get("popup_weg")), "aus": bool(tut.get("aus")), "zu": bool(tut.get("zu")),
             "vorbelegung": vorbelegung, "karten": karten, "plan": plan, "aktiv": aktiv, "kontrollpunkte": kp,
             "formular": {k: v for k, v in (tut.get("formular") or {}).items()}, "formular_ok": dict(tut.get("formular_ok") or {}),
             "seite": dict(tut.get("seite") or {})}

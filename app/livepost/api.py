@@ -217,12 +217,13 @@ class Api:
         einstellungen.aendern(lambda d: d["tutorial"].update(antworten=neu))
         return self.tutorial_stand()
     def tutorial_merken(self, teil):
-        """Tutorial-Zustand merken: aus (ausgeblendet = Schalter „Einrichtungs-Tutorial“ aus), willkommen_gesehen, uebersprungen,
+        """Tutorial-Zustand merken: aus (ausgeblendet = Schalter „Einrichtungs-Tutorial“ aus), zu (Inhalt eingeklappt, Leiste bleibt –
+        Wunsch 40, unabhängig von aus), willkommen_gesehen, uebersprungen,
         aktiv (Baustein), stelle {baustein: schritt}, erledigt {schritt: ja/nein}."""
         teil = teil or {}; bs = {b["id"]: {s["id"] for s in b["schritte"]} for b in tutorial.inhalt()["bausteine"]}
         def f(d):
             t = d["tutorial"]
-            for k in ("aus", "willkommen_gesehen", "uebersprungen"):
+            for k in ("aus", "zu", "willkommen_gesehen", "uebersprungen"):
                 if k in teil: t[k] = bool(teil[k])
             if "aktiv" in teil:
                 if teil["aktiv"] not in bs: raise ValueError("Unbekannter Baustein.")

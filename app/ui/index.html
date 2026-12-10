@@ -40,6 +40,9 @@
       <p id="ue-einleitung-text"><b>FX OnAir Relay</b> merkt, wenn du live gehst, und kündigt deinen Stream automatisch auf deinen Plattformen an – nach deiner Wartezeit und nur einmal pro Stream. Hier siehst du auf einen Blick, ob die Live-Erkennung bereit ist, wohin gepostet wird und welcher Titel als Ersatz dient.</p>
     </div>
 
+    <!-- 0.20.0 (Wunsch 40): Hinweisband – nur Live-Erkennung, erst nach 30 s ohne Verbindung, verschwindet von selbst -->
+    <div id="ue-band" class="ue-band" role="status" hidden></div>
+
     <div class="ue-karten">
       <div class="karte statusbereich" id="ue-statusbereich" data-art="getrennt" aria-live="polite">
         <h2 class="ue-karten-titel">Status</h2>
@@ -374,6 +377,7 @@
      </div>
     </div>
     <aside class="ei-tutorial" id="tf" aria-label="Tutorial"></aside>
+    <div id="tf-kurzmeldung" class="tf-kurzmeldung" role="status" hidden></div>
    </div>
   </section>
 

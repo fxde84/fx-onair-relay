@@ -1,7 +1,7 @@
 """Tutorial-Spalte neu (0.18.0, Auftrag doku/tutorial-an-ui-2026-12-07-tutorial-spalte.md, Plan doku/tutorial-spalte-0-18-plan.md):
 Tabs rechts (Stand, Tastatur, Stelle bleibt), „Alle Schritte“ zu, Bildmarke [[bild: …]] im Text, Übergang „bild:“,
 kein grüner Rahmen, Breiten (breit/schmal), „Dein Setup“ mit „bis zu“, Live-Erkennung aus „### Setup“, Unterzeile aus willkommen.md."""
-import atexit, json, re
+import atexit, json, re, time
 from hilfe import *
 from playwright.sync_api import sync_playwright
 
@@ -44,6 +44,7 @@ def gewaehlt(s): return s.eval_on_selector_all('#tf-tabs [role=tab][aria-selecte
 def fokus(s): return s.evaluate("() => (document.activeElement && document.activeElement.dataset.baustein) || ''")
 def stand_text(s, b): return s.inner_text(f'#tf-tabs [data-baustein="{b}"] .tf-tab-stand').strip()
 def rechteck(s, sel): return s.evaluate("sel => { const e = document.querySelector(sel); if (!e) return null; const r = e.getBoundingClientRect(); return {l: r.left, r: r.right, o: r.top, u: r.bottom, b: r.width, h: r.height}; }", sel)
+def r40(s, sel): return s.evaluate("sel => document.querySelector(sel).getBoundingClientRect().width", sel)
 def tab(s, b): s.click(f'#tf-tabs [data-baustein="{b}"]'); s.wait_for_selector(f'#tf-tabs [data-baustein="{b}"][aria-selected="true"]'); s.wait_for_timeout(150)
 
 frisch()
@@ -205,9 +206,9 @@ with sync_playwright() as pw:
 
     # Ausblenden
     vor_aus = (gewaehlt(s), s.get_attribute(".tf-schritt", "data-schritt"))
-    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="hidden")
-    pruefe("Knopf „Tutorial“ blendet aus", s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and api("tutorial_stand")["aus"])
-    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-tabs [role=tab]")
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached")
+    pruefe("Knopf „Tutorial“ klappt den Inhalt ein (0.20.0)", s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and api("tutorial_stand")["zu"])
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel")
     pruefe("… und wieder ein, gleicher Tab an der gemerkten Stelle", (gewaehlt(s), s.get_attribute(".tf-schritt", "data-schritt")) == vor_aus, vor_aus)
     pruefe("„GEHEIM“ nie im Fenster", "GEHEIM" not in s.content())
     s.close()
@@ -251,6 +252,95 @@ with sync_playwright() as pw:
     s.on("pageerror", lambda e: fehler.append(str(e))); s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_selector("#assistent:not([hidden])", timeout=8000)
     pruefe("Prüffall 7: Unterzeile unter „Überspringen“ kommt aus willkommen.md", I["ueberspringen_hinweis"].startswith("Testhinweis") and s.inner_text("#as-spaeter-text") == I["ueberspringen_hinweis"],
            s.inner_text("#as-spaeter-text"))
+    s.close()
+
+    # ---------- 0.20.0 (Wunsch 40): Tutorial einklappen – die Leiste bleibt ----------
+    zurueck()   # ab hier wieder die echten Texte
+    A40 = {"programm": "obs", "streamen": ["twitch"], "posten": ["discord"]}
+    def discord_frage(): ds = next(f for f in api("tutorial_inhalt")["fragen"] if f["id"] == "discord_server"); api("tutorial_antworten", {"discord_server": ds["antworten"][0][0]}, "discord")
+    def neu_laden(s):
+        s.reload(); s.wait_for_timeout(1500); popup_zu(s)
+        if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
+        s.wait_for_selector("#tf-tabs [role=tab]")
+    frisch(); api("tutorial_antworten", A40, "start"); api("tutorial_merken", {"willkommen_gesehen": True}); s = oeffnen(b)
+    st = api("tutorial_stand"); plan = [p["id"] for p in st["plan"]]
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached"); s.wait_for_timeout(200)
+    st = api("tutorial_stand"); rem = s.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)")
+    pruefe("Einklappen: Knopf → Leiste sichtbar, kein Panel, Breite ≤ 4,5 rem", s.is_visible("#tf-leiste") and s.locator("#tf-panel").count() == 0
+           and r40(s, "#tf") <= 4.5 * rem and s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and st["zu"] is True and st["aus"] is False, (r40(s, "#tf"), st["zu"]))
+    pruefe("Einklappen: Leiste rechts an derselben Stelle, Karten bekommen den Platz", s.evaluate("() => document.querySelector('#ei-spalten').classList.contains('tutorial-zu') && !document.querySelector('#ei-spalten').classList.contains('ohne-tutorial')")
+           and abs(s.evaluate("() => document.querySelector('#tf').getBoundingClientRect().right") - s.evaluate("() => document.querySelector('#ei-spalten').getBoundingClientRect().right")) <= 1)
+    pruefe("Einklappen: alle Tabs da, mit Logo und Stand, Name nur im Tooltip", tabs(s) == plan and s.locator("#tf-tabs [role=tab] svg.symbol").count() == len(plan)
+           and all(s.is_visible(f'#tf-tabs [data-baustein="{b_}"] .tf-tab-stand') for b_ in plan)
+           and not any(s.is_visible(f'#tf-tabs [data-baustein="{b_}"] .tf-tab-name') for b_ in plan)
+           and all((s.get_attribute(f'#tf-tabs [data-baustein="{b_}"]', "title") or "").startswith(next(p["titel"] for p in st["plan"] if p["id"] == b_)) for b_ in plan))
+    pruefe("Einklappen: „+ Plattform hinzufügen“ nur als „+“ mit Tooltip", s.is_visible("#tf-plattform svg.symbol") and not s.is_visible("#tf-plattform span")
+           and "Plattform hinzufügen" in (s.get_attribute("#tf-plattform", "title") or "") and r40(s, "#tf-plattform") <= 4.5 * rem)
+    nichts_ueber = s.evaluate("() => [...document.querySelectorAll('#tf-tabs [role=tab]')].every(t => t.scrollWidth <= t.clientWidth + 1)")
+    pruefe("Einklappen: Tabs schneiden nichts ab", nichts_ueber)
+    s.focus('#tf-tabs [aria-selected="true"]'); f0 = fokus(s); s.keyboard.press("ArrowDown"); f1 = fokus(s)
+    pruefe("Einklappen: Rollen und Pfeiltasten bleiben", s.locator("#tf [role=tablist]").count() == 1 and f1 and f1 != f0, (f0, f1))
+    neu_laden(s)
+    pruefe("Einklappen: bleibt nach Neuladen", s.locator("#tf-panel").count() == 0 and s.is_visible("#tf-leiste") and s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false")
+    s.set_viewport_size({"width": 900, "height": 600}); s.wait_for_timeout(400)
+    pruefe("Einklappen schmal (900×600): Leiste bleibt senkrecht rechts", r40(s, "#tf") <= 4.5 * rem and s.get_attribute("#tf-tabs", "aria-orientation") == "vertical"
+           and s.evaluate("() => document.documentElement.scrollWidth") <= 900)
+    s.set_viewport_size({"width": 1600, "height": 950}); s.wait_for_timeout(300)
+    aktiv = gewaehlt(s)[0]; s.click(f'#tf-tabs [data-baustein="{aktiv}"]'); s.wait_for_selector("#tf-panel")
+    pruefe("Einklappen: Klick auf das aktive Logo öffnet", api("tutorial_stand")["zu"] is False and gewaehlt(s) == [aktiv] and s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "true")
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached")
+    anderes = next(b_ for b_ in plan if b_ != aktiv); s.click(f'#tf-tabs [data-baustein="{anderes}"]'); s.wait_for_selector("#tf-panel")
+    pruefe("Einklappen: Klick auf ein anderes Logo öffnet diese Plattform", api("tutorial_stand")["aktiv"] == anderes and gewaehlt(s) == [anderes])
+    api("tutorial_merken", {"aus": True, "zu": True}); s.reload(); s.wait_for_timeout(1500); popup_zu(s)
+    if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
+    pruefe("aus + zu: Tutorial ganz weg (keine Leiste)", s.is_hidden("#tf") and s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false")
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel")
+    st = api("tutorial_stand")
+    pruefe("aus + zu → Knopf öffnet beides", st["aus"] is False and st["zu"] is False and s.is_visible("#tf-leiste"), (st["aus"], st["zu"]))
+    api("tutorial_merken", {"zu": True}); s.close()
+    pruefe("Ausgang: Start-Ziel Einrichtung (etwas offen), Tutorial eingeklappt", api("start_ziel")["ziel"] == "einrichtung" and api("tutorial_stand")["zu"] is True, api("start_ziel"))
+    basis, schl = adresse(); s = b.new_page(viewport={"width": 1600, "height": 950}, color_scheme="dark")
+    s.on("pageerror", lambda e: fehler.append(str(e))); s.goto(f"{basis}/index.html#schluessel={schl}"); s.wait_for_selector("#tf-tabs [role=tab]", timeout=8000); s.wait_for_timeout(2500)
+    pruefe("Start eingeklappt mit offenem Baustein: Einrichtung, Leiste sichtbar, Inhalt zu, kein Aufspringen", s.is_visible("#s-einrichtung") and s.is_visible("#tf-leiste")
+           and s.locator("#tf-panel").count() == 0 and api("tutorial_stand")["zu"] is True)
+    s.close()
+
+    # ---------- 0.20.0: „Fertig“ im letzten Schritt ----------
+    # (Twitch und X werden seit Wunsch 39 nur mit echtem Test fertig – darum: X ungetestet = offener Baustein vor „Kanal“)
+    def fertig_aufbau(posten, mit_obs=True, mit_x=True):
+        frisch(); api("tutorial_antworten", {"programm": "obs", "streamen": ["kick"], "posten": posten}, "start"); discord_frage(); api("tutorial_merken", {"willkommen_gesehen": True})
+        api("kick_speichern", KICK_CID, KICK_SECRET, "fxde84"); api("kick_testen"); warten_aufgabe()
+        api("einstellungen_speichern", {"obs": {"host": "127.0.0.1", "port": OBS_PORT}, "stream": {"kanal": "FXDE84", "links": {"twitch": "https://twitch.tv/fxde84"}, "plattformen": ["twitch"], "hauptlink": "twitch"}})
+        if mit_obs: api("zugang_speichern", "obs", {"passwort": OBS_PW}); api("zugang_testen", "obs"); warten_aufgabe()
+        api("zugang_speichern", "discord", {"webhook": HOOK}); api("zugang_testen", "discord"); warten_aufgabe(); api("plattform_schalten", "discord", True)
+        if mit_x and "x" in posten: api("zugang_speichern", "x", X); api("zugang_testen", "x"); warten_aufgabe()
+        return api("tutorial_stand")
+    letzter = lambda st, b_: next(p for p in st["plan"] if p["id"] == b_)["schritte"][-1]["id"]
+    st = fertig_aufbau(["discord", "x"], mit_x=False); stat = {p["id"]: p["status"] for p in st["plan"]}
+    pruefe("Ausgang Fertig: OBS, Kick, Discord, Kanal fertig, X offen (steht vor Kanal)", stat.get("x") != "fertig" and all(stat[b_] == "fertig" for b_ in ("obs", "kick", "discord", "kanal"))
+           and list(stat).index("x") < list(stat).index("kanal"), stat)
+    api("tutorial_merken", {"aktiv": "kanal", "stelle": {"kanal": letzter(st, "kanal")}}); s = oeffnen(b)
+    pruefe("… letzter Schritt zeigt „Fertig“", s.inner_text("#tf-weiter").strip() == "Fertig")
+    s.click("#tf-weiter"); s.wait_for_selector('#tf-tabs [data-baustein="x"][aria-selected="true"]'); s.wait_for_timeout(300)
+    pruefe("Fertig springt zu offenem Baustein davor (X)", api("tutorial_stand")["aktiv"] == "x" and api("tutorial_stand")["zu"] is False and s.is_hidden("#tf-kurzmeldung"))
+    s.close()
+    st = fertig_aufbau(["discord"])
+    pruefe("Ausgang: alles fertig", all(p["status"] == "fertig" for p in st["plan"]), {p["id"]: p["status"] for p in st["plan"]})
+    api("tutorial_merken", {"aktiv": "kanal", "stelle": {"kanal": letzter(st, "kanal")}}); s = oeffnen(b)
+    s.click("#tf-weiter"); s.wait_for_selector("#tf-kurzmeldung:not([hidden])", timeout=5000); t0 = time.time()
+    pruefe("Fertig, alles fertig → eingeklappt + Kurzmeldung „Alles eingerichtet ✔“", api("tutorial_stand")["zu"] is True and s.locator("#tf-panel").count() == 0 and s.is_visible("#tf-leiste")
+           and s.inner_text("#tf-kurzmeldung").strip() == "Alles eingerichtet ✔" and s.get_attribute("#tf-kurzmeldung", "role") == "status")
+    s.wait_for_selector("#tf-kurzmeldung", state="hidden", timeout=8000); dauer = time.time() - t0
+    pruefe("… Kurzmeldung verschwindet nach ca. 4 s", 3 <= dauer <= 6, dauer)
+    s.close()
+    st = fertig_aufbau(["discord"], mit_obs=False)
+    api("tutorial_merken", {"erledigt": {x["id"]: True for x in next(p for p in st["plan"] if p["id"] == "obs")["schritte"]}})
+    st = api("tutorial_stand"); stat = {p["id"]: p["status"] for p in st["plan"]}
+    pruefe("Ausgang: nur OBS fast (Test fehlt), alles andere fertig", stat == {"obs": "fast", "kick": "fertig", "discord": "fertig", "kanal": "fertig"}, stat)
+    api("tutorial_merken", {"aktiv": "obs", "stelle": {"obs": letzter(st, "obs")}}); s = oeffnen(b)
+    s.click("#tf-weiter"); s.wait_for_timeout(1500)
+    pruefe("Fertig, nur aktueller fast → bleibt stehen, keine Kurzmeldung", api("tutorial_stand")["zu"] is False and api("tutorial_stand")["aktiv"] == "obs"
+           and s.locator("#tf-panel").count() == 1 and s.is_hidden("#tf-kurzmeldung"))
     s.close(); b.close()
 
 zurueck()

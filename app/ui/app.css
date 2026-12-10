@@ -290,6 +290,11 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .ue-einleitung h1{margin-bottom:.5rem}
 .ue-einleitung p{margin:0;color:var(--gedimmt);line-height:1.6}
 .ue-einleitung p b{color:var(--text);font-weight:600}
+.ue-band{max-width:48rem;margin:-.75rem auto 1.5rem;padding:.6rem .9rem;display:flex;flex-direction:column;gap:.45rem;border:1px solid var(--gelb);border-radius:var(--r-feld);background:var(--gelb-flaeche);color:var(--text)}
+.ue-band-zeile{display:flex;align-items:center;gap:.6rem;font-size:.875rem;line-height:1.4}
+.ue-band-zeile .symbol{flex:none;width:1.15rem;height:1.15rem;color:var(--gelb)}
+.ue-band-zeile span{flex:1;min-width:0}
+.ue-band-zeile .knopf{flex:none}
 .ue-karten{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.5rem;align-items:stretch;margin:0 auto}
 .ue-karten > .karte{margin:0;min-height:27rem;display:flex;flex-direction:column;min-width:0}
 .ue-karten > .karte > h2{margin-bottom:.9rem}
@@ -369,6 +374,18 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 /* 0.18.0: Tutorial höchstens 48rem (Lesespalte bis 39rem + Tab-Leiste 9rem) und höchstens 60 %, die Karten bekommen den Rest */
 .ei-spalten{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,min(48rem,60%));gap:1.25rem;height:100%}
 .ei-spalten.ohne-tutorial{grid-template-columns:minmax(0,1fr)}
+/* 0.20.0 (Wunsch 40): eingeklappt bleibt nur die schmale Leiste rechts (4 rem) – Logo und Stand je Plattform, Name im Tooltip */
+.ei-spalten{position:relative}
+.ei-spalten.tutorial-zu{grid-template-columns:minmax(0,1fr) 4rem}
+#tf.zu .tf-rahmen{grid-template-columns:minmax(0,1fr)}
+#tf.zu .tf-leiste{border-left:0;padding:.5rem .3rem;align-items:stretch}
+#tf.zu .tf-tab{grid-template-columns:minmax(0,1fr);justify-items:center;row-gap:.15rem;padding:.5rem .15rem;text-align:center}
+#tf.zu .tf-tab .symbol{grid-row:auto;width:1.25rem;height:1.25rem}
+#tf.zu .tf-tab-name{display:none}
+#tf.zu .tf-tab-stand{grid-column:1}
+#tf.zu .tf-neu{justify-content:center;padding:.5rem 0}
+#tf.zu .tf-neu span{display:none}
+.tf-kurzmeldung{position:absolute;bottom:1rem;right:5rem;z-index:7;padding:.55rem .9rem;border-radius:var(--r-feld);background:var(--auswahl);color:var(--auf-auswahl);font-weight:600;font-size:.875rem;box-shadow:0 .5rem 1.5rem var(--schleier)}
 /* 0.19.0: Kopf fest oben, darunter die Kartenfläche (scrollt); das Kartenfenster liegt in derselben Zelle wie die Kartenfläche.
    Kopf und Fläche haben gleiche Ränder für die Bildlaufleiste, darum stehen Kopf und Kartenblock genau übereinander. */
 .ei-rahmen{position:relative;min-height:0;height:100%;display:grid;grid-template-rows:auto minmax(0,1fr);grid-template-columns:minmax(0,1fr)}
@@ -446,13 +463,13 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .tf-neu{display:flex;align-items:center;gap:.45rem;padding:.45rem .5rem;margin-top:.2rem;border-top:1px solid var(--linie);border-radius:0;font-size:.8125rem;text-align:left}
 .tf-neu .symbol{width:1.125rem;height:1.125rem;flex:none}
 @container tutorial (max-width:34rem){
-  .tf-rahmen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
-  .tf-leiste{grid-row:1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.15rem .5rem;overflow:visible;border-left:0;border-bottom:1px solid var(--linie);padding:.45rem .5rem .35rem}
-  .tf-panel{grid-row:2;max-width:none}
-  #tf-tabs{flex-direction:row;flex:1 0 100%;overflow-x:auto;overflow-y:hidden;gap:.25rem;padding-bottom:.2rem;scrollbar-width:thin}
-  .tf-tab{display:flex;flex:none;width:auto;gap:.4rem;white-space:nowrap;padding:.4rem .6rem}
-  .tf-tab-name{overflow-wrap:normal}
-  .tf-neu{border-top:0;margin-top:0;padding:.3rem .5rem}
+  #tf:not(.zu) .tf-rahmen{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  #tf:not(.zu) .tf-leiste{grid-row:1;flex-direction:row;flex-wrap:wrap;align-items:center;gap:.15rem .5rem;overflow:visible;border-left:0;border-bottom:1px solid var(--linie);padding:.45rem .5rem .35rem}
+  #tf:not(.zu) .tf-panel{grid-row:2;max-width:none}
+  #tf:not(.zu) #tf-tabs{flex-direction:row;flex:1 0 100%;overflow-x:auto;overflow-y:hidden;gap:.25rem;padding-bottom:.2rem;scrollbar-width:thin}
+  #tf:not(.zu) .tf-tab{display:flex;flex:none;width:auto;gap:.4rem;white-space:nowrap;padding:.4rem .6rem}
+  #tf:not(.zu) .tf-tab-name{overflow-wrap:normal}
+  #tf:not(.zu) .tf-neu{border-top:0;margin-top:0;padding:.3rem .5rem}
 }
 .tf-hinweis{background:var(--hauch);border-left:3px solid var(--gelb);border-radius:0 var(--r-feld) var(--r-feld) 0;padding:.6rem .8rem;margin:.6rem 0}
 .tf-liste{list-style:none;margin:.4rem 0;padding:0;max-height:11rem;overflow:auto;border-bottom:1px solid var(--linie)}

@@ -246,13 +246,25 @@ api("tutorial_merken", {"aus": True, "stelle": {"meta": "meta-token"}})
 vorher = api("tutorial_stand"); app_stoppen(); app_starten(); nachher = api("tutorial_stand")
 pruefe("Prüffall 5: nach Neustart gleiche Antworten, Stellen, erledigte Schritte, ausgeblendet", vorher == nachher and nachher["aus"], (vorher, nachher))
 api("tutorial_merken", {"aus": False})
+# Wunsch 40 (0.19.2): tutorial.zu (Inhalt eingeklappt, Leiste bleibt) – unabhängig von aus
+pruefe("Wunsch 40: zu ist anfangs aus", api("tutorial_stand")["zu"] is False)
+s = api("tutorial_merken", {"zu": True})
+pruefe("Wunsch 40: zu wird gespeichert, aus bleibt", s["zu"] is True and s["aus"] is False and api("tutorial_stand")["zu"] is True, s)
+vorher = api("tutorial_stand"); app_stoppen(); app_starten()
+pruefe("Wunsch 40: zu bleibt nach Neustart", api("tutorial_stand")["zu"] is True and api("tutorial_stand") == vorher)
+s = api("tutorial_merken", {"zu": 1, "aus": True})
+pruefe("Wunsch 40: zu und aus zusammen, als bool gespeichert", s["zu"] is True and s["aus"] is True, s)
+s = api("tutorial_merken", {"zu": "ja", "aus": False})
+pruefe("Wunsch 40: „ja“ zählt als wahr, aus wieder aus", s["zu"] is True and s["aus"] is False, s)
+s = api("tutorial_merken", {"zu": False, "aus": False})
+pruefe("Wunsch 40: zu wieder aus", s["zu"] is False and s["aus"] is False)
 
 # Prüffall 8: bestehender Nutzer nach dem Update (keine Antworten, aber eingerichtet)
 e = json.loads((DATEN / "einstellungen.json").read_text(encoding="utf-8")); e["tutorial"] = {}
 (DATEN / "einstellungen.json").write_text(json.dumps(e), encoding="utf-8"); app_stoppen(); app_starten()
 s = api("tutorial_stand")
 pruefe("Prüffall 8 / Wunsch 36 Prüffall 9: bestehender Nutzer – Willkommen gilt als gesehen, nicht übersprungen, Start auf der Übersicht, Vorbelegung aus den Zugängen",
-       not s["start_fertig"] and s["willkommen_gesehen"] and not s["uebersprungen"] and api("start_ziel")["ziel"] == "uebersicht"
+       not s["start_fertig"] and s["willkommen_gesehen"] and not s["uebersprungen"] and api("start_ziel")["ziel"] == "uebersicht" and s["zu"] is False
        and s["vorbelegung"]["posten"] == ["discord", "facebook", "instagram"], s["vorbelegung"])
 s = api("tutorial_antworten", {"programm": "obs", "streamen": ["twitch"], "posten": ["discord", "facebook", "instagram"]}, "start")
 dc = next(p for p in s["plan"] if p["id"] == "discord")
@@ -281,6 +293,26 @@ pruefe("tutorial_bild: Screenshot über die API", (api("tutorial_bild", "yt-proj
 i = api("tutorial_inhalt")
 pruefe("tutorial_inhalt: jeder Link eines Schritts steht in LINKS (Wunsch 1)", all(l in i["links"] for b in i["bausteine"] for x in b["schritte"] for l in x["links"]))
 pruefe("„GEHEIM“ nicht im Tutorial-Stand und nicht im Protokoll", "GEHEIM" not in json.dumps(api("tutorial_stand")) and "GEHEIM" not in json.dumps(api("protokoll", 0)))
+
+# Wunsch 40 (0.19.2): start_ziel hängt nicht an zu und nicht an der aktuellen Verbindung des Programms
+frisch()
+api("tutorial_antworten", {"programm": "obs", "streamen": ["twitch"], "posten": ["discord"]}, "start")
+api("tutorial_antworten", {"discord_server": "eigener"}, "discord"); api("tutorial_merken", {"willkommen_gesehen": True})
+alles_einrichten()
+api("twitch_anmelden_start", TWITCH_CID); warten_bis(lambda: api("twitch_anmelde_status")["status"] == "ok", 15)
+api("twitch_testen"); warten_aufgabe()
+obs("zu?an=1"); obs("trennen")
+try:
+    getrennt = warten_bis(lambda: not api("zustand")["obs"]["verbunden"], 10)
+    s = api("tutorial_stand")
+    pruefe("Wunsch 40 Punkt 4: OBS geprüft, Wächter nicht verbunden, alle Bausteine fertig → Übersicht (zu aus und an)",
+           getrennt and api("zustand")["obs_geprueft"] and all(p["status"] == "fertig" for p in s["plan"]) and api("start_ziel")["ziel"] == "uebersicht"
+           and api("tutorial_merken", {"zu": True})["zu"] and api("start_ziel")["ziel"] == "uebersicht", [(p["id"], p["status"]) for p in s["plan"]])
+    api("zugang_loeschen", "discord")
+    z1 = api("start_ziel")["ziel"]; api("tutorial_merken", {"zu": False}); z2 = api("start_ziel")["ziel"]
+    pruefe("Wunsch 40 Punkt 5: ein Baustein offen → Einrichtung, egal ob zu an oder aus", z1 == z2 == "einrichtung", (z1, z2))
+finally:
+    obs("zu?an=0")
 
 # ================= Oberfläche =================
 frisch(); basis, schl = adresse(); URL = f"{basis}/index.html#schluessel={schl}"; fehler = []
@@ -359,14 +391,15 @@ with sync_playwright() as pw:
     s.click("#df-kopieren"); s.wait_for_timeout(200)
     s.click("#ei-lb-x")
 
-    # Ausblenden (bleibt gespeichert)
+    # Einklappen (0.20.0: Knopf „Tutorial“ klappt nur den Inhalt ein, die Leiste bleibt; bleibt gespeichert)
     s.click("#ei-tutorial-knopf"); s.wait_for_timeout(400)
-    pruefe("UI: Tutorial ausgeblendet, Karten breit, Knopf „Tutorial“ zeigt aus", s.is_hidden("#tf") and s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and "ohne-tutorial" in s.get_attribute("#ei-spalten", "class"))
+    pruefe("UI: Tutorial eingeklappt, Leiste bleibt, Karten breit, Knopf „Tutorial“ zeigt aus", s.locator("#tf-panel").count() == 0 and s.is_visible("#tf-leiste")
+           and s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and "tutorial-zu" in s.get_attribute("#ei-spalten", "class"))
     s.reload(); s.wait_for_timeout(1500)
     if not s.is_visible("#s-einrichtung"): s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
-    pruefe("UI: nach dem Neuladen weiter ausgeblendet, kein Assistent", s.is_hidden("#tf") and s.is_hidden("#assistent"))
+    pruefe("UI: nach dem Neuladen weiter eingeklappt, kein Assistent", s.locator("#tf-panel").count() == 0 and s.is_visible("#tf-leiste") and s.is_hidden("#assistent"))
     s.click("#ei-tutorial-knopf"); s.wait_for_timeout(400)
-    pruefe("UI: wieder eingeblendet, Meta an der gemerkten Stelle", s.is_visible("#tf") and s.locator('.tf-schritt[data-schritt="meta-datenschutz-text"]').count() == 1)
+    pruefe("UI: wieder aufgeklappt, Meta an der gemerkten Stelle", s.is_visible("#tf-panel") and s.locator('.tf-schritt[data-schritt="meta-datenschutz-text"]').count() == 1)
 
     # Prüffall 4: Plattform hinzufügen über die Kachel, Pop-up vorbelegt
     s.click('#ei-schritte > [data-schritt="neu"] .schritt-kopf'); s.wait_for_selector("#assistent:not([hidden])")

@@ -86,8 +86,9 @@ STANDARD = {
     "emoji": {"zuletzt": [], "hautfarbe": 0},   # Emoji-Auswahl der Vorlagen: zuletzt benutzt (höchstens 24), Hautfarbe 0–5
     "version_gesehen": "",            # Version beim letzten Start – für „Neu in dieser Version“
     # Einrichtungs-Tutorial (tutorial.py) – keine Geheimnisse; Formularwerte sind persönliche Angaben, nie ins Protokoll
-    # willkommen_gesehen/uebersprungen: Startlogik des Einstiegs-Assistenten (0.15.0); aus = Schalter „Einrichtungs-Tutorial“ (umgekehrt)
-    "tutorial": {"antworten": {}, "willkommen_gesehen": False, "uebersprungen": False, "aus": False, "aktiv": "", "stelle": {}, "erledigt": {},
+    # willkommen_gesehen/uebersprungen: Startlogik des Einstiegs-Assistenten (0.15.0); aus = Schalter „Einrichtungs-Tutorial“ (umgekehrt);
+    # zu = Inhalt eingeklappt, Plattform-Leiste bleibt (Wunsch 40, 0.19.2) – unabhängig von aus, keine Rolle für start_ziel()
+    "tutorial": {"antworten": {}, "willkommen_gesehen": False, "uebersprungen": False, "aus": False, "zu": False, "aktiv": "", "stelle": {}, "erledigt": {},
                  "formular": {}, "formular_ok": {}, "seite": {"url": "", "geprueft": ""}},
 }
 STREAM_PLATTFORMEN = {"twitch": "Twitch", "youtube": "YouTube", "kick": "Kick"}

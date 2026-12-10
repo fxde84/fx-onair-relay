@@ -46,16 +46,16 @@ with sync_playwright() as pw:
     pruefe("… öffnet den Einstiegs-Assistenten mit deinen Antworten", s.get_attribute("#assistent", "data-seite") == "frage-programm"); popup_zu(s)
     pruefe("Kopf: Knopf „Tutorial“ zeigt „an“ (aria-pressed)", "Tutorial" in s.inner_text("#ei-tutorial-knopf") and s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "true"
            and "knopf" in s.get_attribute("#ei-tutorial-knopf", "class").split())
-    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="hidden")
-    pruefe("… Klick blendet das Tutorial aus und merkt es", s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and api("tutorial_stand")["aus"] is True)
-    ks_aus = raster_pruefen(s, "Ohne Tutorial")
-    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="visible"); s.wait_for_timeout(200)
-    pruefe("… zweiter Klick blendet es wieder ein", s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "true" and api("tutorial_stand")["aus"] is False)
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached")
+    pruefe("… Klick klappt den Inhalt ein (0.20.0) und merkt es", s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "false" and api("tutorial_stand")["zu"] is True and s.is_visible("#tf-leiste"))
+    ks_aus = raster_pruefen(s, "Tutorial eingeklappt")
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel"); s.wait_for_timeout(200)
+    pruefe("… zweiter Klick klappt es wieder auf", s.get_attribute("#ei-tutorial-knopf", "aria-pressed") == "true" and api("tutorial_stand")["zu"] is False)
     pruefe("Tab-Leiste: unten kein „Tutorial ausblenden“ mehr, „+ Plattform hinzufügen“ bleibt", s.locator("#tf-leiste #tf-ausblenden").count() == 0 and s.is_visible("#tf-plattform"))
 
     # ---------- Raster ----------
     ks = raster_pruefen(s, "Mit Tutorial")
-    pruefe("Karten mit und ohne Tutorial gleich groß", (ks[0]["b"], ks[0]["h"]) == (ks_aus[0]["b"], ks_aus[0]["h"]), (ks[0], ks_aus[0]))
+    pruefe("Karten mit und mit eingeklapptem Tutorial gleich groß", (ks[0]["b"], ks[0]["h"]) == (ks_aus[0]["b"], ks_aus[0]["h"]), (ks[0], ks_aus[0]))
     s.set_viewport_size({"width": 1600, "height": 620}); s.wait_for_timeout(300)
     vor = r(s, ".ei-kopf"); s.eval_on_selector("#ei-bereich", "e => e.scrollTop = e.scrollHeight"); s.wait_for_timeout(150)
     pruefe("Kopf bleibt beim Scrollen der Karten stehen", abs(r(s, ".ei-kopf")["o"] - vor["o"]) < 1 and s.eval_on_selector("#ei-bereich", "e => e.scrollTop") > 0)
@@ -136,9 +136,9 @@ with sync_playwright() as pw:
     tab_vor = s.get_attribute('#tf-tabs [aria-selected="true"]', "data-baustein")
     s.click('#tf-tabs [data-baustein="twitch"]'); s.wait_for_selector('#tf-tabs [data-baustein="twitch"][aria-selected="true"]')
     pruefe("… Tutorial bleibt bedienbar (Tab-Wechsel), Karte bleibt offen", tab_vor != "twitch" and s.is_visible("#ei-lightbox"))
-    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="hidden"); s.wait_for_timeout(150)
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached"); s.wait_for_timeout(150)
     pruefe("… Knopf „Tutorial“ bleibt bedienbar, Kurzfassung klappt auf", s.is_visible("#ei-lightbox") and s.get_attribute('#ei-lb-inhalt [data-schritt="discord"] details.kurzfassung', "open") is not None)
-    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf", state="visible")
+    s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel")
     s.mouse.click(lb["l"] + 8, lb["u"] - 8); s.wait_for_selector("#ei-lightbox", state="hidden")
     zu = {k["k"]: k for k in s.evaluate(KARTEN)}
     pruefe("… Klick auf die abgedunkelte Fläche schließt, Karte steht wieder an ihrem Platz, Platzhalter weg", s.locator('#ei-schritte > [data-schritt="discord"]').count() == 1

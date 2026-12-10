@@ -2,6 +2,18 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
 
+## 0.20.0 – 10.12.2026
+- Tutorial in der Einrichtung:
+  - Der Knopf **„Tutorial“** klappt jetzt nur den Text ein. Rechts bleibt eine schmale Leiste mit dem Logo und dem Stand jeder Plattform; der Name steht im Tooltip. Ein Klick auf ein Logo klappt das Tutorial wieder auf und zeigt diese Plattform.
+  - Ganz aus (ohne Leiste) ist das Tutorial nur über Einstellungen → „Einrichtungs-Tutorial“. Dann schaltet der Knopf „Tutorial“ es wieder an.
+  - **„Fertig“** im letzten Schritt springt zur nächsten offenen Plattform – auch zu einer, die weiter oben steht. Ist alles eingerichtet, klappt das Tutorial ein und es erscheint kurz „Alles eingerichtet ✔“.
+- Die Zahl an „Einrichtung“ zählt ein getestetes Streaming-Programm nicht mehr als offen, nur weil es gerade nicht läuft. Die Karte bleibt dabei gelb („getestet, gerade nicht verbunden“).
+- Übersicht: Ein gelbes **Hinweisband** unter der Einleitung meldet, wenn die Live-Erkennung länger als 30 Sekunden nicht verbunden ist – z. B. „OBS ist nicht verbunden. Starte OBS – die App verbindet sich von selbst.“ Es verschwindet von selbst, sobald die Verbindung steht. Bei einem dauerhaften Fehler (z. B. falsches Passwort) gibt es den Knopf „Karte öffnen“.
+
+## 0.19.2 – 10.12.2026
+- Vorbereitung für das einklappbare Tutorial: Die App merkt sich jetzt, ob der Inhalt des Tutorials eingeklappt ist (die Plattform-Leiste bleibt dabei sichtbar). Das gilt auch nach einem Neustart. Zu sehen ist es erst mit der nächsten Version der Oberfläche.
+- Wohin die App beim Start geht, hängt weiter nur am Stand des Tutorials – nicht am Einklappen und nicht daran, ob dein Streaming-Programm gerade läuft.
+
 ## 0.19.1 – 08.12.2026
 - Einrichtung: Öffnest du eine Karte, bleibt ihr Platz im Raster frei (gestrichelter Umriss). Die anderen Karten rutschen nicht mehr nach.
 

@@ -146,6 +146,35 @@ function statusKopf(Z) {
   return erkennt ? { art: 'bereit', titel: 'Bereit', unter: 'Die App wartet auf deinen Live-Start' }
     : { art: 'getrennt', titel: 'Keine Live-Erkennung', unter: (Z.obs || {}).text === 'nicht eingerichtet' ? 'Noch keine Live-Erkennung eingerichtet' : `${progKurz(Z)} ist nicht verbunden` };
 }
+// 0.20.0 (Wunsch 40): Hinweisband der Übersicht – nur Live-Erkennung; eine eingerichtete, eingeschaltete Quelle,
+// die seit mindestens 30 s nicht verbunden ist (seit = {quelle: ms}, jetzt in ms). Reine Funktion, kein DOM.
+const BAND_FRIST = 30000;
+function bandRelevant(Z, E) {
+  const o = Z.obs || {}, q = x => !!(x.an && x.erkennung && !x.verbunden), tw = Z.twitch || {}, yt = Z.youtube || {}, kk = Z.kick || {};
+  return { programm: !!(E && E.obs && E.obs.an && o.text !== 'nicht eingerichtet' && !o.verbunden),
+    twitch: !!tw.angemeldet && q(tw), youtube: !!yt.angemeldet && q(yt), kick: !!kk.eingerichtet && q(kk) };
+}
+function bandEintraege(Z, E, seit, jetzt) {
+  const r = bandRelevant(Z, E), lang = q => r[q] && seit && seit[q] != null && jetzt - seit[q] >= BAND_FRIST;
+  const satz = t => /[.!?…]$/.test(t) ? t : t + '.', raus = [], o = Z.obs || {}, pk = progKurz(Z);
+  if (lang('programm')) raus.push(o.dauerhaft ? { quelle: 'programm', text: satz(`${pk}: ${o.text || 'Verbindung nicht möglich'}`), karte: 'obs' }
+    : { quelle: 'programm', text: `${pk} ist nicht verbunden. Starte ${pk} – die App verbindet sich von selbst.`, karte: null });
+  for (const q of ['twitch', 'youtube', 'kick']) {
+    const x = Z[q] || {};
+    if (lang(q)) raus.push({ quelle: q, text: satz(`${NAMEN[q]}: Live-Erkennung gerade nicht möglich – ${x.text || 'keine Verbindung'}`), karte: x.dauerhaft ? q : null });
+  }
+  return raus;
+}
+// Seit wann eine Quelle nicht verbunden ist (gilt auch nach einem Verbindungsverlust); verbunden oder nicht relevant → gelöscht
+const bandSeit = {};
+function bandZeigen() {
+  const jetzt = Date.now();
+  for (const [q, an] of Object.entries(bandRelevant(Z, E))) { if (an) { if (bandSeit[q] == null) bandSeit[q] = jetzt; } else delete bandSeit[q]; }
+  const be = bandEintraege(Z, E, bandSeit, jetzt), b = $('#ue-band'), sig = JSON.stringify(be);
+  b.hidden = !be.length; if (b.dataset.sig === sig) return; b.dataset.sig = sig;
+  leeren(b, be.map(x => el('div', { klasse: 'ue-band-zeile', 'data-quelle': x.quelle }, symbol(x.quelle === 'programm' ? 'obs' : x.quelle), el('span', {}, x.text),
+    x.karte ? el('button', { klasse: 'knopf knopf-rand klein', onclick: () => { zeigeSeite('einrichtung'); karteOeffnen(x.karte); } }, 'Karte öffnen') : null)));
+}
 function progKurz(Z) { return ((Z && Z.programm) || {}).kurz || 'OBS'; }   // 0.17.0: gewähltes Streaming-Programm
 const KOPF_ZEICHEN = { bereit: 'haken', getrennt: 'getrennt', wartet: 'uhr', live: 'obs' };
 function uebersicht() {
@@ -171,6 +200,7 @@ function uebersicht() {
     $(`#ue-${q}-text`).textContent = !da ? 'nicht eingerichtet' : !x.an ? 'aus' : !x.erkennung ? (titel ? 'nur Titel' : 'Erkennung aus') : (x.text || 'startet …');
     $(`#ue-${q}-zeile`).title = NAMEN[q] + ': ' + $(`#ue-${q}-text`).textContent;
   }
+  bandZeigen();
   $('#ue-pf-trenner').hidden = !zeigP.length;
   $('#ue-statusbereich .sb-label').hidden = !zeigQ.length;   // „Live-Erkennung“ nur mit mindestens einer Quelle
   leeren($('#ue-pf-pillen'), zeigP.map(p => { const x = Z.plattformen[p], [t, k] = pilleZustand(x);
@@ -353,7 +383,8 @@ async function einrichtungFuellen(felder) {
   const andereErkennung = E && !E.obs.an && [tw.angemeldet && tw.an && tw.erkennung, yt.angemeldet && yt.an && yt.erkennung, kk.geprueft && kk.an && kk.erkennung].some(Boolean);
   const sichtbar = k => !TS || TS.karten.includes(k);
   const postKarte = ['discord', 'x', 'meta'].find(sichtbar) || 'discord';
-  const offen = [stand.obs[1] !== 'ok' && !andereErkennung && sichtbar('obs') && 'obs', !einePlattform && postKarte, stand.stream[1] !== 'ok' && 'stream'].filter(Boolean);
+  // 0.20.0 (Wunsch 40): das Programm zählt als erledigt, sobald es einmal getestet ist – die gerade fehlende Verbindung meldet das Band in der Übersicht
+  const offen = [!(Z.obs.verbunden || Z.obs_geprueft) && !andereErkennung && sichtbar('obs') && 'obs', !einePlattform && postKarte, stand.stream[1] !== 'ok' && 'stream'].filter(Boolean);
   const zahl = $('#ei-offen'); zahl.hidden = !offen.length; zahl.textContent = offen.length;
   leeren($('#ei-schalter'), Object.entries(Z.plattformen).map(([p, x]) => plattformZeile(p, x)));
   $('#ei-youtube-videos').disabled = !yt.angemeldet;
@@ -665,7 +696,8 @@ function tfZustandGeaendert() {   // Kontrollpunkte hängen am Zustand – bei �
 }
 async function tfMerken(teil) { const s = await versuch(() => api('tutorial_merken', teil)); if (s) { TS = s; tfZeichnen(); kartenZeigen(); kurzfassungSetzen(); } return s; }
 // Kurzfassung der Anleitung in der offenen Karte: zu, solange das Tutorial daneben steht; offen, wenn es ausgeblendet ist (oder es keins gibt).
-function kurzfassungSetzen() { const auf = !TS || !!TS.aus; $$('#ei-lb-inhalt details.kurzfassung').forEach(d => { d.open = auf; }); }
+function kurzfassungSetzen() { const auf = !TS || !!TS.aus || !!TS.zu;   // 0.20.0: auch eingeklappt (Anleitung rechts nicht sichtbar)
+  $$('#ei-lb-inhalt details.kurzfassung').forEach(d => { d.open = auf; }); }
 
 // ----- Karten (links) -----
 // Stand-Punkt und bis zu zwei Infozeilen je Karte – nur aus Z (Zustand) und für „Dein Kanal“ aus E (Einstellungen); Fehlendes entfällt.
@@ -818,7 +850,8 @@ function fragenWerte(behaelter) {
 // 0.19.0: zwei Knöpfe im festen Kopf – „Einrichtung“ (Einstiegsfragen) und „Tutorial“ (ein/aus, Zustand über aria-pressed)
 $('#ei-assistent-knopf').prepend(symbol('einrichtung')); $('#ei-tutorial-knopf').prepend(symbol('help'));
 $('#ei-assistent-knopf').addEventListener('click', () => asOeffnen({ aendern: true }));
-$('#ei-tutorial-knopf').addEventListener('click', () => { if (TS) tfMerken({ aus: !TS.aus }); });
+// 0.20.0 (Wunsch 40): „Tutorial“ klappt nur den Inhalt ein und aus, die Leiste bleibt; ist es ganz aus (Einstellungen), schaltet der Knopf es an und offen
+$('#ei-tutorial-knopf').addEventListener('click', () => { if (!TS) return; if (TS.aus) tfMerken({ aus: false, zu: false }); else tfMerken({ zu: !TS.zu }); });
 $('#tf-zoom').addEventListener('click', () => { $('#tf-zoom').hidden = true; });
 
 // ----- Tutorial (rechts) -----
@@ -836,34 +869,48 @@ function fastSatz(p) {
   const o = p.schritte.find(x => !x.erledigt);
   return `Fast fertig – in der App fehlt noch: ${o ? tfSchritt(o.id).titel : 'ein Schritt'}.`;
 }
+// 0.20.0: Kurzmeldung oben neben der Leiste (role=status), nach 4 s wieder weg
+let tfKurzTimer = null;
+function tfKurzmeldung(text) {
+  const m = $('#tf-kurzmeldung'); m.textContent = text; m.hidden = false; clearTimeout(tfKurzTimer);
+  tfKurzTimer = setTimeout(() => { m.hidden = true; m.textContent = ''; }, 4000);
+}
 function tfTabStand(p) { return p.status === 'fertig' ? ['✔', 'ok'] : p.status === 'fast' ? ['●', 'fast'] : [`${p.erledigt}/${p.gesamt}`, '']; }
 function tfZeichnen() {
-  const aus = !TS || TS.aus;
-  $('#tf').hidden = aus; $('#ei-spalten').classList.toggle('ohne-tutorial', aus);
-  $('#ei-tutorial-knopf').hidden = !TS; $('#ei-tutorial-knopf').setAttribute('aria-pressed', aus ? 'false' : 'true');
+  const aus = !TS || TS.aus, zu = !aus && !!TS.zu;   // 0.20.0: zu = eingeklappt (nur die schmale Leiste), aus = ganz weg
+  $('#tf').hidden = aus; $('#tf').classList.toggle('zu', zu);
+  $('#ei-spalten').classList.toggle('ohne-tutorial', aus); $('#ei-spalten').classList.toggle('tutorial-zu', zu);
+  $('#ei-tutorial-knopf').hidden = !TS; $('#ei-tutorial-knopf').setAttribute('aria-pressed', aus || zu ? 'false' : 'true');
   if (aus) return;
   const lesen = [];
   if (TS.eingerichtet && TS.eingerichtet.length && TI.hinweis_eingerichtet)   // 0.15.0: „Postet die App bei dir schon?“
     lesen.push(el('div', { klasse: 'tf-hinweis tf-text', id: 'tf-eingerichtet' }, md(TI.hinweis_eingerichtet)));
-  if (!TS.start_fertig) {   // 0.13.0: solange keine Plattform gewählt ist, nur der Hinweis für die Einrichtung
+  if (!TS.start_fertig && !zu) {   // 0.13.0: solange keine Plattform gewählt ist, nur der Hinweis für die Einrichtung
     lesen.push(el('div', { klasse: 'tf-hinweis', id: 'tf-ohne-antworten' }, el('p', {}, 'Noch keine Plattform gewählt. Beantworte die Fragen oder klick links auf „Plattform hinzufügen“ – dann zeige ich dir nur, was du brauchst.'),
       el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-popup-oeffnen', onclick: () => asOeffnen({ aendern: true }) }, 'Fragen beantworten')));
     leeren($('#tf'), el('div', { klasse: 'tf-rahmen ohne-tabs' }, el('div', { klasse: 'tf-panel', id: 'tf-panel' }, lesen))); return;
   }
-  const p = tfPlan(TS.aktiv);
+  const p = zu ? null : tfPlan(TS.aktiv);
   if (p) lesen.push(tfBausteinInhalt(p));
-  const tabs = TS.plan.map(x => {
+  const tabs = (TS.start_fertig ? TS.plan : []).map(x => {
     const an = x.id === TS.aktiv, [st, stk] = tfTabStand(x), info = x.status === 'fast' ? FAST_KURZ[x.fast_grund] || FAST_KURZ.datenschutz : TAB_STAND[x.status] || `${x.erledigt} von ${x.gesamt} erledigt`;
     return el('button', { type: 'button', role: 'tab', klasse: 'tf-tab', id: 'tf-tab-' + x.id, 'data-baustein': x.id, 'aria-selected': an ? 'true' : 'false',
-      'aria-controls': 'tf-panel', tabindex: an ? '0' : '-1', title: `${x.titel} – ${info}`, 'aria-label': `${x.titel}, ${info}`,
-      onclick: () => { if (x.id === TS.aktiv) return; tfFrueh = null; tfMerken({ aktiv: x.id }); } },
+      'aria-controls': zu ? null : 'tf-panel', tabindex: an ? '0' : '-1', title: `${x.titel} – ${info}`, 'aria-label': `${x.titel}, ${info}`,
+      // 0.20.0: Klick auf ein Logo öffnet den Inhalt dieser Plattform – eingeklappt auch das Logo der gerade aktiven
+      onclick: () => { if (!TS.zu && x.id === TS.aktiv) return; tfFrueh = null; tfMerken({ aktiv: x.id, zu: false }); } },
       symbol(KARTE_SYMBOL[x.id === 'kanal' ? 'stream' : x.id] || x.id) || symbol('dots'),
       el('span', { klasse: 'tf-tab-name' }, x.titel), el('span', { klasse: 'tf-tab-stand ' + stk, 'aria-hidden': 'true' }, st));
   });
   const liste = el('div', { role: 'tablist', id: 'tf-tabs', 'aria-label': 'Tutorials', 'aria-orientation': 'vertical', onkeydown: tfTabTaste }, tabs);
   const leiste = el('div', { klasse: 'tf-leiste', id: 'tf-leiste' }, liste,
-    el('button', { klasse: 'knopf-text tf-neu', id: 'tf-plattform', title: 'Plattform hinzufügen oder Antworten ändern', onclick: () => asOeffnen({ aendern: true }) },
+    el('button', { klasse: 'knopf-text tf-neu', id: 'tf-plattform', title: 'Plattform hinzufügen oder Antworten ändern', 'aria-label': 'Plattform hinzufügen', onclick: () => asOeffnen({ aendern: true }) },
       symbol('plus'), el('span', {}, 'Plattform hinzufügen')));
+  const fokus0 = document.activeElement && document.activeElement.closest && document.activeElement.closest('#tf-tabs [role=tab]');
+  if (zu) {   // eingeklappt: nur die Leiste (Logo und Stand je Plattform, Name im Tooltip, „+“), an derselben Stelle rechts
+    leeren($('#tf'), el('div', { klasse: 'tf-rahmen' }, leiste)); tfOrt = '';
+    if (fokus0) { const t = $(`#tf-tabs [data-baustein="${fokus0.dataset.baustein}"]`); if (t) tfTabFokus(t); }
+    tfRichtung(); return;
+  }
   const panel = el('div', { klasse: 'tf-panel', id: 'tf-panel', role: 'tabpanel', tabindex: '0', 'aria-labelledby': 'tf-tab-' + TS.aktiv }, lesen);
   const ort = TS.aktiv + '/' + (p ? p.stelle + '/' + p.fragen.length : '');
   const alt = $('#tf-panel') ? $('#tf-panel').scrollTop : 0, fokus = document.activeElement && document.activeElement.closest && document.activeElement.closest('#tf-tabs [role=tab]');
@@ -929,8 +976,13 @@ function tfSchrittAnsicht(p, s, st, pos) {
     const teil = {}; tfFrueh = null;
     if (alsErledigt && !mitTest && !st.erledigt) teil.erledigt = { [s.id]: true };
     if (!letzter) teil.stelle = { [p.id]: p.schritte[pos + 1].id };
-    else { const n = TS.plan.find(x => x.id !== p.id && x.status !== 'fertig' && TS.plan.indexOf(x) > TS.plan.indexOf(p)); if (n) teil.aktiv = n.id; }
+    else {   // 0.20.0: nächster nicht fertiger Baustein – zuerst dahinter, sonst vom Anfang
+      const i = TS.plan.findIndex(x => x.id === p.id), offen = x => x.id !== p.id && x.status !== 'fertig';
+      const n = TS.plan.slice(i + 1).find(offen) || TS.plan.slice(0, Math.max(i, 0)).find(offen); if (n) teil.aktiv = n.id;
+    }
     await tfMerken(teil);
+    // alles fertig → Inhalt einklappen und kurz bestätigen; ist nur der aktuelle noch nicht fertig, bleibt das Tutorial stehen
+    if (letzter && !teil.aktiv && TS && TS.plan.length && TS.plan.every(x => x.status === 'fertig')) { await tfMerken({ zu: true }); tfKurzmeldung('Alles eingerichtet ✔'); }
   };
   const knoepfe = [el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-zurueck', disabled: pos === 0, onclick: () => { tfFrueh = null; tfMerken({ stelle: { [p.id]: p.schritte[pos - 1].id } }); } }, 'Zurück')];
   if (!mitTest && !st.erledigt) knoepfe.push(el('button', { klasse: 'knopf knopf-rand klein', id: 'tf-habich', onclick: () => weiter(true) }, 'Hab ich schon'));

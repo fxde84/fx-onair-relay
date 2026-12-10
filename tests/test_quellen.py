@@ -233,7 +233,9 @@ with sync_playwright() as pw:
     pruefe("UI: Kick gespeichert, Secret-Feld geleert, Einschalten noch gesperrt", s.input_value("#ei-kick-secret") == "" and s.is_disabled("#ei-kick-an"))
     s.click("#ei-kick-testen")
     s.wait_for_function("document.querySelector('#ei-kick-ergebnis').textContent.includes('Kick-Titel aus der API')", timeout=10000)
-    pruefe("UI: Kick getestet und eingeschaltet", "getestet" in s.inner_text("#ei-kick-stand") or "verbunden" in s.inner_text("#ei-kick-stand"))
+    try: s.wait_for_function("/getestet|verbunden/.test(document.querySelector('#ei-kick-stand').textContent)", timeout=5000)   # Stand kommt mit dem nächsten Zustand
+    except Exception: pass
+    pruefe("UI: Kick getestet und eingeschaltet", "getestet" in s.inner_text("#ei-kick-stand") or "verbunden" in s.inner_text("#ei-kick-stand"), s.inner_text("#ei-kick-stand"))
     pruefe("UI: OBS aus, YouTube/Kick erkennen → OBS ist kein offener Pflichtschritt", "naechster" not in (s.get_attribute('[data-schritt="obs"]', "class") or "") and s.is_hidden("#ei-offen"))
     karte(s, "youtube")
     s.fill("#ei-youtube-intervall", "5"); s.dispatch_event("#ei-youtube-intervall", "change"); s.wait_for_timeout(500)
