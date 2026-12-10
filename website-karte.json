@@ -1,0 +1,68 @@
+{
+  "name": "FX OnAir Relay",
+  "kategorie": "streamer",
+  "kurz": "Merkt, wann du live gehst oder ein neues YouTube-Video startet, und kündigt es automatisch auf Discord, X, Facebook und Instagram an.",
+  "text": "FX OnAir Relay nimmt dir das Ankündigen ab: Sobald dein Stream startet oder auf YouTube ein neues Video, ein Short oder eine Premiere erscheint, gehen deine Posts raus, mit Titel, Kategorie und Link. Gedacht für Streamer, die überall Bescheid geben wollen, ohne jedes Mal alles von Hand zu schreiben. Deine Zugänge bleiben auf deinem PC, es gibt keinen Server dazwischen.",
+  "funktionen": [
+    "Erkennt deinen Live-Start über OBS, Streamlabs, Meld, PRISM, vMix, Twitch, YouTube oder Kick",
+    "Postet automatisch auf Discord, X, einer Facebook-Seite und Instagram",
+    "Meldet neue YouTube-Videos, Shorts und Premieren mit eigenen Texten",
+    "Vorlagen mit Platzhaltern und Vorschau, die zeigt, was gepostet würde, ohne etwas zu senden",
+    "Einrichtung mit Test für jeden Zugang und einer Schritt-für-Schritt-Anleitung daneben",
+    "Postet nur einmal pro Stream, läuft im Hintergrund und startet auf Wunsch mit Windows"
+  ],
+  "schritte": [
+    "Lade das Setup herunter und führe es aus. Oder entpacke das portable ZIP in einen Ordner.",
+    "Beantworte ein paar Fragen: womit du streamst, wo du live gehst und wo gepostet werden soll.",
+    "Trag deine Zugänge mit der Anleitung daneben ein, teste sie und schalte die Plattformen ein.",
+    "Geh live: Die App erkennt den Start und kündigt deinen Stream für dich an."
+  ],
+  "voraussetzungen": [
+    "Windows 10 oder 11",
+    "Microsoft Edge WebView2 Runtime (bei Windows 11 dabei)",
+    "Eigene Zugänge zu den Plattformen, auf denen gepostet werden soll (die App erklärt, wie du sie anlegst)"
+  ],
+  "faq": [
+    {
+      "frage": "Ist FX OnAir Relay kostenlos?",
+      "antwort": "Ja. Es ist freie Software unter der Lizenz GPL-3.0."
+    },
+    {
+      "frage": "Werden meine Zugangsdaten irgendwohin hochgeladen?",
+      "antwort": "Nein. Sie liegen nur in der Windows-Anmeldeinformationsverwaltung auf deinem PC. Die App spricht nur mit den Plattformen, die du einrichtest und einschaltest."
+    },
+    {
+      "frage": "Gibt es FX OnAir Relay auch für Mac?",
+      "antwort": "Nein, die App läuft nur unter Windows."
+    },
+    {
+      "frage": "Wo melde ich Fehler?",
+      "antwort": "Als Issue auf GitHub oder über das Kontaktformular auf fxde84.wtf."
+    }
+  ],
+  "downloads": [
+    {
+      "datei": "FX-OnAir-Relay-Setup.exe",
+      "name": "Setup für Windows",
+      "haupt": true
+    },
+    {
+      "datei": "FX-OnAir-Relay-portable.zip",
+      "name": "Portables ZIP"
+    }
+  ],
+  "screenshots": [
+    {
+      "datei": "doku/screenshots/uebersicht-dunkel.png",
+      "alt": "Übersicht im dunklen Design: Status Bereit, Discord und X eingeschaltet, Vorschau der Posts für alle Plattformen"
+    },
+    {
+      "datei": "doku/screenshots/einrichtung-dunkel.png",
+      "alt": "Einrichtung mit Karten für jede Plattform und der Schritt-für-Schritt-Anleitung daneben"
+    },
+    {
+      "datei": "doku/screenshots/vorlagen-dunkel.png",
+      "alt": "Vorlagen: Text für Discord mit Platzhaltern und Vorschau der fertigen Nachricht"
+    }
+  ]
+}
