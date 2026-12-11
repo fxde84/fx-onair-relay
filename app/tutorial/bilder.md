@@ -53,10 +53,10 @@ Google Sites im Editor: Titel „Datenschutzerklärung“, darunter das Textfeld
 Google Cloud Console „Neues Projekt“: Feld Projektname (z. B. „FX OnAir Relay“), Knopf „Erstellen“. Im fertigen Bild steht noch der frühere Name „Live-Posting“ – das passt, der Name ist frei wählbar.
 
 ## Bild: yt-api-aktivieren
-Seite „YouTube Data API v3“ mit Knopf „Aktivieren“, oben das gewählte Projekt sichtbar.
+Seite „YouTube Data API v3“ mit Knopf „Aktivieren“, oben das gewählte Projekt sichtbar. **Fertig 11.12.2026** (im Browser, Wegwerf-Projekt „Screenshot-Test“).
 
 ## Bild: yt-zielgruppe-veroeffentlichen
-Google Auth Platform → Zielgruppe: Veröffentlichungsstatus „Test“ mit Knopf „App veröffentlichen“.
+Google Auth Platform → Zielgruppe: Veröffentlichungsstatus „Test“ mit Knopf „App veröffentlichen“ (aktiv, Branding ausgefüllt). **Fertig 11.12.2026** (im Browser, Wegwerf-Projekt „Screenshot-Test“).
 
 ## Bild: yt-client-typ
 Google Auth Platform → Clients → Client erstellen: Anwendungstyp „Desktopanwendung“ ausgewählt. Client-ID und Schlüssel NICHT zeigen.
