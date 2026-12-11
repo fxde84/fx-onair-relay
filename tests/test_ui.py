@@ -137,11 +137,11 @@ with sync_playwright() as pw:
     lb = s.evaluate("({lb: document.querySelector('#ei-lightbox').getBoundingClientRect().right, tf: document.querySelector('#tf').getBoundingClientRect().left})")
     pruefe("Lightbox deckt nur die Kartenfläche ab, Tutorial bleibt sichtbar", lb["lb"] <= lb["tf"] and s.is_visible("#tf"), lb)
     s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached"); s.wait_for_timeout(200)
-    pruefe("Tutorial eingeklappt: Kurzfassung klappt auf", s.get_attribute(kf, "open") is not None)
+    pruefe("0.21.1 Tutorial eingeklappt: Kurzfassung bleibt zugeklappt (Wunsch des Nutzers: immer zu)", s.get_attribute(kf, "open") is None)
     s.evaluate("tfMerken({zu: false})"); s.wait_for_selector("#tf-panel"); s.wait_for_timeout(200)
     pruefe("Tutorial wieder aufgeklappt (bei offener Karte): Kurzfassung wieder zu", s.get_attribute(kf, "open") is None)
     karte_zu(s); s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached"); karte(s, "obs")
-    pruefe("Karte bei eingeklapptem Tutorial geöffnet: Kurzfassung offen", s.get_attribute(kf, "open") is not None)
+    pruefe("0.21.1 Karte bei eingeklapptem Tutorial geöffnet: Kurzfassung zu", s.get_attribute(kf, "open") is None)
     karte_zu(s); s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel"); karte(s, "obs")
     pruefe("alle Karten mit Anleitung haben eine Kurzfassung", s.evaluate("""() => ['obs', 'discord', 'x', 'meta', 'twitch', 'youtube', 'kick'].every(k =>
       document.querySelector(`[data-schritt="${k}"] > details.kurzfassung > ol.anleitung`) && !document.querySelector(`[data-schritt="${k}"] > ol.anleitung`))"""))

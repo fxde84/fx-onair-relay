@@ -331,6 +331,7 @@ $('#ns-speichern').addEventListener('click', () => versuch(async () => {
 // Trockenlauf
 $('#trocken-knopf').addEventListener('click', () => versuch(async () => {
   const art = $('#trocken-art').value, r = await api('trockenlauf', art);
+  const pl = voPlattformen(); r.plattformen = r.plattformen.filter(x => pl.includes(x.plattform));   // 0.21.1: nur gewählte Plattformen
   const bilder = {};   // eigene Bilder (nur Live-Start); bei Videos kennt die App das Vorschaubild erst beim Posten → Beispielbild
   if (art === 'live') await Promise.all(r.plattformen.filter(x => x.bild).map(async x => { try { bilder[x.plattform] = await api('bild', x.plattform); } catch (e) { /* ohne Bild zeigen */ } }));
   leeren($('#trocken-ergebnis'), el('div', { klasse: 'trocken' }, r.plattformen.map(x => el('div', { klasse: 'trocken-eintrag', 'data-trocken': x.plattform },
@@ -419,6 +420,9 @@ function voPlattformen() { const z = ((Z && Z.anzeigen) || {}).plattformen || VO
 function vorlagenArten(zeichnen = true) {
   const an = videosAn(), pl = voPlattformen();
   $$('#vo-arten .art-knopf').forEach(k => { if (k.dataset.art !== 'live') k.hidden = !an; });
+  // 0.21.1: auch das Ereignis der Vorschau in der Übersicht
+  $$('#trocken-art option').forEach(o => { if (o.value !== 'live') { o.hidden = o.disabled = !an; } });
+  if (!an && $('#trocken-art').value !== 'live') $('#trocken-art').value = 'live';
   $$('#s-vorlagen .reiter-knopf').forEach(k => { k.hidden = !pl.includes(k.dataset.vorlage); });
   $('#vo-kopieren-knopf').hidden = pl.length < 2;
   const artWeg = !an && voArt !== 'live', pWeg = !pl.includes(voP);
@@ -447,7 +451,8 @@ function discordZiele() {
   const ytDa = ((Z.anzeigen || {}).quellen || ['youtube']).includes('youtube');
   $('#ei-dz-videos-aus').hidden = vid || !ytDa; $('#ei-dz-youtube').hidden = !!TS && !TS.karten.includes('youtube');
 }
-$('#ei-dz-youtube').addEventListener('click', () => karteOeffnen('youtube'));
+// 0.21.1: Klick nicht zur Discord-Karte durchreichen – sonst öffnet deren Klick-Handler Discord gleich wieder
+$('#ei-dz-youtube').addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); karteOeffnen('youtube'); });
 function dzErgebnis(t, k) { const r = $('#ei-dz-ergebnis'); r.textContent = t; r.className = 'ergebnis ' + (k || ''); }
 async function dzVersuch(f) { try { await f(); } catch (e) { dzErgebnis(e.message, 'fehler'); } }
 $('#ei-dz-anlegen').addEventListener('click', () => dzVersuch(async () => {
@@ -741,8 +746,8 @@ function tfZustandGeaendert() {   // Kontrollpunkte hängen am Zustand – bei �
 }
 async function tfMerken(teil) { const s = await versuch(() => api('tutorial_merken', teil)); if (s) { TS = s; tfZeichnen(); kartenZeigen(); kurzfassungSetzen(); } return s; }
 // Kurzfassung der Anleitung in der offenen Karte: zu, solange das Tutorial daneben steht; offen, wenn es ausgeblendet ist (oder es keins gibt).
-function kurzfassungSetzen() { const auf = !TS || !!TS.aus || !!TS.zu;   // 0.20.0: auch eingeklappt (Anleitung rechts nicht sichtbar)
-  $$('#ei-lb-inhalt details.kurzfassung').forEach(d => { d.open = auf; }); }
+// 0.21.1 (Wunsch des Nutzers): Kurzfassung beim Öffnen einer Karte immer zugeklappt – auch wenn das Tutorial ein- oder ausgeblendet ist
+function kurzfassungSetzen() { $$('#ei-lb-inhalt details.kurzfassung').forEach(d => { d.open = false; }); }
 
 // ----- Karten (links) -----
 // Stand-Punkt und bis zu zwei Infozeilen je Karte – nur aus Z (Zustand) und für „Dein Kanal“ aus E (Einstellungen); Fehlendes entfällt.
