@@ -64,6 +64,11 @@ Aus Sicherheitsgründen postet die App **nirgends**, bevor du es ausdrücklich e
 ### Woran erkenne ich, dass ich das schon habe?
 Der Schritt hakt sich **von selbst** ab, sobald mindestens **eine** Plattform auf **„An“** steht – den Schalter findest du in der Übersicht und auf der Karte „Einschalten“. Ganz fertig bist du, wenn in der Übersicht bei jeder Plattform, die posten soll, **„bereit – postet beim nächsten Live-Start“** steht und bei „So würde gepostet“ **„würde posten“**.
 
+So zeigen die Karten in der Einrichtung den Stand:
+- Karte **„Einschalten“:** je Plattform eine Zeile, z. B. „Discord: an“. Möglich sind **„an“**, **„pausiert“**, **„aus“** (eingerichtet, aber nicht eingeschaltet), **„nicht getestet“** und **„kein Zugang“**.
+- Karten **Discord** und **X:** **„Eingeschaltet“**, **„Pausiert“** oder **„Nicht eingeschaltet“**. Die Karte **Facebook & Instagram** zeigt das für beide Plattformen getrennt.
+- Ein **gelber Punkt** an einer Karte heißt hier: eingerichtet, aber pausiert oder noch nicht eingeschaltet.
+
 ### Typische Fehler
 - **Instagram steht auf „kein Bild“:** Instagram braucht immer ein Bild (JPEG oder PNG, am besten quadratisch 1080 × 1080).
 - **Facebook pausiert, Instagram postet auch nicht:** Das ist Absicht. Instagram braucht Facebook für das Hilfsbild.
