@@ -2,6 +2,11 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
 
+## 0.21.1 – 11.12.2026
+- Die Kurzfassung der Anleitung in einer geöffneten Karte ist jetzt immer zugeklappt – auch wenn das Tutorial rechts eingeklappt oder ausgeschaltet ist.
+- Discord-Karte: „YouTube öffnen“ schließt die Discord-Karte und öffnet die YouTube-Karte (öffnete vorher wieder Discord).
+- Übersicht, Vorschau „So würde gepostet“: zeigt nur die gewählten (oder eingerichteten) Post-Plattformen; Neues Video, Neuer Short und Premiere stehen nur zur Wahl, wenn bei YouTube „Neue Videos … melden“ an ist.
+
 ## 0.21.0 – 11.12.2026
 - Das gelbe **Hinweisband** erscheint jetzt auch in der **Einrichtung** (oben im festen Kopf) und in den **Vorlagen** – nicht auf Protokoll und Einstellungen. Ein dauerhafter Fehler (z. B. falsches Passwort, abgelaufene Anmeldung) kommt sofort, „gerade nicht verbunden“ weiter erst nach 30 Sekunden. In der Einrichtung öffnet „Karte öffnen“ die Karte direkt.
 - Einrichtung: Die Karten **Twitch, YouTube und Kick** werden gelb („Gerade nicht verbunden“), wenn ihre Live-Erkennung gerade keine Verbindung hat – wie das Streaming-Programm. Die Zahl an „Einrichtung“ steigt dadurch nicht.

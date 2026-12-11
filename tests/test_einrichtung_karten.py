@@ -139,7 +139,7 @@ with sync_playwright() as pw:
     s.click('#tf-tabs [data-baustein="twitch"]'); s.wait_for_selector('#tf-tabs [data-baustein="twitch"][aria-selected="true"]')
     pruefe("… Tutorial bleibt bedienbar (Tab-Wechsel), Karte bleibt offen", tab_vor != "twitch" and s.is_visible("#ei-lightbox"))
     s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel", state="detached"); s.wait_for_timeout(150)
-    pruefe("… Knopf „Tutorial“ bleibt bedienbar, Kurzfassung klappt auf", s.is_visible("#ei-lightbox") and s.get_attribute('#ei-lb-inhalt [data-schritt="discord"] details.kurzfassung', "open") is not None)
+    pruefe("… Knopf „Tutorial“ bleibt bedienbar, Kurzfassung bleibt zu (0.21.1: immer zu)", s.is_visible("#ei-lightbox") and s.get_attribute('#ei-lb-inhalt [data-schritt="discord"] details.kurzfassung', "open") is None)
     s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel")
     s.mouse.click(lb["l"] + 8, lb["u"] - 8); s.wait_for_selector("#ei-lightbox", state="hidden")
     zu = {k["k"]: k for k in s.evaluate(KARTEN)}
@@ -233,6 +233,25 @@ with sync_playwright() as pw:
     s.evaluate(vid, False); s.wait_for_timeout(300)
     pruefe("0.21.0 Videos aus, während „Neuer Short“ offen ist → zurück auf „Live-Start“", s.evaluate("() => voArt") == "live"
            and "aktiv" in s.get_attribute('#vo-arten [data-art="live"]', "class"))
+    s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
+    # ---------- 0.21.1: „YouTube öffnen“ schließt Discord und öffnet YouTube ----------
+    s.evaluate(vid, False); s.evaluate("() => { TS = {...TS, karten: [...new Set([...TS.karten, 'youtube'])]}; kartenZeigen(); discordZiele(); }")
+    karte(s, "discord"); s.click("#ei-dz-youtube"); s.wait_for_timeout(400)
+    pruefe("0.21.1 „YouTube öffnen“ → YouTube-Karte offen, Discord zu", s.locator('#ei-lb-inhalt > [data-schritt="youtube"]').count() == 1
+           and s.locator('#ei-lb-inhalt > [data-schritt="discord"]').count() == 0)
+    karte_zu(s)
+    # ---------- 0.21.1: Vorschau „So würde gepostet“ nur gewählte Plattformen und Ereignisse ----------
+    s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(400)
+    s.evaluate(vid, False)
+    opt = lambda: s.evaluate("() => [...document.querySelectorAll('#trocken-art option')].filter(o => !o.hidden && !o.disabled).map(o => o.value)")
+    pruefe("0.21.1 Vorschau: Videos aus → Ereignis nur „Live-Start“", opt() == ["live"], opt())
+    s.click("#trocken-knopf"); s.wait_for_selector("#trocken-ergebnis [data-trocken]")
+    tr = s.evaluate("() => [...document.querySelectorAll('#trocken-ergebnis [data-trocken]')].map(e => e.dataset.trocken)")
+    pruefe("0.21.1 Vorschau: nur gewählte Plattformen (Discord, X)", tr == ["discord", "x"], tr)
+    s.evaluate(vid, True)
+    pruefe("0.21.1 Vorschau: Videos an → alle vier Ereignisse", opt() == ["live", "video", "short", "premiere"], opt())
+    s.select_option("#trocken-art", "short"); s.evaluate(vid, False)
+    pruefe("0.21.1 Vorschau: Videos wieder aus → Auswahl springt auf „Live-Start“", s.input_value("#trocken-art") == "live")
     s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
     ziel_vorher = api("einstellungen")["meldungen"]["video"]["discord_ziel"]
     s.evaluate(vid, True); s.evaluate(vid, False)
