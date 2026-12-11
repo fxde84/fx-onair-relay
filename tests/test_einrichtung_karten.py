@@ -1,7 +1,9 @@
 """0.19.0 (UI-Chat, Wunsch 08.12.): Einrichtung – Karten höher und schmaler, immer drei pro Reihe und mittig (auch ohne Tutorial),
 Zustände an/pausiert/aus in den Karten (Einschalten, Discord/X, Facebook & Instagram) samt Stand-Punkt, Knöpfe „Einrichtung“ und „Tutorial“
 im festen Kopf, geöffnete Karte als kleineres, durchscheinendes Fenster über abgedunkelter Kartenfläche (Tutorial, Kopf und Navigation bleiben
-bedienbar); Übersicht: Symbol „Bereit“ in App-Farbe."""
+bedienbar); Übersicht: Symbol „Bereit“ in App-Farbe.
+0.21.0 (Wünsche 42, 43): Einschalten/Dein Kanal/Video-Block nur mit gewählten Plattformen; Video, Short, Premiere (Discord-Zuordnung,
+Einschalten, Vorlagen-Reiter) nur, wenn bei YouTube „Neue Videos … melden“ an ist."""
 import re
 from hilfe import *
 from playwright.sync_api import sync_playwright
@@ -179,6 +181,58 @@ with sync_playwright() as pw:
     pruefe("900×600: offene Karte passt in die Fläche, kein waagerechtes Scrollen", x9["sw"] <= x9["cw"] and x9["drin"] and x9["letztes"], x9)
     s.fill("#ei-x-access_secret", "nur-test"); pruefe("… letztes Feld erreichbar", s.input_value("#ei-x-access_secret") == "nur-test"); s.fill("#ei-x-access_secret", "")
     pruefe("„GEHEIM“ nie im Fenster", "GEHEIM" not in s.content())
+    s.close(); b.close()
+
+# ---------- 0.21.0 (Wunsch 43): Karten „Einschalten“ und „Dein Kanal“ nur mit gewählten (oder eingerichteten) Plattformen ----------
+frisch()
+api("tutorial_antworten", {"programm": "obs", "streamen": ["kick"], "posten": ["discord"]}, "start")
+api("tutorial_merken", {"willkommen_gesehen": True})
+FEST = """() => { if (window.__fest) return; window.__fest = true; const alt = api; api = (n, ...a) => n === 'zustand' && window.__Z ? Promise.resolve(window.__Z) : alt(n, ...a); }"""
+with sync_playwright() as pw:
+    b = pw.chromium.launch(args=["--no-proxy-server"]); s = oeffnen(b)
+    zeilen = lambda sel, attr: s.evaluate("([sel, a]) => [...document.querySelectorAll(sel)].map(e => e.getAttribute(a))", [sel, attr])
+    pruefe("0.21.0 Einschalten: nur Discord (gewählt), nicht X/Facebook/Instagram", zeilen("#ei-schalter .pf-zeile", "data-plattform") == ["discord"], zeilen("#ei-schalter .pf-zeile", "data-plattform"))
+    pruefe("0.21.0 Dein Kanal: nur Kick (gewählt), nicht Twitch/YouTube", zeilen("#ei-links input[data-sp]", "data-sp") == ["kick"], zeilen("#ei-links input[data-sp]", "data-sp"))
+    pruefe("0.21.0 Dein Kanal: einzige Zeile ist für {link} vorgewählt", s.evaluate("() => (document.querySelector('#ei-links input[name=hauptlink]:checked') || {}).value") == "kick")
+    api("einstellungen_speichern", {"stream": {"links": {"twitch": "https://twitch.tv/fxde84"}}})
+    s.evaluate("() => einrichtungFuellen(true)"); s.wait_for_timeout(300)
+    pruefe("0.21.0 Dein Kanal: Twitch-Link schon gespeichert → Twitch-Zeile bleibt sichtbar (Reihenfolge wie bisher)", zeilen("#ei-links input[data-sp]", "data-sp") == ["twitch", "kick"], zeilen("#ei-links input[data-sp]", "data-sp"))
+    karte(s, "stream"); s.fill("#ei-kanal", "FXDE84"); s.fill('#ei-links input[data-link="kick"]', "https://kick.com/fxde84")
+    s.check('#ei-links input[data-sp="kick"]'); s.uncheck('#ei-links input[data-sp="twitch"]'); s.check('#ei-links input[name=hauptlink][value="kick"]')
+    s.click("#ei-stream-speichern"); s.wait_for_timeout(500); st = api("einstellungen")["stream"]
+    pruefe("0.21.0 Dein Kanal speichern: Kick-Link, Plattformen nur Kick, {link} = Kick, Twitch-Link bleibt erhalten", st["links"].get("kick") == "https://kick.com/fxde84"
+           and st["plattformen"] == ["kick"] and st["hauptlink"] == "kick" and st["links"].get("twitch") == "https://twitch.tv/fxde84", st)
+    karte_zu(s)
+    s.evaluate(FEST)
+    a = s.evaluate("""async () => { Z = {...Z, anzeigen: {quellen: ['obs', 'kick'], plattformen: ['discord', 'x']}}; window.__Z = Z; await einrichtungFuellen(false);
+      return [...document.querySelectorAll('#ei-schalter .pf-zeile')].map(e => e.dataset.plattform); }""")
+    pruefe("0.21.0 Einschalten: „+ Plattform hinzufügen“ (X dazu) → X erscheint", a == ["discord", "x"], a)
+
+    # ---------- 0.21.0 (Wunsch 42): Video, Short, Premiere nur, wenn bei YouTube „Neue Videos … melden“ an ist ----------
+    vid = """async (an) => { Z = {...Z, videos: {...(Z.videos || {}), an}, youtube: {...(Z.youtube || {}), angemeldet: an}, anzeigen: {quellen: ['obs', 'kick', 'youtube'], plattformen: ['discord', 'x']}};
+      window.__Z = Z; await einrichtungFuellen(false); await vorlagenArten();
+      const sicht = e => !!e && !e.hidden && !!e.offsetParent || (!!e && !e.hidden && !e.closest('[hidden]'));
+      const dz = ['live', 'video', 'short', 'premiere'].map(a => sicht(document.querySelector(`[data-dz-art="${a}"]`).closest('label')));
+      const vo = [...document.querySelectorAll('#vo-arten .art-knopf')].map(k => !k.hidden);
+      return {dz, hinweis: sicht(document.querySelector('#ei-dz-videos-aus')), matrix: !document.querySelector('#ei-video-block').hidden,
+              zeilen: [...document.querySelectorAll('#ei-video-matrix tr[data-plattform]')].map(t => t.dataset.plattform), vo}; }"""
+    a = s.evaluate(vid, False)
+    pruefe("0.21.0 Videos aus: Discord-Zuordnung zeigt nur Live-Start", a["dz"] == [True, False, False, False], a)
+    pruefe("0.21.0 Videos aus: kurzer Hinweis, wo man es einschaltet", a["hinweis"], a)
+    pruefe("0.21.0 Videos aus: Block „Neue Videos, Shorts und Premieren posten“ auf „Einschalten“ weg", not a["matrix"], a)
+    pruefe("0.21.0 Videos aus: Vorlagen nur Reiter „Live-Start“", a["vo"] == [True, False, False, False], a)
+    a = s.evaluate(vid, True)
+    pruefe("0.21.0 Videos an: Discord-Zuordnung alle vier, kein Hinweis", a["dz"] == [True, True, True, True] and not a["hinweis"], a)
+    pruefe("0.21.0 Videos an: Block da, Zeilen nur gewählte Plattformen (Discord, X)", a["matrix"] and a["zeilen"] == ["discord", "x"], a)
+    pruefe("0.21.0 Videos an: Vorlagen alle vier Reiter", a["vo"] == [True, True, True, True], a)
+    s.click('[data-seite="vorlagen"]'); s.wait_for_timeout(600); s.click('#vo-arten [data-art="short"]'); s.wait_for_timeout(400)
+    s.evaluate(vid, False); s.wait_for_timeout(300)
+    pruefe("0.21.0 Videos aus, während „Neuer Short“ offen ist → zurück auf „Live-Start“", s.evaluate("() => voArt") == "live"
+           and "aktiv" in s.get_attribute('#vo-arten [data-art="live"]', "class"))
+    s.click('[data-seite="einrichtung"]'); s.wait_for_timeout(400)
+    ziel_vorher = api("einstellungen")["meldungen"]["video"]["discord_ziel"]
+    s.evaluate(vid, True); s.evaluate(vid, False)
+    pruefe("0.21.0 Aus- und wieder Einschalten löscht keine gespeicherte Zuordnung", api("einstellungen")["meldungen"]["video"]["discord_ziel"] == ziel_vorher)
     s.close(); b.close()
 
 pruefe("keine Fehler in der Browser-Konsole", not fehler, fehler)

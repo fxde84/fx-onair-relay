@@ -291,6 +291,9 @@ table.matrix td.mitte,table.matrix th.mitte{text-align:center}
 .ue-einleitung p{margin:0;color:var(--gedimmt);line-height:1.6}
 .ue-einleitung p b{color:var(--text);font-weight:600}
 .ue-band{max-width:48rem;margin:-.75rem auto 1.5rem;padding:.6rem .9rem;display:flex;flex-direction:column;gap:.45rem;border:1px solid var(--gelb);border-radius:var(--r-feld);background:var(--gelb-flaeche);color:var(--text)}
+/* 0.21.0 (Wunsch 41): dasselbe Band in Einrichtung (fester Kopf, Breite des Kartenblocks) und Vorlagen (unter den Meldungsarten) */
+.band-platz[data-band="einrichtung"] .ue-band{max-width:none;margin:.5rem 0 .15rem}
+.band-platz[data-band="vorlagen"] .ue-band{max-width:none;margin:0 0 .9rem}
 .ue-band-zeile{display:flex;align-items:center;gap:.6rem;font-size:.875rem;line-height:1.4}
 .ue-band-zeile .symbol{flex:none;width:1.15rem;height:1.15rem;color:var(--gelb)}
 .ue-band-zeile span{flex:1;min-width:0}

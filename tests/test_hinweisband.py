@@ -1,6 +1,8 @@
 """0.20.0 (Wunsch 40, Auftrag doku/tutorial-an-ui-2026-12-10-einklappen-band.md): Hinweisband in der Übersicht – nur Live-Erkennung,
 erst nach 30 s ohne Verbindung, verschwindet von selbst, kein Schließen-Knopf, „Karte öffnen“ bei dauerhaftem Fehler – und Zähler an
-„Einrichtung“: ein getestetes, gerade nicht verbundenes Programm zählt nicht als offen."""
+„Einrichtung“: ein getestetes, gerade nicht verbundenes Programm zählt nicht als offen.
+0.21.0 (Wunsch 41, doku/tutorial-an-ui-2026-12-11-band-ueberall.md): Band auch in Einrichtung und Vorlagen, dauerhafter Fehler sofort,
+Kartenpunkte Twitch/YouTube/Kick gelb bei „gerade nicht verbunden“."""
 import json
 from hilfe import *
 from playwright.sync_api import sync_playwright
@@ -49,10 +51,20 @@ with sync_playwright() as pw:
     pruefe("Band: mehrere Quellen = mehrere Zeilen (Programm, YouTube, Kick)", [x["quelle"] for x in r] == ["programm", "youtube", "kick"]
            and r[1]["text"] == "YouTube: Live-Erkennung gerade nicht möglich – Kontingent erschöpft." and r[2]["text"].startswith("Kick: Live-Erkennung gerade nicht möglich"), r)
 
+    # ---------- 0.21.0 (Wunsch 41): dauerhafter Fehler sofort, sonst weiter 30 s ----------
+    D = {**Z0, "obs": {**OBS, "dauerhaft": True, "text": "Das OBS-Passwort stimmt nicht"}}
+    r = band(s, D, E0, {"programm": J - 1000})
+    pruefe("0.21.0 Band: dauerhafter Fehler nach 1 s → sofort ein Eintrag mit „Karte öffnen“", r == [{"quelle": "programm", "text": "OBS: Das OBS-Passwort stimmt nicht.", "karte": "obs"}], r)
+    pruefe("0.21.0 Band: dauerhafter Fehler ohne Zeitpunkt → trotzdem sofort", len(band(s, D, E0, {})) == 1)
+    pruefe("0.21.0 Band: nur „nicht verbunden“ nach 10 s → weiter leer (30-s-Frist bleibt)", band(s, Z0, E0, {"programm": J - 10000}) == [])
+    r = band(s, {**Z0, "obs": {**OBS, "text": "nicht eingerichtet"}, "twitch": {**tw, "dauerhaft": True, "text": "Anmeldung abgelaufen"}}, E0, {"twitch": J - 500})
+    pruefe("0.21.0 Band: Twitch dauerhaft nach 0,5 s → sofort", [x["quelle"] for x in r] == ["twitch"] and r[0]["karte"] == "twitch", r)
+    pruefe("0.21.0 Band: dauerhaft, aber Quelle aus → leer", band(s, {**D}, {"obs": {"an": False}}, {}) == [])
+
     # ---------- Ort und Anzeige ----------
-    pruefe("Band: Ort – #ue-band liegt zwischen #ue-einleitung-text und .ue-karten", s.evaluate("""() => { const b = document.querySelector('#ue-band'), e = document.querySelector('#ue-einleitung-text'), k = document.querySelector('.ue-karten');
-      return !!b && !!(e.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(b.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING) && b.getAttribute('role') === 'status'; }"""))
     if not s.is_visible("#s-uebersicht"): s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(300)
+    pruefe("Band: Ort (Übersicht) – #ue-band liegt zwischen #ue-einleitung-text und .ue-karten", s.evaluate("""() => { const b = document.querySelector('#ue-band'), e = document.querySelector('#ue-einleitung-text'), k = document.querySelector('.ue-karten');
+      return !!b && !!(e.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING) && !!(b.compareDocumentPosition(k) & Node.DOCUMENT_POSITION_FOLLOWING) && b.getAttribute('role') === 'status'; }"""))
     # uebersicht() merkt sich, seit wann eine Quelle nicht verbunden ist – frisch getrennt: noch kein Band
     # Der Zustandsabruf alle 2 s liefert ab hier den erfundenen Zustand (window.__Z), damit nichts dazwischenfunkt
     FEST = """() => { if (window.__fest) return; window.__fest = true; const alt = api; api = (n, ...a) => n === 'zustand' && window.__Z ? Promise.resolve(window.__Z) : alt(n, ...a); }"""
@@ -79,6 +91,38 @@ with sync_playwright() as pw:
     s.click("#ue-band button"); s.wait_for_selector('#ei-lb-inhalt > [data-schritt="obs"]', timeout=5000)
     pruefe("… „Karte öffnen“ zeigt die Einrichtung mit offener Karte „Programm verbinden“", s.is_visible("#s-einrichtung") and s.is_visible("#ei-lightbox"))
     s.keyboard.press("Escape"); s.wait_for_timeout(200)
+
+    # ---------- 0.21.0 (Wunsch 41): Band auch in Einrichtung und Vorlagen, nicht auf Protokoll und Einstellungen ----------
+    s.evaluate(zeige, [{"verbunden": False, "text": "Das OBS-Passwort stimmt nicht", "dauerhaft": True}, 0])
+    def ort(seite):
+        s.click(f'[data-seite="{seite}"]'); s.wait_for_timeout(400); s.evaluate("() => bandZeigen()")
+        return s.evaluate("""() => { const b = [...document.querySelectorAll('.ue-band')]; const v = b.filter(x => !x.hidden && x.offsetParent);
+          return {anzahl: b.length, status: document.querySelectorAll('[role=status].ue-band').length, sichtbar: v.length,
+                  seite: v.length ? v[0].closest('.seite').id : null, text: v.length ? v[0].textContent : ''}; }""")
+    for seite, sid in (("einrichtung", "s-einrichtung"), ("vorlagen", "s-vorlagen"), ("uebersicht", "s-uebersicht")):
+        o = ort(seite)
+        pruefe(f"0.21.0 {seite}: genau ein Band (eine Quelle, ein role=status), sichtbar auf dieser Seite", o["anzahl"] == 1 and o["status"] == 1 and o["sichtbar"] == 1
+               and o["seite"] == sid and "OBS: Das OBS-Passwort stimmt nicht." in o["text"], o)
+    for seite in ("protokoll", "einstellungen"):
+        o = ort(seite); pruefe(f"0.21.0 {seite}: kein Band", o["sichtbar"] == 0, o)
+    ort("einrichtung")
+    lage = s.evaluate("""() => { const b = document.querySelector('#ue-band'), k = document.querySelector('.ei-kopf'), f = document.querySelector('#ei-bereich');
+      return {imKopf: !!b.closest('.ei-kopfzeile'), unterKopf: k.getBoundingClientRect().bottom <= b.getBoundingClientRect().top + 1, vorFlaeche: b.getBoundingClientRect().bottom <= f.getBoundingClientRect().top + 1}; }""")
+    pruefe("0.21.0 Einrichtung: Band im festen Kopf, unter Titel und Knöpfen, über der Kartenfläche (bleibt beim Scrollen sichtbar)", all(lage.values()), lage)
+    s.click("#ue-band button"); s.wait_for_selector('#ei-lb-inhalt > [data-schritt="obs"]', timeout=5000)
+    pruefe("0.21.0 Einrichtung: „Karte öffnen“ öffnet die Karte direkt", s.is_visible("#s-einrichtung") and s.is_visible("#ei-lightbox"))
+    s.keyboard.press("Escape"); s.wait_for_timeout(200)
+    ort("vorlagen")
+    lage = s.evaluate("() => { const b = document.querySelector('#ue-band').getBoundingClientRect(), k = document.querySelector('.vo-kopf').getBoundingClientRect(), r = document.querySelector('#s-vorlagen .reiter').getBoundingClientRect(); return [k.bottom <= b.top + 1, b.bottom <= r.top + 1]; }")
+    pruefe("0.21.0 Vorlagen: Band zwischen Kopf (Meldungsarten) und Plattform-Reitern", lage == [True, True], lage)
+    s.set_viewport_size({"width": 900, "height": 600}); ort("einrichtung"); s.wait_for_timeout(200)
+    lage = s.evaluate("""() => { const b = document.querySelector('#ue-band').getBoundingClientRect(), k = document.querySelector('.ei-kopf .knopfreihe').getBoundingClientRect(), f = document.querySelector('#ei-bereich').getBoundingClientRect();
+      return {kopfFrei: k.bottom <= b.top + 1, flaeche: Math.round(f.height), quer: document.documentElement.scrollWidth}; }""")
+    pruefe("0.21.0 900×600 Einrichtung: Band verdeckt die Knöpfe nicht, Kartenfläche bleibt nutzbar (≥ 250 px), kein waagerechtes Scrollen",
+           lage["kopfFrei"] and lage["flaeche"] >= 250 and lage["quer"] <= 900, lage)
+    s.set_viewport_size({"width": 1600, "height": 950}); ort("uebersicht")
+    bo = s.evaluate("() => { const b = document.querySelector('#ue-band').getBoundingClientRect(), e = document.querySelector('#ue-einleitung-text').getBoundingClientRect(), k = document.querySelector('.ue-karten').getBoundingClientRect(); return [e.bottom <= b.top, b.bottom <= k.top]; }")
+    pruefe("0.21.0 zurück in der Übersicht: Band wieder zwischen Einleitung und Karten", bo == [True, True], bo)
     s.close()
 
     # ---------- Zähler an „Einrichtung“ ----------
@@ -96,6 +140,20 @@ with sync_playwright() as pw:
            and a["karte"] == "getestet, gerade nicht verbunden" and "warn" in s.get_attribute("#ei-obs-stand", "class"), a)
     a = s.evaluate(zz, {"z": {"obs_geprueft": None}, "obs": {"verbunden": False, "text": "nicht verbunden"}})
     pruefe("Zähler: Programm nie getestet und nicht verbunden → offen (1)", a["offen"] == 1, a)
+    # ---------- 0.21.0 (Wunsch 41, Zusatz): Twitch/YouTube/Kick in der Einrichtung gelb „gerade nicht verbunden“ wie das Programm ----------
+    ki = "([k, q]) => { const i = kartenInfo(k, {plattformen: {}, ...q}, null); return [i.punkt, i.zeilen]; }"
+    tw0 = {"angemeldet": True, "login": "fxde84", "an": True, "erkennung": True, "verbunden": False}
+    pruefe("0.21.0 Karte Twitch: angemeldet, Erkennung an, nicht verbunden → gelb „Gerade nicht verbunden“", s.evaluate(ki, ["twitch", {"twitch": tw0}]) == ["warn", ["fxde84", "Gerade nicht verbunden"]])
+    pruefe("0.21.0 Karte Twitch: verbunden → grün „Verbunden“", s.evaluate(ki, ["twitch", {"twitch": {**tw0, "verbunden": True}}]) == ["ok", ["fxde84", "Verbunden"]])
+    pruefe("0.21.0 Karte Twitch: Erkennung aus → grün „Angemeldet“ (keine Dauerverbindung nötig)", s.evaluate(ki, ["twitch", {"twitch": {**tw0, "erkennung": False}}]) == ["ok", ["fxde84", "Angemeldet"]])
+    pruefe("0.21.0 Karte Twitch: aus → grün „Angemeldet, aus“", s.evaluate(ki, ["twitch", {"twitch": {**tw0, "an": False}}]) == ["ok", ["fxde84", "Angemeldet, aus"]])
+    pruefe("0.21.0 Karte YouTube: nicht verbunden → gelb", s.evaluate(ki, ["youtube", {"youtube": {**tw0, "kanal": "FX"}}]) == ["warn", ["FX", "Gerade nicht verbunden"]])
+    pruefe("0.21.0 Karte Kick: getestet, nicht verbunden → gelb", s.evaluate(ki, ["kick", {"kick": {"geprueft": True, "eingerichtet": True, "slug": "fx", "an": True, "erkennung": True, "verbunden": False}}]) == ["warn", ["fx", "Gerade nicht verbunden"]])
+    pruefe("0.21.0 Karte Discord: unverändert (keine Dauerverbindung)", s.evaluate(ki, ["discord", {"plattformen": {"discord": {"geprueft": {"zeit": "2026-12-11 10:00"}, "an": True, "pause": False}}}])[0] == "ok")
+    a = s.evaluate("""async () => { Z = {...Z, obs_geprueft: true, twitch: {...(Z.twitch || {}), angemeldet: true, an: true, erkennung: true, verbunden: false, login: 'fxde84'}}; window.__Z = Z; await einrichtungFuellen(false);
+      const p = document.querySelector('#ei-schritte > [data-schritt="twitch"] .stand-punkt');
+      return {offen: document.querySelector('#ei-offen').hidden ? 0 : +document.querySelector('#ei-offen').textContent, punkt: p ? p.className : ''}; }""")
+    pruefe("0.21.0 Twitch gerade nicht verbunden: Kartenpunkt gelb, Zahl an „Einrichtung“ steigt nicht", "warn" in a["punkt"] and a["offen"] == 0, a)
     pruefe("„GEHEIM“ nie im Fenster", "GEHEIM" not in s.content())
     s.close(); b.close()
 

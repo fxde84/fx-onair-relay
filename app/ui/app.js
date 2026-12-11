@@ -91,6 +91,7 @@ function zeigeSeite(s) {
   if (s === 'vorlagen') vorlagenLaden();
   if (s === 'einrichtung') einrichtungFuellen(true);
   $('.haupt').classList.toggle('haupt-ei', s === 'einrichtung');
+  bandZeigen();
 }
 $$('.nav-knopf').forEach(k => k.addEventListener('click', () => zeigeSeite(k.dataset.seite)));
 // 0.13.0: Navigation oben (im Kopf) oder seitlich (Seitenleiste, einklappbar auf Symbole). Gleiche Knöpfe, sie wandern nur.
@@ -127,7 +128,7 @@ const POST = { ok: ['gepostet', 'ok'], fehler: ['Fehler', 'fehler'], unklar: ['u
   ohne_facebook: ['braucht Facebook-Zugang', 'warn'], facebook_pause: ['Facebook pausiert', 'warn'] };
 async function zustandLaden() {
   const z = await versuch(() => api('zustand')); if (!z) return;
-  Z = z; uebersicht(); einrichtungFuellen(false); tfZustandGeaendert();
+  Z = z; uebersicht(); einrichtungFuellen(false); vorlagenArten(); tfZustandGeaendert();
 }
 // Großer Statusbereich oben in der Übersicht: was gerade los ist, in einem Satz
 const LIVE_STATUS = ['wartet', 'postet', 'gepostet', 'teilweise', 'fehler', 'nichts', 'zu_spaet', 'abgebrochen'];
@@ -154,24 +155,30 @@ function bandRelevant(Z, E) {
   return { programm: !!(E && E.obs && E.obs.an && o.text !== 'nicht eingerichtet' && !o.verbunden),
     twitch: !!tw.angemeldet && q(tw), youtube: !!yt.angemeldet && q(yt), kick: !!kk.eingerichtet && q(kk) };
 }
+// 0.21.0 (Wunsch 41): ein dauerhafter Fehler (Passwort/Token falsch, Anmeldung abgelaufen) kommt sofort, „gerade nicht verbunden“ erst nach 30 s
 function bandEintraege(Z, E, seit, jetzt) {
-  const r = bandRelevant(Z, E), lang = q => r[q] && seit && seit[q] != null && jetzt - seit[q] >= BAND_FRIST;
+  const r = bandRelevant(Z, E), lang = (q, dauerhaft) => r[q] && (!!dauerhaft || (!!seit && seit[q] != null && jetzt - seit[q] >= BAND_FRIST));
   const satz = t => /[.!?…]$/.test(t) ? t : t + '.', raus = [], o = Z.obs || {}, pk = progKurz(Z);
-  if (lang('programm')) raus.push(o.dauerhaft ? { quelle: 'programm', text: satz(`${pk}: ${o.text || 'Verbindung nicht möglich'}`), karte: 'obs' }
+  if (lang('programm', o.dauerhaft)) raus.push(o.dauerhaft ? { quelle: 'programm', text: satz(`${pk}: ${o.text || 'Verbindung nicht möglich'}`), karte: 'obs' }
     : { quelle: 'programm', text: `${pk} ist nicht verbunden. Starte ${pk} – die App verbindet sich von selbst.`, karte: null });
   for (const q of ['twitch', 'youtube', 'kick']) {
     const x = Z[q] || {};
-    if (lang(q)) raus.push({ quelle: q, text: satz(`${NAMEN[q]}: Live-Erkennung gerade nicht möglich – ${x.text || 'keine Verbindung'}`), karte: x.dauerhaft ? q : null });
+    if (lang(q, x.dauerhaft)) raus.push({ quelle: q, text: satz(`${NAMEN[q]}: Live-Erkennung gerade nicht möglich – ${x.text || 'keine Verbindung'}`), karte: x.dauerhaft ? q : null });
   }
   return raus;
 }
 // Seit wann eine Quelle nicht verbunden ist (gilt auch nach einem Verbindungsverlust); verbunden oder nicht relevant → gelöscht
 const bandSeit = {};
+// 0.21.0 (Wunsch 41): ein Band für Übersicht, Einrichtung und Vorlagen – es wandert beim Seitenwechsel in den Platz der Seite (.band-platz);
+// so gibt es nur ein role="status" und nichts wird beim Wechsel doppelt vorgelesen. Protokoll und Einstellungen zeigen es nicht.
+const BAND_SEITEN = ['uebersicht', 'einrichtung', 'vorlagen'];
 function bandZeigen() {
-  const jetzt = Date.now();
+  if (!Z) return;
+  const jetzt = Date.now(), platz = $(`.band-platz[data-band="${seite}"]`);
+  if (platz && $('#ue-band').parentElement !== platz) platz.append($('#ue-band'));
   for (const [q, an] of Object.entries(bandRelevant(Z, E))) { if (an) { if (bandSeit[q] == null) bandSeit[q] = jetzt; } else delete bandSeit[q]; }
   const be = bandEintraege(Z, E, bandSeit, jetzt), b = $('#ue-band'), sig = JSON.stringify(be);
-  b.hidden = !be.length; if (b.dataset.sig === sig) return; b.dataset.sig = sig;
+  b.hidden = !be.length || !BAND_SEITEN.includes(seite); if (b.dataset.sig === sig) return; b.dataset.sig = sig;
   leeren(b, be.map(x => el('div', { klasse: 'ue-band-zeile', 'data-quelle': x.quelle }, symbol(x.quelle === 'programm' ? 'obs' : x.quelle), el('span', {}, x.text),
     x.karte ? el('button', { klasse: 'knopf knopf-rand klein', onclick: () => { zeigeSeite('einrichtung'); karteOeffnen(x.karte); } }, 'Karte öffnen') : null)));
 }
@@ -351,11 +358,8 @@ async function einrichtungFuellen(felder) {
     $('#ei-kick-an').checked = E.kick.an; $('#ei-kick-erkennung').checked = E.kick.erkennung; $('#ei-kick-titel').checked = E.kick.titel_spiel;
     programmKarte(); $('#ei-kanal').value = E.stream.kanal;
     $('#ns-titel').value = E.stream.titel; $('#ns-spiel').value = E.stream.spiel;
-    leeren($('#ei-links'), Object.entries(E.stream_plattformen).map(([k, n]) => el('div', { klasse: 'plattform-zeile' },
-      el('label', { klasse: 'haken' }, el('input', { type: 'checkbox', 'data-sp': k, checked: E.stream.plattformen.includes(k) }), n),
-      el('input', { 'data-link': k, value: E.stream.links[k] || '', placeholder: `https://… (${n}-Kanal)`, 'aria-label': `Link ${n}` }),
-      el('label', { klasse: 'haken klein', title: 'Dieser Link wird für {link} benutzt' }, el('input', { type: 'radio', name: 'hauptlink', value: k, checked: E.stream.hauptlink === k }), 'für {link}'))));
   }
+  kanalZeilen(felder);
   const tf = $('#ei-tresor-fehler'); tf.hidden = !Z.tresor_fehler; tf.textContent = Z.tresor_fehler || '';
   const stand = {
     obs: Z.obs.verbunden ? ['verbunden', 'ok'] : Z.obs_geprueft ? ['getestet, gerade nicht verbunden', 'warn'] : ['noch nicht getestet', 'warn'],
@@ -368,12 +372,13 @@ async function einrichtungFuellen(felder) {
   }
   if (Z.obs_passwort && !Z.obs_geprueft) stand.obs = [geheimName() + ' vorhanden – bitte testen', 'warn'];
   const tw = Z.twitch || {};
-  stand.twitch = tw.angemeldet ? [tw.verbunden ? 'verbunden' : tw.an ? 'angemeldet' : 'angemeldet, aus', tw.dauerhaft ? 'fehler' : 'ok'] : ['nicht angemeldet', ''];
+  const weg = x => !!(x.an && x.erkennung && !x.verbunden && !x.dauerhaft);   // 0.21.0: gerade nicht verbunden → gelb wie beim Programm
+  stand.twitch = tw.angemeldet ? (weg(tw) ? ['angemeldet, gerade nicht verbunden', 'warn'] : [tw.verbunden ? 'verbunden' : tw.an ? 'angemeldet' : 'angemeldet, aus', tw.dauerhaft ? 'fehler' : 'ok']) : ['nicht angemeldet', ''];
   $('#ei-twitch-an').disabled = !tw.angemeldet;
   const yt = Z.youtube || {}, kk = Z.kick || {};
-  stand.youtube = yt.angemeldet ? [yt.verbunden ? 'verbunden' : yt.an ? 'angemeldet' : 'angemeldet, aus', yt.dauerhaft ? 'fehler' : 'ok']
+  stand.youtube = yt.angemeldet ? (weg(yt) ? ['angemeldet, gerade nicht verbunden', 'warn'] : [yt.verbunden ? 'verbunden' : yt.an ? 'angemeldet' : 'angemeldet, aus', yt.dauerhaft ? 'fehler' : 'ok'])
     : yt.unvollstaendig ? ['Anmeldung nicht abgeschlossen – „Testen“', 'fehler'] : ['nicht angemeldet', ''];
-  stand.kick = kk.geprueft ? [kk.verbunden ? 'verbunden' : kk.an ? 'getestet ✔' : 'getestet, aus', kk.dauerhaft ? 'fehler' : 'ok'] : kk.eingerichtet ? ['gespeichert – bitte testen', 'warn'] : ['nicht eingerichtet', ''];
+  stand.kick = kk.geprueft ? (weg(kk) ? ['getestet, gerade nicht verbunden', 'warn'] : [kk.verbunden ? 'verbunden' : kk.an ? 'getestet ✔' : 'getestet, aus', kk.dauerhaft ? 'fehler' : 'ok']) : kk.eingerichtet ? ['gespeichert – bitte testen', 'warn'] : ['nicht eingerichtet', ''];
   $('#ei-youtube-an').disabled = !yt.angemeldet; $('#ei-kick-an').disabled = !kk.geprueft;
   const strOk = E && E.stream.kanal && Object.values(E.stream.links).some(Boolean);
   stand.stream = strOk ? ['ausgefüllt', 'ok'] : ['noch leer', 'warn'];
@@ -386,24 +391,55 @@ async function einrichtungFuellen(felder) {
   // 0.20.0 (Wunsch 40): das Programm zählt als erledigt, sobald es einmal getestet ist – die gerade fehlende Verbindung meldet das Band in der Übersicht
   const offen = [!(Z.obs.verbunden || Z.obs_geprueft) && !andereErkennung && sichtbar('obs') && 'obs', !einePlattform && postKarte, stand.stream[1] !== 'ok' && 'stream'].filter(Boolean);
   const zahl = $('#ei-offen'); zahl.hidden = !offen.length; zahl.textContent = offen.length;
-  leeren($('#ei-schalter'), Object.entries(Z.plattformen).map(([p, x]) => plattformZeile(p, x)));
+  const zeigP = (Z.anzeigen || {}).plattformen || Object.keys(Z.plattformen);   // 0.21.0 (Wunsch 43): nur gewählte oder eingerichtete Plattformen
+  leeren($('#ei-schalter'), Object.entries(Z.plattformen).filter(([p]) => zeigP.includes(p)).map(([p, x]) => plattformZeile(p, x)));
   $('#ei-youtube-videos').disabled = !yt.angemeldet;
-  discordZiele(); videoMatrix(); kartenZeigen();
+  discordZiele(); videoMatrix(); vorlagenArten(); kartenZeigen();
+}
+// 0.21.0 (Wunsch 43): „Dein Kanal“ zeigt nur gewählte (oder eingerichtete) Quellen wie die Übersicht – und jede mit schon gespeichertem Link,
+// damit z. B. {twitch} in einer Vorlage nicht ins Leere zeigt. Neu gezeichnet nur beim Füllen der Felder oder wenn sich die Auswahl ändert.
+let kanalSig = '';
+function kanalZeilen(felder) {
+  if (!E) return;
+  const zeigQ = (Z.anzeigen || {}).quellen || Object.keys(E.stream_plattformen);
+  const liste = Object.entries(E.stream_plattformen).filter(([k]) => zeigQ.includes(k) || E.stream.links[k]), sig = liste.map(([k]) => k).join();
+  if (!felder && sig === kanalSig && $('#ei-links').childElementCount) return; kanalSig = sig;
+  const haupt = liste.some(([k]) => k === E.stream.hauptlink) ? E.stream.hauptlink : (liste[0] || [])[0];
+  leeren($('#ei-links'), liste.map(([k, n]) => el('div', { klasse: 'plattform-zeile' },
+    el('label', { klasse: 'haken' }, el('input', { type: 'checkbox', 'data-sp': k, checked: E.stream.plattformen.includes(k) }), n),
+    el('input', { 'data-link': k, value: E.stream.links[k] || '', placeholder: `https://… (${n}-Kanal)`, 'aria-label': `Link ${n}` }),
+    el('label', { klasse: 'haken klein', title: 'Dieser Link wird für {link} benutzt' }, el('input', { type: 'radio', name: 'hauptlink', value: k, checked: haupt === k }), 'für {link}'))));
+}
+// 0.21.0 (Wunsch 42): Video, Short und Premiere gibt es nur, wenn YouTube angemeldet und „Neue Videos, Shorts und Premieren melden“ an ist
+function videosAn() { return !!(Z && (Z.videos || {}).an && (Z.youtube || {}).angemeldet); }
+function vorlagenArten() {
+  const an = videosAn();
+  $$('#vo-arten .art-knopf').forEach(k => { if (k.dataset.art !== 'live') k.hidden = !an; });
+  if (an || voArt === 'live') return;
+  if (seite === 'vorlagen' && E && voUngespeichert()) return;   // nichts Ungespeichertes wegwerfen
+  for (const s of Object.keys(voEntwurf)) delete voEntwurf[s];
+  voArt = 'live';
+  if (seite === 'vorlagen' && E) vorlageZeigen(voP); else $$('.art-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.art === voArt));
 }
 function discordZiele() {
-  const ziele = Z.discord_ziele || [];
+  const ziele = Z.discord_ziele || [], vid = videosAn(), fuer = z => z.fuer.filter(a => vid || a === 'live');
   leeren($('#ei-dz-liste'), ziele.map(z => el('div', { klasse: 'dz-zeile', 'data-ziel': z.id },
     el('b', {}, z.name),
     el('span', { klasse: 'zustand ' + (z.geprueft ? 'ok' : z.webhook ? 'warn' : 'fehler') }, z.geprueft ? 'getestet ✔' : z.webhook ? 'bitte testen' : 'kein Webhook'),
-    el('span', { klasse: 'gedimmt klein' }, z.fuer.length ? 'für: ' + z.fuer.map(a => ARTNAME[a]).join(', ') : 'noch keiner Meldung zugeordnet'),
+    el('span', { klasse: 'gedimmt klein' }, fuer(z).length ? 'für: ' + fuer(z).map(a => ARTNAME[a]).join(', ') : 'noch keiner Meldung zugeordnet'),
     z.id !== '1' ? el('button', { klasse: 'knopf-text', 'data-dz-testen': z.id, onclick: () => zielTesten(z) }, 'Testen') : null,
     el('button', { klasse: 'knopf-text', onclick: () => zielAendern(z) }, z.id === '1' ? 'Umbenennen' : 'Ändern'),
     z.id !== '1' ? el('button', { klasse: 'knopf-text', 'data-dz-loeschen': z.id, onclick: () => zielLoeschen(z) }, 'Löschen') : null)));
   for (const s of $$('[data-dz-art]')) {
     const art = s.dataset.dzArt, aktiv = art === 'live' ? (E.plattformen.discord.ziel || '1') : (E.meldungen[art].discord_ziel || '1');
     leeren(s, ziele.map(z => el('option', { value: z.id, selected: z.id === aktiv }, z.name + (z.geprueft ? '' : ' (nicht getestet)'))));
+    if (art !== 'live') s.closest('label').hidden = !vid;   // 0.21.0 (Wunsch 42): nur ausgeblendet, die Zuordnung bleibt gespeichert
   }
+  // Hinweis nur, wenn YouTube überhaupt gewählt ist; „YouTube öffnen“ nur, wenn die Karte sichtbar ist
+  const ytDa = ((Z.anzeigen || {}).quellen || ['youtube']).includes('youtube');
+  $('#ei-dz-videos-aus').hidden = vid || !ytDa; $('#ei-dz-youtube').hidden = !!TS && !TS.karten.includes('youtube');
 }
+$('#ei-dz-youtube').addEventListener('click', () => karteOeffnen('youtube'));
 function dzErgebnis(t, k) { const r = $('#ei-dz-ergebnis'); r.textContent = t; r.className = 'ergebnis ' + (k || ''); }
 async function dzVersuch(f) { try { await f(); } catch (e) { dzErgebnis(e.message, 'fehler'); } }
 $('#ei-dz-anlegen').addEventListener('click', () => dzVersuch(async () => {
@@ -433,11 +469,12 @@ $$('[data-dz-art]').forEach(s => s.addEventListener('change', () => dzVersuch(as
   dzErgebnis(`${ARTNAME[art]} geht jetzt in „${s.selectedOptions[0].textContent}“.`, 'ok'); await zustandLaden(); await einrichtungFuellen(false);
 })));
 function videoMatrix() {
-  const m = Z.meldungen || {}, v = Z.videos || {};
+  // 0.21.0: Block nur, wenn Videos gemeldet werden (Wunsch 42), Zeilen nur gewählte oder eingerichtete Plattformen (Wunsch 43)
+  const m = Z.meldungen || {}, an = videosAn(), zeigP = (Z.anzeigen || {}).plattformen || Object.keys(Z.plattformen);
+  $('#ei-video-block').hidden = !an; if (!an) { leeren($('#ei-video-matrix')); return; }
   leeren($('#ei-video-matrix'),
-    !v.an ? el('p', { klasse: 'gedimmt klein' }, 'Erst in der Karte „YouTube“ den Haken „Neue Videos, Shorts und Premieren melden“ setzen. Einschalten kannst du die Plattformen trotzdem schon.') : null,
     el('table', { klasse: 'matrix' }, el('tr', {}, el('th', {}, 'Plattform'), el('th', { klasse: 'mitte' }, 'Neues Video'), el('th', { klasse: 'mitte' }, 'Neuer Short'), el('th', { klasse: 'mitte' }, 'Premiere')),
-      Object.keys(Z.plattformen).map(p => el('tr', {}, el('td', {}, NAMEN[p]), ['video', 'short', 'premiere'].map(art => {
+      Object.keys(Z.plattformen).filter(p => zeigP.includes(p)).map(p => el('tr', { 'data-plattform': p }, el('td', {}, NAMEN[p]), ['video', 'short', 'premiere'].map(art => {
         const x = (m[art] || {})[p] || {};
         return el('td', { klasse: 'mitte', title: x.an && !x.bereit ? x.grund : '' },
           el('input', { type: 'checkbox', 'data-vm': `${art}-${p}`, checked: !!x.an, onchange: ev => videoSchalten(art, p, ev.target) }),
@@ -603,8 +640,8 @@ for (const [q, felder] of [['youtube', [['an', 'an'], ['erkennung', 'erkennung']
 $('#ei-stream-speichern').addEventListener('click', () => versuch(async () => {
   const links = {}; $$('#ei-links input[data-link]').forEach(i => { links[i.dataset.link] = i.value.trim(); });
   const pl = $$('#ei-links input[data-sp]').filter(i => i.checked).map(i => i.dataset.sp);
-  const h = $('#ei-links input[name=hauptlink]:checked');
-  E = await api('einstellungen_speichern', { stream: { kanal: $('#ei-kanal').value, links, plattformen: pl, hauptlink: h ? h.value : 'twitch' } });
+  const h = $('#ei-links input[name=hauptlink]:checked'), erste = $('#ei-links input[data-sp]');   // 0.21.0: ohne Wahl die erste angehakte bzw. sichtbare Zeile
+  E = await api('einstellungen_speichern', { stream: { kanal: $('#ei-kanal').value, links, plattformen: pl, hauptlink: h ? h.value : pl[0] || (erste ? erste.dataset.sp : 'twitch') } });
   meldung('#ei-stream-meldung', 'Gespeichert', 'ok'); einrichtungFuellen(false);
 }, '#ei-stream-meldung'));
 
@@ -722,14 +759,16 @@ function kartenInfo(k, Z, E) {
     const da = st.filter(x => x.punkt !== 'offen');   // eine fehlende Plattform zählt nicht, solange die andere eingerichtet ist
     return raus(!da.length ? 'offen' : da.some(x => x.punkt === 'warn') ? 'warn' : 'ok', ...z);
   }
+  // 0.21.0 (Wunsch 41): Twitch, YouTube, Kick wie das Programm – Live-Erkennung an, aber gerade nicht verbunden → gelb (zählt nicht als offen)
+  const weg = x => !!(x.an && x.erkennung && !x.verbunden);
   if (k === 'twitch') { const t = Z.twitch || {};
-    return t.angemeldet ? raus(t.dauerhaft ? 'warn' : 'ok', t.login, t.verbunden ? 'Verbunden' : t.an ? 'Angemeldet' : 'Angemeldet, aus')
+    return t.angemeldet ? raus(t.dauerhaft || weg(t) ? 'warn' : 'ok', t.login, t.verbunden ? 'Verbunden' : weg(t) ? 'Gerade nicht verbunden' : t.an ? 'Angemeldet' : 'Angemeldet, aus')
       : t.client_id ? raus('warn', 'Client-ID gespeichert – anmelden') : raus('offen', 'Nicht angemeldet'); }
   if (k === 'youtube') { const y = Z.youtube || {};
-    return y.angemeldet ? raus(y.dauerhaft ? 'warn' : 'ok', y.kanal, y.verbunden ? 'Verbunden' : y.an ? 'Angemeldet' : 'Angemeldet, aus')
+    return y.angemeldet ? raus(y.dauerhaft || weg(y) ? 'warn' : 'ok', y.kanal, y.verbunden ? 'Verbunden' : weg(y) ? 'Gerade nicht verbunden' : y.an ? 'Angemeldet' : 'Angemeldet, aus')
       : y.unvollstaendig ? raus('warn', 'Anmeldung nicht abgeschlossen') : y.client_id ? raus('warn', 'Zugang gespeichert – anmelden') : raus('offen', 'Nicht angemeldet'); }
   if (k === 'kick') { const c = Z.kick || {};
-    return c.geprueft ? raus(c.dauerhaft ? 'warn' : 'ok', c.slug, c.verbunden ? 'Verbunden' : c.an ? 'Getestet' : 'Getestet, aus')
+    return c.geprueft ? raus(c.dauerhaft || weg(c) ? 'warn' : 'ok', c.slug, c.verbunden ? 'Verbunden' : weg(c) ? 'Gerade nicht verbunden' : c.an ? 'Getestet' : 'Getestet, aus')
       : c.eingerichtet ? raus('warn', c.slug, 'Gespeichert – bitte testen') : raus('offen', 'Nicht eingerichtet'); }
   if (k === 'stream') {
     const s = E && E.stream; if (!s) return leer;

@@ -40,8 +40,9 @@
       <p id="ue-einleitung-text"><b>FX OnAir Relay</b> merkt, wenn du live gehst, und kündigt deinen Stream automatisch auf deinen Plattformen an – nach deiner Wartezeit und nur einmal pro Stream. Hier siehst du auf einen Blick, ob die Live-Erkennung bereit ist, wohin gepostet wird und welcher Titel als Ersatz dient.</p>
     </div>
 
-    <!-- 0.20.0 (Wunsch 40): Hinweisband – nur Live-Erkennung, erst nach 30 s ohne Verbindung, verschwindet von selbst -->
-    <div id="ue-band" class="ue-band" role="status" hidden></div>
+    <!-- 0.20.0 (Wunsch 40): Hinweisband – nur Live-Erkennung, erst nach 30 s ohne Verbindung (dauerhafter Fehler sofort, 0.21.0), verschwindet von selbst.
+         0.21.0 (Wunsch 41): dasselbe Band wandert in den .band-platz der Einrichtung und der Vorlagen -->
+    <div class="band-platz" data-band="uebersicht"><div id="ue-band" class="ue-band" role="status" hidden></div></div>
 
     <div class="ue-karten">
       <div class="karte statusbereich" id="ue-statusbereich" data-art="getrennt" aria-live="polite">
@@ -100,7 +101,8 @@
     <div class="ei-rahmen">
      <!-- 0.19.0: Kopf steht fest über der Kartenfläche (bleibt beim Scrollen und bei offener Karte bedienbar); Kopf und Karten als mittiger Block -->
      <div class="ei-kopfzeile"><div class="ei-kopf ei-mitte"><h1>Einrichtung</h1>
-      <div class="knopfreihe"><button class="knopf knopf-rand klein" id="ei-assistent-knopf" title="Einstiegsfragen: womit und wo du streamst, wohin gepostet wird">Einrichtung</button><button class="knopf knopf-rand klein" id="ei-tutorial-knopf" aria-pressed="true" title="Tutorial rechts ein- oder ausblenden">Tutorial</button></div></div></div>
+      <div class="knopfreihe"><button class="knopf knopf-rand klein" id="ei-assistent-knopf" title="Einstiegsfragen: womit und wo du streamst, wohin gepostet wird">Einrichtung</button><button class="knopf knopf-rand klein" id="ei-tutorial-knopf" aria-pressed="true" title="Tutorial rechts ein- oder ausblenden">Tutorial</button></div></div>
+      <div class="band-platz ei-mitte" data-band="einrichtung"></div></div>
      <div class="ei-bereich" id="ei-bereich"><div class="ei-mitte">
     <p class="einleitung">Schritt für Schritt: Jeder Zugang wird hier eingetragen und getestet. Die Werte landen in der Windows-Anmeldeinformationsverwaltung – die App zeigt sie nie wieder an, nur „vorhanden“ oder „fehlt“. Eine Plattform postet erst, wenn ihr Test geklappt hat und du sie ausdrücklich einschaltest. Klick auf eine Karte öffnet sie.</p>
     <p class="warnung" id="ei-tresor-fehler" hidden></p>
@@ -183,6 +185,7 @@
           <label class="feld">Neuer Short <select data-dz-art="short"></select></label>
           <label class="feld">Premiere <select data-dz-art="premiere"></select></label>
         </div>
+        <p class="gedimmt klein" id="ei-dz-videos-aus" hidden>Neues Video, Neuer Short und Premiere erscheinen hier, sobald bei YouTube „Neue Videos, Shorts und Premieren melden“ angehakt ist. <button class="knopf-text" id="ei-dz-youtube">YouTube öffnen</button></p>
         <p class="ergebnis" id="ei-dz-ergebnis"></p>
       </li>
 
@@ -361,8 +364,8 @@
         <p class="gedimmt klein">Erst Vorlagen prüfen (Seite „Vorlagen“) und „So würde gepostet“ ausprobieren. Dann hier oder in der Übersicht einschalten.</p>
         <h3>Beim Live-Start posten</h3>
         <div class="pf-liste" id="ei-schalter"></div>
-        <h3>Neue Videos, Shorts und Premieren posten</h3>
-        <div id="ei-video-matrix"></div>
+        <div id="ei-video-block" hidden><h3>Neue Videos, Shorts und Premieren posten</h3>
+        <div id="ei-video-matrix"></div></div>
       </li>
       <li class="schritt karte-neu" data-schritt="neu">
         <div class="schritt-kopf"><h2>Plattform hinzufügen</h2></div>
@@ -392,6 +395,7 @@
         <button class="art-knopf" data-art="premiere" role="tab">Premiere</button>
       </div>
     </div>
+    <div class="band-platz" data-band="vorlagen"></div>
     <div class="reiter" role="tablist" aria-label="Plattform">
       <button class="reiter-knopf aktiv" data-vorlage="discord" role="tab">Discord</button>
       <button class="reiter-knopf" data-vorlage="x" role="tab">X</button>
