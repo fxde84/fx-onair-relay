@@ -92,3 +92,4 @@ Auf der Karte „Kick“ steht **„getestet ✔“** (oder **„verbunden“**)
 ### Typische Fehler
 - **„Kanal nicht gefunden“:** Tippfehler im Kanalnamen – mit deiner Kanal-Adresse vergleichen.
 - **Test schlägt mit „Zugang ungültig“ fehl:** Client-ID und Secret vertauscht oder unvollständig kopiert.
+- **Karte gelb „Gerade nicht verbunden“:** Die Einrichtung ist in Ordnung, aber die App erreicht Kick gerade nicht – meist ist das Internet kurz weg. Die App versucht es von selbst weiter. Nach etwa 30 Sekunden erscheint oben ein gelbes Band; es verschwindet, sobald es wieder klappt. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen.
