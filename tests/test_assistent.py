@@ -62,11 +62,12 @@ for a in ({"programm": "obs", "streamen": ["twitch"], "posten": ["discord", "ins
            and all(p["titel"] for p in plan), (plan, zaehlen(a)))
 pruefe("Dein Setup speichert nichts", not api("tutorial_stand")["start_fertig"])
 pruefe("Dein Setup: unbekannte Antwort abgelehnt", "Unbekannte" in (api_fehler("tutorial_plan", {"programm": "vlc", "streamen": ["twitch"], "posten": ["x"]}) or ""))
-pruefe("Prüffall 12: streamlabs → eigene Schritte (0.17.0 direkt), weder OBS-Schritte noch obs-anderes",
+pruefe("Prüffall 12: streamlabs → eigene Schritte (0.17.0 direkt), weder OBS-Schritte noch obs-anderes; weiß nicht → programm-finden und obs-anderes, keine OBS-Schritte (0.21.2)",
        {"streamlabs-fernsteuerung", "streamlabs-in-app"} <= set(P.sichtbare_schritte(O, {"programm": "streamlabs", "streamen": ["twitch"], "posten": ["discord"]}))
        and not {"obs-anderes", "obs-websocket"} & set(P.sichtbare_schritte(O, {"programm": "streamlabs", "streamen": ["twitch"], "posten": ["discord"]}))
        and "obs-anderes" in P.sichtbare_schritte(O, {"programm": "xsplit", "streamen": ["twitch"], "posten": ["discord"]})
-       and {"obs-anderes", "obs-websocket"} <= set(P.sichtbare_schritte(O, {"programm": "weiss-nicht", "streamen": ["twitch"], "posten": ["discord"]})))
+       and {"programm-finden", "obs-anderes"} <= set(P.sichtbare_schritte(O, {"programm": "weiss-nicht", "streamen": ["twitch"], "posten": ["discord"]}))
+       and "obs-websocket" not in P.sichtbare_schritte(O, {"programm": "weiss-nicht", "streamen": ["twitch"], "posten": ["discord"]}))
 
 # Umstellung älterer Stände
 einst_setzen({"tutorial": {"popup_weg": True}, "version_gesehen": "0.15.0"})
