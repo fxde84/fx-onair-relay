@@ -78,7 +78,7 @@ console.x.com → Billing/Credits: Guthaben kaufen und Ausgabenlimit. Zahlungsda
 ## Discord
 
 ## Bild: dc-webhook
-Discord → Kanal bearbeiten → Integrationen → WebHooks: Webhook mit Name, Bild, Kanal und Knopf „WebHook-URL kopieren“. **Fertig 11.12.2026** (Test-Server, Kanal #nur-lesen, Webhook „Live“; im Browser aufgenommen, nichts geschwärzt nötig).
+Discord → Kanal bearbeiten → Integrationen → WebHooks: Webhook mit Name, Bild, Kanal und Knopf „WebHook-URL kopieren“. **Fertig 11.12.2026** (im Browser aufgenommen; Webhook- und Kanalname im Bild durch die Platzhalter „Webhook-Name“ und „#kanalname“ ersetzt).
 
 ## Twitch / Kick / OBS
 
