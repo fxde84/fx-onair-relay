@@ -27,7 +27,7 @@ Business-Einstellungen → Konten → Seiten mit „+ Hinzufügen“ und dem Men
 Business-Einstellungen → Konten → Instagram-Konten mit „+ Hinzufügen“. **Fertig 11.12.2026** (heute „Instagram-Profile“, Fenster „Add an Instagram profile“, „Abbrechen“).
 
 ## Bild: meta-entwickler-start
-developers.facebook.com: Startseite mit „Get Started“ bzw. Registrierungsschritt mit Handynummer und E-Mail (Nummer/E-Mail schwärzen).
+developers.facebook.com: Startseite mit „Get Started“ bzw. Registrierungsschritt mit Handynummer und E-Mail (Nummer/E-Mail schwärzen). **Fertig 11.12.2026** – Anmeldeseite „Erste Schritte mit Meta for Developers“ mit „Weiter mit Facebook“ (abgemeldet, keine persönlichen Daten; Illustration in der Mitte herausgeschnitten).
 
 ## Bild: meta-app-anwendungsfaelle
 App erstellen → „Use cases“: Filter „Content management“, angekreuzt „Manage everything on your Page“. „Manage messaging & content on Instagram“ ebenfalls angekreuzt, aber im Bild deutlich beschriftet mit „nur für Instagram“. **Fertig 11.12.2026** (deutsch: „Alles auf deiner Seite verwalten“, „Messaging und Content auf Instagram verwalten“; Assistent abgebrochen, keine App angelegt).

@@ -367,7 +367,7 @@ Du meldest dich im **Entwicklerbereich** von Meta an (developers.facebook.com). 
 Nur registrierte Entwickler dürfen Apps anlegen. Meta will dafür wissen, dass hinter der App eine echte, erreichbare Person steht – deshalb die Bestätigung per Handy und E-Mail.
 
 ### So geht's
-1. **developers.facebook.com** öffnen (mit deinem Facebook-Konto angemeldet) → **„Jetzt starten“** („Get Started“).
+1. **developers.facebook.com** öffnen. Bist du dort noch nicht angemeldet, erscheint **„Erste Schritte mit Meta for Developers“** – rechts auf **„Weiter mit Facebook“** klicken und mit deinem Facebook-Konto anmelden. Ist dein Konto noch nicht registriert, führt Meta dich danach durch die Registrierung (Knopf **„Jetzt starten“** bzw. „Get Started“).
    [[bild: meta-entwickler-start]]
 2. Den **Plattform-Nutzungsbedingungen** zustimmen → „Weiter“.
 3. **Handynummer** und **E-Mail-Adresse** eingeben. Meta schickt an beide einen Code – beide eingeben.
