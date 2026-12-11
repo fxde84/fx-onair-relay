@@ -89,13 +89,13 @@ dev.twitch.tv → „Ihre Anwendung registrieren“: Name, OAuth-Umleitungs-URL 
 kick.com → Einstellungen → Entwickler → „Neu erstellen“ („Erstelle eine App“): Name, Beschreibung, Weiterleitungs-URL http://localhost, Webhooks aus, nur der feste Scope angehakt. Client-Secret NICHT zeigen. **Fertig 11.12.2026** (Formular ausgefüllt, danach „Abbrechen“ – keine App angelegt).
 
 ## Bild: obs-websocket
-OBS → Werkzeuge → WebSocket-Servereinstellungen: „WebSocket-Server aktivieren“ angehakt, Port 4455, Knopf „Verbindungsinformationen anzeigen“. Passwort und QR-Code NICHT zeigen (das Fenster „Verbindungsinformationen“ gar nicht aufnehmen).
+OBS → Werkzeuge → WebSocket-Servereinstellungen: „WebSocket-Server aktivieren“ angehakt, Port 4455, Knopf „Verbindungsinformationen anzeigen“. Passwort und QR-Code NICHT zeigen (das Fenster „Verbindungsinformationen“ gar nicht aufnehmen). **Fertig 11.12.2026** (Passwort nur als Punkte, „Verbindungsinformationen“ nicht geöffnet, Dialog mit „Abbrechen“ geschlossen).
 
 ## Bild: prism-websocket
-PRISM Live Studio → Werkzeuge → WebSocket-Servereinstellungen: Server aktiviert, Port sichtbar (4455 oder z. B. 4456). Passwort und QR-Code NICHT zeigen. Dabei prüfen, ob Menü und Namen zum Tutorial passen (noch unbestätigt, siehe `doku/tutorial-recherche-programme.md`).
+PRISM Live Studio → Werkzeuge → WebSocket-Servereinstellungen: Server aktiviert, Port sichtbar (4455 oder z. B. 4456). Passwort und QR-Code NICHT zeigen. Dabei prüfen, ob Menü und Namen zum Tutorial passen (noch unbestätigt, siehe `doku/tutorial-recherche-programme.md`). **Fertig 11.12.2026**: Menü und Namen bestätigt (OBS-Fassung von PRISM, „Werkzeuge → WebSocket-Servereinstellungen“). Häkchen nur fürs Bild gesetzt, mit „Abbrechen“ verworfen.
 
 ## Bild: streamlabs-remote-control
-Streamlabs Desktop → Einstellungen → „Remote Control“ **vor** dem Klick auf den QR-Code (QR-Code noch verschwommen), mit dem Haken für Verbindungen von Drittanbietern, falls vorhanden. Token, Port-Details und scharfen QR-Code NICHT zeigen.
+Streamlabs Desktop → Einstellungen → „Remote Control“ **vor** dem Klick auf den QR-Code (QR-Code noch verschwommen), mit dem Haken für Verbindungen von Drittanbietern, falls vorhanden. Token, Port-Details und scharfen QR-Code NICHT zeigen. **Fertig 11.12.2026** – heute: Einstellungen → „Mobil“ → „Verbindungen zu Dritten“ mit Schalter (aus, kein Token sichtbar).
 
 ## Bild: meld-remote
-Meld Studio → Einstellungen → „Advanced“: Schalter „Allow remote connections“ eingeschaltet. Dabei den Menüweg notieren (noch unbestätigt).
+Meld Studio → Einstellungen → „Advanced“: Schalter „Allow remote connections“ eingeschaltet. Dabei den Menüweg notieren (noch unbestätigt). **Fertig 11.12.2026** (File → Preferences → Advanced → „WebChannel Server“, Schalter aus).
