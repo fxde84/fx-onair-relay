@@ -52,7 +52,7 @@ Zwei Möglichkeiten:
 ### Woran erkenne ich, dass ich das schon habe?
 Eins von beiden:
 - Du hast die fertige Webhook-Adresse vom Server-Team bekommen (per Direktnachricht).
-- Du kannst **im Kanal, in den gepostet werden soll,** unter Zahnrad → „Integrationen“ → „Webhooks“ auf **„Neuer Webhook“** klicken. Nur das Menü zu sehen reicht nicht – du musst dort auch anlegen dürfen.
+- Du kannst **im Kanal, in den gepostet werden soll,** unter Zahnrad → „Integrationen“ → „WebHooks“ auf **„Neuer WebHook“** (bzw. **„WebHook erstellen“**) klicken. Nur das Menü zu sehen reicht nicht – du musst dort auch anlegen dürfen.
 
 ### Typische Fehler
 - **Webhook-Adresse öffentlich gepostet:** Dann kann jeder in diesem Kanal Nachrichten erscheinen lassen. Webhook löschen und neu anlegen.
@@ -100,14 +100,14 @@ Halte die Adresse trotzdem geheim: Wer sie kennt, kann in diesem einen Kanal Nac
 
 ### So geht's
 1. Mit der Maus auf den Kanal → **Zahnrad** („Kanal bearbeiten“).
-2. **„Integrationen“** → **„Webhooks“** → **„Neuer Webhook“**.
-3. Den neuen Webhook anklicken: **Name** (z. B. „Live“ oder dein Kanalname) und **Bild** wählen. So erscheinen deine Meldungen.
+2. **„Integrationen“** → **„WebHooks“** → **„Neuer WebHook“**. Hat der Kanal noch keinen, heißt der Knopf **„WebHook erstellen“**. Discord legt den Webhook sofort an, mit einem Fantasienamen wie „Spidey Bot“.
+3. Den neuen Webhook aufklappen: **Name** (z. B. „Live“ oder dein Kanalname) und **Bild** wählen, unten **„Änderungen speichern“**. So erscheinen deine Meldungen.
 4. Prüfen, dass oben der **richtige Kanal** ausgewählt ist.
    [[bild: dc-webhook]]
-5. **„Webhook-URL kopieren“**.
+5. **„WebHook-URL kopieren“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Unter „Integrationen“ → „Webhooks“ steht dein Webhook beim richtigen Kanal.
+Unter „Integrationen“ → „WebHooks“ steht dein Webhook beim richtigen Kanal.
 
 ### Typische Fehler
 - **„Integrationen“ fehlt:** Dir fehlt das Recht „Webhooks verwalten“ (siehe „Der Server gehört jemand anderem“).

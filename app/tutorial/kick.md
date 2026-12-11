@@ -53,11 +53,12 @@ Das **Client-Secret** ist geheim – nicht weitergeben, nicht auf dem Stream zei
 
 ### So geht's
 1. **kick.com/settings/developer** öffnen (Knopf unten).
-2. **App erstellen** („Create App“).
-3. **Name:** z. B. „FX OnAir Relay“. **Redirect URL:** `http://localhost` (Pflichtfeld, wird nicht benutzt).
-4. **Keine Rechte (Scopes) ankreuzen** – die App braucht keine.
+2. Unter **„Entwickler“** bei „KICK App“ auf **„+ Neu erstellen“**. (Kick erlaubt höchstens zwei Apps pro Konto.)
+3. **Anwendungsname:** z. B. „FX OnAir Relay“. **App Beschreibung** (Pflicht): ein kurzer Satz, z. B. „Erkennt meinen Live-Start und kündigt ihn an.“
+4. **Weiterleitungs-URL:** `http://localhost` (Pflichtfeld, wird nicht benutzt). „Webhooks aktivieren“ bleibt aus.
+5. **Scopes:** nichts zusätzlich ankreuzen. „Benutzerinformationen lesen“ ist fest angehakt und lässt sich nicht abwählen – das ist in Ordnung.
    [[bild: kick-app]]
-5. Erstellen und **Client-ID** und **Client-Secret** kopieren.
+6. **„App erstellen“** und **Client-ID** und **Client-Secret** kopieren.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Unter „Developer“ steht deine App mit ihrer Client-ID.

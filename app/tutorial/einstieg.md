@@ -245,4 +245,4 @@ zeigen_wenn: posten=discord
 ### Hilfe
 **Wofür?** Die App postet über einen **Webhook** – eine Adresse, die nur in einen bestimmten Kanal schreiben darf. Anlegen kann ihn nur, wer im Server die passenden Rechte hat.
 
-**Woran erkennst du es?** Hast du den Server selbst angelegt, ist es deiner. Sonst: Wer dir die Rechte gegeben hat, weiß es. Ob du im gewünschten Kanal Webhooks anlegen darfst, siehst du erst im Kanal selbst (Zahnrad → „Integrationen“ → „Webhooks“).
+**Woran erkennst du es?** Hast du den Server selbst angelegt, ist es deiner. Sonst: Wer dir die Rechte gegeben hat, weiß es. Ob du im gewünschten Kanal Webhooks anlegen darfst, siehst du erst im Kanal selbst (Zahnrad → „Integrationen“ → „WebHooks“).

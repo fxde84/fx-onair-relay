@@ -226,7 +226,7 @@ Du richtest den **Zustimmungsbildschirm** ein. Das ist das Fenster, das du spät
 Google zeigt bei jeder Anmeldung, **welche** App **was** möchte. Ohne diese Angaben lässt Google keine Anmeldung zu. Trag nur eine E-Mail-Adresse ein, die auch andere sehen dürfen: Sie steht auf der Zustimmungsseite.
 
 ### So geht's
-1. Den Knopf unten öffnen (**„Google Auth Platform“**). Oben links muss dein Projekt „FX OnAir Relay“ stehen. Dann **„Jetzt starten“**.
+1. Den Knopf unten öffnen (**„Google Auth Platform“**). Oben links muss dein Projekt „FX OnAir Relay“ stehen. Dann **„Erste Schritte“** (hieß früher „Jetzt starten“).
 2. Die Einrichtung hat vier Schritte. **App-Information:** Anwendungsname „FX OnAir Relay“, bei **Nutzersupport-E-Mail** deine E-Mail wählen → „Weiter“.
 3. **Zielgruppe:** **„Extern“** wählen → „Weiter“. („Intern“ gibt es nur für Firmen-Konten.)
 4. **Kontaktdaten:** deine E-Mail → „Weiter“.

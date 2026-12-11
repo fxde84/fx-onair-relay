@@ -154,19 +154,20 @@ Du holst dir in Streamlabs Desktop den **API-Token** – eine Art Passwort, mit 
 Über diese Fernsteuerung (englisch „Remote Control“) sagt Streamlabs der App sofort Bescheid, wenn du live gehst. Wer den Token kennt, kann Streamlabs fernsteuern – behandle ihn wie ein Passwort.
 
 ### So geht's
-1. Streamlabs Desktop öffnen → unten links das **Zahnrad** (Einstellungen) → links **„Remote Control“** (Fernsteuerung).
+1. Streamlabs Desktop öffnen → das **Zahnrad** (Einstellungen; in neueren Fassungen oben rechts, in älteren unten links) → links **„Mobil“**.
+2. Ganz nach unten scrollen bis **„Verbindungen zu Dritten“**.
    [[bild: streamlabs-remote-control]]
-2. **Achtung, bevor du klickst:** Gleich erscheinen ein QR-Code und der Token. Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören.
-3. Auf den verschwommenen **QR-Code** klicken (bzw. „Show“/„Anzeigen“) → darunter **„Show details“** („Details anzeigen“).
-4. Den **API-Token** kopieren. Den **Port** merken (meist **59650**).
-5. Das Einstellungsfenster schließen.
+3. **Achtung, bevor du klickst:** Gleich erscheinen die Verbindungsinformationen mit dem Token. Wenn du gerade streamst oder deinen Bildschirm teilst: erst aufhören.
+4. Den Schalter **„Verbindungen von Drittanbietern zulassen“** einschalten.
+5. In den Verbindungsinformationen den **API-Token** kopieren und den **Port** merken (meist **59650**).
+6. Mit **„Schließen“** das Einstellungsfenster schließen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Unter „Remote Control“ siehst du nach „Show details“ Port und API-Token.
+Unter „Mobil“ → „Verbindungen zu Dritten“ ist „Verbindungen von Drittanbietern zulassen“ eingeschaltet, und du siehst Port und API-Token.
 
 ### Typische Fehler
-- **Dort gibt es einen Haken wie „Allow third party connections“** (Verbindungen von Drittanbietern erlauben): Er muss **angehakt** sein, sonst lässt Streamlabs die App nicht herein.
-- **Sieht bei dir anders aus?** Die Seite ist noch nicht an einem echten PC nachgeprüft. Die Menüs von Streamlabs sind oft englisch. Manche Fassungen haben den Bereich unter „Mobile“ → „Third Party Connections“.
+- **Schalter „Verbindungen von Drittanbietern zulassen“ aus:** Dann lässt Streamlabs die App nicht herein.
+- **Sieht bei dir anders aus?** Ältere Fassungen hatten den Bereich als „Remote Control“ (Fernsteuerung) mit QR-Code und „Show details“, englische Fassungen nennen ihn „Mobile“ → „Third Party Connections“. Gesucht ist immer der API-Token mit dem Port.
 
 ## Schritt: streamlabs-in-app
 titel: Streamlabs in der App verbinden und testen
@@ -214,12 +215,12 @@ Du erlaubst in Meld Studio, dass andere Programme auf deinem PC mit Meld spreche
 ### Warum brauchst du das?
 Dann sagt Meld der App sofort Bescheid, wenn du live gehst.
 
-**Wichtig zur Sicherheit:** Meld hat dafür **kein Passwort**. Solange der Schalter an ist, kann **jedes** Programm auf deinem PC Meld steuern – nicht nur FX OnAir Relay. Die App selbst liest nur, ob du live bist, und ändert nichts. Installiere deshalb nur Programme, denen du vertraust. Lass die Einstellung aus, wenn du die direkte Erkennung nicht brauchst.
+**Wichtig zur Sicherheit:** Meld hat dafür **kein Passwort**. Solange der Schalter an ist, kann **jedes** Programm auf deinem PC – und laut Meld auch jedes Gerät in deinem Netzwerk – Meld steuern, nicht nur FX OnAir Relay. Meld rät selbst davon ab, das in öffentlichen Netzen (Café, Hotel) einzuschalten. Die App selbst liest nur, ob du live bist, und ändert nichts. Installiere deshalb nur Programme, denen du vertraust. Lass die Einstellung aus, wenn du die direkte Erkennung nicht brauchst.
 
 ### So geht's
-1. Meld Studio öffnen → **„Datei“** → **„Einstellungen“** (englisch „File“ → „Preferences“).
-2. Links **„Erweitert“** („Advanced“) wählen.
-3. **„Allow remote connections“** (Verbindungen von außen erlauben) einschalten.
+1. Meld Studio öffnen → oben **„File“** → **„Preferences“** (auf Deutsch, falls vorhanden: „Datei“ → „Einstellungen“).
+2. Links **„Advanced“** („Erweitert“) wählen.
+3. Im Bereich **„WebChannel Server“** den Schalter **„Allow remote connections“** (Verbindungen von außen erlauben) einschalten.
    [[bild: meld-remote]]
 4. Meld Studio benutzt dafür den Port **13376**. Den brauchst du gleich in der App.
 
@@ -227,7 +228,7 @@ Dann sagt Meld der App sofort Bescheid, wenn du live gehst.
 Unter „Advanced“ ist „Allow remote connections“ eingeschaltet.
 
 ### Typische Fehler
-- **Sieht bei dir anders aus?** Der Menüpfad ist noch nicht an einem echten PC nachgeprüft. Gesucht ist der Schalter „Allow remote connections“ im Bereich „Advanced“ der Einstellungen.
+- **Sieht bei dir anders aus?** Gesucht ist der Schalter „Allow remote connections“ unter „WebChannel Server“ im Bereich „Advanced“ der Einstellungen (geprüft am 11.12.2026, Meld Studio auf Englisch).
 - **Meld ist veraltet:** Meldet die App später „Meld meldet keinen Stream-Zustand“, Meld Studio aktualisieren.
 
 ## Schritt: meld-in-app
