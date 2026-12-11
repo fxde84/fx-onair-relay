@@ -214,7 +214,17 @@ class Api:
         if wann != "start" and wann not in {b["id"] for b in tutorial.inhalt()["bausteine"]}: raise ValueError("Unbekannter Baustein.")
         alt = einstellungen.lesen()["tutorial"]["antworten"]
         neu = tutorial.antworten_pruefen(antworten, alt, wann)
-        einstellungen.aendern(lambda d: d["tutorial"].update(antworten=neu))
+        def f(d):
+            d["tutorial"].update(antworten=neu)
+            # 0.21.0 (UI-Chat): {plattform} folgt den Einstiegsantworten – eine nicht gewählte Plattform ohne gespeicherten Link fällt heraus
+            # (sonst bliebe der Standard „Twitch“ bei Nutzern, die nur auf Kick oder YouTube streamen); bleibt nichts, gelten die gewählten.
+            gew = [p for p in (neu.get("streamen") or []) if p in einstellungen.STREAM_PLATTFORMEN]
+            if wann != "start" or not gew: return
+            st = d["stream"]; links = st.get("links") or {}
+            pl = [p for p in st.get("plattformen") or [] if p in gew or links.get(p)] or gew
+            st["plattformen"] = pl
+            if st.get("hauptlink") not in pl and not links.get(st.get("hauptlink")): st["hauptlink"] = pl[0]
+        einstellungen.aendern(f)
         return self.tutorial_stand()
     def tutorial_merken(self, teil):
         """Tutorial-Zustand merken: aus (ausgeblendet = Schalter „Einrichtungs-Tutorial“ aus), zu (Inhalt eingeklappt, Leiste bleibt –
