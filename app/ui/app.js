@@ -412,14 +412,22 @@ function kanalZeilen(felder) {
 }
 // 0.21.0 (Wunsch 42): Video, Short und Premiere gibt es nur, wenn YouTube angemeldet und „Neue Videos, Shorts und Premieren melden“ an ist
 function videosAn() { return !!(Z && (Z.videos || {}).an && (Z.youtube || {}).angemeldet); }
-function vorlagenArten() {
-  const an = videosAn();
+// 0.21.0 (Nachtrag zu Wunsch 43): Plattform-Reiter der Vorlagen nur für gewählte oder eingerichtete Post-Plattformen (wie die Übersicht);
+// ist keine gewählt, bleiben alle vier.
+const VO_PLATTFORMEN = ['discord', 'x', 'facebook', 'instagram'];
+function voPlattformen() { const z = ((Z && Z.anzeigen) || {}).plattformen || VO_PLATTFORMEN, l = VO_PLATTFORMEN.filter(p => z.includes(p)); return l.length ? l : VO_PLATTFORMEN; }
+function vorlagenArten(zeichnen = true) {
+  const an = videosAn(), pl = voPlattformen();
   $$('#vo-arten .art-knopf').forEach(k => { if (k.dataset.art !== 'live') k.hidden = !an; });
-  if (an || voArt === 'live') return;
-  if (seite === 'vorlagen' && E && voUngespeichert()) return;   // nichts Ungespeichertes wegwerfen
+  $$('#s-vorlagen .reiter-knopf').forEach(k => { k.hidden = !pl.includes(k.dataset.vorlage); });
+  $('#vo-kopieren-knopf').hidden = pl.length < 2;
+  const artWeg = !an && voArt !== 'live', pWeg = !pl.includes(voP);
+  if (!artWeg && !pWeg) return;
+  if (seite === 'vorlagen' && E && zeichnen && voUngespeichert()) return;   // nichts Ungespeichertes wegwerfen
   for (const s of Object.keys(voEntwurf)) delete voEntwurf[s];
-  voArt = 'live';
-  if (seite === 'vorlagen' && E) vorlageZeigen(voP); else $$('.art-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.art === voArt));
+  if (artWeg) voArt = 'live'; if (pWeg) voP = pl[0];
+  if (seite === 'vorlagen' && E && zeichnen) vorlageZeigen(voP);
+  else { $$('.art-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.art === voArt)); $$('#s-vorlagen .reiter-knopf').forEach(k => k.classList.toggle('aktiv', k.dataset.vorlage === voP)); }
 }
 function discordZiele() {
   const ziele = Z.discord_ziele || [], vid = videosAn(), fuer = z => z.fuer.filter(a => vid || a === 'live');
@@ -1110,7 +1118,7 @@ const FORMAT_NAME = { fett: 'Fett (Strg+B)', kursiv: 'Kursiv (Strg+I)', unter: '
 async function vorlagenLaden() {
   E = await versuch(() => api('einstellungen')); if (!E) return;
   if (!Z) await zustandLaden();
-  vorlageZeigen(voP);
+  vorlagenArten(false); vorlageZeigen(voP);
 }
 function voGespeichertFuer(p, art = voArt) {
   const t = art === 'live' ? E.plattformen[p].text : E.meldungen[art].texte[p];
@@ -1312,7 +1320,7 @@ $('#vo-emoji-knopf').addEventListener('click', e => {
 });
 $('#vo-kopieren-knopf').addEventListener('click', e => {
   e.stopPropagation(); const m = $('#vo-kopieren-menue');
-  if (m.hidden) leeren(m, ['discord', 'x', 'facebook', 'instagram'].filter(p => p !== voP).map(p => el('button', { klasse: 'menue-eintrag', 'data-kopieren': p,
+  if (m.hidden) leeren(m, voPlattformen().filter(p => p !== voP).map(p => el('button', { klasse: 'menue-eintrag', 'data-kopieren': p,
     onclick: async () => { m.hidden = true; await voKopieren(p); } }, symbol(p), NAMEN[p])));
   m.hidden = !m.hidden; $('#vo-kopieren-knopf').setAttribute('aria-expanded', String(!m.hidden));
 });

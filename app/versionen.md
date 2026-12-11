@@ -7,6 +7,8 @@ Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versions
 - Einrichtung: Die Karten **Twitch, YouTube und Kick** werden gelb („Gerade nicht verbunden“), wenn ihre Live-Erkennung gerade keine Verbindung hat – wie das Streaming-Programm. Die Zahl an „Einrichtung“ steigt dadurch nicht.
 - **Neues Video, Neuer Short und Premiere** erscheinen nur noch, wenn bei YouTube „Neue Videos, Shorts und Premieren melden“ angehakt ist: in der Discord-Zuordnung (mit Hinweis, wo man es einschaltet), auf der Karte „Einschalten“ und als Reiter in den Vorlagen. Gespeicherte Zuordnungen bleiben erhalten.
 - Die Karten **„Einschalten“** und **„Dein Kanal“** zeigen nur noch die Plattformen, die du im Assistenten gewählt (oder schon eingerichtet) hast – wie die Übersicht. Ein schon gespeicherter Kanal-Link bleibt sichtbar.
+- Auch die **Vorlagen** zeigen nur die Reiter der gewählten (oder eingerichteten) Post-Plattformen; „In andere Plattform kopieren“ bietet nur diese an.
+- `{plattform}` folgt jetzt den Antworten im Assistenten: Wer z. B. nur auf Kick streamt, hat nicht mehr Twitch voreingestellt. Eine nicht gewählte Plattform bleibt nur, wenn für sie schon ein Link gespeichert ist.
 
 ## 0.20.0 – 10.12.2026
 - Tutorial in der Einrichtung:

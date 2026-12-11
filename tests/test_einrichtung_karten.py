@@ -185,7 +185,10 @@ with sync_playwright() as pw:
 
 # ---------- 0.21.0 (Wunsch 43): Karten „Einschalten“ und „Dein Kanal“ nur mit gewählten (oder eingerichteten) Plattformen ----------
 frisch()
+pruefe("0.21.0 {plattform}: ab Werk Twitch", api("einstellungen")["stream"]["plattformen"] == ["twitch"])
 api("tutorial_antworten", {"programm": "obs", "streamen": ["kick"], "posten": ["discord"]}, "start")
+st = api("einstellungen")["stream"]
+pruefe("0.21.0 {plattform}: Antwort „nur Kick“ → Plattformen nur Kick, {link} = Kick (Twitch ohne Link fällt heraus)", st["plattformen"] == ["kick"] and st["hauptlink"] == "kick", st)
 api("tutorial_merken", {"willkommen_gesehen": True})
 FEST = """() => { if (window.__fest) return; window.__fest = true; const alt = api; api = (n, ...a) => n === 'zustand' && window.__Z ? Promise.resolve(window.__Z) : alt(n, ...a); }"""
 with sync_playwright() as pw:
@@ -193,6 +196,7 @@ with sync_playwright() as pw:
     zeilen = lambda sel, attr: s.evaluate("([sel, a]) => [...document.querySelectorAll(sel)].map(e => e.getAttribute(a))", [sel, attr])
     pruefe("0.21.0 Einschalten: nur Discord (gewählt), nicht X/Facebook/Instagram", zeilen("#ei-schalter .pf-zeile", "data-plattform") == ["discord"], zeilen("#ei-schalter .pf-zeile", "data-plattform"))
     pruefe("0.21.0 Dein Kanal: nur Kick (gewählt), nicht Twitch/YouTube", zeilen("#ei-links input[data-sp]", "data-sp") == ["kick"], zeilen("#ei-links input[data-sp]", "data-sp"))
+    pruefe("0.21.0 Dein Kanal: Kick ist angehakt", s.is_checked('#ei-links input[data-sp="kick"]'))
     pruefe("0.21.0 Dein Kanal: einzige Zeile ist für {link} vorgewählt", s.evaluate("() => (document.querySelector('#ei-links input[name=hauptlink]:checked') || {}).value") == "kick")
     api("einstellungen_speichern", {"stream": {"links": {"twitch": "https://twitch.tv/fxde84"}}})
     s.evaluate("() => einrichtungFuellen(true)"); s.wait_for_timeout(300)
@@ -233,6 +237,23 @@ with sync_playwright() as pw:
     ziel_vorher = api("einstellungen")["meldungen"]["video"]["discord_ziel"]
     s.evaluate(vid, True); s.evaluate(vid, False)
     pruefe("0.21.0 Aus- und wieder Einschalten löscht keine gespeicherte Zuordnung", api("einstellungen")["meldungen"]["video"]["discord_ziel"] == ziel_vorher)
+
+    # ---------- 0.21.0 (Nachtrag): Vorlagen nur mit gewählten Plattformen ----------
+    reiter = "() => [...document.querySelectorAll('#s-vorlagen .reiter-knopf')].filter(k => !k.hidden).map(k => k.dataset.vorlage)"
+    s.evaluate("async () => { Z = {...Z, anzeigen: {quellen: ['obs', 'kick'], plattformen: ['discord']}}; window.__Z = Z; }")
+    s.click('[data-seite="vorlagen"]'); s.wait_for_timeout(700)
+    pruefe("0.21.0 Vorlagen: nur Reiter Discord (gewählt)", s.evaluate(reiter) == ["discord"], s.evaluate(reiter))
+    pruefe("0.21.0 Vorlagen: „In andere Plattform kopieren“ weg, wenn es keine andere gibt", s.is_hidden("#vo-kopieren-knopf"))
+    s.evaluate("async () => { Z = {...Z, anzeigen: {quellen: ['obs', 'kick'], plattformen: ['discord', 'instagram']}}; window.__Z = Z; vorlagenArten(); }")
+    pruefe("0.21.0 Vorlagen: Instagram dazu → Reiter Discord und Instagram", s.evaluate(reiter) == ["discord", "instagram"], s.evaluate(reiter))
+    s.click("#vo-kopieren-knopf"); s.wait_for_timeout(200)
+    km = s.evaluate("() => [...document.querySelectorAll('#vo-kopieren-menue [data-kopieren]')].map(k => k.dataset.kopieren)")
+    pruefe("0.21.0 Vorlagen: Kopieren bietet nur Instagram an", km == ["instagram"], km); s.click("#s-vorlagen .vo-kopf h1")
+    s.click('#s-vorlagen .reiter-knopf[data-vorlage="instagram"]'); s.wait_for_timeout(400)
+    s.evaluate("async () => { Z = {...Z, anzeigen: {quellen: ['obs', 'kick'], plattformen: ['discord']}}; window.__Z = Z; vorlagenArten(); }"); s.wait_for_timeout(300)
+    pruefe("0.21.0 Vorlagen: offene Plattform nicht mehr gewählt → zurück auf Discord", s.evaluate("() => voP") == "discord" and "aktiv" in s.get_attribute('#s-vorlagen .reiter-knopf[data-vorlage="discord"]', "class"))
+    s.evaluate("async () => { Z = {...Z, anzeigen: {quellen: ['obs'], plattformen: []}}; window.__Z = Z; vorlagenArten(); }")
+    pruefe("0.21.0 Vorlagen: gar nichts gewählt → alle vier Reiter", len(s.evaluate(reiter)) == 4)
     s.close(); b.close()
 
 pruefe("keine Fehler in der Browser-Konsole", not fehler, fehler)
