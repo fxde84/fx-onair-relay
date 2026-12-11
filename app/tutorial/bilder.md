@@ -9,40 +9,40 @@ Dateiname: `bilder/<kennung>.png`
 Instagram-App, Menü „Einstellungen und Aktivität“, Bereich „Für Professionals“ mit „Kontotyp und Tools“ markiert; daneben der Bildschirm mit „Zu professionellem Konto wechseln“.
 
 ## Bild: fb-seite-anlegen
-facebook.com/pages/create: Formular mit „Name der Seite“, „Kategorie“ (Beispiel „Gaming-Videocreator“) und Knopf „Seite erstellen“.
+facebook.com/pages/create: Formular mit „Name der Seite“, „Kategorie“ (Beispiel „Gaming-Videocreator“) und Knopf „Seite erstellen“. **Fertig 11.12.2026** (Formular mit „Dein Kanalname“, Kategorie „Gaming-Video-Creator“; nicht abgeschickt; leere Mitte herausgeschnitten).
 
 ## Bild: fb-verknuepfte-konten
 Facebook-Seite → Einstellungen → „Verknüpfte Konten“ → Instagram mit Knopf „Konto verbinden“.
 
 ## Bild: meta-portfolio-anlegen
-business.facebook.com: Dialog „Business-Portfolio erstellen“ mit Feldern Name des Portfolios, dein Name, geschäftliche E-Mail.
+business.facebook.com: Dialog „Business-Portfolio erstellen“ mit Feldern Name des Portfolios, dein Name, geschäftliche E-Mail. **Fertig 11.12.2026** (Beispieldaten Erika Beispiel, „Abbrechen“).
 
 ## Bild: meta-portfolio-seiten
-Business-Einstellungen → Konten → Seiten mit „+ Hinzufügen“ und dem Menüpunkt „Eine Facebook-Seite hinzufügen“.
+Business-Einstellungen → Konten → Seiten mit „+ Hinzufügen“ und dem Menüpunkt „Eine Facebook-Seite hinzufügen“. **Fertig 11.12.2026** (Menü „Vorhandene Facebook-Seite hinzufügen“; Portfolio-Name ersetzt).
 
 ## Bild: meta-portfolio-instagram
-Business-Einstellungen → Konten → Instagram-Konten mit „+ Hinzufügen“.
+Business-Einstellungen → Konten → Instagram-Konten mit „+ Hinzufügen“. **Fertig 11.12.2026** (heute „Instagram-Profile“, Fenster „Add an Instagram profile“, „Abbrechen“).
 
 ## Bild: meta-entwickler-start
 developers.facebook.com: Startseite mit „Get Started“ bzw. Registrierungsschritt mit Handynummer und E-Mail (Nummer/E-Mail schwärzen).
 
 ## Bild: meta-app-anwendungsfaelle
-App erstellen → „Use cases“: Filter „Content management“, angekreuzt „Manage everything on your Page“. „Manage messaging & content on Instagram“ ebenfalls angekreuzt, aber im Bild deutlich beschriftet mit „nur für Instagram“.
+App erstellen → „Use cases“: Filter „Content management“, angekreuzt „Manage everything on your Page“. „Manage messaging & content on Instagram“ ebenfalls angekreuzt, aber im Bild deutlich beschriftet mit „nur für Instagram“. **Fertig 11.12.2026** (deutsch: „Alles auf deiner Seite verwalten“, „Messaging und Content auf Instagram verwalten“; Assistent abgebrochen, keine App angelegt).
 
 ## Bild: meta-app-rechte
-Zwei Teile. Oben: App-Dashboard → Use cases → „Manage everything on your Page“ → „Customize“ mit pages_show_list, pages_read_engagement, pages_manage_posts. Unten, beschriftet mit „nur für Instagram“: Instagram-Anwendungsfall → „API setup with Facebook login“ mit „Add“ bei instagram_basic und instagram_content_publish.
+Zwei Teile. Oben: App-Dashboard → Use cases → „Manage everything on your Page“ → „Customize“ mit pages_show_list, pages_read_engagement, pages_manage_posts. Unten, beschriftet mit „nur für Instagram“: Instagram-Anwendungsfall → „API setup with Facebook login“ mit „Add“ bei instagram_basic und instagram_content_publish. **Fertig 11.12.2026** (aus der vorhandenen App zusammengesetzt; Status „Bereit zum Testen“).
 
 ## Bild: meta-app-veroeffentlichen
-App-Dashboard: oben der Schalter „App Mode: Development / Live“ bzw. der Bereich „Publish“; dazu „App settings → Basic“ mit dem Feld „Privacy Policy URL“.
+App-Dashboard: oben der Schalter „App Mode: Development / Live“ bzw. der Bereich „Publish“; dazu „App settings → Basic“ mit dem Feld „Privacy Policy URL“. **Fertig 11.12.2026** (Veröffentlichen-Seite + „App-Einstellungen → Allgemeines“; Adressen durch Platzhalter ersetzt).
 
 ## Bild: meta-systemnutzer-anlegen
-Business-Einstellungen → Nutzer → Systemnutzer → „+ Hinzufügen“: Name „FX OnAir Relay“, Rolle „Mitarbeiter“.
+Business-Einstellungen → Nutzer → Systemnutzer → „+ Hinzufügen“: Name „FX OnAir Relay“, Rolle „Mitarbeiter“. **Fertig 11.12.2026** (Rolle „Employee“, „Abbrechen“).
 
 ## Bild: meta-systemnutzer-assets
-Systemnutzer „FX OnAir Relay“ geöffnet: Liste der zugewiesenen Assets (App mit „Vollständige Kontrolle“, Seite mit „Inhalte“). Die Zeile mit dem Instagram-Konto beschriftet mit „nur für Instagram“.
+Systemnutzer „FX OnAir Relay“ geöffnet: Liste der zugewiesenen Assets (App mit „Vollständige Kontrolle“, Seite mit „Inhalte“). Die Zeile mit dem Instagram-Konto beschriftet mit „nur für Instagram“. **Fertig 11.12.2026** (Namen ersetzt; Status der Instagram-Zeile entfernt).
 
 ## Bild: meta-token-erzeugen
-Dialog „Token generieren“: App gewählt, Ablauf „Nie“, die drei Seitenrechte angehakt; instagram_basic und instagram_content_publish angehakt und beschriftet mit „nur für Instagram“. Den erzeugten Token NICHT zeigen.
+Dialog „Token generieren“: App gewählt, Ablauf „Nie“, die drei Seitenrechte angehakt; instagram_basic und instagram_content_publish angehakt und beschriftet mit „nur für Instagram“. Den erzeugten Token NICHT zeigen. **Fertig 11.12.2026** (Schritt „Berechtigungen“, gefiltert nach pages_/instagram_; kein Token erzeugt).
 
 ## Bild: google-sites-veroeffentlichen
 Google Sites im Editor: Titel „Datenschutzerklärung“, darunter das Textfeld mit dem eingefügten (fertig ausgefüllten) Datenschutz-Text, oben rechts „Veröffentlichen“. Daneben der Dialog „Im Web veröffentlichen“ mit „Webadresse“ und „Wer darf meine Website ansehen? Jeder“. Als Text die erfundenen Beispieldaten aus doku/beispiel-datenschutz-youtube.txt nehmen (Erika Beispiel), dann ist nichts zu schwärzen. Wird in `yt-seite` und `meta-datenschutz-seite` benutzt. Fertig 02.12.2026: zusammengesetzt aus zwei echten Aufnahmen (Editor mit Beispieltext, abgedunkelt wie bei Google; Dialog und Kopfleiste aus der Erstveröffentlichung), weil der Dialog nur beim ersten Veröffentlichen erscheint.

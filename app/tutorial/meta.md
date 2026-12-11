@@ -152,7 +152,7 @@ Instagram lässt Programme nur bei professionellen Konten posten. Bei normalen, 
 2. Oben rechts die **drei Striche (☰)** antippen.
 3. Unter **„Für Professionals“** auf **„Kontotyp und Tools“** → **„Zu professionellem Konto wechseln“**.
    [[bild: ig-kontotyp]]
-4. Eine **Kategorie** wählen, z. B. „Gaming-Videocreator“ oder „Videocreator“. Die Kategorie kannst du später auf deinem Profil auch ausblenden.
+4. Eine **Kategorie** wählen, z. B. „Gaming-Video-Creator“ oder „Digital Creator“. Die Kategorie kannst du später auf deinem Profil auch ausblenden.
 5. Als Kontotyp **„Creator“** wählen → „Weiter“.
 6. Fragt Instagram nach einer **Facebook-Seite**: Hast du schon eine eigene Seite, kannst du sie hier verbinden. Sonst **„Überspringen“** – das machen wir später.
 7. Die restlichen Schritte (Kontaktdaten usw.) sind freiwillig.
@@ -219,7 +219,7 @@ Du willst gar nicht auf Facebook posten, nur auf Instagram? Dann brauchst du die
 ### So geht's
 1. Auf facebook.com anmelden und **facebook.com/pages/create** öffnen (Knopf unten).
 2. **Name der Seite:** dein Kanalname.
-3. **Kategorie:** anfangen zu tippen, z. B. „Gaming-Videocreator“ oder „Videocreator“, und aus der Liste wählen.
+3. **Kategorie:** anfangen zu tippen, z. B. „Gaming-Video-Creator“ oder „Digital Creator“, und aus der Liste wählen.
    [[bild: fb-seite-anlegen]]
 4. Optional eine kurze Beschreibung („Bio“).
 5. Auf **„Seite erstellen“** klicken.
@@ -308,7 +308,7 @@ Der „Roboter-Mitarbeiter“ kann später nur auf Dinge zugreifen, die in deine
 ### So geht's
 1. **business.facebook.com/settings** öffnen (Knopf unten) – das sind die Einstellungen deines Portfolios.
 2. Links **„Konten“** → **„Seiten“**.
-3. **„+ Hinzufügen“** → **„Eine Facebook-Seite hinzufügen“** (nicht „Zugriff anfragen“).
+3. Oben rechts **„+ Hinzufügen“** → **„Vorhandene Facebook-Seite hinzufügen“** (nicht „Gemeinsamen Zugriff auf eine Facebook-Seite beantragen“ und nicht „Neue Facebook-Seite erstellen“).
    [[bild: meta-portfolio-seiten]]
 4. Deine Seite auswählen oder ihren Namen eintippen → **„Seite hinzufügen“**.
 
@@ -337,13 +337,13 @@ Genau wie bei der Seite: Was nicht im Portfolio liegt, kann der „Roboter-Mitar
 
 ### So geht's
 1. **business.facebook.com/settings** öffnen.
-2. Links **„Konten“** → **„Instagram-Konten“**.
+2. Links **„Konten“** → **„Instagram-Profile“** (früher „Instagram-Konten“).
    [[bild: meta-portfolio-instagram]]
-3. **„+ Hinzufügen“** → den Bedingungen zustimmen → **„Instagram-Konto hinzufügen“**.
+3. Oben rechts **„+ Hinzufügen“**. Es öffnet sich das Fenster **„Add an Instagram profile“** (Instagram-Profil hinzufügen) → **„Add Instagram profile“**.
 4. Mit deinem Instagram-Konto anmelden und bestätigen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Unter „Einstellungen“ → „Konten“ → „Instagram-Konten“ steht dein Instagram-Name.
+Unter „Einstellungen“ → „Konten“ → „Instagram-Profile“ steht dein Instagram-Name.
 
 ### Typische Fehler
 - **„Persönliche Konten können nicht hinzugefügt werden“:** Erst auf professionell umstellen.
@@ -393,9 +393,9 @@ Meta will wissen, **wer** da postet und **was** dieses Programm darf. Jeder Nutz
 ### So geht's
 1. **developers.facebook.com/apps/creation** öffnen (Knopf unten) – oder „Meine Apps“ → **„App erstellen“** („Create App“).
 2. **App-Details:** Name z. B. **„FX OnAir Relay“**, dazu deine E-Mail-Adresse → „Weiter“ („Next“).
-3. **Anwendungsfälle** („Use cases“): Ganz oben gibt es Filter – wähle **„Content management“**. Dann ankreuzen:
-   - **Immer:** **„Manage everything on your Page“** (alles auf deiner Seite verwalten).
-   - **Nur wenn du auch auf Instagram posten willst**, zusätzlich: **„Manage messaging & content on Instagram“** (Nachrichten und Inhalte auf Instagram verwalten). Nur Facebook? Dann diesen **nicht** ankreuzen. Anwendungsfälle lassen sich später nicht mehr entfernen; hinzufügen geht aber jederzeit.
+3. **Anwendungsfälle** („Use cases“): Links unter „Filtern nach“ **„Content-Management“** wählen („Content management“). Dann ankreuzen:
+   - **Immer:** **„Alles auf deiner Seite verwalten“** („Manage everything on your Page“).
+   - **Nur wenn du auch auf Instagram posten willst**, zusätzlich: **„Messaging und Content auf Instagram verwalten“** („Manage messaging & content on Instagram“). Nur Facebook? Dann diesen **nicht** ankreuzen. Anwendungsfälle lassen sich später nicht mehr entfernen; hinzufügen geht aber jederzeit.
    → „Weiter“.
    [[bild: meta-app-anwendungsfaelle]]
 4. **Unternehmen** („Business“): **dein Business-Portfolio** auswählen → „Weiter“.
@@ -432,22 +432,22 @@ Du legst fest, **was** deine Meta-App darf: **auf deiner Seite posten** – und 
 Ein Schlüssel kann später nur, was die App darf. Wir nehmen **nur so viel wie nötig** – kein Zugriff auf Werbung, Nachrichten oder Geld. Gerät der Schlüssel doch einmal in falsche Hände, kann damit wenig angerichtet werden.
 
 ### So geht's
-1. In deiner App links auf **„Use cases“** (Anwendungsfälle).
-2. Bei **„Manage everything on your Page“** auf **„Customize“** (Anpassen) → bei `pages_manage_posts` und `pages_read_engagement` auf **„Add“** (Hinzufügen). `pages_show_list` ist schon dabei.
-3. **Nur für Instagram:** Zurück zu „Use cases“ → bei **„Manage messaging & content on Instagram“** auf **„Customize“**.
-4. Links **„API setup with Facebook login“** wählen (nicht „with Instagram login“!).
-5. Bei `instagram_basic` und `instagram_content_publish` auf **„Add“**.
+1. In deiner App links auf **„Anwendungsfälle“** („Use cases“).
+2. Bei **„Alles auf deiner Seite verwalten“** auf **„Anpassen“** („Customize“) → bei `pages_manage_posts` und `pages_read_engagement` auf **„+ Hinzufügen“** („Add“). `pages_show_list` ist schon dabei.
+3. **Nur für Instagram:** Zurück zu „Anwendungsfälle“ → bei **„Messaging und Content auf Instagram verwalten“** auf **„Anpassen“**.
+4. Links **„API-Einrichtung mit Facebook-Login“** wählen („API setup with Facebook login“ – nicht die Variante „mit Instagram-Login“!).
+5. Bei `instagram_basic` und `instagram_content_publish` auf **„+ Hinzufügen“**.
    [[bild: meta-app-rechte]]
 
 Eine **App-Prüfung** („App Review“) durch Meta brauchst du **nicht**: Die ist nur nötig, wenn fremde Leute deine App benutzen. Du benutzt sie nur selbst.
 
 ### Woran erkenne ich, dass ich das schon habe?
-In deinen Anwendungsfällen stehen die Rechte als „Ready for testing“ oder mit einem Haken bzw. „Standard access“.
+In deinen Anwendungsfällen steht bei den Rechten **„Bereit zum Testen“** („Ready for testing“) und statt „+ Hinzufügen“ ein Knopf **„Optionen“**.
 
 ### Typische Fehler
 - **„API setup with Instagram login“ gewählt:** Dann fehlen `instagram_basic`/`instagram_content_publish`, und die App findet Instagram nicht über deine Seite. Pro App geht nur eine der beiden Varianten – im Zweifel neue App anlegen.
 - **`pages_manage_posts` nicht gefunden:** Das Recht kommt aus dem Anwendungsfall für die **Seite**, nicht aus dem Instagram-Anwendungsfall.
-- **Sieht bei dir anders aus?** Statt „Customize“ steht manchmal „Edit“ oder ein Stift-Symbol, statt „Add“ ein Plus.
+- **Sieht bei dir anders aus?** Auf Englisch heißt es „Use cases“, „Customize“ und „Add“; manchmal steht statt „Anpassen“ ein Stift-Symbol.
 
 ## Schritt: meta-datenschutz-text
 titel: Deine Datenschutzerklärung ausfüllen
@@ -569,15 +569,15 @@ Jede neue Meta-App startet im Entwicklungsmodus – einer Art Testumgebung. Dort
 Für den Live-Modus verlangt Meta ein paar Angaben, vor allem die Adresse einer **Datenschutzerklärung**.
 
 ### So geht's
-1. In deiner App links auf **„App settings“** → **„Basic“** (Grundeinstellungen).
-2. **„Privacy Policy URL“** (Datenschutzrichtlinien-URL): die Adresse eintragen, die die App im Schritt „Die Adresse deiner Datenschutzerklärung prüfen lassen“ als **geprüft** anzeigt.
-3. Falls verlangt: **„User data deletion“** (Datenlöschung) – dort „Instructions URL“ wählen und **dieselbe Adresse** eintragen. Der Mustertext erklärt im Abschnitt „Löschung beantragen“, wie man die Löschung per E-Mail anfordert. **Kategorie** wählen (z. B. „Business and pages“) und ein **App-Symbol** hochladen (z. B. dein Logo, 1024 × 1024).
-4. **„Save changes“** (Änderungen speichern).
-5. Links auf **„Publish“** (Veröffentlichen) → die Liste abarbeiten, was noch fehlt → **„Go live“**. Bei älteren App-Dashboards gibt es stattdessen oben einen Schalter **„App Mode: Development / Live“**.
+1. In deiner App links unten auf **„App-Einstellungen“** → **„Allgemeines“** („App settings“ → „Basic“).
+2. **„URL zur Datenschutzrichtlinie“** („Privacy Policy URL“): die Adresse eintragen, die die App im Schritt „Die Adresse deiner Datenschutzerklärung prüfen lassen“ als **geprüft** anzeigt.
+3. Falls verlangt: **„Löschung der Userdaten“** („User data deletion“) – dort **„URL für Anleitung zur Datenlöschung“** wählen und **dieselbe Adresse** eintragen. Der Mustertext erklärt im Abschnitt „Löschung beantragen“, wie man die Löschung per E-Mail anfordert. **Kategorie** wählen (z. B. „Unternehmen und Seiten“) und ein **App-Symbol** hochladen (z. B. dein Logo, 1024 × 1024).
+4. **„Änderungen speichern“** („Save changes“).
+5. Links auf **„Veröffentlichen“** („Publish“) → die Anwendungsfälle durchgehen, bis nichts mehr fehlt → unten rechts **„Veröffentlichen“** („Go live“). Bei älteren App-Dashboards gibt es stattdessen oben einen Schalter **„App Mode: Development / Live“**.
    [[bild: meta-app-veroeffentlichen]]
 
 ### Woran erkenne ich, dass ich das schon habe?
-Oben in deiner App steht **„Live“** (oft mit grünem Punkt) statt „Development“ bzw. „In development“.
+Links neben **„Veröffentlichen“** steht **„Veröffentlicht“**. Ältere Dashboards zeigen oben **„Live“** statt „Development“.
 
 ### Typische Fehler
 - **Schalter lässt sich nicht umstellen:** Meta zeigt dann, was fehlt – meistens die Datenschutz-Adresse. Sie muss öffentlich erreichbar sein; nimm genau die in der App geprüfte Adresse.
@@ -601,9 +601,9 @@ Würde die App mit **deinem** persönlichen Login posten, liefe der Schlüssel n
 1. **business.facebook.com/settings** öffnen.
 2. Links **„Nutzer“** → **„Systemnutzer“**.
 3. **„+ Hinzufügen“**. Den Nutzungsbedingungen zustimmen, falls gefragt.
-4. **Name:** z. B. „FX OnAir Relay“. **Rolle:** **„Mitarbeiter“** (Employee) – nicht Admin. Er bekommt nur Zugriff auf das, was du ihm gleich ausdrücklich gibst.
+4. **Name des Systemnutzers:** z. B. „FX OnAir Relay“. **Systemnutzerrolle:** **„Employee“** (Mitarbeiter) – nicht „Admin“. Er bekommt nur Zugriff auf das, was du ihm gleich ausdrücklich gibst.
    [[bild: meta-systemnutzer-anlegen]]
-5. **„Systemnutzer erstellen“**.
+5. **„Create system user“** (Systemnutzer erstellen).
 
 ### Woran erkenne ich, dass ich das schon habe?
 Unter „Nutzer“ → „Systemnutzer“ steht „FX OnAir Relay“ (oder der Name, den du gewählt hast).
@@ -664,10 +664,10 @@ Mit diesem Schlüssel meldet sich FX OnAir Relay bei Meta an. Er verbindet alles
 **Wichtig:** Der Schlüssel ist wie ein Haustürschlüssel. Wer ihn hat, kann auf deiner Seite posten. Gib ihn niemandem, kopiere ihn in keinen Chat und zeige ihn auf keinem Stream oder Screenshot.
 
 ### So geht's
-1. Beim Systemnutzer auf **„Token generieren“** („Generate token“).
-2. **App:** deine App „FX OnAir Relay“ wählen.
-3. **Ablaufdatum:** **„Nie“** („Never“). „Nie“ heißt: Es gibt kein festes Ablaufdatum. Ungültig wird der Schlüssel trotzdem, wenn du ihn löschst, Rechte entziehst oder Meta die App sperrt.
-4. **Berechtigungen:** `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` – und **nur wenn du Instagram nutzt** zusätzlich `instagram_basic`, `instagram_content_publish`.
+1. Beim Systemnutzer oben rechts auf **„Token generieren“** („Generate token“). Es öffnet sich ein Fenster mit vier Schritten.
+2. **App auswählen:** deine App „FX OnAir Relay“ wählen → „Weiter“.
+3. **Ablaufdatum:** **„Nie“** („Never“) wählen – nicht „60 Tage (empfohlen)“ → „Weiter“. „Nie“ heißt: Es gibt kein festes Ablaufdatum. Ungültig wird der Schlüssel trotzdem, wenn du ihn löschst, Rechte entziehst oder Meta die App sperrt.
+4. **Berechtigungen:** die Liste aufklappen (über das Suchfeld kannst du nach `pages_` und `instagram_` filtern) und ankreuzen: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts` – und **nur wenn du Instagram nutzt** zusätzlich `instagram_basic`, `instagram_content_publish`.
    [[bild: meta-token-erzeugen]]
 5. **„Token generieren“**.
 6. Den Schlüssel mit **„Kopieren“** in die Zwischenablage nehmen und **sofort** im nächsten Schritt in FX OnAir Relay einfügen. Meta zeigt ihn dir nur dieses eine Mal.
