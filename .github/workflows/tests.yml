@@ -1,10 +1,19 @@
-# Testsammlung von FX OnAir Relay auf GitHub – startet nur per Knopf:
+# Testsammlung von FX OnAir Relay auf GitHub – startet von selbst bei jedem Pull Request nach main
+# (auch bei jedem neuen Commit im Pull Request) und zusätzlich per Knopf:
 # Actions → Tests → Run workflow → Zweig wählen.
 # Alles läuft mit Attrappen (OBS, Twitch, Streaming-Programme, Tresor, Registry), nichts geht wirklich hinaus.
 name: Tests
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+
+# Ein neuer Commit im selben Pull Request bricht den noch laufenden, überholten Lauf ab.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
