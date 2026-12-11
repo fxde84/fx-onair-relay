@@ -21,9 +21,9 @@ In deinen Texten kannst du Platzhalter wie `{link}` benutzen. Die App setzt dort
 Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Dein Kanal“**.
 
 1. **Kanalname** eintragen (so, wie er in den Posts erscheinen soll).
-2. Links zu **Twitch**, **YouTube** und/oder **Kick** eintragen. Hast du dich schon bei Twitch, YouTube oder Kick angemeldet, stehen die Links meist schon da.
-3. Bei jeder Plattform, auf der du streamst, das **Häkchen** setzen – daraus wird `{plattform}` im Text. Anfangs ist Twitch angehakt; wer nur auf YouTube streamt, nimmt den Haken bei Twitch raus.
-4. Beim Hauptlink den Punkt **„für {link}“** wählen – dieser Link wird für `{link}` benutzt.
+2. Die Karte zeigt eine Zeile für jede Plattform, die du bei **„Wo streamst du?“** gewählt hast (dazu jede, für die schon ein Link gespeichert ist). Dort den Link eintragen. Hast du dich schon bei Twitch, YouTube oder Kick angemeldet, steht er meist schon da.
+3. Das **Häkchen** zeigt, auf welchen Plattformen du streamst – daraus wird `{plattform}` im Text. Die Plattformen aus „Wo streamst du?“ sind schon angehakt. Streamst du auf einer davon nicht mehr, nimm den Haken raus.
+4. Der Punkt **„für {link}“** steht anfangs auf der ersten angehakten Plattform. Ist dein Hauptlink ein anderer, den Punkt dort setzen – dieser Link wird für `{link}` benutzt.
 5. **„Speichern“**.
 6. Unter „Vorlagen“ in der **Vorschau** prüfen, ob Plattform und Link stimmen.
 
@@ -65,7 +65,7 @@ Aus Sicherheitsgründen postet die App **nirgends**, bevor du es ausdrücklich e
 Der Schritt hakt sich **von selbst** ab, sobald mindestens **eine** Plattform auf **„An“** steht – den Schalter findest du in der Übersicht und auf der Karte „Einschalten“. Ganz fertig bist du, wenn in der Übersicht bei jeder Plattform, die posten soll, **„bereit – postet beim nächsten Live-Start“** steht und bei „So würde gepostet“ **„würde posten“**.
 
 So zeigen die Karten in der Einrichtung den Stand:
-- Karte **„Einschalten“:** je Plattform eine Zeile, z. B. „Discord: an“. Möglich sind **„an“**, **„pausiert“**, **„aus“** (eingerichtet, aber nicht eingeschaltet), **„nicht getestet“** und **„kein Zugang“**.
+- Karte **„Einschalten“:** je Plattform, die du bei „Wo sollen deine Posts hin?“ gewählt (oder schon eingerichtet) hast, eine Zeile, z. B. „Discord: an“. Möglich sind **„an“**, **„pausiert“**, **„aus“** (eingerichtet, aber nicht eingeschaltet), **„nicht getestet“** und **„kein Zugang“**.
 - Karten **Discord** und **X:** **„Eingeschaltet“**, **„Pausiert“** oder **„Nicht eingeschaltet“**. Die Karte **Facebook & Instagram** zeigt das für beide Plattformen getrennt.
 - Ein **gelber Punkt** an einer Karte heißt hier: eingerichtet, aber pausiert oder noch nicht eingeschaltet.
 
