@@ -151,6 +151,7 @@ Instagram lässt Programme nur bei professionellen Konten posten. Bei normalen, 
 1. Instagram-App öffnen → unten rechts auf **dein Profilbild**.
 2. Oben rechts die **drei Striche (☰)** antippen.
 3. Unter **„Für Professionals“** auf **„Kontotyp und Tools“** → **„Zu professionellem Konto wechseln“**.
+   Im Browser auf instagram.com geht es genauso: **„Mehr“** → **„Einstellungen“** → ganz unten bei **„Für Profis“** auf **„Profiltyp und Tools“** → **„Zu professionellem Profil wechseln“**.
    [[bild: ig-kontotyp]]
 4. Eine **Kategorie** wählen, z. B. „Gaming-Video-Creator“ oder „Digital Creator“. Die Kategorie kannst du später auf deinem Profil auch ausblenden.
 5. Als Kontotyp **„Creator“** wählen → „Weiter“.
@@ -159,11 +160,13 @@ Instagram lässt Programme nur bei professionellen Konten posten. Bei normalen, 
 
 ### Woran erkenne ich, dass ich das schon habe?
 Auf deinem Profil steht ein **„Professional Dashboard“**, und unter „Kontotyp und Tools“ gibt es nicht mehr „Zu professionellem Konto wechseln“.
+Im Browser siehst du es auf instagram.com unter **„Einstellungen“**: Im Bereich **„Deine Insights und Tools“** gibt es dann den Punkt **„Professionelles Profil“** mit deiner **Kategorie** (z. B. „Gaming-Video-Creator“).
+[[bild: ig-profi-fertig]]
 
 ### Typische Fehler
 - **Alte private Beiträge sind jetzt öffentlich:** Wenn du das nicht willst, kannst du zurück auf „persönlich“ wechseln – dann kann die App aber nicht auf Instagram posten.
 - **„Creator“ oder „Unternehmen“?** Beides funktioniert mit der App. Creator passt für Streamer meistens besser.
-- **Sieht bei dir anders aus?** Bei älteren App-Versionen steht „Zu professionellem Konto wechseln“ direkt unter „Einstellungen“ → „Konto“. Im Browser findest du es unter „Mehr“ → „Einstellungen“ → „Für Professionals“.
+- **Sieht bei dir anders aus?** Bei älteren App-Versionen steht „Zu professionellem Konto wechseln“ direkt unter „Einstellungen“ → „Konto“. Im Browser heißt es „Für Profis“ → „Profiltyp und Tools“ → „Zu professionellem Profil wechseln“.
 
 ## Schritt: meta-seite-fremd
 titel: Die Seite gehört jemand anderem – oder du bist unsicher

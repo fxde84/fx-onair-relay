@@ -24,7 +24,7 @@ pruefe("Pflicht-Schritte: meta-datenschutz-text, meta-datenschutz-pruefen, yt-da
 pruefe("Mehrere Kontrollpunkte je Schritt (Wunsch 2): meta-in-app", T.schritt_baustein("meta-in-app")[1]["kontrollpunkte"] == ["meta:seiten_suchen", "meta:seite_waehlen", "testen:facebook"])
 pruefe("Wunsch 35: jeder Begriff mit Titel, die Zeile „titel:“ steht nicht im Text", all(b["titel"] and b["text"] and not b["text"].startswith("titel:") for b in I["begriffe"].values())
        and I["begriffe"]["business-portfolio"]["titel"] == "Business-Portfolio")
-pruefe("Begriffe und Bilder gelesen (Erklär-Kästchen, Screenshots)", "api" in I["begriffe"] and I["bilder"]["yt-client-typ"]["da"] and not I["bilder"]["ig-kontotyp"]["da"])
+pruefe("Begriffe und Bilder gelesen (Erklär-Kästchen, Screenshots)", "api" in I["begriffe"] and I["bilder"]["yt-client-typ"]["da"] and not I["bilder"]["meta-entwickler-start"]["da"])
 R = P.einstieg_lesen(O)
 pruefe("Wunsch 36: Leser wie pruefen.einstieg_lesen (Willkommen, Plan-Satz, Hinweis, Fragen mit Erklärung, Karten, Hinweisen, Hilfe)",
        {k: I[k] for k in ("willkommen", "plan", "hinweis_eingerichtet")} == {k: R[k] for k in ("willkommen", "plan", "hinweis_eingerichtet")}
@@ -137,7 +137,7 @@ pruefe("Adresse: nur https mit Host, keine Bearbeitungs-Links, nichts im eigenen
                                   "https://sites.google.com/d/abc/edit", "https://x.de/seite?edit=1", "https://nutzer:pw@x.de/", "https://intern.local/", "datenschutz.example.org"))
        and not abgelehnt("https://sites.google.com/view/erika-live/datenschutz") and not abgelehnt("https://docs.google.com/document/d/e/abc/pub"))
 pruefe("Screenshot als data:-Adresse, nur bekannte Kennungen", (T.bild_daten("yt-client-typ") or "").startswith("data:image/png;base64,")
-       and T.bild_daten("../einstieg") is None and T.bild_daten("ig-kontotyp") is None)
+       and T.bild_daten("../einstieg") is None and T.bild_daten("meta-entwickler-start") is None)
 
 # ================= API (laufende App) =================
 frisch()

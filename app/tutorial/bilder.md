@@ -6,7 +6,10 @@ Dateiname: `bilder/<kennung>.png`
 ## Meta
 
 ## Bild: ig-kontotyp
-Instagram-App, Menü „Einstellungen und Aktivität“, Bereich „Für Professionals“ mit „Kontotyp und Tools“ markiert; daneben der Bildschirm mit „Zu professionellem Konto wechseln“.
+Vor dem Umstellen: instagram.com → Einstellungen → „Für Profis“ → „Profiltyp und Tools“ mit „Zu professionellem Profil wechseln“. **Fertig 11.12.2026** (Browser, privates Profil; Seitenleiste und Inhalt nebeneinander, Profilbild nicht im Bild). In der Handy-App heißt es „Für Professionals“ → „Kontotyp und Tools“.
+
+## Bild: ig-profi-fertig
+Nach dem Umstellen: instagram.com → Einstellungen → „Deine Insights und Tools“ → „Professionelles Profil“ mit Kategorie. **Fertig 11.12.2026** (E-Mail durch „name@beispiel.de“ ersetzt). Steht bei „Woran erkenne ich, dass ich das schon habe?“.
 
 ## Bild: fb-seite-anlegen
 facebook.com/pages/create: Formular mit „Name der Seite“, „Kategorie“ (Beispiel „Gaming-Videocreator“) und Knopf „Seite erstellen“. **Fertig 11.12.2026** (Formular mit „Dein Kanalname“, Kategorie „Gaming-Video-Creator“; nicht abgeschickt; leere Mitte herausgeschnitten).
