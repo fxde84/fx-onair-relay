@@ -83,10 +83,10 @@ Discord → Kanal bearbeiten → Integrationen → WebHooks: Webhook mit Name, B
 ## Twitch / Kick / OBS
 
 ## Bild: tw-app
-dev.twitch.tv → „Ihre Anwendung registrieren“: Name, OAuth-Umleitungs-URL http://localhost, Kategorie „Application Integration“, Client-Typ „Öffentlich“ markiert.
+dev.twitch.tv → „Ihre Anwendung registrieren“: Name, OAuth-Umleitungs-URL http://localhost, Kategorie „Application Integration“, Client-Typ „Öffentlich“ markiert. **Fertig 11.12.2026** (englische Oberfläche „Register Your Application“; Formular ausgefüllt, nicht erstellt).
 
 ## Bild: kick-app
-kick.com → Settings → Developer → App erstellen: Name, Redirect URL http://localhost, keine Scopes angehakt. Client-Secret NICHT zeigen.
+kick.com → Einstellungen → Entwickler → „Neu erstellen“ („Erstelle eine App“): Name, Beschreibung, Weiterleitungs-URL http://localhost, Webhooks aus, nur der feste Scope angehakt. Client-Secret NICHT zeigen. **Fertig 11.12.2026** (Formular ausgefüllt, danach „Abbrechen“ – keine App angelegt).
 
 ## Bild: obs-websocket
 OBS → Werkzeuge → WebSocket-Servereinstellungen: „WebSocket-Server aktivieren“ angehakt, Port 4455, Knopf „Verbindungsinformationen anzeigen“. Passwort und QR-Code NICHT zeigen (das Fenster „Verbindungsinformationen“ gar nicht aufnehmen).
