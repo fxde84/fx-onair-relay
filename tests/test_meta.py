@@ -21,9 +21,9 @@ META_TOKEN = "EAA-systemnutzer-GEHEIM-0123456789"
 frisch()
 z = api("zustand")
 k = api("kontrollpunkte_stand")
-pruefe("Tutorial-Kontrollpunkte: alle 18 Kennungen der Schnittstelle (0.18.1: + kanal:ausgefuellt, einschalten:eine), frisch alles offen", sorted(k) == sorted(["testen:obs", "testen:discord", "testen:x", "meta:seiten_suchen",
+pruefe("Tutorial-Kontrollpunkte: alle 19 Kennungen der Schnittstelle (0.18.1: + kanal:ausgefuellt, einschalten:eine; 0.21.2: + programm:gewaehlt), frisch alles offen", sorted(k) == sorted(["testen:obs", "testen:discord", "testen:x", "meta:seiten_suchen",
        "meta:seite_waehlen", "testen:facebook", "testen:instagram", "anmelden:twitch", "testen:twitch", "anmelden:youtube", "testen:youtube", "speichern:kick", "testen:kick",
-       "datenschutz:ausfuellen", "datenschutz:ausfuellen-youtube", "datenschutz:pruefen", "kanal:ausgefuellt", "einschalten:eine"])
+       "datenschutz:ausfuellen", "datenschutz:ausfuellen-youtube", "datenschutz:pruefen", "kanal:ausgefuellt", "einschalten:eine", "programm:gewaehlt"])
        and not any(v["erledigt"] for v in k.values()), k)
 pruefe("Facebook und Instagram erscheinen als Plattformen", "facebook" in z["plattformen"] and "instagram" in z["plattformen"])
 pruefe("Reihenfolge Discord, X, Facebook, Instagram", list(z["plattformen"]) == ["discord", "x", "facebook", "instagram"])

@@ -356,9 +356,13 @@ with sync_playwright() as pw:
     pruefe("UI Wunsch 39: Satz „Fast fertig – der Test in der App fehlt noch.“, kein „Doch nicht erledigt“", s.inner_text("#tf-fast") == "Fast fertig – der Test in der App fehlt noch."
            and s.locator("#tf-offen").count() == 0)
     pruefe("UI 0.18.2: Kontrollpunkt heißt nach dem Programm („OBS-Test geklappt“)", "OBS-Test geklappt" in s.inner_text(".tf-kp"), s.inner_text(".tf-kp"))
-    api("einstellungen_speichern", {"programm": {"art": "streamlabs"}}); s.reload(); s.wait_for_selector(".tf-kp")
-    pruefe("… mit Streamlabs gewählt: „Streamlabs-Test geklappt“", "Streamlabs-Test geklappt" in s.inner_text(".tf-kp"), s.inner_text(".tf-kp"))
-    api("einstellungen_speichern", {"programm": {"art": ""}}); s.reload(); s.wait_for_selector(".tf-kp")
+    # 0.21.2: Die Antwort der Einstiegsfrage wechselt mit der Auswahl in der Karte – das Tutorial zeigt dann die Schritte dieses Programms
+    api("einstellungen_speichern", {"programm": {"art": "streamlabs"}}); api("tutorial_merken", {"stelle": {"obs": "streamlabs-in-app"}}); s.reload(); s.wait_for_selector(".tf-kp")
+    pruefe("… mit Streamlabs gewählt: Streamlabs-Schritt, „Streamlabs-Test geklappt“, Antwort „streamlabs“", "Streamlabs-Test geklappt" in s.inner_text(".tf-kp")
+           and api("tutorial_stand")["antworten"]["programm"] == "streamlabs", (s.inner_text(".tf-kp"), api("tutorial_stand")["antworten"]))
+    api("einstellungen_speichern", {"programm": {"art": "obs"}}); api("einstellungen_speichern", {"programm": {"art": ""}})   # zurück: Antwort OBS, keine eigene Wahl
+    api("tutorial_merken", {"stelle": {"obs": "obs-in-app"}}); s.reload(); s.wait_for_selector(".tf-kp")
+    pruefe("… zurück auf OBS: Antwort „obs“, wieder „OBS-Test geklappt“", api("tutorial_stand")["antworten"]["programm"] == "obs" and "OBS-Test geklappt" in s.inner_text(".tf-kp"), s.inner_text(".tf-kp"))
 
     # Meta: Fragen zu Beginn des Bausteins, dann „zu früh geklickt“ (Prüffall 3)
     s.click('#tf-tabs [data-baustein="meta"]'); s.wait_for_selector("#tf-bfragen")

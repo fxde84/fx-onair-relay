@@ -31,6 +31,78 @@ pruefe("… Karte „Programm verbinden“ (Kennung obs) und Zeile in der Übers
 api("tutorial_antworten", {"programm": "xsplit", "streamen": ["twitch"], "posten": ["discord"]}, "start")
 pruefe("XSplit (ohne Schnittstelle) → bleibt OBS als Standard, keine Programm-Karte", z()["programm"]["art"] == "obs" and "obs" not in api("tutorial_stand")["karten"])
 
+# ================= Programm-Wahl: gewählt, offen, nur über den Kanal (0.21.2) =================
+def wahl(): return z()["programm"]["wahl"]
+def antw(): return api("tutorial_stand")["antworten"]
+def schritte_obs():
+    b = next((p for p in api("tutorial_stand")["plan"] if p["id"] == "obs"), None)
+    return [x["id"] for x in b["schritte"]] if b else []
+def kpw(): return api("kontrollpunkte_stand")["programm:gewaehlt"]
+WN = {"programm": "weiss-nicht", "streamen": ["twitch"], "posten": ["discord"]}
+
+frisch()
+s = z()
+pruefe("frisch: Programm-Wahl „offen“, für die Verbindung gilt weiter OBS", s["programm"]["wahl"] == "offen" and s["programm"]["art"] == "obs", s["programm"])
+api("tutorial_antworten", WN, "start"); s = z(); st = api("tutorial_stand")
+pruefe("„Weiß ich nicht“: Wahl bleibt „offen“, Karte und Zeile in der Übersicht sind da",
+       s["programm"]["wahl"] == "offen" and "obs" in st["karten"] and "obs" in s["anzeigen"]["quellen"], (s["programm"], st["karten"]))
+api("tutorial_antworten", {**WN, "programm": "streamlabs"}, "start")
+pruefe("Antwort Streamlabs: Wahl „streamlabs“", wahl() == "streamlabs", z()["programm"])
+api("tutorial_antworten", {**WN, "programm": "xsplit"}, "start"); s = z()
+pruefe("Antwort XSplit: Wahl „kanal“, keine Karte, keine Zeile in der Übersicht",
+       s["programm"]["wahl"] == "kanal" and "obs" not in api("tutorial_stand")["karten"] and "obs" not in s["anzeigen"]["quellen"], s["programm"])
+api("tutorial_antworten", WN, "start"); api("zugang_speichern", "obs", {"passwort": OBS_PW})
+pruefe("„Weiß ich nicht“, aber OBS-Passwort schon gespeichert: gilt als gewählt (OBS)", wahl() == "obs", z()["programm"])
+
+# Kontrollpunkt programm:gewaehlt (für den Tutorial-Schritt „Welches Programm hast du?“)
+frisch()
+pruefe("Kontrollpunkt programm:gewaehlt: frisch offen, gehört zur Karte „Programm verbinden“",
+       not kpw()["erledigt"] and kpw()["text"] == "" and api("tutorial_inhalt")["kp_karte"].get("programm:gewaehlt") == "obs", kpw())
+api("tutorial_antworten", WN, "start")
+pruefe("… bei „Weiß ich nicht“ weiter offen", not kpw()["erledigt"], kpw())
+api("tutorial_antworten", {**WN, "programm": "streamlabs"}, "start")
+pruefe("… Streamlabs gewählt: erledigt, Text nennt das Programm", kpw()["erledigt"] and "Streamlabs Desktop" in kpw()["text"], kpw())
+api("tutorial_antworten", {**WN, "programm": "xsplit"}, "start")
+pruefe("… XSplit: erledigt, Text „nur über deinen Kanal“", kpw()["erledigt"] and kpw()["text"] == "nur über deinen Kanal", kpw())
+
+# programm_waehlen: Auswahl in der Karte, solange noch nichts gewählt ist
+frisch(); api("tutorial_antworten", WN, "start")
+st = api("programm_waehlen", "meld"); s = z()
+pruefe("Karte: Meld gewählt → Wahl, Einstellung und Antwort „meld“, Karte bleibt",
+       s["programm"]["wahl"] == "meld" and s["programm"]["gewaehlt"] == "meld" and st["antworten"]["programm"] == "meld" and "obs" in st["karten"], (s["programm"], st["antworten"]))
+pruefe("… das Tutorial zeigt die Meld-Schritte, keinen OBS-Schritt",
+       {"meld-fernsteuerung", "meld-in-app"} <= set(schritte_obs()) and not {"obs-websocket", "obs-in-app"} & set(schritte_obs()), schritte_obs())
+frisch(); api("tutorial_antworten", WN, "start")
+kennt = any(a == "kanal" for a, _ in next(f for f in api("tutorial_inhalt")["fragen"] if f["id"] == "programm")["antworten"])
+st = api("programm_waehlen", "kanal"); s = z()
+pruefe("Karte: „Nur über Kanal“ → Wahl „kanal“, keine eigene Programm-Einstellung, Antwort gespeichert",
+       s["programm"]["wahl"] == "kanal" and s["programm"]["gewaehlt"] == "" and st["antworten"]["programm"] == ("kanal" if kennt else "anderes"), (s["programm"], st["antworten"]))
+pruefe("… Karte und Zeile in der Übersicht sind weg, Kontrollpunkt erledigt",
+       "obs" not in st["karten"] and "obs" not in s["anzeigen"]["quellen"] and kpw()["erledigt"], (st["karten"], s["anzeigen"]))
+if not kennt:   # Antwort „kanal“ steht noch nicht in einstieg.md (Tutorial-Chat): in der Testkopie nachstellen
+    ein = APP / "tutorial" / "einstieg.md"; original = ein.read_text(encoding="utf-8")
+    try:
+        ein.write_text(original.replace("- weiss-nicht: Weiß ich nicht\n", "- kanal: Nur über meinen Kanal\n- weiss-nicht: Weiß ich nicht\n", 1), encoding="utf-8")
+        frisch(); api("tutorial_antworten", WN, "start"); st = api("programm_waehlen", "kanal")
+        pruefe("kennt die Einstiegsfrage die Antwort „kanal“, wird genau sie gespeichert (nachgestellt)",
+               st["antworten"]["programm"] == "kanal" and wahl() == "kanal" and "obs" not in st["karten"], st["antworten"])
+    finally:
+        ein.write_text(original, encoding="utf-8")
+frisch(); api("tutorial_antworten", WN, "start")
+pruefe("programm_waehlen: unbekannter Wert abgelehnt, nichts geändert",
+       "Unbekanntes Programm" in (api_fehler("programm_waehlen", "xsplit") or "") and wahl() == "offen" and antw()["programm"] == "weiss-nicht", z()["programm"])
+frisch()
+st = api("programm_waehlen", "prism")
+pruefe("programm_waehlen ohne beantwortete Fragen: Wahl „prism“, Antwort vorgemerkt", wahl() == "prism" and st["antworten"].get("programm") == "prism", st["antworten"])
+
+# Karte und Antwort sagen dasselbe: Wechsel in den Einstellungen zieht die Antwort mit
+frisch(); api("tutorial_antworten", {**WN, "programm": "obs"}, "start")
+api("einstellungen_speichern", {"programm": {"art": "streamlabs"}})
+pruefe("Auswahl wechselt von OBS auf Streamlabs: Antwort wechselt mit, das Tutorial zeigt Streamlabs",
+       antw()["programm"] == "streamlabs" and "streamlabs-in-app" in schritte_obs() and "obs-in-app" not in schritte_obs(), (antw(), schritte_obs()))
+frisch(); api("einstellungen_speichern", {"programm": {"art": "vmix"}})
+pruefe("ohne beantwortete Fragen legt das Speichern der Einstellungen keine Antwort an", "programm" not in antw(), antw())
+
 # ================= Streamlabs =================
 frisch(); discord_an(); waehlen("streamlabs"); time.sleep(6)
 s = z()

@@ -27,7 +27,7 @@ KENNUNG = re.compile(r"^[a-z0-9][a-z0-9_-]{0,60}$")
 KARTEN = ("obs", "discord", "x", "meta", "twitch", "youtube", "kick", "stream", "an")
 KARTE_BAUSTEIN = {"obs": "obs", "discord": "discord", "x": "x", "meta": "meta", "twitch": "twitch", "youtube": "youtube",
                   "kick": "kick", "stream": "kanal", "an": "kanal"}
-KARTE_KP = {"obs": ["testen:obs"], "discord": ["testen:discord"], "x": ["testen:x"],
+KARTE_KP = {"obs": ["testen:obs", "programm:gewaehlt"], "discord": ["testen:discord"], "x": ["testen:x"],
             "meta": ["meta:seiten_suchen", "meta:seite_waehlen", "testen:facebook", "testen:instagram"],
             "twitch": ["anmelden:twitch", "testen:twitch"], "youtube": ["anmelden:youtube", "testen:youtube"],
             "kick": ["speichern:kick", "testen:kick"]}
