@@ -1,7 +1,7 @@
 ---
 baustein: x
 titel: X (früher Twitter)
-geprueft: 2026-11-27
+geprueft: 2026-12-11
 zeigen_wenn: posten=x
 quellen:
   - https://docs.x.com/x-api/getting-started/pricing
@@ -111,22 +111,22 @@ Neue Apps dürfen bei X oft nur **lesen**. Zum Posten braucht die App das Recht 
 Das ist die **häufigste Falle** bei X: Die Schlüssel merken sich die Rechte von dem Moment, in dem sie erzeugt wurden. Wer erst Schlüssel erzeugt und danach die Rechte ändert, hat Schlüssel, die trotzdem nicht posten dürfen.
 
 ### So geht's
-1. Deine App öffnen → **„Settings“** (Einstellungen).
-2. Bei **„User authentication settings“** auf **„Set up“** bzw. **„Edit“**.
-3. **App permissions:** **„Read and write“** wählen (nicht „Read and write and Direct message“).
-4. **Type of App:** **„Web App, Automated App or Bot“**.
+1. Links **„Apps“** → deine App öffnen → oben rechts **„Settings“**. Es öffnet sich die Seite **„Authentication settings“**.
+2. **App permissions:** **„Read and write“** wählen (nicht „Read and write and Direct message“).
+3. **Type of app:** **„Web app, automated app or bot“**.
+4. „Request email from users“ bleibt aus.
    [[bild: x-rechte]]
 5. **Website URL:** deine Kanal-Adresse, z. B. `https://www.twitch.tv/deinname`.
 6. **Callback URI / Redirect URL:** `http://127.0.0.1` – eine Adresse auf deinem eigenen PC. Das Feld ist Pflicht, FX OnAir Relay benutzt es aber nicht. Trag hier keine fremde Website ein.
-7. **„Save“** und die Rückfrage bestätigen.
+7. Unten **„Save changes“** und eine Rückfrage, falls sie kommt, bestätigen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Unter „User authentication settings“ steht bei den App-Rechten **„Read and write“**.
+Unter „Settings“ ist bei „App permissions“ **„Read and write“** ausgewählt. Auf der Seite der App steht beim Access Token „Read and write“.
 
 ### Typische Fehler
 - **Nur „Read“:** Die App kann dann nicht posten (Fehler 403).
 - **„Read and write and Direct message“:** Funktioniert, gibt der App aber mehr Rechte als nötig.
-- **Sieht bei dir anders aus?** In neueren Konsolen heißt der Bereich „Authentication“ oder „Permissions“. Wichtig ist nur „Read and write“.
+- **Sieht bei dir anders aus?** In älteren Konsolen hieß der Bereich „User authentication settings“ mit „Set up“/„Edit“. Wichtig ist nur „Read and write“.
 
 ## Schritt: x-schluessel
 titel: Die vier Schlüssel erzeugen
@@ -156,22 +156,22 @@ Mit diesen vier Werten darf die App auf deinem Konto posten – ohne dein X-Pass
 - Benutzt ein **anderes Programm** diese X-App schon (z. B. ein Bot oder ein Stream-Tool)? Dann **nichts** neu erzeugen, weder API Key noch Access Token – sonst hört das andere Programm sofort auf zu funktionieren. Hast du alle vier Werte noch und steht beim Access Token „Read and Write“: diese Werte nehmen. Sonst lieber eine **eigene, neue X-App** nur für FX OnAir Relay anlegen (Schritt „Eine X-App anlegen“) und dort weitermachen.
 
 **Bei einer neuen App, die nur FX OnAir Relay benutzt:**
-1. Deine App öffnen → **„Keys and tokens“** (Schlüssel und Tokens).
-2. Bei **„API Key and Secret“** („Consumer Keys“) auf **„Generate“** → beide Werte kopieren und gleich in FX OnAir Relay einfügen.
-3. Bei **„Access Token and Secret“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte kopieren und einfügen. Das Access Token muss **nach** dem Umstellen auf „Read and write“ erzeugt sein.
-4. Prüfen: Beim Access Token steht **„Created with Read and Write permissions“** (mit Lese- und Schreibrechten erzeugt).
+1. Links **„Apps“** → deine App öffnen. Der Reiter **„Keys & Tokens“** ist schon offen.
+2. Im Bereich **„OAuth 1.0a keys“** bei **„Consumer Key“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte (Key und Secret) kopieren und gleich in FX OnAir Relay einfügen.
+3. Bei **„Access Token“** auf **„Generate“** bzw. **„Regenerate“** → beide Werte (Token und Secret) kopieren und einfügen. Das Access Token muss **nach** dem Umstellen auf „Read and write“ erzeugt sein.
+4. Prüfen: Unter dem Access Token steht dein X-Name und **„Read and write“**.
    [[bild: x-schluessel]]
 
 X zeigt die Werte nur einmal. Hast du einen verpasst und benutzt **nur FX OnAir Relay** diese App: einfach neu erzeugen.
 
 ### Woran erkenne ich, dass ich das schon habe?
-In FX OnAir Relay steht auf der Karte „X“ **„getestet ✔“**, und der Test zeigt deinen X-Namen. Beim Access Token in der Konsole steht „Read and Write“.
+In FX OnAir Relay steht auf der Karte „X“ **„getestet ✔“**, und der Test zeigt deinen X-Namen. Beim Access Token in der Konsole steht „Read and write“.
 
 ### Typische Fehler
-- **Access Token wurde vor dem Umstellen auf „Read and write“ erzeugt:** Steht dort „Created with Read permissions“, auf „Regenerate“ klicken und die neuen Werte eintragen – aber nur, wenn kein anderes Programm diese App benutzt. Sonst eine eigene App für FX OnAir Relay anlegen.
+- **Access Token wurde vor dem Umstellen auf „Read and write“ erzeugt:** Steht dort nur „Read“, auf „Regenerate“ klicken und die neuen Werte eintragen – aber nur, wenn kein anderes Programm diese App benutzt. Sonst eine eigene App für FX OnAir Relay anlegen.
 - **Anderes Programm postet plötzlich nicht mehr:** Die Schlüssel wurden neu erzeugt, die alten sind ungültig. Die neuen Werte auch im anderen Programm eintragen – und künftig jedem Programm eine eigene X-App geben.
-- **Bearer Token oder Client ID/Client Secret statt der vier Werte:** Die braucht FX OnAir Relay nicht. Es müssen API Key, API Key Secret, Access Token und Access Token Secret sein.
-- **Sieht bei dir anders aus?** Statt „API Key“ steht manchmal „Consumer Key“, statt „Regenerate“ ein Pfeil-Symbol.
+- **Bearer Token oder Client ID/Client Secret statt der vier Werte:** Die braucht FX OnAir Relay nicht (Bearer Token steht oben unter „App-only authentication“, Client ID/Secret unten unter „OAuth 2.0“). Es müssen API Key, API Key Secret, Access Token und Access Token Secret sein.
+- **Sieht bei dir anders aus?** In älteren Konsolen hieß es „API Key and Secret“ statt „Consumer Key“ und „Keys and tokens“ statt „Keys & Tokens“.
 
 ## Schritt: x-guthaben
 titel: Guthaben aufladen und ein Ausgabenlimit setzen
@@ -187,11 +187,11 @@ Du lädst in der Konsole ein kleines **Guthaben** auf und setzt eine **Obergrenz
 Ohne Guthaben postet X nichts. Die Obergrenze schützt dich: Selbst wenn etwas schiefgeht (z. B. ein Schlüssel in falsche Hände gerät), kann nie mehr als dein Limit abgebucht werden. Die Live-Meldung postet die App ohnehin nur **einmal pro Stream**. Meldest du über X auch neue Videos oder Shorts, kommen diese Posts dazu.
 
 ### So geht's
-1. In der Konsole den Bereich für **Guthaben/Abrechnung** öffnen („Billing“ → „Credits“).
-2. Eine Zahlungsmethode hinterlegen und einen kleinen Betrag kaufen, z. B. **5 $**. Laut X gibt es nach dem ersten Kauf zurzeit einen Bonus.
-3. Ein **Ausgabenlimit pro Abrechnungszeitraum** setzen („spending limit“), z. B. 5 $. Ist es erreicht, blockiert X weitere Anfragen bis zum nächsten Zeitraum.
+1. In der Konsole links unter **„Billing“** auf **„Credits“**.
+2. Über **„Buy credits“** eine Zahlungsmethode hinterlegen und einen kleinen Betrag kaufen, z. B. **5 $**. Laut X gibt es nach dem ersten Kauf zurzeit einen Bonus.
+3. Ein **Ausgabenlimit pro Abrechnungszeitraum** setzen: bei **„Spend cap“** auf **„Manage spend cap“**, z. B. 5 $. Ist es erreicht, blockiert X weitere Anfragen bis zum nächsten Zeitraum.
    [[bild: x-guthaben]]
-4. **Automatisches Aufladen** („auto-recharge“) nur einschalten, wenn du willst – sonst lädst du einfach von Hand nach.
+4. **Automatisches Aufladen** („Auto recharge“) nur einschalten, wenn du willst – sonst lädst du einfach von Hand nach.
 
 ### Woran erkenne ich, dass ich das schon habe?
 In der Konsole siehst du ein Guthaben größer als 0.

@@ -67,13 +67,13 @@ Warnung „Google hat diese App nicht überprüft“ mit aufgeklapptem „Erweit
 ## X
 
 ## Bild: x-rechte
-console.x.com → App → Settings → User authentication settings: „Read and write“ ausgewählt, Typ „Web App, Automated App or Bot“.
+console.x.com → Apps → App → Settings („Authentication settings“): „Read and write“ ausgewählt, Typ „Web app, automated app or bot“. **Fertig 11.12.2026** (App-Name durch „App-Name“ ersetzt).
 
 ## Bild: x-schluessel
-console.x.com → App → Keys and tokens: Bereiche „API Key and Secret“ und „Access Token and Secret“ mit „Created with Read and Write permissions“. Alle Werte schwärzen.
+console.x.com → Apps → App → Reiter „Keys & Tokens“: „OAuth 1.0a keys“ mit „Consumer Key“ (verdeckt) und „Access Token“ mit „Read and write“. Alle Werte schwärzen. **Fertig 11.12.2026** (keine Werte sichtbar; App-Name, App-ID, Datum und Konto durch Platzhalter ersetzt; OAuth-2.0-Bereich nicht im Bild).
 
 ## Bild: x-guthaben
-console.x.com → Billing/Credits: Guthaben kaufen und Ausgabenlimit. Zahlungsdaten schwärzen.
+console.x.com → Billing → Credits: „Buy credits“, „Auto recharge“, „Spend cap“. Zahlungsdaten schwärzen. **Fertig 11.12.2026** (Beträge und Daten durch „x,xx $“/„…“ ersetzt).
 
 ## Discord
 
