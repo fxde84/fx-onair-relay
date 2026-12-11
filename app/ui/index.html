@@ -110,6 +110,13 @@
       <li class="schritt" data-schritt="obs">
         <!-- 0.17.0 (Technik-Chat, Absprache über den Nutzer): Karte „Programm verbinden“ – OBS, PRISM, Streamlabs, Meld, vMix; Kennung bleibt obs -->
         <div class="schritt-kopf"><h2>Programm verbinden</h2><span class="marke-stand" id="ei-obs-stand"></span></div>
+        <!-- 0.21.3 (Programm-Wahl): ohne Wahl („Weiß ich nicht“) zuerst die Auswahl, die Felder erst danach -->
+        <div id="ei-programm-wahl" hidden>
+          <h3>Womit gehst du live?</h3>
+          <div class="programm-wahl" id="ei-programm-wahl-knoepfe" role="group" aria-label="Streaming-Programm wählen"></div>
+          <p class="gedimmt klein">Nicht dabei, oder du streamst im Browser, am Handy oder mit XSplit? Dann nimm <b>„Nur über Kanal“</b> – die App erkennt den Start über Twitch, YouTube oder Kick, nur etwas später.</p>
+        </div>
+        <div id="ei-programm-felder">
         <label class="feld">Streaming-Programm <select id="ei-programm"></select></label>
         <details class="kurzfassung"><summary>Kurzfassung der Anleitung</summary>
         <ol class="anleitung" data-programm="obs">
@@ -147,6 +154,7 @@
           <button class="knopf knopf-rot" data-speichern="obs">Speichern</button>
           <button class="knopf knopf-rand" data-testen="obs">Verbindung testen</button>
           <button class="knopf-text" data-loeschen="obs" id="ei-obs-loeschen">Passwort löschen</button>
+        </div>
         </div>
         <p class="ergebnis" id="ei-obs-ergebnis"></p>
       </li>

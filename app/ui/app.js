@@ -145,14 +145,14 @@ function statusKopf(Z) {
   }
   const erkennt = (Z.obs || {}).verbunden || ['twitch', 'youtube', 'kick'].some(q => Z[q] && Z[q].verbunden);
   return erkennt ? { art: 'bereit', titel: 'Bereit', unter: 'Die App wartet auf deinen Live-Start' }
-    : { art: 'getrennt', titel: 'Keine Live-Erkennung', unter: (Z.obs || {}).text === 'nicht eingerichtet' ? 'Noch keine Live-Erkennung eingerichtet' : `${progKurz(Z)} ist nicht verbunden` };
+    : { art: 'getrennt', titel: 'Keine Live-Erkennung', unter: (Z.obs || {}).text === 'nicht eingerichtet' || progOffen(Z) ? 'Noch keine Live-Erkennung eingerichtet' : `${progKurz(Z)} ist nicht verbunden` };
 }
 // 0.20.0 (Wunsch 40): Hinweisband der Übersicht – nur Live-Erkennung; eine eingerichtete, eingeschaltete Quelle,
 // die seit mindestens 30 s nicht verbunden ist (seit = {quelle: ms}, jetzt in ms). Reine Funktion, kein DOM.
 const BAND_FRIST = 30000;
 function bandRelevant(Z, E) {
   const o = Z.obs || {}, q = x => !!(x.an && x.erkennung && !x.verbunden), tw = Z.twitch || {}, yt = Z.youtube || {}, kk = Z.kick || {};
-  return { programm: !!(E && E.obs && E.obs.an && o.text !== 'nicht eingerichtet' && !o.verbunden),
+  return { programm: !!(E && E.obs && E.obs.an && o.text !== 'nicht eingerichtet' && !o.verbunden) && !progOffen(Z),   // 0.21.3: offen → kein Band
     twitch: !!tw.angemeldet && q(tw), youtube: !!yt.angemeldet && q(yt), kick: !!kk.eingerichtet && q(kk) };
 }
 // 0.21.0 (Wunsch 41): ein dauerhafter Fehler (Passwort/Token falsch, Anmeldung abgelaufen) kommt sofort, „gerade nicht verbunden“ erst nach 30 s
@@ -183,16 +183,20 @@ function bandZeigen() {
     x.karte ? el('button', { klasse: 'knopf knopf-rand klein', onclick: () => { zeigeSeite('einrichtung'); karteOeffnen(x.karte); } }, 'Karte öffnen') : null)));
 }
 function progKurz(Z) { return ((Z && Z.programm) || {}).kurz || 'OBS'; }   // 0.17.0: gewähltes Streaming-Programm
+// 0.21.3 (Programm-Wahl): „Weiß ich nicht“ und nichts eingerichtet → Z.programm.wahl === 'offen'. Für die Anzeige nie „OBS“ vorgeben.
+function progOffen(Z) { return ((Z && Z.programm) || {}).wahl === 'offen'; }
+function progAnzeige(Z) { return progOffen(Z) ? 'Programm' : progKurz(Z); }
 const KOPF_ZEICHEN = { bereit: 'haken', getrennt: 'getrennt', wartet: 'uhr', live: 'obs' };
 function uebersicht() {
   const o = Z.obs || {};
   const sk = statusKopf(Z), sb = $('#ue-statusbereich');
   if (sb.dataset.art !== sk.art || !$('#ue-status-zeichen').firstChild) leeren($('#ue-status-zeichen'), symbol(KOPF_ZEICHEN[sk.art]));
   sb.dataset.art = sk.art; $('#ue-status-titel').textContent = sk.titel; $('#ue-status-unter').textContent = sk.unter;
-  const obsOffen = o.text === 'nicht eingerichtet';   // 0.16.1: grau wie bei Twitch, kein „neu verbinden“
+  const pOffen = progOffen(Z), obsOffen = o.text === 'nicht eingerichtet' || pOffen;   // 0.16.1: grau wie bei Twitch, kein „neu verbinden“; 0.21.3: auch ohne Wahl
+  const oText = pOffen ? 'noch nicht gewählt' : o.text || '…';
   $('#ue-obs-punkt').className = 'punkt ' + (o.verbunden ? 'ok' : obsOffen ? '' : o.dauerhaft ? 'fehler' : 'warn');
-  $('#ue-obs-text').textContent = o.text || '…'; $('#ue-obs-zeile').title = progKurz(Z) + ': ' + (o.text || '…'); $('#ue-obs-neu').hidden = !!o.verbunden || obsOffen;
-  $('#ue-obs-zeile b').textContent = progKurz(Z); $('#ue-obs-neu').textContent = progKurz(Z) + ' neu verbinden';
+  $('#ue-obs-text').textContent = oText; $('#ue-obs-zeile').title = progAnzeige(Z) + ': ' + oText; $('#ue-obs-neu').hidden = !!o.verbunden || obsOffen;
+  $('#ue-obs-zeile b').textContent = progAnzeige(Z); $('#ue-obs-neu').textContent = progKurz(Z) + ' neu verbinden';
   // 0.12.0: alle Verbindungen – Quellen und Post-Plattformen, die in den Einstiegsfragen gewählt (oder schon eingerichtet) sind
   const zeigQ = (Z.anzeigen || {}).quellen || ['obs', 'twitch', 'youtube', 'kick'], zeigP = (Z.anzeigen || {}).plattformen || Object.keys(Z.plattformen);
   $('#ue-obs-zeile').hidden = !zeigQ.includes('obs');
@@ -225,7 +229,7 @@ function uebersicht() {
   const lm = $('#live-marke');
   lm.className = 'live-marke' + (live ? (s.status === 'wartet' ? ' wartet' : ' live') : '');
   const erkennt = o.verbunden || [tw, yt, kk].some(x => x.verbunden);
-  lm.textContent = live ? (s.status === 'wartet' ? `live · post in ${s.wartet_noch} s` : 'LIVE') : (erkennt ? 'nicht live' : o.text === 'nicht eingerichtet' ? 'keine Live-Erkennung' : progKurz(Z) + ' nicht verbunden');   // 0.16.1
+  lm.textContent = live ? (s.status === 'wartet' ? `live · post in ${s.wartet_noch} s` : 'LIVE') : (erkennt ? 'nicht live' : o.text === 'nicht eingerichtet' || progOffen(Z) ? 'keine Live-Erkennung' : progKurz(Z) + ' nicht verbunden');   // 0.16.1
   lm.title = 'Live-Erkennung: ' + lm.textContent;
   const box = $('#ue-sitzung');
   box.classList.toggle('vorbei', !live); box.hidden = !live;   // Sitzung nur zeigen, solange der Stream läuft (Bereit = kompakt)
@@ -303,8 +307,16 @@ $('#ue-obs-neu').addEventListener('click', () => versuch(() => api('obs_neu_verb
 // ----- Karte „Programm verbinden“ (0.17.0): OBS, PRISM, Streamlabs, Meld, vMix -----
 const PROG_OHNE_SCHNITTSTELLE = { xsplit: 'XSplit', browser: 'Browser', konsole: 'Konsole', handy: 'Handy oder Tablet', anderes: 'anderes Programm' };
 function geheimName() { return ((Z && Z.programm) || {}).geheim === 'token' ? 'Token' : 'Passwort'; }
+// 0.21.3: ohne Wahl zuerst „Womit gehst du live?“ – die fünf Programme und „Nur über Kanal“; die Felder erst danach.
+// Bei jeder Zustandsänderung (nicht nur beim Füllen der Felder), damit z. B. die Antwort im Assistenten sofort wirkt.
+function programmWahlZeigen() { const offen = progOffen(Z); $('#ei-programm-wahl').hidden = !offen; $('#ei-programm-felder').hidden = offen; }
 function programmKarte() {
   const pr = Z && Z.programm; if (!pr) return;
+  programmWahlZeigen();
+  const wsig = pr.liste.map(([id]) => id).join();
+  if ($('#ei-programm-wahl-knoepfe').dataset.sig !== wsig) { $('#ei-programm-wahl-knoepfe').dataset.sig = wsig;
+    leeren($('#ei-programm-wahl-knoepfe'), pr.liste.map(([id, name]) => el('button', { klasse: 'knopf knopf-rand', 'data-wahl': id }, name)),
+      el('button', { klasse: 'knopf knopf-rand', 'data-wahl': 'kanal' }, 'Nur über Kanal')); }
   const sel = $('#ei-programm');
   leeren(sel, pr.liste.map(([id, name]) => el('option', { value: id, selected: id === pr.art }, name)));
   $$('#ei-schritte [data-schritt="obs"] ol[data-programm], #ei-lb-inhalt [data-schritt="obs"] ol[data-programm]').forEach(o => { o.hidden = o.dataset.programm !== pr.art; });
@@ -318,6 +330,13 @@ function programmKarte() {
   else if (!pr.geheim) text = `${pr.name} hat kein Passwort – jedes Programm auf diesem PC kann es steuern. Die App liest nur, ob du live bist, und startet oder stoppt nie etwas.`;
   h.textContent = text; h.hidden = !text;
 }
+$('#ei-programm-wahl-knoepfe').addEventListener('click', e => { const k = e.target.closest('[data-wahl]'); if (!k) return;
+  e.stopPropagation(); e.preventDefault();
+  speichernMitFehler('obs', async () => {
+    TS = await api('programm_waehlen', k.dataset.wahl); await zustandLaden(); tfZeichnen(); kartenZeigen(); programmKarte();
+    if (k.dataset.wahl === 'kanal') lbZu(); else { $('#ei-obs-ergebnis').textContent = ''; const f = $('#ei-obs-host'); if (f) f.focus(); }
+  });
+});
 $('#ei-programm').addEventListener('change', () => speichernMitFehler('obs', async () => {
   await api('einstellungen_speichern', { programm: { art: $('#ei-programm').value } });
   $('#ei-obs-ergebnis').textContent = ''; await zustandLaden(); programmKarte();
@@ -372,6 +391,7 @@ async function einrichtungFuellen(felder) {
     stand[p] = x.geprueft ? [NAMEN[p] + ' getestet ✔', 'ok'] : x.zugang ? [NAMEN[p] + ' – bitte testen', 'warn'] : [NAMEN[p] + ' fehlt', ''];
   }
   if (Z.obs_passwort && !Z.obs_geprueft) stand.obs = [geheimName() + ' vorhanden – bitte testen', 'warn'];
+  if (progOffen(Z) && !Z.obs_geprueft && !Z.obs_passwort) stand.obs = ['noch nicht gewählt', ''];   // 0.21.3
   const tw = Z.twitch || {};
   const weg = x => !!(x.an && x.erkennung && !x.verbunden && !x.dauerhaft);   // 0.21.0: gerade nicht verbunden → gelb wie beim Programm
   stand.twitch = tw.angemeldet ? (weg(tw) ? ['angemeldet, gerade nicht verbunden', 'warn'] : [tw.verbunden ? 'verbunden' : tw.an ? 'angemeldet' : 'angemeldet, aus', tw.dauerhaft ? 'fehler' : 'ok']) : ['nicht angemeldet', ''];
@@ -395,7 +415,7 @@ async function einrichtungFuellen(felder) {
   const zeigP = (Z.anzeigen || {}).plattformen || Object.keys(Z.plattformen);   // 0.21.0 (Wunsch 43): nur gewählte oder eingerichtete Plattformen
   leeren($('#ei-schalter'), Object.entries(Z.plattformen).filter(([p]) => zeigP.includes(p)).map(([p, x]) => plattformZeile(p, x)));
   $('#ei-youtube-videos').disabled = !yt.angemeldet;
-  discordZiele(); videoMatrix(); vorlagenArten(); kartenZeigen();
+  discordZiele(); videoMatrix(); vorlagenArten(); programmWahlZeigen(); kartenZeigen();
 }
 // 0.21.0 (Wunsch 43): „Dein Kanal“ zeigt nur gewählte (oder eingerichtete) Quellen wie die Übersicht – und jede mit schon gespeichertem Link,
 // damit z. B. {twitch} in einer Vorlage nicht ins Leere zeigt. Neu gezeichnet nur beim Füllen der Felder oder wenn sich die Auswahl ändert.
@@ -667,7 +687,7 @@ const KP_NAME = { 'testen:obs': 'OBS-Test geklappt', 'testen:discord': 'Discord-
   'testen:instagram': 'Instagram-Test geklappt', 'anmelden:twitch': 'Bei Twitch angemeldet', 'testen:twitch': 'Twitch-Test geklappt',
   'anmelden:youtube': 'Bei YouTube angemeldet', 'testen:youtube': 'YouTube-Test geklappt', 'speichern:kick': 'Kick gespeichert', 'testen:kick': 'Kick-Test geklappt',
   'datenschutz:ausfuellen': 'Datenschutz-Text erzeugt', 'datenschutz:ausfuellen-youtube': 'Datenschutz-Text (YouTube) erzeugt', 'datenschutz:pruefen': 'Datenschutz-Seite geprüft',
-  'kanal:ausgefuellt': 'Kanal und Link gespeichert', 'einschalten:eine': 'Eine Plattform eingeschaltet' };
+  'kanal:ausgefuellt': 'Kanal und Link gespeichert', 'einschalten:eine': 'Eine Plattform eingeschaltet', 'programm:gewaehlt': 'Programm gewählt' };
 // 0.18.2: testen:obs gilt für das gewählte Programm (Streamlabs, Meld, PRISM, vMix …) – Name aus dem Zustand
 function kpName(k) { return k === 'testen:obs' ? `${progKurz(Z)}-Test geklappt` : KP_NAME[k] || k; }
 
@@ -763,7 +783,8 @@ function kartenInfo(k, Z, E) {
   if (k === 'obs') {
     const o = Z.obs || {}, adr = (/\(([^)]+)\)/.exec(o.text || '') || [])[1];
     return o.verbunden ? raus('ok', 'Verbunden', adr) : Z.obs_geprueft ? raus('warn', 'Getestet, gerade nicht verbunden')
-      : Z.obs_passwort ? raus('warn', geheimName() + ' gespeichert – bitte testen', progKurz(Z)) : raus('offen', 'Noch nicht verbunden', progKurz(Z));
+      : Z.obs_passwort ? raus('warn', geheimName() + ' gespeichert – bitte testen', progKurz(Z))
+      : progOffen(Z) ? raus('offen', 'Programm noch nicht gewählt') : raus('offen', 'Noch nicht verbunden', progKurz(Z));
   }
   if (k === 'discord' || k === 'x') return post(k);
   if (k === 'meta') {
@@ -996,7 +1017,7 @@ function tfBausteinInhalt(p) {
     return [box, fehler, el('div', { klasse: 'knopfreihe' }, el('button', { klasse: 'knopf knopf-rot klein', id: 'tf-bfragen-ok', onclick: async () => {
       const a = fragenWerte(box);
       for (const id of p.fragen) if (!a[id]) { fehler.textContent = 'Bitte beantworten: ' + tfFrage(id).text; return; }
-      try { TS = await api('tutorial_antworten', a, p.id); p.fragen.forEach(id => delete tfEntwurf[id]); tfZeichnen(); kartenZeigen(); } catch (e) { fehler.textContent = e.message; }
+      try { TS = await api('tutorial_antworten', a, p.id); p.fragen.forEach(id => delete tfEntwurf[id]); tfZeichnen(); kartenZeigen(); zustandLaden(); } catch (e) { fehler.textContent = e.message; }
     } }, 'Weiter'))];
   }
   if (!p.schritte.length) return el('p', { klasse: 'gedimmt' }, 'Für deine Antworten gibt es hier keine Schritte.');

@@ -14,7 +14,7 @@ import functools, os, pathlib, sys
 NAME = "FX OnAir Relay"
 ALT_NAME = "FXDE84 Live-Posting"                 # Name bis 0.13.0 (Umzug, siehe umzug.py)
 SLUG, ALT_SLUG = "fx-onair-relay", "fxde84-live-posting"
-VERSION = "0.21.2"
+VERSION = "0.21.3"
 GEFROREN = bool(getattr(sys, "frozen", False))            # als .exe gebaut (PyInstaller/Nuitka)
 PROGRAMM = pathlib.Path(sys.executable).resolve().parent if GEFROREN else pathlib.Path(__file__).resolve().parent.parent
 # Testprofil: die App wie bei einem neuen Nutzer – eigener Datenordner, eigener Tresor-Name (tresor.py), eigener Port (start.py);
