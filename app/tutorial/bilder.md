@@ -15,7 +15,7 @@ Nach dem Umstellen: instagram.com → Einstellungen → „Deine Insights und To
 facebook.com/pages/create: Formular mit „Name der Seite“, „Kategorie“ (Beispiel „Gaming-Videocreator“) und Knopf „Seite erstellen“. **Fertig 11.12.2026** (Formular mit „Dein Kanalname“, Kategorie „Gaming-Video-Creator“; nicht abgeschickt; leere Mitte herausgeschnitten).
 
 ## Bild: fb-verknuepfte-konten
-Facebook-Seite → Einstellungen → „Verknüpfte Konten“ → Instagram mit Knopf „Konto verbinden“.
+Facebook-Seite → Einstellungen → „Verknüpfte Konten“ → Instagram mit Knopf „Konto verbinden“. **Fertig 11.12.2026** – im Profil der Seite: links „Berechtigungen“ → „Verknüpfte Konten“, rechts Instagram „Verbunden mit @deinname“ (Name ersetzt, Zustand schon verbunden; nichts geändert).
 
 ## Bild: meta-portfolio-anlegen
 business.facebook.com: Dialog „Business-Portfolio erstellen“ mit Feldern Name des Portfolios, dein Name, geschäftliche E-Mail. **Fertig 11.12.2026** (Beispieldaten Erika Beispiel, „Abbrechen“).

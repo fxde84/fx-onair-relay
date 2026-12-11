@@ -251,17 +251,17 @@ Der Schlüssel, den die App später bekommt, gehört zur Facebook-Seite. Nur wen
 
 ### So geht's
 1. Auf facebook.com oben rechts auf dein Profilbild → **zu deiner Seite wechseln**.
-2. **„Einstellungen“** → **„Verknüpfte Konten“** → **„Instagram“**.
+2. **„Einstellungen und Privatsphäre“** → **„Einstellungen“** → links im Bereich **„Berechtigungen“** auf **„Verknüpfte Konten“** → **„Instagram“**.
    [[bild: fb-verknuepfte-konten]]
 3. **„Konto verbinden“** klicken und dich mit deinem Instagram-Konto anmelden.
 4. Fragt Meta, ob Instagram-Nachrichten im Facebook-Postfach erscheinen dürfen: Das ist egal für die App – wähle, was dir lieber ist.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Unter Seite → „Einstellungen“ → „Verknüpfte Konten“ → „Instagram“ steht dein Instagram-Name.
+Unter Seite → „Einstellungen“ → „Verknüpfte Konten“ steht bei „Instagram“ **„Verbunden mit @deinname“**.
 
 ### Typische Fehler
 - **„Nur professionelle Konten können verbunden werden“:** Erst den Schritt „Instagram auf professionell umstellen“ erledigen.
-- **Instagram ist mit einer anderen (alten) Seite verbunden:** Bei der alten Seite unter „Verknüpfte Konten“ trennen, dann hier verbinden. Ein Instagram-Konto kann nur mit **einer** Seite verbunden sein.
+- **Instagram ist mit einer anderen (alten) Seite verbunden:** Bei der alten Seite unter „Verknüpfte Konten“ → „Instagram“ auf **„Kontoverknüpfung aufheben“**, dann hier verbinden. Ein Instagram-Konto kann nur mit **einer** Seite verbunden sein.
 - **Sieht bei dir anders aus?** Es geht auch in der Instagram-App: Profil → „Profil bearbeiten“ → unter „Öffentliche Unternehmensinformationen“ → „Seite“ → deine Seite wählen.
 
 ## Schritt: meta-portfolio-anlegen
