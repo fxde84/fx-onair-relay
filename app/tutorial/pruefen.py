@@ -21,7 +21,8 @@ KONTROLLPUNKTE = {"testen:obs", "testen:discord", "testen:x", "meta:seiten_suche
                   "testen:facebook", "testen:instagram", "anmelden:twitch", "testen:twitch",
                   "anmelden:youtube", "testen:youtube", "speichern:kick", "testen:kick",
                   "datenschutz:ausfuellen", "datenschutz:ausfuellen-youtube", "datenschutz:pruefen",   # datenschutz:* seit App 0.9.0
-                  "kanal:ausgefuellt", "einschalten:eine"}   # seit App 0.18.1 (Wunsch 39)
+                  "kanal:ausgefuellt", "einschalten:eine",   # seit App 0.18.1 (Wunsch 39)
+                  "programm:gewaehlt"}   # seit App 0.21.2 (Programm-Wahl)
 # Geplant (Wünsche an den App-Chat): im Text erlaubt, aber --auslieferung meldet sie, bis die App sie kann. Zurzeit keine.
 GEPLANTE_KONTROLLPUNKTE = set()
 APP_LINKS = {"x-konsole", "x-doku-preise", "discord-webhooks", "obs-download", "twitch-konsole",
