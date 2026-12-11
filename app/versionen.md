@@ -2,6 +2,12 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
 
+## 0.21.0 – 11.12.2026
+- Das gelbe **Hinweisband** erscheint jetzt auch in der **Einrichtung** (oben im festen Kopf) und in den **Vorlagen** – nicht auf Protokoll und Einstellungen. Ein dauerhafter Fehler (z. B. falsches Passwort, abgelaufene Anmeldung) kommt sofort, „gerade nicht verbunden“ weiter erst nach 30 Sekunden. In der Einrichtung öffnet „Karte öffnen“ die Karte direkt.
+- Einrichtung: Die Karten **Twitch, YouTube und Kick** werden gelb („Gerade nicht verbunden“), wenn ihre Live-Erkennung gerade keine Verbindung hat – wie das Streaming-Programm. Die Zahl an „Einrichtung“ steigt dadurch nicht.
+- **Neues Video, Neuer Short und Premiere** erscheinen nur noch, wenn bei YouTube „Neue Videos, Shorts und Premieren melden“ angehakt ist: in der Discord-Zuordnung (mit Hinweis, wo man es einschaltet), auf der Karte „Einschalten“ und als Reiter in den Vorlagen. Gespeicherte Zuordnungen bleiben erhalten.
+- Die Karten **„Einschalten“** und **„Dein Kanal“** zeigen nur noch die Plattformen, die du im Assistenten gewählt (oder schon eingerichtet) hast – wie die Übersicht. Ein schon gespeicherter Kanal-Link bleibt sichtbar.
+
 ## 0.20.0 – 10.12.2026
 - Tutorial in der Einrichtung:
   - Der Knopf **„Tutorial“** klappt jetzt nur den Text ein. Rechts bleibt eine schmale Leiste mit dem Logo und dem Stand jeder Plattform; der Name steht im Tooltip. Ein Klick auf ein Logo klappt das Tutorial wieder auf und zeigt diese Plattform.
