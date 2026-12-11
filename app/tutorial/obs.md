@@ -73,8 +73,8 @@ Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht 
 - **„Passwort stimmt nicht“:** In OBS neu kopieren – auf Leerzeichen achten.
 - **„Keine Verbindung“:** OBS ist geschlossen, der WebSocket-Server ist aus, oder ein anderes Programm belegt den Port 4455.
 - **OBS läuft auf einem anderen PC:** Statt `127.0.0.1` die Adresse des **Streaming-PCs in deinem Heimnetz** eintragen (steht bei „Verbindungsinformationen anzeigen“ als Server-IP, meist `192.168.…`).
-- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber OBS läuft gerade nicht. Starte OBS – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „OBS ist nicht verbunden …“; es verschwindet, sobald OBS läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
-- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht, z. B. weil das Passwort in OBS geändert wurde. Auf „Karte öffnen“ klicken, das neue Passwort eintragen und erneut testen.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber OBS läuft gerade nicht. Starte OBS – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, erscheint oben auf der Seite (Übersicht, Einrichtung und Vorlagen) ein gelbes Band „OBS ist nicht verbunden …“; es verschwindet, sobald OBS läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“** (kommt sofort, nicht erst nach 30 Sekunden)**:** Die Verbindung klappt dauerhaft nicht, z. B. weil das Passwort in OBS geändert wurde. Auf „Karte öffnen“ klicken, das neue Passwort eintragen und erneut testen.
 
 
 ## Schritt: prism-websocket
@@ -135,8 +135,8 @@ Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht 
 - **„Das PRISM-WebSocket-Passwort stimmt nicht.“:** In PRISM neu kopieren – auf Leerzeichen achten.
 - **„PRISM antwortet nicht …“:** PRISM ist geschlossen, der WebSocket-Server ist aus, oder der Port in der App passt nicht zu dem in PRISM.
 - **Die App verbindet sich mit OBS statt mit PRISM:** Beide laufen und benutzen denselben Port. In PRISM einen anderen Port wählen (Schritt davor) und ihn in der App eintragen.
-- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber PRISM läuft gerade nicht. Starte PRISM – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „PRISM ist nicht verbunden …“; es verschwindet, sobald PRISM läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
-- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht, z. B. weil das Passwort in PRISM geändert wurde. Auf „Karte öffnen“ klicken, das neue Passwort eintragen und erneut testen.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber PRISM läuft gerade nicht. Starte PRISM – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, erscheint oben auf der Seite (Übersicht, Einrichtung und Vorlagen) ein gelbes Band „PRISM ist nicht verbunden …“; es verschwindet, sobald PRISM läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“** (kommt sofort, nicht erst nach 30 Sekunden)**:** Die Verbindung klappt dauerhaft nicht, z. B. weil das Passwort in PRISM geändert wurde. Auf „Karte öffnen“ klicken, das neue Passwort eintragen und erneut testen.
 
 
 ## Schritt: streamlabs-fernsteuerung
@@ -197,8 +197,8 @@ Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht 
 - **„Der Token sieht nicht richtig aus (zu kurz oder mit Leerzeichen)“:** Beim Kopieren fehlt etwas, oder ein Leerzeichen ist dabei. Neu kopieren.
 - **„Streamlabs antwortet nicht …“:** Streamlabs ist geschlossen, oder unter „Remote Control“ sind Verbindungen nicht erlaubt (Schritt davor).
 - **„Streamlabs braucht den API-Token …“:** Das Feld war leer. Token einfügen, dann „Speichern“.
-- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber Streamlabs läuft gerade nicht. Starte Streamlabs – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „Streamlabs ist nicht verbunden …“; es verschwindet, sobald Streamlabs läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
-- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht, z. B. weil sich der API-Token in Streamlabs geändert hat. Auf „Karte öffnen“ klicken, den neuen Token eintragen und erneut testen.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber Streamlabs läuft gerade nicht. Starte Streamlabs – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, erscheint oben auf der Seite (Übersicht, Einrichtung und Vorlagen) ein gelbes Band „Streamlabs ist nicht verbunden …“; es verschwindet, sobald Streamlabs läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“** (kommt sofort, nicht erst nach 30 Sekunden)**:** Die Verbindung klappt dauerhaft nicht, z. B. weil sich der API-Token in Streamlabs geändert hat. Auf „Karte öffnen“ klicken, den neuen Token eintragen und erneut testen.
 
 
 ## Schritt: meld-fernsteuerung
@@ -257,8 +257,8 @@ Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht 
 - **„Meld antwortet nicht …“:** Meld ist geschlossen, oder „Allow remote connections“ ist aus (Schritt davor).
 - **„Meld hat nicht wie erwartet geantwortet – ist das wirklich der Port von Meld Studio?“:** Im Feld „Port“ steht eine andere Zahl. `13376` eintragen.
 - **„Meld meldet keinen Stream-Zustand … Bitte Meld Studio aktualisieren.“:** Deine Meld-Version ist zu alt.
-- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber Meld läuft gerade nicht. Starte Meld – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „Meld ist nicht verbunden …“; es verschwindet, sobald Meld läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
-- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht. Auf „Karte öffnen“ klicken, den Fehlertext lesen, Adresse und Port prüfen und erneut testen.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber Meld läuft gerade nicht. Starte Meld – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, erscheint oben auf der Seite (Übersicht, Einrichtung und Vorlagen) ein gelbes Band „Meld ist nicht verbunden …“; es verschwindet, sobald Meld läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“** (kommt sofort, nicht erst nach 30 Sekunden)**:** Die Verbindung klappt dauerhaft nicht. Auf „Karte öffnen“ klicken, den Fehlertext lesen, Adresse und Port prüfen und erneut testen.
 
 
 ## Schritt: vmix-in-app
@@ -290,8 +290,8 @@ Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht 
 ### Typische Fehler
 - **„vMix antwortet nicht …“:** vMix ist geschlossen. Erst vMix starten, dann testen.
 - **Port geändert?** Den Port 8099 kann man in vMix nicht umstellen. Steht in der App etwas anderes, `8099` eintragen.
-- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber vMix läuft gerade nicht. Starte vMix – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „vMix ist nicht verbunden …“; es verschwindet, sobald vMix läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
-- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht. Auf „Karte öffnen“ klicken, den Fehlertext lesen, Adresse und Port prüfen und erneut testen.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber vMix läuft gerade nicht. Starte vMix – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, erscheint oben auf der Seite (Übersicht, Einrichtung und Vorlagen) ein gelbes Band „vMix ist nicht verbunden …“; es verschwindet, sobald vMix läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“** (kommt sofort, nicht erst nach 30 Sekunden)**:** Die Verbindung klappt dauerhaft nicht. Auf „Karte öffnen“ klicken, den Fehlertext lesen, Adresse und Port prüfen und erneut testen.
 
 
 ## Schritt: obs-anderes
@@ -321,4 +321,4 @@ Bei mindestens einer Plattform ist „Live-Start und -Ende … erkennen“ angeh
 ### Typische Fehler
 - **Keine Plattform eingerichtet:** Dann bemerkt die App deinen Stream nie und postet nicht.
 - **Konsole oder Handy:** Funktioniert genauso – die App schaut bei der Plattform nach, egal womit du streamst. Der PC mit FX OnAir Relay muss dabei an sein.
-- **Gelbes Band „Twitch: Live-Erkennung gerade nicht möglich …“** (oder YouTube, Kick) **in der Übersicht:** Die App erreicht die Plattform seit über 30 Sekunden nicht. Oft löst sich das von selbst, z. B. wenn das Internet kurz weg war. Steht **„Karte öffnen“** dabei, klappt es dauerhaft nicht (z. B. Anmeldung abgelaufen): Karte öffnen und neu anmelden bzw. erneut testen.
+- **Gelbes Band „Twitch: Live-Erkennung gerade nicht möglich …“** (oder YouTube, Kick) **oben auf der Seite** (Übersicht, Einrichtung und Vorlagen)**:** Die App erreicht die Plattform seit über 30 Sekunden nicht. In der Einrichtung ist die Karte der Plattform dann gelb: **„Gerade nicht verbunden“**. Oft löst sich das von selbst, z. B. wenn das Internet kurz weg war. Steht **„Karte öffnen“** dabei, klappt es dauerhaft nicht (z. B. Anmeldung abgelaufen) – dieses Band kommt sofort: Karte öffnen und neu anmelden bzw. erneut testen.

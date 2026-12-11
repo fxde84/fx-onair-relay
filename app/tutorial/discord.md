@@ -156,6 +156,8 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 2. **„Speichern“**.
 3. **„Zugang testen“**. Es erscheinen der **Name** des Webhooks und die **Kanal-ID** (eine lange Zahl). Prüfe, dass es der richtige Webhook ist. Bei einem fremden Server: dem Server-Team die **Kanal-ID** schicken – das Team sieht dann eindeutig, ob es der richtige Kanal ist (Rechtsklick auf den Kanal → „Kanal-ID kopieren“, mit Entwicklermodus).
 
+Weiter unten auf der Karte steht **„Welche Meldung geht in welchen Kanal?“**. Für den Anfang reicht der Hauptkanal bei **„Live-Start“**. Die Zeilen **Neues Video**, **Neuer Short** und **Premiere** erscheinen erst, wenn du auf der Karte „YouTube“ **„Neue Videos, Shorts und Premieren melden“** angehakt hast.
+
 ### Woran erkenne ich, dass ich das schon habe?
 Auf der Karte „Discord“ steht **„getestet ✔“**, und der Test zeigt Name und Kanal-ID des Webhooks.
 

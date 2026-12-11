@@ -94,3 +94,4 @@ Auf der Karte „Twitch“ steht **„angemeldet“** (oder **„verbunden“**)
 ### Typische Fehler
 - **Code abgelaufen:** Der Code gilt nur ein paar Minuten. Einfach noch einmal „Mit Twitch anmelden“.
 - **Mit dem falschen Twitch-Konto autorisiert:** In der App abmelden, auf twitch.tv mit dem Stream-Konto anmelden und neu verbinden.
+- **Karte gelb „Gerade nicht verbunden“:** Die Einrichtung ist in Ordnung, aber die App erreicht Twitch gerade nicht – meist ist das Internet kurz weg. Die App versucht es von selbst weiter. Nach etwa 30 Sekunden erscheint oben ein gelbes Band; es verschwindet, sobald es wieder klappt. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen.
