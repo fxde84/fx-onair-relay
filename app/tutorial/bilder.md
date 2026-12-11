@@ -1,6 +1,6 @@
 # Bilder
 
-Screenshots macht der Entwickler selbst. Schlüssel, Tokens, E-Mail-Adressen und Telefonnummern immer schwärzen.
+Screenshots macht der Entwickler selbst oder der Chat über die Browser-Erweiterung (nur auf Freigabe). Schlüssel, Tokens, E-Mail-Adressen und Telefonnummern immer schwärzen.
 Dateiname: `bilder/<kennung>.png`
 
 ## Meta
@@ -78,7 +78,7 @@ console.x.com → Billing/Credits: Guthaben kaufen und Ausgabenlimit. Zahlungsda
 ## Discord
 
 ## Bild: dc-webhook
-Discord → Kanal bearbeiten → Integrationen → Webhooks: Webhook mit Name, Bild, Kanal und Knopf „Webhook-URL kopieren“.
+Discord → Kanal bearbeiten → Integrationen → WebHooks: Webhook mit Name, Bild, Kanal und Knopf „WebHook-URL kopieren“. **Fertig 11.12.2026** (Test-Server, Kanal #nur-lesen, Webhook „Live“; im Browser aufgenommen, nichts geschwärzt nötig).
 
 ## Twitch / Kick / OBS
 
