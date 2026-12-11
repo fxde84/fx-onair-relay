@@ -67,12 +67,15 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 4. OBS muss geöffnet sein → **„Verbindung testen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit OBS …“.
+Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit OBS …“.
 
 ### Typische Fehler
 - **„Passwort stimmt nicht“:** In OBS neu kopieren – auf Leerzeichen achten.
 - **„Keine Verbindung“:** OBS ist geschlossen, der WebSocket-Server ist aus, oder ein anderes Programm belegt den Port 4455.
 - **OBS läuft auf einem anderen PC:** Statt `127.0.0.1` die Adresse des **Streaming-PCs in deinem Heimnetz** eintragen (steht bei „Verbindungsinformationen anzeigen“ als Server-IP, meist `192.168.…`).
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber OBS läuft gerade nicht. Starte OBS – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „OBS ist nicht verbunden …“; es verschwindet, sobald OBS läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht, z. B. weil das Passwort in OBS geändert wurde. Auf „Karte öffnen“ klicken, das neue Passwort eintragen und erneut testen.
+
 
 ## Schritt: prism-websocket
 titel: In PRISM den WebSocket-Server einschalten
@@ -126,12 +129,15 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 4. PRISM muss geöffnet sein → **„Verbindung testen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit PRISM …“.
+Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit PRISM …“.
 
 ### Typische Fehler
 - **„Das PRISM-WebSocket-Passwort stimmt nicht.“:** In PRISM neu kopieren – auf Leerzeichen achten.
 - **„PRISM antwortet nicht …“:** PRISM ist geschlossen, der WebSocket-Server ist aus, oder der Port in der App passt nicht zu dem in PRISM.
 - **Die App verbindet sich mit OBS statt mit PRISM:** Beide laufen und benutzen denselben Port. In PRISM einen anderen Port wählen (Schritt davor) und ihn in der App eintragen.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber PRISM läuft gerade nicht. Starte PRISM – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „PRISM ist nicht verbunden …“; es verschwindet, sobald PRISM läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht, z. B. weil das Passwort in PRISM geändert wurde. Auf „Karte öffnen“ klicken, das neue Passwort eintragen und erneut testen.
+
 
 ## Schritt: streamlabs-fernsteuerung
 titel: In Streamlabs die Fernsteuerung öffnen und den Token kopieren
@@ -184,13 +190,16 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 4. Streamlabs muss geöffnet sein → **„Verbindung testen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit Streamlabs …“.
+Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit Streamlabs …“.
 
 ### Typische Fehler
 - **„Streamlabs hat den Token abgelehnt …“:** Den Token in Streamlabs neu kopieren (Schritt davor) und wieder einfügen.
 - **„Der Token sieht nicht richtig aus (zu kurz oder mit Leerzeichen)“:** Beim Kopieren fehlt etwas, oder ein Leerzeichen ist dabei. Neu kopieren.
 - **„Streamlabs antwortet nicht …“:** Streamlabs ist geschlossen, oder unter „Remote Control“ sind Verbindungen nicht erlaubt (Schritt davor).
 - **„Streamlabs braucht den API-Token …“:** Das Feld war leer. Token einfügen, dann „Speichern“.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber Streamlabs läuft gerade nicht. Starte Streamlabs – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „Streamlabs ist nicht verbunden …“; es verschwindet, sobald Streamlabs läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht, z. B. weil sich der API-Token in Streamlabs geändert hat. Auf „Karte öffnen“ klicken, den neuen Token eintragen und erneut testen.
+
 
 ## Schritt: meld-fernsteuerung
 titel: In Meld die Verbindung von außen erlauben
@@ -242,12 +251,15 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 3. Meld muss geöffnet sein → **„Verbindung testen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit Meld …“.
+Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit Meld …“.
 
 ### Typische Fehler
 - **„Meld antwortet nicht …“:** Meld ist geschlossen, oder „Allow remote connections“ ist aus (Schritt davor).
 - **„Meld hat nicht wie erwartet geantwortet – ist das wirklich der Port von Meld Studio?“:** Im Feld „Port“ steht eine andere Zahl. `13376` eintragen.
 - **„Meld meldet keinen Stream-Zustand … Bitte Meld Studio aktualisieren.“:** Deine Meld-Version ist zu alt.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber Meld läuft gerade nicht. Starte Meld – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „Meld ist nicht verbunden …“; es verschwindet, sobald Meld läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht. Auf „Karte öffnen“ klicken, den Fehlertext lesen, Adresse und Port prüfen und erneut testen.
+
 
 ## Schritt: vmix-in-app
 titel: vMix in der App verbinden und testen
@@ -273,11 +285,14 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 3. vMix muss geöffnet sein → **„Verbindung testen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Die Karte „Programm verbinden“ zeigt **„verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit vMix …“.
+Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit vMix …“.
 
 ### Typische Fehler
 - **„vMix antwortet nicht …“:** vMix ist geschlossen. Erst vMix starten, dann testen.
 - **Port geändert?** Den Port 8099 kann man in vMix nicht umstellen. Steht in der App etwas anderes, `8099` eintragen.
+- **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber vMix läuft gerade nicht. Starte vMix – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, zeigt die Übersicht oben ein gelbes Band „vMix ist nicht verbunden …“; es verschwindet, sobald vMix läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
+- **Gelbes Band mit Fehlertext und „Karte öffnen“:** Die Verbindung klappt dauerhaft nicht. Auf „Karte öffnen“ klicken, den Fehlertext lesen, Adresse und Port prüfen und erneut testen.
+
 
 ## Schritt: obs-anderes
 titel: Erkennung über deinen Kanal
@@ -298,7 +313,7 @@ Unterschied zur direkten Verbindung: Twitch meldet den Start nach Sekunden bis e
 2. Auf den Karten Twitch, YouTube bzw. Kick bleibt der Haken **„Live-Start und -Ende … erkennen“** gesetzt (nach der Anmeldung ist er schon an).
 3. Verbindet sich die App mit **keinem** Streaming-Programm: In der App unter **„Einstellungen“** → **„Programm“** das Häkchen **„Live-Erkennung über das Streaming-Programm (OBS, Streamlabs …) eingeschaltet“** entfernen → **„Speichern“**. Dann versucht die App nicht weiter, ein Programm zu erreichen.
 
-Hast du bei der Einstiegsfrage „Weiß ich nicht“ gewählt? Dann zeigt dir das Tutorial auch die Schritte für OBS Studio. Streamst du doch mit einem anderen Programm, kannst du die Frage oben in der Einrichtung mit „Fragen neu beantworten“ ändern.
+Hast du bei der Einstiegsfrage „Weiß ich nicht“ gewählt? Dann zeigt dir das Tutorial auch die Schritte für OBS Studio. Streamst du doch mit einem anderen Programm, kannst du die Frage oben in der Einrichtung mit dem Knopf **„Einrichtung“** ändern.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Bei mindestens einer Plattform ist „Live-Start und -Ende … erkennen“ angehakt, und in der Übersicht steht im Kasten „Status“ bei dieser Plattform ein grüner Punkt.
@@ -306,3 +321,4 @@ Bei mindestens einer Plattform ist „Live-Start und -Ende … erkennen“ angeh
 ### Typische Fehler
 - **Keine Plattform eingerichtet:** Dann bemerkt die App deinen Stream nie und postet nicht.
 - **Konsole oder Handy:** Funktioniert genauso – die App schaut bei der Plattform nach, egal womit du streamst. Der PC mit FX OnAir Relay muss dabei an sein.
+- **Gelbes Band „Twitch: Live-Erkennung gerade nicht möglich …“** (oder YouTube, Kick) **in der Übersicht:** Die App erreicht die Plattform seit über 30 Sekunden nicht. Oft löst sich das von selbst, z. B. wenn das Internet kurz weg war. Steht **„Karte öffnen“** dabei, klappt es dauerhaft nicht (z. B. Anmeldung abgelaufen): Karte öffnen und neu anmelden bzw. erneut testen.
