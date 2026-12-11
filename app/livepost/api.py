@@ -93,7 +93,7 @@ class Api:
         return {"version": pfade.VERSION, "obs": dict(K.waechter.zustand) if K.waechter else {}, "obs_passwort": programme.geheim_da(pa),
                 "obs_geprueft": e[pa]["geprueft"],
                 "programm": {"art": pa, "name": pp["name"], "kurz": pp["kurz"], "geheim": pp["geheim"], "host": e[pa]["host"], "port": e[pa]["port"],
-                             "gewaehlt": e["programm"]["art"], "liste": [[k, v["name"]] for k, v in programme.PROGRAMME.items()]}, "sitzung": K.ablauf.sitzung(), "plattformen": platt, "aufgabe": self.aufgabe_status(),
+                             "gewaehlt": e["programm"]["art"], "wahl": programme.wahl(e), "liste": [[k, v["name"]] for k, v in programme.PROGRAMME.items()]}, "sitzung": K.ablauf.sitzung(), "plattformen": platt, "aufgabe": self.aufgabe_status(),
                 "autostart": autostart.stand(), "autostart_moeglich": autostart.moeglich(), "verknuepfung_moeglich": verknuepfung.moeglich(), "daten": str(pfade.fuer_explorer(pfade.DATEN)), "portabel": pfade.PORTABEL, "testprofil": pfade.TESTPROFIL,
                 "update": {"status": updates.STAND["status"], "neu": updates.STAND["neu"], "laden": updates.LADEN["status"]},
                 "tray": bool(K.tray and K.tray.da), "tresor_fehler": o.get("fehler"),
@@ -131,6 +131,7 @@ class Api:
         def da(ok, text): return {"erledigt": bool(ok), "text": text if ok else ""}
         tw, yt, ki = z["twitch"], z["youtube"], z["kick"]
         st = einstellungen.lesen()["stream"]; an = [p for p in PLATTFORMEN if pl[p]["an"]]
+        pw = z["programm"]["wahl"]
         return {
             "testen:obs": g(z["obs_geprueft"]),
             "testen:discord": g(pl["discord"]["geprueft"], pl["discord"]["zugang"]),
@@ -148,6 +149,8 @@ class Api:
             # 0.18.1 (Wunsch 39): Baustein „Kanal“ – Karte „Dein Kanal“ ausgefüllt (Name und mindestens ein Link), mindestens eine Plattform „An“
             "kanal:ausgefuellt": da(st["kanal"] and any(st["links"].values()), f"Kanal „{st['kanal']}“ mit Link gespeichert"),
             "einschalten:eine": da(an, "An: " + ", ".join(NAMEN[p] for p in an)),
+            # 0.21.2: Programm gewählt oder „nur über den Kanal“ – offen nur, solange nichts gewählt ist (z. B. „Weiß ich nicht“)
+            "programm:gewaehlt": da(pw != "offen", "nur über deinen Kanal" if pw == "kanal" else f"gewählt: {z['programm']['name']}"),
             **self._datenschutz_kp(),
         }
     def _datenschutz_kp(self):
@@ -292,8 +295,24 @@ class Api:
                                       "nur_video": k in vorlagen.NUR_VIDEO} for k in vorlagen.PLATZHALTER], "arten": einstellungen.ARTEN,
                 "stream_plattformen": einstellungen.STREAM_PLATTFORMEN, "max": vorlagen.MAX}
 
+    def _programm_antworten(self):
+        """Antworten, die die Einstiegsfrage „Womit gehst du live?“ kennt (Kennungen aus app/tutorial/einstieg.md)."""
+        f = next((x for x in tutorial.inhalt()["fragen"] if x["id"] == "programm"), None)
+        return {a for a, _ in f["antworten"]} if f else set()
+    def programm_waehlen(self, wahl):
+        """0.21.2: Auswahl in der Karte „Programm verbinden“, solange noch nichts gewählt ist („Weiß ich nicht“): eines der Programme
+        oder „kanal“ (kein Programm – Erkennung nur über Twitch, YouTube oder Kick). Einstellung und Antwort der Einstiegsfrage werden
+        zusammen gesetzt, damit Karte, Übersicht und Tutorial dasselbe sagen. Kennt die Einstiegsfrage „kanal“ noch nicht, gilt „anderes“."""
+        wahl = str(wahl or ""); erlaubt = self._programm_antworten()
+        if wahl != "kanal" and wahl not in programme.PROGRAMME: raise ValueError("Unbekanntes Programm.")
+        antwort = wahl if wahl in erlaubt else "anderes" if wahl == "kanal" and "anderes" in erlaubt else ""
+        if wahl == "kanal" and not antwort: raise ValueError("„Nur über Kanal“ ist in den Einstiegsfragen nicht vorgesehen.")
+        self.einstellungen_speichern({"programm": {"art": "" if wahl == "kanal" else wahl}})
+        if antwort: einstellungen.aendern(lambda d: d["tutorial"]["antworten"].update(programm=antwort))
+        return self.tutorial_stand()
     def einstellungen_speichern(self, teil):
         teil = teil or {}; neu_obs = [False]; neu_twitch = [False]; neu_quelle = set(); geaendert = []; schaltungen = []
+        prog_antworten = self._programm_antworten() if "programm" in teil else set()
         def f(d):
             for k, (a, b) in GRENZEN.items():
                 if k in teil: d[k] = _zahl(teil[k], a, b, {"wartezeit": "Wartezeit", "neustart_fenster": "Neustart-Fenster", "spaet_max": "Grenze „zu spät“"}[k]); geaendert.append(k)
@@ -313,6 +332,9 @@ class Api:
                 pa = str((teil["programm"] or {}).get("art") or "")
                 if pa and pa not in programme.PROGRAMME: raise ValueError("Unbekanntes Programm.")
                 if pa != d["programm"]["art"]: d["programm"]["art"] = pa; neu_obs[0] = True
+                # 0.21.2: Karte und Antwort sagen dasselbe – eine vorhandene Antwort der Einstiegsfrage zieht mit (das Tutorial zeigt dann
+                # die Schritte dieses Programms). Ohne Antwort bleibt es dabei: Die Einstellung allein entscheidet.
+                if pa in prog_antworten and "programm" in d["tutorial"]["antworten"]: d["tutorial"]["antworten"]["programm"] = pa
                 geaendert.append("programm")
             for pk in programme.PROGRAMME:   # Adresse/Port je Programm (OBS zusätzlich „an“ = Live-Erkennung über das Programm)
                 if pk not in teil: continue

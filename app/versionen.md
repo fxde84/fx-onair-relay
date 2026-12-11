@@ -2,6 +2,10 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
 
+## 0.21.2 – 11.12.2026
+- Wechselst du in der Karte „Programm verbinden“ das Programm (zum Beispiel von OBS Studio auf Streamlabs Desktop), zeigt das Tutorial jetzt die Schritte für das neue Programm.
+- Vorbereitung: Die App unterscheidet jetzt, ob du ein Streaming-Programm gewählt hast, noch keines („Weiß ich nicht“) oder den Start nur über deinen Kanal erkennen lassen willst. Zu sehen ist das mit der nächsten Version – dann steht bei „Weiß ich nicht“ nicht mehr „OBS“.
+
 ## 0.21.1 – 11.12.2026
 - Die Kurzfassung der Anleitung in einer geöffneten Karte ist jetzt immer zugeklappt – auch wenn das Tutorial rechts eingeklappt oder ausgeschaltet ist.
 - Discord-Karte: „YouTube öffnen“ schließt die Discord-Karte und öffnet die YouTube-Karte (öffnete vorher wieder Discord).

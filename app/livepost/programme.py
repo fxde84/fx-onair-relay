@@ -36,6 +36,17 @@ def art(e):
     antwort = ((e.get("tutorial") or {}).get("antworten") or {}).get("programm")
     return antwort if antwort in PROGRAMME else "obs"
 
+def wahl(e):
+    """Was der Nutzer gewählt hat (0.21.2): eine Kennung aus PROGRAMME, „offen“ (noch nichts gewählt – z. B. „Weiß ich nicht“)
+    oder „kanal“ (kein Programm, Erkennung nur über Twitch, YouTube oder Kick). art() bleibt für die Verbindung zuständig und
+    nimmt ohne Wahl weiter OBS an; wahl() sagt Oberfläche und Tutorial, ob überhaupt etwas gewählt ist."""
+    a = (e.get("programm") or {}).get("art") or ""
+    if a in PROGRAMME: return a
+    antwort = ((e.get("tutorial") or {}).get("antworten") or {}).get("programm")
+    if antwort in PROGRAMME: return antwort
+    if eingerichtet(e, "obs"): return "obs"       # schon eingerichtet = gewählt, auch bei „Weiß ich nicht“
+    return "offen" if antwort in (None, "", "weiss-nicht") else "kanal"
+
 def geheim_da(a):
     f = PROGRAMME[a]["geheim"]
     return bool(f and tresor.stand(a)["felder"].get(f))
