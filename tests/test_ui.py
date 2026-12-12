@@ -144,7 +144,7 @@ with sync_playwright() as pw:
     pruefe("0.21.1 Karte bei eingeklapptem Tutorial geöffnet: Kurzfassung zu", s.get_attribute(kf, "open") is None)
     karte_zu(s); s.click("#ei-tutorial-knopf"); s.wait_for_selector("#tf-panel"); karte(s, "obs")
     pruefe("alle Karten mit Anleitung haben eine Kurzfassung", s.evaluate("""() => ['obs', 'discord', 'x', 'meta', 'twitch', 'youtube', 'kick'].every(k =>
-      document.querySelector(`[data-schritt="${k}"] > details.kurzfassung > ol.anleitung`) && !document.querySelector(`[data-schritt="${k}"] > ol.anleitung`))"""))
+      document.querySelector(`[data-schritt="${k}"] details.kurzfassung > ol.anleitung`) && !document.querySelector(`[data-schritt="${k}"] > ol.anleitung`))"""))
 
     # OBS
     s.fill("#ei-obs-port", str(OBS_PORT)); s.fill("#ei-obs-passwort", OBS_PW)

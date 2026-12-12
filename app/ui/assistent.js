@@ -145,7 +145,7 @@ function asSetup() {
 
 async function asLos() {
   const s = await versuch(() => api('tutorial_antworten', AS.a, 'start'), '#as-setup-fehler'); if (!s) return;
-  TS = s;
+  TS = s; await zustandLaden();   // 0.21.3: Programm-Wahl hängt an der Antwort – Zustand sofort holen, nicht erst beim nächsten Abruf
   const erster = (s.plan.find(p => p.status !== 'fertig') || s.plan[0] || {}).id;
   await tfMerken({ willkommen_gesehen: true, uebersprungen: false, ...(erster ? { aktiv: erster } : {}) });
   asZu(); tfFrueh = null; zeigeSeite('einrichtung');
