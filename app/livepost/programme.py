@@ -9,13 +9,18 @@ Die App liest nur. Sie startet oder stoppt nie einen Stream, auch wenn die Schni
 
 Schnittstellen (Recherche: doku/broadcast-software-erklaerung.md):
   OBS / PRISM   obs-websocket v5, ws://host:4455, Passwort (PRISM baut auf OBS auf)
-  Streamlabs    JSON-RPC über WebSocket, ws://host:59650/api/websocket, Token (Einstellungen → Remote Control)
-  Meld          Qt WebChannel über WebSocket, ws://host:13376, ohne Passwort (Einstellungen → Erweitert → Allow remote connections)
+  Streamlabs    JSON-RPC über WebSocket, ws://host:59650/api/websocket, Token (Einstellungen → Mobil → Verbindungen zu Dritten; ältere Fassungen: Remote Control)
+  Meld          Qt WebChannel über WebSocket, ws://host:13376, ohne Passwort. Auf demselben PC ohne Einstellung (127.0.0.1, am 12.12.2026 geprüft);
+                „Allow remote connections“ öffnet Meld fürs ganze Netzwerk und ist nur nötig, wenn Meld auf einem anderen PC läuft.
   vMix          TCP-Textschnittstelle, host:8099, ohne Passwort (XMLTEXT vmix/streaming, SUBSCRIBE ACTS)
 """
 import json, socket, threading, time
 from . import einstellungen, tresor, ws, obs
 from .protokoll import LOG
+
+# 0.21.4: Wege in den Menüs, am 11.12.2026 am PC geprüft (Streamlabs Desktop deutsch, Meld Studio englisch)
+SL_WEG = "Einstellungen → Mobil → Verbindungen zu Dritten → „Verbindungen von Drittanbietern zulassen“ (ältere Fassungen: Remote Control)"
+MELD_WEG = "Datei → Einstellungen → Erweitert (File → Preferences → Advanced), Bereich „WebChannel Server“"
 
 # kurz: Name in Protokoll und Übersicht; geheim: Feld im Tresor (Tresor-Name = Programm-Kennung)
 PROGRAMME = {
@@ -106,14 +111,14 @@ class _StreamlabsV:
     def __init__(self, a, host, port, token):
         try: self.w = ws.WebSocket(f"ws://{host}:{int(port)}/api/websocket", timeout=8)
         except ConnectionRefusedError:
-            raise _abgelehnt("Streamlabs", "Ist unter Einstellungen → Remote Control die Verbindung erlaubt (QR-Code → Details anzeigen)?")
+            raise _abgelehnt("Streamlabs", f"Ist unter {SL_WEG} die Verbindung erlaubt?")
         except (OSError, ValueError) as e: raise ProgrammFehler(f"Keine Verbindung zu Streamlabs ({host}:{port}): {e}")
         self.n, self.warte, self.live = 0, [], False
         try:
-            if not token: raise ProgrammFehler("Streamlabs braucht den API-Token (Einstellungen → Remote Control → QR-Code → Details anzeigen).", True)
+            if not token: raise ProgrammFehler(f"Streamlabs braucht den API-Token. Er steht unter {SL_WEG}, sobald der Schalter an ist.", True)
             antwort = self._rpc("auth", "TcpServerService", [token])
             if "error" in antwort or antwort.get("result") is False:
-                raise ProgrammFehler("Streamlabs hat den Token abgelehnt. Bitte den API-Token unter Einstellungen → Remote Control neu kopieren.", True)
+                raise ProgrammFehler(f"Streamlabs hat den Token abgelehnt. Bitte den API-Token unter {SL_WEG} neu kopieren.", True)
             self.modell = (self._rpc("getModel", "StreamingService").get("result") or {})
             self._rpc("streamingStatusChange", "StreamingService")
         except ProgrammFehler: self.w.close(); raise
@@ -169,7 +174,9 @@ class _MeldV:
     def __init__(self, a, host, port, _):
         try: self.w = ws.WebSocket(f"ws://{host}:{int(port)}", timeout=8)
         except ConnectionRefusedError:
-            raise _abgelehnt("Meld", "Ist in Meld unter Datei → Einstellungen → Erweitert „Allow remote connections“ an?")
+            raise ProgrammFehler("Meld antwortet nicht. Läuft Meld Studio? Auf demselben PC muss in Meld nichts eingeschaltet werden. "
+                                  f"Nur wenn Meld auf einem anderen PC läuft: dort unter {MELD_WEG} „Allow remote connections“ einschalten "
+                                  "– das öffnet Meld für das ganze Netzwerk, ohne Passwort.")
         except (OSError, ValueError) as e: raise ProgrammFehler(f"Keine Verbindung zu Meld ({host}:{port}): {e}")
         try:
             self.w.send(json.dumps({"type": self.INIT, "id": 0}))
