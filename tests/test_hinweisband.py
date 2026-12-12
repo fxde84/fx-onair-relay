@@ -61,6 +61,12 @@ with sync_playwright() as pw:
     pruefe("0.21.0 Band: Twitch dauerhaft nach 0,5 s → sofort", [x["quelle"] for x in r] == ["twitch"] and r[0]["karte"] == "twitch", r)
     pruefe("0.21.0 Band: dauerhaft, aber Quelle aus → leer", band(s, {**D}, {"obs": {"an": False}}, {}) == [])
 
+    # ---------- 0.21.3: Programm noch nicht gewählt → kein Band, kein „OBS“ ----------
+    OF = {**Z0, "programm": {"kurz": "OBS", "wahl": "offen"}, "obs": {**OBS, "dauerhaft": True, "text": "Das OBS-Passwort stimmt nicht"}}
+    pruefe("0.21.3 Band: Programm offen → kein Eintrag (nichts, womit man verbunden sein könnte)", band(s, OF, E0, {"programm": J - 99000}) == [])
+    pruefe("0.21.3 Statuskopf: Programm offen → kein „OBS ist nicht verbunden“", "OBS" not in s.evaluate("z => statusKopf(z).unter", {**OF, "obs": {"verbunden": False, "text": "nicht verbunden"}}))
+    pruefe("0.21.3 progAnzeige: offen → „Programm“, gewählt → Kurzname", s.evaluate("() => [progAnzeige({programm: {kurz: 'OBS', wahl: 'offen'}}), progAnzeige({programm: {kurz: 'Streamlabs', wahl: 'streamlabs'}})]") == ["Programm", "Streamlabs"])
+
     # ---------- Ort und Anzeige ----------
     if not s.is_visible("#s-uebersicht"): s.click('[data-seite="uebersicht"]'); s.wait_for_timeout(300)
     pruefe("Band: Ort (Übersicht) – #ue-band liegt zwischen #ue-einleitung-text und .ue-karten", s.evaluate("""() => { const b = document.querySelector('#ue-band'), e = document.querySelector('#ue-einleitung-text'), k = document.querySelector('.ue-karten');
@@ -154,6 +160,9 @@ with sync_playwright() as pw:
       const p = document.querySelector('#ei-schritte > [data-schritt="twitch"] .stand-punkt');
       return {offen: document.querySelector('#ei-offen').hidden ? 0 : +document.querySelector('#ei-offen').textContent, punkt: p ? p.className : ''}; }""")
     pruefe("0.21.0 Twitch gerade nicht verbunden: Kartenpunkt gelb, Zahl an „Einrichtung“ steigt nicht", "warn" in a["punkt"] and a["offen"] == 0, a)
+    a = s.evaluate("""async () => { Z = {...Z, programm: {...Z.programm, wahl: 'offen'}, obs: {verbunden: false, text: 'nicht eingerichtet'}}; window.__Z = Z; uebersicht();
+      return [document.querySelector('#ue-obs-zeile b').textContent, document.querySelector('#ue-obs-text').textContent, document.querySelector('#ue-obs-neu').hidden]; }""")
+    pruefe("0.21.3 Übersicht: Pille „Programm – noch nicht gewählt“, kein „neu verbinden“", a == ["Programm", "noch nicht gewählt", True], a)
     pruefe("„GEHEIM“ nie im Fenster", "GEHEIM" not in s.content())
     s.close(); b.close()
 

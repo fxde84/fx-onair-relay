@@ -219,6 +219,9 @@ input[type=checkbox],input[type=radio]{width:auto;accent-color:var(--akzent)}
 .emoji-haut button{width:1.9rem;height:1.9rem;border:1px solid transparent;border-radius:var(--r-feld);background:none;font-size:1.05rem;cursor:pointer}
 .emoji-haut button.aktiv{border-color:var(--akzent);background:var(--flaeche-hoch)}
 .chips{display:flex;flex-wrap:wrap;gap:.35rem}
+/* 0.21.3: Auswahl „Womit gehst du live?“ in der Karte „Programm verbinden“ – zwei Spalten, gleich breite Knöpfe */
+.programm-wahl{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.5rem;margin:.5rem 0 .75rem}
+.programm-wahl .knopf{justify-content:flex-start;text-align:left;width:100%}
 .chip{background:var(--bg);border:1px solid var(--feld-rand);border-radius:8px;color:var(--text);font:.8125rem/1 Consolas,monospace;padding:.35rem .5rem;cursor:pointer}
 .chip:hover{border-color:var(--akzent)}
 .zaehler{font-size:.8125rem;color:var(--gedimmt);margin:.25rem 0 .5rem;text-align:right}
