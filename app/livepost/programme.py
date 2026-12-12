@@ -10,7 +10,8 @@ Die App liest nur. Sie startet oder stoppt nie einen Stream, auch wenn die Schni
 Schnittstellen (Recherche: doku/broadcast-software-erklaerung.md):
   OBS / PRISM   obs-websocket v5, ws://host:4455, Passwort (PRISM baut auf OBS auf)
   Streamlabs    JSON-RPC über WebSocket, ws://host:59650/api/websocket, Token (Einstellungen → Mobil → Verbindungen zu Dritten; ältere Fassungen: Remote Control)
-  Meld          Qt WebChannel über WebSocket, ws://host:13376, ohne Passwort (File → Preferences → Advanced → WebChannel Server → Allow remote connections)
+  Meld          Qt WebChannel über WebSocket, ws://host:13376, ohne Passwort. Auf demselben PC ohne Einstellung (127.0.0.1, am 12.12.2026 geprüft);
+                „Allow remote connections“ öffnet Meld fürs ganze Netzwerk und ist nur nötig, wenn Meld auf einem anderen PC läuft.
   vMix          TCP-Textschnittstelle, host:8099, ohne Passwort (XMLTEXT vmix/streaming, SUBSCRIBE ACTS)
 """
 import json, socket, threading, time
@@ -173,7 +174,9 @@ class _MeldV:
     def __init__(self, a, host, port, _):
         try: self.w = ws.WebSocket(f"ws://{host}:{int(port)}", timeout=8)
         except ConnectionRefusedError:
-            raise _abgelehnt("Meld", f"Ist in Meld unter {MELD_WEG} „Allow remote connections“ an?")
+            raise ProgrammFehler("Meld antwortet nicht. Läuft Meld Studio? Auf demselben PC muss in Meld nichts eingeschaltet werden. "
+                                  f"Nur wenn Meld auf einem anderen PC läuft: dort unter {MELD_WEG} „Allow remote connections“ einschalten "
+                                  "– das öffnet Meld für das ganze Netzwerk, ohne Passwort.")
         except (OSError, ValueError) as e: raise ProgrammFehler(f"Keine Verbindung zu Meld ({host}:{port}): {e}")
         try:
             self.w.send(json.dumps({"type": self.INIT, "id": 0}))

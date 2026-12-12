@@ -209,7 +209,8 @@ with sync_playwright() as pw:
     s.select_option("#ei-programm", "meld"); s.wait_for_timeout(800)
     pruefe("UI: Meld gewählt – kein Passwortfeld, Hinweis „kein Passwort“, Port 13376-Attrappe", s.is_hidden("#ei-obs-geheim-feld") and s.is_hidden("#ei-obs-loeschen")
            and "kein Passwort" in s.inner_text("#ei-programm-hinweis") and s.input_value("#ei-obs-port") == str(PROG_PORT["meld"]) and z()["programm"]["art"] == "meld"
-           and all(w in s.text_content('ol[data-programm="meld"]') for w in ("File → Preferences → Advanced", "WebChannel Server", "Allow remote connections")))
+           and "13376" in s.text_content('ol[data-programm="meld"]') and "nichts einschalten" in s.text_content('ol[data-programm="meld"]').lower()
+           and all(w in s.text_content('ol[data-programm="meld"]') for w in ("anderen PC", "File → Preferences → Advanced", "Allow remote connections", "ganze Netzwerk")))
     s.click('[data-testen="obs"]'); s.wait_for_function("document.querySelector('#ei-obs-ergebnis').textContent.includes('Meld Studio')", timeout=15000)
     karte_zu(s); s.click('[data-seite="uebersicht"]'); warten_bis(lambda: z()["obs"]["verbunden"], 15); s.wait_for_timeout(2500)
     pruefe("UI: Übersicht – Zeile heißt „Meld“, verbunden", s.inner_text("#ue-obs-zeile b") == "Meld" and "verbunden mit Meld" in (s.get_attribute("#ue-obs-zeile", "title") or ""))
@@ -235,7 +236,8 @@ for fall, kern, m in (("Streamlabs läuft nicht", "antwortet nicht", meldung("st
                       ("Streamlabs, Token abgelehnt", "Token abgelehnt", meldung("streamlabs", PROG_PORT["streamlabs"], "falsch-GEHEIM-token-000000"))):
     pruefe(f"Meldung „{fall}“ ({kern}) nennt den neuen Weg (Mobil → Verbindungen zu Dritten) und den alten Namen", kern in m and all(w in m for w in SL_NEU), m)
 m = meldung("meld", FREI, None)
-pruefe("Meldung „Meld läuft nicht“ nennt den Weg deutsch und englisch", "Datei → Einstellungen → Erweitert" in m and "File → Preferences → Advanced" in m
-       and "WebChannel Server" in m and "Allow remote connections" in m, m)
+pruefe("Meldung „Meld läuft nicht“: zuerst „Läuft Meld Studio?“, Schalter nur für Meld auf einem anderen PC (am PC geprüft am 12.12.: geht ohne)",
+       "Läuft Meld Studio?" in m and "anderen PC" in m and "ganze Netzwerk" in m and "File → Preferences → Advanced" in m and "Allow remote connections" in m
+       and m.index("Läuft Meld Studio?") < m.index("Allow remote connections"), m)
 pruefe("keine Meldung nennt „Remote Control“ als einzigen Weg mehr", "Einstellungen → Remote Control" not in open(APP / "livepost" / "programme.py", encoding="utf-8").read())
 app_stoppen(); fertig()
