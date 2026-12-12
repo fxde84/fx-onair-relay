@@ -12,10 +12,38 @@ quellen:
   - doku/tutorial-recherche-programme.md (PRISM-Menü und Meld-Menüpfad noch nicht am PC bestätigt)
 ---
 
+## Schritt: programm-finden
+titel: Welches Programm hast du?
+abschnitt: Programm wählen
+zeigen_wenn: programm=weiss-nicht
+kontrollpunkt: programm:gewaehlt
+
+### Was machst du gerade?
+Du findest heraus, mit welchem Programm du streamst, und wählst es in der App aus.
+
+### Warum brauchst du das?
+Mit **OBS Studio, Streamlabs Desktop, Meld Studio, PRISM Live Studio** und **vMix** verbindet sich die App direkt und merkt deinen Start in der Sekunde, in der du live gehst. Dafür muss sie wissen, welches davon du benutzt – jedes wird etwas anders verbunden. Solange du nichts gewählt hast, verbindet sie sich mit keinem Programm.
+
+### So geht's
+1. Öffne das Programm, in dem du deine Szenen baust und auf „Stream starten“ (oder „Live gehen“) klickst.
+2. Schau in die **Titelleiste** oben im Fenster oder unter **„Hilfe“** → **„Über …“**. Dort steht der Name, z. B. „OBS 31.0.0“, „Streamlabs Desktop“, „Meld Studio“, „PRISM Live Studio“ oder „vMix“.
+   OBS Studio und Streamlabs Desktop sehen sich ähnlich, sind aber zwei verschiedene Programme.
+3. Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„Programm verbinden“**.
+4. Dein Programm auswählen. Das Tutorial zeigt dir danach genau die Schritte für dieses Programm.
+5. Streamst du im Browser, von der Konsole, vom Handy oder mit einem anderen Programm (z. B. XSplit)? Dann in der Karte **„Nur über Kanal“** wählen. Die App erkennt deinen Start dann über Twitch, YouTube oder Kick.
+
+### Woran erkenne ich, dass ich das schon habe?
+Die Karte „Programm verbinden“ zeigt dein Programm statt „Programm noch nicht gewählt“ – oder sie ist verschwunden, weil du „Nur über Kanal“ gewählt hast. Dieser Schritt verschwindet dann ebenfalls.
+
+### Typische Fehler
+- **Du benutzt mehrere Programme:** Wähl das, mit dem du meistens live gehst. Du kannst es in der Karte jederzeit wechseln.
+- **Dein Programm steht nicht in der Liste:** Dann kann die App sich nicht direkt verbinden – nimm „Nur über Kanal“.
+- **Falsch gewählt:** In der Karte „Programm verbinden“ einfach umstellen, oder oben in der Einrichtung mit dem Knopf **„Einrichtung“** die Fragen neu beantworten.
+
 ## Schritt: obs-websocket
 titel: In OBS den WebSocket-Server einschalten
 abschnitt: OBS Studio
-zeigen_wenn: programm=obs | programm=weiss-nicht
+zeigen_wenn: programm=obs
 kontrollpunkt: –
 begriffe: obs-websocket
 hinweis: sicherheit
@@ -48,7 +76,7 @@ In den WebSocket-Servereinstellungen ist „WebSocket-Server aktivieren“ angeh
 ## Schritt: obs-in-app
 titel: OBS in der App verbinden und testen
 abschnitt: OBS Studio
-zeigen_wenn: programm=obs | programm=weiss-nicht
+zeigen_wenn: programm=obs
 kontrollpunkt: testen:obs
 begriffe: test-knopf
 
@@ -314,7 +342,7 @@ Unterschied zur direkten Verbindung: Twitch meldet den Start nach Sekunden bis e
 2. Auf den Karten Twitch, YouTube bzw. Kick bleibt der Haken **„Live-Start und -Ende … erkennen“** gesetzt (nach der Anmeldung ist er schon an).
 3. Verbindet sich die App mit **keinem** Streaming-Programm: In der App unter **„Einstellungen“** → **„Programm“** das Häkchen **„Live-Erkennung über das Streaming-Programm (OBS, Streamlabs …) eingeschaltet“** entfernen → **„Speichern“**. Dann versucht die App nicht weiter, ein Programm zu erreichen.
 
-Hast du bei der Einstiegsfrage „Weiß ich nicht“ gewählt? Dann zeigt dir das Tutorial auch die Schritte für OBS Studio. Streamst du doch mit einem anderen Programm, kannst du die Frage oben in der Einrichtung mit dem Knopf **„Einrichtung“** ändern.
+Hast du bei der Einstiegsfrage „Weiß ich nicht“ gewählt? Dann siehst du zusätzlich den Schritt **„Welches Programm hast du?“**. Sobald du dort ein Programm wählst, zeigt dir das Tutorial dessen Schritte; mit „Nur über Kanal“ bleibt es bei diesem Weg.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Bei mindestens einer Plattform ist „Live-Start und -Ende … erkennen“ angehakt, und in der Übersicht steht im Kasten „Status“ bei dieser Plattform ein grüner Punkt.

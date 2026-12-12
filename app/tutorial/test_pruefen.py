@@ -432,7 +432,7 @@ class Pfade(unittest.TestCase):
 
     def test_weiss_nicht_zeigt_mehr(self):
         s = sichtbare_schritte(HIER, self.antw(programm="weiss-nicht", streamen="twitch", posten="discord", discord_server="weiss-nicht"))
-        for n in ("obs-websocket", "obs-anderes", "dc-server", "dc-fremd", "dc-kanal", "dc-webhook"):
+        for n in ("programm-finden", "obs-anderes", "dc-server", "dc-fremd", "dc-kanal", "dc-webhook"):
             self.assertIn(n, s)
 
     def test_seite_unklar_zeigt_klaerung(self):
@@ -473,12 +473,12 @@ class Pfade(unittest.TestCase):
     DIREKT = {"obs": OBS, "prism": {"prism-websocket", "prism-in-app"},
               "streamlabs": {"streamlabs-fernsteuerung", "streamlabs-in-app"},
               "meld": {"meld-fernsteuerung", "meld-in-app"}, "vmix": {"vmix-in-app"}}
-    UEBER_KANAL = {"xsplit", "browser", "konsole", "handy", "anderes"}
+    UEBER_KANAL = {"xsplit", "browser", "konsole", "handy", "anderes", "kanal"}
 
     def obs_schritte(self, programm):
         """Alle sichtbaren Schritte des Bausteins obs (Programm verbinden)."""
         s = sichtbare_schritte(HIER, self.antw(programm=programm, streamen="twitch", posten="discord"))
-        return {n for n in s if n.split("-")[0] in ("obs", "prism", "streamlabs", "meld", "vmix")}
+        return {n for n in s if n.split("-")[0] in ("obs", "prism", "streamlabs", "meld", "vmix", "programm")}
 
     def test_programm_jede_kennung_genau_ein_weg(self):
         kennungen = [a for a, _ in next(f for f in einstieg_lesen(HIER)["fragen"] if f["id"] == "programm")["antworten"]]
@@ -506,8 +506,15 @@ class Pfade(unittest.TestCase):
     def test_programm_obs(self):
         self.assertEqual(self.obs_schritte("obs"), self.OBS)
 
-    def test_programm_weiss_nicht_beide_wege(self):
-        self.assertEqual(self.obs_schritte("weiss-nicht"), self.OBS | {"obs-anderes"})
+    def test_programm_weiss_nicht_erst_waehlen(self):
+        """Programm-Wahl (App 0.21.2): „Weiß ich nicht“ behauptet kein OBS – zuerst die Wahl, dazu der Weg über den Kanal."""
+        self.assertEqual(self.obs_schritte("weiss-nicht"), {"programm-finden", "obs-anderes"})
+        s = sichtbare_schritte(HIER, self.antw(programm="weiss-nicht", streamen="twitch", posten="discord"))
+        self.assertLess(s.index("programm-finden"), s.index("obs-anderes"))
+
+    def test_programm_finden_nur_bei_weiss_nicht(self):
+        for k in set(self.DIREKT) | self.UEBER_KANAL:
+            self.assertNotIn("programm-finden", sichtbare_schritte(HIER, self.antw(programm=k, streamen="twitch", posten="discord")), k)
 
     def test_nur_facebook_keine_instagram_kontrolle(self):
         s = sichtbare_schritte(HIER, self.antw(programm="obs", streamen="twitch", posten="facebook"))
@@ -664,7 +671,7 @@ class Onboarding(unittest.TestCase):
         prog = start[0]
         self.assertEqual(prog["karten"]["obs"], ["obs", "Start wird direkt erkannt"])
         self.assertTrue(prog["erklaerung"] and prog["hilfe"])
-        self.assertEqual(len(prog["antworten"]), 11)   # mit vMix (Wunsch 38)
+        self.assertEqual(len(prog["antworten"]), 12)   # mit vMix (Wunsch 38) und „Nur über meinen Kanal“ (0.21.2)
         self.assertIn("x", start[2]["hinweise"])
         self.assertIn("instagram", start[2]["hinweise"])
         self.assertEqual(d["willkommen"]["titel"], "Willkommen bei FX OnAir Relay")

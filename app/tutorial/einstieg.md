@@ -17,6 +17,7 @@ wann: start
 - konsole: Konsole
 - handy: Handy oder Tablet
 - anderes: Anderes Programm
+- kanal: Nur über meinen Kanal
 - weiss-nicht: Weiß ich nicht
 
 ### Karten
@@ -30,7 +31,8 @@ wann: start
 - konsole | gamepad | PlayStation, Xbox
 - handy | smartphone | App von Twitch, YouTube oder Kick
 - anderes | dots | z. B. Wirecast
-- weiss-nicht | help | Das Tutorial zeigt dir beide Wege
+- kanal | kanal | Erkennung über Twitch, YouTube oder Kick
+- weiss-nicht | help | Programm wählst du später
 
 ### Setup
 - obs: direkt über OBS Studio
@@ -43,12 +45,15 @@ wann: start
 - konsole: über deinen Kanal
 - handy: über deinen Kanal
 - anderes: über deinen Kanal
-- weiss-nicht: über OBS Studio oder deinen Kanal
+- kanal: über deinen Kanal (Twitch, YouTube oder Kick)
+- weiss-nicht: Programm noch nicht gewählt – du wählst es später in der Karte „Programm verbinden“
 
 ### Hilfe
 **Wofür?** Mit OBS Studio, Streamlabs Desktop, Meld Studio, PRISM Live Studio und vMix kann sich die App direkt verbinden und merkt den Start in der Sekunde, in der du auf „Stream starten“ klickst. Bei allen anderen Programmen (z. B. XSplit, im Browser, Konsole, Handy) schaut sie bei Twitch, YouTube oder Kick nach, ob du live bist – das funktioniert genauso zuverlässig, nur etwas später.
 
-**Woran erkennst du es?** Schau in die Titelleiste des Programms, in dem du deine Szenen baust. OBS Studio und Streamlabs Desktop sehen sich ähnlich, sind aber zwei verschiedene Programme. Unsicher? Nimm „Weiß ich nicht“ – dann zeigt dir das Tutorial beide Wege. „Weiß ich nicht“ ist bei jeder Frage in Ordnung.
+**Woran erkennst du es?** Schau in die Titelleiste des Programms, in dem du deine Szenen baust. OBS Studio und Streamlabs Desktop sehen sich ähnlich, sind aber zwei verschiedene Programme. Unsicher? Nimm „Weiß ich nicht“ – das Tutorial hilft dir dann als Erstes herauszufinden, womit du streamst. Das Programm wählst du später in der Karte **„Programm verbinden“**. „Weiß ich nicht“ ist bei jeder Frage in Ordnung.
+
+**„Nur über meinen Kanal“** nimmst du, wenn die App gar kein Streaming-Programm benutzen soll. Dann erkennt sie deinen Start nur über Twitch, YouTube oder Kick – etwas später als direkt, aber genauso zuverlässig.
 
 ## Frage: streamen
 text: Wo streamst du?
