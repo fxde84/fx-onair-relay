@@ -198,8 +198,9 @@ with sync_playwright() as pw:
     pruefe("UI: Karte heißt „Programm verbinden“, Auswahl mit fünf Programmen, Streamlabs gewählt (Einstiegsfrage)",
            "Programm verbinden" in s.inner_text(k + " h2") and s.locator("#ei-programm option").count() == 5 and s.input_value("#ei-programm") == "streamlabs")
     sichtbar_ol = s.evaluate("""() => [...document.querySelectorAll('#ei-lb-inhalt ol[data-programm]')].filter(o => !o.hidden).map(o => o.dataset.programm)""")
-    pruefe("UI: Streamlabs – Feld „API-Token“, nur die Streamlabs-Kurzfassung („Remote Control“), Port der Attrappe",
-           s.inner_text("#ei-obs-geheim-name") == "API-Token" and sichtbar_ol == ["streamlabs"] and "Remote Control" in s.text_content('ol[data-programm="streamlabs"]')
+    sl_ol = s.text_content('ol[data-programm="streamlabs"]')
+    pruefe("UI: Streamlabs – Feld „API-Token“, nur die Streamlabs-Kurzfassung (Mobil → Verbindungen zu Dritten, alter Name „Remote Control“), Port der Attrappe",
+           s.inner_text("#ei-obs-geheim-name") == "API-Token" and sichtbar_ol == ["streamlabs"] and all(w in sl_ol for w in ("Mobil", "Verbindungen zu Dritten", "Drittanbietern zulassen", "Remote Control"))
            and s.input_value("#ei-obs-port") == str(PROG_PORT["streamlabs"]), (sichtbar_ol, s.input_value("#ei-obs-port")))
     s.fill("#ei-obs-passwort", SL_TOKEN); s.click(k + ' [data-speichern="obs"]'); s.wait_for_timeout(400)
     pruefe("UI: Token gespeichert, Feld wieder leer, App verbindet sich", s.input_value("#ei-obs-passwort") == "" and verbunden())
@@ -207,7 +208,8 @@ with sync_playwright() as pw:
     pruefe("UI: „Verbindung testen“ zeigt „Streamlabs Desktop – Stream ist aus“", "Stream ist aus" in s.inner_text("#ei-obs-ergebnis"))
     s.select_option("#ei-programm", "meld"); s.wait_for_timeout(800)
     pruefe("UI: Meld gewählt – kein Passwortfeld, Hinweis „kein Passwort“, Port 13376-Attrappe", s.is_hidden("#ei-obs-geheim-feld") and s.is_hidden("#ei-obs-loeschen")
-           and "kein Passwort" in s.inner_text("#ei-programm-hinweis") and s.input_value("#ei-obs-port") == str(PROG_PORT["meld"]) and z()["programm"]["art"] == "meld")
+           and "kein Passwort" in s.inner_text("#ei-programm-hinweis") and s.input_value("#ei-obs-port") == str(PROG_PORT["meld"]) and z()["programm"]["art"] == "meld"
+           and all(w in s.text_content('ol[data-programm="meld"]') for w in ("File → Preferences → Advanced", "WebChannel Server", "Allow remote connections")))
     s.click('[data-testen="obs"]'); s.wait_for_function("document.querySelector('#ei-obs-ergebnis').textContent.includes('Meld Studio')", timeout=15000)
     karte_zu(s); s.click('[data-seite="uebersicht"]'); warten_bis(lambda: z()["obs"]["verbunden"], 15); s.wait_for_timeout(2500)
     pruefe("UI: Übersicht – Zeile heißt „Meld“, verbunden", s.inner_text("#ue-obs-zeile b") == "Meld" and "verbunden mit Meld" in (s.get_attribute("#ue-obs-zeile", "title") or ""))
@@ -219,4 +221,21 @@ with sync_playwright() as pw:
            and "über Twitch, YouTube oder Kick" in s.inner_text("#ei-programm-hinweis"), s.inner_text("#ei-programm-hinweis"))
     b.close()
 pruefe("UI: keine Skriptfehler", not fehler, fehler)
+
+# ================= Wege in den Meldungen (0.21.4, am PC geprüft vom Tutorial-Chat am 11.12.) =================
+import socket, sys
+sys.path.insert(0, str(APP)); from livepost import programme as PG
+def meldung(a, port, geheim):
+    try: PG.testen(a, "127.0.0.1", port, geheim); return ""
+    except PG.ProgrammFehler as f: return str(f)
+with socket.socket() as so: so.bind(("127.0.0.1", 0)); FREI = so.getsockname()[1]   # Port, an dem nichts läuft
+SL_NEU = ("Einstellungen → Mobil → Verbindungen zu Dritten", "Verbindungen von Drittanbietern zulassen", "ältere Fassungen: Remote Control")
+for fall, kern, m in (("Streamlabs läuft nicht", "antwortet nicht", meldung("streamlabs", FREI, SL_TOKEN)),
+                      ("Streamlabs ohne Token", "braucht den API-Token", meldung("streamlabs", PROG_PORT["streamlabs"], "")),
+                      ("Streamlabs, Token abgelehnt", "Token abgelehnt", meldung("streamlabs", PROG_PORT["streamlabs"], "falsch-GEHEIM-token-000000"))):
+    pruefe(f"Meldung „{fall}“ ({kern}) nennt den neuen Weg (Mobil → Verbindungen zu Dritten) und den alten Namen", kern in m and all(w in m for w in SL_NEU), m)
+m = meldung("meld", FREI, None)
+pruefe("Meldung „Meld läuft nicht“ nennt den Weg deutsch und englisch", "Datei → Einstellungen → Erweitert" in m and "File → Preferences → Advanced" in m
+       and "WebChannel Server" in m and "Allow remote connections" in m, m)
+pruefe("keine Meldung nennt „Remote Control“ als einzigen Weg mehr", "Einstellungen → Remote Control" not in open(APP / "livepost" / "programme.py", encoding="utf-8").read())
 app_stoppen(); fertig()

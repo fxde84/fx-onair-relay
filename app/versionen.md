@@ -2,6 +2,10 @@
 
 Neueste Version oben. Die App zeigt diese Liste unter dem Klick auf die Versionsnummer (rechts oben, bei seitlicher Navigation unten in der Seitenleiste).
 
+## 0.21.4 – 12.12.2026
+- **Streamlabs Desktop:** Fehlermeldungen und die Kurzfassung in der Karte „Programm verbinden“ nennen den Weg der aktuellen Fassung: Einstellungen → Mobil → Verbindungen zu Dritten → „Verbindungen von Drittanbietern zulassen“. Der alte Name „Remote Control“ steht für ältere Fassungen dabei.
+- **Meld Studio:** Die Meldung nennt den Weg jetzt auch auf Englisch (File → Preferences → Advanced) und den Bereich „WebChannel Server“.
+
 ## 0.21.3 – 12.12.2026
 - **„Weiß ich nicht“ beim Programm:** Die Karte „Programm verbinden“ sagt jetzt „Programm noch nicht gewählt“ statt OBS. Geöffnet fragt sie zuerst „Womit gehst du live?“ – OBS Studio, Streamlabs, Meld, PRISM, vMix oder **„Nur über Kanal“**. Nach der Wahl eines Programms kommen Adresse, Port und Passwort; „Nur über Kanal“ blendet die Karte aus (zurück über „Plattform hinzufügen“).
 - Übersicht und Statusleiste zeigen in diesem Fall „Programm – noch nicht gewählt“ bzw. „keine Live-Erkennung“, kein „OBS“; das Hinweisband meldet nichts.
