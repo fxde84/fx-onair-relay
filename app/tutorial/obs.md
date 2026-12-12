@@ -1,12 +1,13 @@
 ---
 baustein: obs
 titel: Programm verbinden
-geprueft: 2026-12-07
+geprueft: 2026-12-12
 quellen:
   - https://obsproject.com/kb/remote-control-guide
   - https://stream-labs.github.io/streamlabs-desktop-api-docs/docs/index.html (Settings → Remote Control → QR-Code → Show details, Token)
   - https://docs.streamer.bot/guide/broadcasters/streamlabs-desktop (Port 59650)
   - https://docs.streamer.bot/guide/stream-apps/meld-studio („Allow remote connections“ unter Advanced)
+  - doku/technik-an-tutorial-2026-12-12-meld-ohne-schalter.md (am PC geprüft: auf demselben PC geht es ohne den Schalter, Meld Studio 0.10.9.6)
   - https://sdapi01.vmix.com/help/TCPAPI.html (TCP-Port 8099 fest)
   - doku/technik-an-tutorial-2026-12-07-programme.md (Karte „Programm verbinden“, Meldungen, App 0.17.0)
   - doku/tutorial-recherche-programme.md (PRISM-Menü und Meld-Menüpfad noch nicht am PC bestätigt)
@@ -224,38 +225,44 @@ Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht 
 ### Typische Fehler
 - **„Streamlabs hat den Token abgelehnt …“:** Den Token in Streamlabs neu kopieren (Schritt davor) und wieder einfügen.
 - **„Der Token sieht nicht richtig aus (zu kurz oder mit Leerzeichen)“:** Beim Kopieren fehlt etwas, oder ein Leerzeichen ist dabei. Neu kopieren.
-- **„Streamlabs antwortet nicht …“:** Streamlabs ist geschlossen, oder unter „Remote Control“ sind Verbindungen nicht erlaubt (Schritt davor).
+- **„Streamlabs antwortet nicht …“:** Streamlabs ist geschlossen, oder unter „Mobil“ → „Verbindungen zu Dritten“ ist „Verbindungen von Drittanbietern zulassen“ aus (Schritt davor).
 - **„Streamlabs braucht den API-Token …“:** Das Feld war leer. Token einfügen, dann „Speichern“.
 - **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber Streamlabs läuft gerade nicht. Starte Streamlabs – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, erscheint oben auf der Seite (Übersicht, Einrichtung und Vorlagen) ein gelbes Band „Streamlabs ist nicht verbunden …“; es verschwindet, sobald Streamlabs läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.
 - **Gelbes Band mit Fehlertext und „Karte öffnen“** (kommt sofort, nicht erst nach 30 Sekunden)**:** Die Verbindung klappt dauerhaft nicht, z. B. weil sich der API-Token in Streamlabs geändert hat. Auf „Karte öffnen“ klicken, den neuen Token eintragen und erneut testen.
 
 
 ## Schritt: meld-fernsteuerung
-titel: In Meld die Verbindung von außen erlauben
+titel: Meld vorbereiten – meist ist nichts zu tun
 abschnitt: Meld Studio
 zeigen_wenn: programm=meld
 kontrollpunkt: –
 hinweis: sicherheit
 
 ### Was machst du gerade?
-Du erlaubst in Meld Studio, dass andere Programme auf deinem PC mit Meld sprechen.
+Du schaust nach, ob Meld Studio auf demselben PC läuft wie FX OnAir Relay. Dann musst du in Meld **nichts einschalten**.
 
 ### Warum brauchst du das?
-Dann sagt Meld der App sofort Bescheid, wenn du live gehst.
-
-**Wichtig zur Sicherheit:** Meld hat dafür **kein Passwort**. Solange der Schalter an ist, kann **jedes** Programm auf deinem PC – und laut Meld auch jedes Gerät in deinem Netzwerk – Meld steuern, nicht nur FX OnAir Relay. Meld rät selbst davon ab, das in öffentlichen Netzen (Café, Hotel) einzuschalten. Die App selbst liest nur, ob du live bist, und ändert nichts. Installiere deshalb nur Programme, denen du vertraust. Lass die Einstellung aus, wenn du die direkte Erkennung nicht brauchst.
+Meld hat eine eingebaute Schnittstelle, über die es der App sofort Bescheid sagt, wenn du live gehst. Für Programme auf **deinem eigenen PC** ist sie immer offen – unter der Adresse `127.0.0.1` und dem Port **13376**. Die App liest darüber nur, ob du live bist, und ändert in Meld nichts.
 
 ### So geht's
-1. Meld Studio öffnen → oben **„File“** → **„Preferences“** (auf Deutsch, falls vorhanden: „Datei“ → „Einstellungen“).
-2. Links **„Advanced“** („Erweitert“) wählen.
-3. Im Bereich **„WebChannel Server“** den Schalter **„Allow remote connections“** (Verbindungen von außen erlauben) einschalten.
+1. Meld Studio öffnen. Läuft Meld auf diesem PC, ist hier nichts weiter zu tun – weiter zum nächsten Schritt.
+2. Den Port **13376** brauchst du gleich in der App.
+
+**Nur wenn Meld auf einem anderen PC läuft** (z. B. ein zweiter Streaming-PC):
+
+3. Auf dem PC mit Meld: oben **„File“** → **„Preferences“** (auf Deutsch, falls vorhanden: „Datei“ → „Einstellungen“).
+4. Links **„Advanced“** („Erweitert“) wählen.
+5. Im Bereich **„WebChannel Server“** den Schalter **„Allow remote connections“** (Verbindungen von außen erlauben) einschalten.
    [[bild: meld-remote]]
-4. Meld Studio benutzt dafür den Port **13376**. Den brauchst du gleich in der App.
+6. Windows fragt danach, ob Meld durch die Firewall darf. Nur für dein privates Netzwerk erlauben.
+
+**Wichtig zur Sicherheit:** Mit diesem Schalter ist Meld im **ganzen Netzwerk** erreichbar, **ohne Passwort** – jedes Gerät in deinem Netzwerk kann Meld dann steuern, nicht nur FX OnAir Relay. Meld rät selbst davon ab, das in öffentlichen Netzen (Café, Hotel) einzuschalten. Schalte ihn deshalb nur ein, wenn Meld wirklich auf einem anderen PC läuft.
 
 ### Woran erkenne ich, dass ich das schon habe?
-Unter „Advanced“ ist „Allow remote connections“ eingeschaltet.
+Meld läuft auf demselben PC wie FX OnAir Relay – dann bist du hier schon fertig. Läuft Meld auf einem anderen PC, ist dort unter „Advanced“ „Allow remote connections“ eingeschaltet.
 
 ### Typische Fehler
+- **Schalter eingeschaltet, obwohl Meld auf diesem PC läuft:** Nicht nötig – schalte ihn wieder aus. Er öffnet Meld nur unnötig für das ganze Netzwerk.
 - **Sieht bei dir anders aus?** Gesucht ist der Schalter „Allow remote connections“ unter „WebChannel Server“ im Bereich „Advanced“ der Einstellungen (geprüft am 11.12.2026, Meld Studio auf Englisch).
 - **Meld ist veraltet:** Meldet die App später „Meld meldet keinen Stream-Zustand“, Meld Studio aktualisieren.
 
@@ -277,13 +284,14 @@ Unten auf **„Karte öffnen“** klicken – links öffnet sich die Karte **„
 
 1. Bei **„Streaming-Programm“** **„Meld Studio“** wählen.
 2. **Adresse** `127.0.0.1` und **Port** `13376` lassen. Ein Passwort gibt es nicht – das Feld fehlt deshalb.
+   Läuft Meld auf einem anderen PC, trägst du bei „Adresse“ dessen Adresse in deinem Netzwerk ein (z. B. `192.168.178.20`).
 3. Meld muss geöffnet sein → **„Verbindung testen“**.
 
 ### Woran erkenne ich, dass ich das schon habe?
 Die Karte „Programm verbinden“ zeigt **„Verbunden“**. In der Übersicht steht im Kasten „Status“ bei der Live-Erkennung mit grünem Punkt „verbunden mit Meld …“.
 
 ### Typische Fehler
-- **„Meld antwortet nicht …“:** Meld ist geschlossen, oder „Allow remote connections“ ist aus (Schritt davor).
+- **„Meld antwortet nicht …“:** Läuft Meld Studio? Starte es und teste erneut. Auf demselben PC muss in Meld nichts eingeschaltet werden. Nur wenn Meld auf einem anderen PC läuft: Dort muss „Allow remote connections“ an sein (Schritt davor), und bei „Adresse“ steht die Adresse dieses PCs.
 - **„Meld hat nicht wie erwartet geantwortet – ist das wirklich der Port von Meld Studio?“:** Im Feld „Port“ steht eine andere Zahl. `13376` eintragen.
 - **„Meld meldet keinen Stream-Zustand … Bitte Meld Studio aktualisieren.“:** Deine Meld-Version ist zu alt.
 - **Karte gelb „Getestet, gerade nicht verbunden“:** Der Test hat geklappt, aber Meld läuft gerade nicht. Starte Meld – die App verbindet sich von selbst. Bleibt die Verbindung länger als etwa 30 Sekunden weg, erscheint oben auf der Seite (Übersicht, Einrichtung und Vorlagen) ein gelbes Band „Meld ist nicht verbunden …“; es verschwindet, sobald Meld läuft. Die Zahl am Menüpunkt **„Einrichtung“** zählt das **nicht** als offen – du musst nichts neu einrichten.

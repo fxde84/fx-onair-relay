@@ -101,4 +101,4 @@ PRISM Live Studio → Werkzeuge → WebSocket-Servereinstellungen: Server aktivi
 Streamlabs Desktop → Einstellungen → „Remote Control“ **vor** dem Klick auf den QR-Code (QR-Code noch verschwommen), mit dem Haken für Verbindungen von Drittanbietern, falls vorhanden. Token, Port-Details und scharfen QR-Code NICHT zeigen. **Fertig 11.12.2026** – heute: Einstellungen → „Mobil“ → „Verbindungen zu Dritten“ mit Schalter (aus, kein Token sichtbar).
 
 ## Bild: meld-remote
-Meld Studio → Einstellungen → „Advanced“: Schalter „Allow remote connections“ eingeschaltet. Dabei den Menüweg notieren (noch unbestätigt). **Fertig 11.12.2026** (File → Preferences → Advanced → „WebChannel Server“, Schalter aus).
+Meld Studio → Einstellungen → „Advanced“: Schalter „Allow remote connections“ – gehört seit 12.12.2026 nur noch zum Sonderfall „Meld auf einem anderen PC“. **Fertig 11.12.2026** (File → Preferences → Advanced → „WebChannel Server“, Schalter aus).
