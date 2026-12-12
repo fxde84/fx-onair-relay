@@ -162,8 +162,9 @@ with sync_playwright() as pw:
     pruefe("Discord: falsche Adresse -> Fehlermeldung am Schritt", "Webhook-Adresse" in s.inner_text("#ei-discord-ergebnis") and "fehler" in s.get_attribute("#ei-discord-ergebnis", "class"))
     s.fill("#ei-discord-webhook", HOOK); s.click('[data-speichern="discord"]'); s.wait_for_timeout(700)
     pruefe("Discord: Feld leer, Stand „vorhanden – bitte testen“", s.input_value("#ei-discord-webhook") == "" and "bitte testen" in s.inner_text("#ei-discord-stand"))
-    s.click('[data-testen="discord"]'); s.wait_for_function("document.querySelector('#ei-discord-stand').textContent.includes('getestet')", timeout=15000)
-    pruefe("Discord getestet", "Live-Bot" in s.inner_text("#ei-discord-ergebnis"))
+    test_klicken(s, "discord")
+    pruefe("Discord getestet", "getestet" in s.inner_text("#ei-discord-stand") and "Live-Bot" in s.inner_text("#ei-discord-ergebnis"),
+           (s.inner_text("#ei-discord-stand"), s.inner_text("#ei-discord-ergebnis")))
     kd = s.evaluate("kartenInfo('discord', Z)")
     pruefe("Karten: Discord nach dem Test mit Webhook-Namen, noch nicht eingeschaltet → gelb (0.19.0)", kd["punkt"] == "warn" and any("Live-Bot" in z for z in kd["zeilen"])
            and kd["zeilen"][-1] == "Nicht eingeschaltet" and len(kd["zeilen"]) <= 2, kd)
@@ -173,8 +174,9 @@ with sync_playwright() as pw:
     for k, v in X.items(): s.fill(f"#ei-x-{k}", v)
     s.click('[data-speichern="x"]'); s.wait_for_timeout(700)
     pruefe("X: alle vier Felder nach dem Speichern leer", all(s.input_value(f"#ei-x-{k}") == "" for k in X))
-    s.click('[data-testen="x"]'); s.wait_for_function("document.querySelector('#ei-x-stand').textContent.includes('getestet')", timeout=15000)
-    pruefe("X getestet mit @Name", "@fxde84_test" in s.inner_text("#ei-x-ergebnis"))
+    test_klicken(s, "x")
+    pruefe("X getestet mit @Name", "getestet" in s.inner_text("#ei-x-stand") and "@fxde84_test" in s.inner_text("#ei-x-ergebnis"),
+           (s.inner_text("#ei-x-stand"), s.inner_text("#ei-x-ergebnis")))
 
     # Kanal
     karte(s, "stream")

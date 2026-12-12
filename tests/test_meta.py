@@ -187,9 +187,9 @@ with sync_playwright() as pw:
     pruefe("UI: übernommen, beide Stände „bitte testen“", "bitte testen" in s.inner_text("#ei-instagram-stand"))
     pruefe("UI: Rückmeldung sagt deutlich „ungetestet und AUSGESCHALTET“ (gelb)", "AUSGESCHALTET" in s.inner_text("#ei-facebook-ergebnis")
            and "warn" in (s.get_attribute("#ei-facebook-ergebnis", "class") or ""), s.inner_text("#ei-facebook-ergebnis"))
-    s.click('[data-testen="facebook"]'); s.wait_for_function("document.querySelector('#ei-facebook-stand').textContent.includes('getestet')", timeout=10000)
-    s.click('[data-testen="instagram"]'); s.wait_for_function("document.querySelector('#ei-instagram-stand').textContent.includes('getestet')", timeout=10000)
-    pruefe("UI: Testergebnisse am Schritt", "FXDE84 Testseite" in s.inner_text("#ei-facebook-ergebnis") and "@fxde84_ig" in s.inner_text("#ei-instagram-ergebnis"))
+    test_klicken(s, "facebook", 10000); test_klicken(s, "instagram", 10000)
+    erg = [s.inner_text(f"#ei-{p}-{t}") for p in ("facebook", "instagram") for t in ("stand", "ergebnis")]
+    pruefe("UI: Testergebnisse am Schritt", "getestet" in erg[0] and "FXDE84 Testseite" in erg[1] and "getestet" in erg[2] and "@fxde84_ig" in erg[3], erg)
     s.fill("#ei-meta-token", META_TOKEN); s.click("#ei-meta-suchen"); s.wait_for_selector("#ei-meta-uebernehmen")
     pruefe("UI: Haken vorausgewählt, wenn Instagram schon eingerichtet ist", s.is_checked("#ei-meta-ig"))
     s.click("#ei-meta-uebernehmen"); s.wait_for_function("document.querySelector('#ei-facebook-ergebnis').textContent.includes('erneuert')", timeout=8000)
