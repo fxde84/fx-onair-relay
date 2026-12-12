@@ -10,7 +10,7 @@ ALT_DIENST = pfade.ALT_NAME + (" (Test)" if pfade.TESTPROFIL else "")   # bis 0.
 FELDER = {
     "obs": ("passwort",),
     "prism": ("passwort",),     # 0.17.0: PRISM Live Studio (obs-websocket)
-    "streamlabs": ("token",),   # 0.17.0: Streamlabs Desktop, API-Token aus „Remote Control“
+    "streamlabs": ("token",),   # 0.17.0: Streamlabs Desktop, API-Token aus „Verbindungen zu Dritten“ (früher „Remote Control“)
     "discord": ("webhook",),
     "x": ("api_key", "api_secret", "access_token", "access_secret"),
     "facebook": ("page_id", "page_token"),
