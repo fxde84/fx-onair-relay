@@ -137,5 +137,11 @@ def karte(s, name):
     if s.is_visible("#ei-lightbox"): s.click("#ei-lb-x")
     s.click(f'#ei-schritte > [data-schritt="{name}"] .schritt-kopf')
     s.wait_for_selector(f'#ei-lb-inhalt > [data-schritt="{name}"]')
+def test_klicken(s, p, timeout=15000):
+    """Klickt „Testen“ beim Zugang p und wartet, bis der Klick fertig ist: Das Ergebnisfeld hat dann „ok“ oder „fehler“.
+    Nicht auf „getestet“ im Stand warten: Den setzt auch die Zustandsabfrage alle 2 s, sobald der Test eingetragen ist –
+    die Aufgabe läuft dann noch, das Ergebnisfeld zeigt noch „Teste …“ und ein weiterer Test würde abgelehnt (12.12.2026)."""
+    s.click(f'[data-testen="{p}"]')
+    s.wait_for_function(f"/\\b(ok|fehler)\\b/.test(document.querySelector('#ei-{p}-ergebnis').className)", timeout=timeout)
 def karte_zu(s):
     if s.is_visible("#ei-lightbox"): s.click("#ei-lb-x"); s.wait_for_selector("#ei-lightbox", state="hidden")
